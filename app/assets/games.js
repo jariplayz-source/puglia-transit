@@ -223,7 +223,7 @@ const DRINK_NOTE=`<div class="gm-drink">🍺 Drinking games are for adults (18+)
 function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell("Games","",false);onBack(()=>{try{closeTool();}catch(e){}});HUB_REDRAW=()=>{if(EL&&EL.querySelector("#gmHub"))hub();};
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
-    <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>A story adventure with dice: the phone is the game master. Choose, roll the d20, help each other and fight together. Alone or 2 to 4 heroes, each on their own phone.</small></div></button></div>
+    <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>Ashes of Valecrest: a long campaign with real fifth-edition rules. 12 classes, 9 peoples, spells and tactics. The phone is the game master and your progress is saved. Alone (with computer companions) or 2 to 4 heroes, each on their own phone.</small></div></button></div>
     <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span>💎</span><div><b>Shards</b><br><small>Collect cards: open packs every day, find pack spots, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
     <div class="tl-sec">Party games</div>
     <div class="gm-grid"><button class="gm-card" data-g="wolves"><span>🐺</span><b>Werewolves</b><small>Secret roles, a night and a day. 5–8 players</small></button><button class="gm-card" data-g="faker"><span>🤫</span><b>Faker</b><small>Everyone gets a task, except one. Who's faking? 3–8 players</small></button></div>
@@ -603,7 +603,7 @@ const RG={pesten:{def:PESTEN_DEF,title:"Pesten",view:(R)=>pestenView(R),opts:()=
   faker:{def:FAKER_DEF,title:"Faker",view:R=>fakerView(R),opts:()=>[]},
   wolves:{def:WOLF_DEF,title:"Werewolves",view:R=>wolfView(R),opts:()=>[]},
   tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true,back:()=>withRoom(()=>SHARDS.home())},
-  rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer heroes"]},
+  rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer companions"]},
 };
 let ROOMR=null;
 function loadJs(name,f){const sc=document.createElement("script");sc.src=location.protocol==="file:"?name:name+"?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");sc.onload=f;sc.onerror=()=>toastG("Couldn't load part of the games");document.head.appendChild(sc);}

@@ -1,5 +1,15 @@
-# Questbook art credits
+# Questbook art and rules credits
 
-The painted scenes and portraits in Questbook (`app/assets/rq/`) come from **Battle for Wesnoth** (https://www.wesnoth.org, https://github.com/wesnoth/wesnoth), made by the Wesnoth artists. They are licensed under the **GNU General Public License, version 2 or later**. The images were resized and converted to WebP; nothing else was changed.
+**Rules.** Questbook uses rules from the *System Reference Document 5.1* by Wizards of the Coast LLC, available at https://dnd.wizards.com/resources/systems-reference-document, licensed under the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/). Only SRD content is used.
 
-The Questbook stories, rules and code are original to this app. The game's source parts are in `tools/questbook/` (joined into `app/assets/rpg.js`).
+**Hero and townsfolk portraits** are drawn in code by the game itself (`tools/questbook/g_avatar.js`). No image files.
+
+**Creatures and some places** (`app/assets/q/m_*.webp`, several `s_*.webp`) come from **Ancient Beast** (https://github.com/FreezingMoon/AncientBeast), licensed CC-BY-SA 4.0.
+
+**Landscapes** (`app/assets/q/s_*.webp`) come from **Valyria Tear** (https://github.com/Bertram25/ValyriaTear); per that project's art list, under CC-BY-SA 3.0, CC0 or GPL.
+
+**Dungeon scene** (`s_dungeon.webp`) comes from **Flare** (https://github.com/flareteam/flare-game) by Justin Nichol and others, CC-BY-SA 3.0.
+
+Images were resized, cropped and converted to WebP. Adapted images are shared under the same licences.
+
+The campaign *Ashes of Valecrest*, its characters and the game code are original to this app.
