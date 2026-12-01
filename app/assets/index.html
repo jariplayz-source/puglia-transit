@@ -1255,7 +1255,7 @@ html:not([data-theme="dark"]) .pv[data-pv="float"]{--pv-bg:hsl(var(--pvh,150) 12
     <div id="grpBox" data-pane="circle"></div>
     <div id="jrnBox" data-pane="journey" hidden></div>
     <div id="albumBox" data-pane="album" hidden></div>
-    <button class="games-entry" data-tool="games" data-pane="circle"><span>🎮</span><b>Games</b><small>Cards, drinking games and Wildlings. Play together over Bluetooth or online.</small></button>
+    <button class="games-entry" data-tool="games" data-pane="circle"><span>🎮</span><b>Games</b><small>Shards (collect cards, open packs, beat bosses), Questbook, cards and drinking games. Together over Bluetooth or online.</small></button>
   </section>
 
   <!-- SURVIVAL -->
@@ -1856,9 +1856,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.37";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.38";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.38","Shards is now a collecting game. Open 2 free packs a day and tear them open with your finger; find pack spots out in the world for extra packs (up to 5 a day). Rare cards come as holo, full art or gold. Build decks from your own cards, play casual games with ready decks, climb the ranked ladder against everyone with the app, and beat 8 bosses and an Elite 4 in every province, in person, for badges. Wildlings is gone."],
  ["1.37","Shards: four new colours (Shadow, Iron, Frost and Sun) with their own champions, decks with two colours, and a deck builder to make and save your own. Bigger effects for every colour, battlefields that glow and move, frozen and shielded units you can see. Taps no longer get lost, End turn asks on the button itself. Online games now have their own fast channel: moves arrive in about a second."],
  ["1.36","Questbook grows up: painted scenes and portraits, build your own hero (people, look, background, trait and stat points), a world that remembers your choices (reputation, shops, several endings) and heroes that carry over to the next game. You lead the story, computer heroes no longer choose for you. Shards and other games: phones that drift apart fix themselves, Bluetooth recovers from missed messages, no more jumpy screen or lost taps. Your circle now uses your own message relay: no more daily message limit (ntfy.sh stays as backup)."],
  ["1.35","New game: Questbook, a story adventure with dice. The phone is the game master: pick a hero, choose what to do and roll the d20, help each other and fight together. Alone, with computer heroes, or 2 to 4 friends each on their own phone. Shards: champion abilities are now explained (tap a champion's name)."],
@@ -2228,17 +2229,8 @@ function onLocation(lat,lon,acc){const first=!me;me={lat,lon,acc:acc||50};setTim
   if(!route||!routeFor||!routeFor.startsWith(target+"|"))computeRoute();
   else if(offRoute()&&!routeBusy&&Date.now()-lastReroute>(walking?4000:8000)){lastReroute=Date.now();computeRoute(true);}}
 let lastLLsave=0;function saveLastLL(lat,lon,acc){if(Date.now()-lastLLsave<10*60e3)return;lastLLsave=Date.now();try{localStorage.setItem("pt-lastll",JSON.stringify([+lat.toFixed(4),+lon.toFixed(4),Math.max(acc||0,200),Date.now()]));}catch(e){}}
-/* Wildlings: creatures turn up along the routes you really travel. No extra GPS: it only uses the fixes the app already gets.
-   Every ~700 m you move there's a find (at most 6 a day); open Games → Wildlings to meet it. */
-function wildStep(lat,lon,acc){try{if(acc>80||localStorage.getItem("pt-wfoff")==="1"||!localStorage.getItem("pt-mon"))return;const W=JSON.parse(localStorage.getItem("pt-wfind")||"{}"),now=Date.now(),day=new Date().toDateString();
-  if(W.day!==day){W.day=day;W.n=0;}if(W.lat==null){W.lat=lat;W.lon=lon;W.d=0;}
-  const dd=hav([W.lat,W.lon],[lat,lon]),dt=(now-(W.t||now))/1000;W.lat=lat;W.lon=lon;W.t=now;
-  if(dd<3&&dd>0.02)W.d=(W.d||0)+dd;const kmh=dt>0?dd/(dt/3600):0;
-  W.f=(W.f||[]).filter(x=>now-x.ts<3*864e5);
-  if(W.d>=0.7&&W.n<6&&W.f.length<10){W.d=0;W.n++;const h=new Date().getHours();
-    W.f.push({ts:now,ll:[+lat.toFixed(4),+lon.toFixed(4)],night:h>=21||h<6,fast:kmh>35,town:(typeof placeOf==="function"?String(placeOf([lat,lon])||""):"").replace(/^in /,"").slice(0,30),k:Math.floor(Math.random()*1e6)});
-    if(now-(W.toast||0)>2*3600e3){W.toast=now;setTimeout(()=>toast("🌿 A Wildling is hiding along your route: Group → Games → Wildlings"),800);}}
-  localStorage.setItem("pt-wfind",JSON.stringify(W));}catch(e){}}
+/* Wildlings was removed in 1.38 (Shards has packs, pack spots and province bosses now): clear what it left on this phone, once */
+try{if(!localStorage.getItem("pt-wild-gone")){Object.keys(localStorage).filter(k=>/^pt-(mon|wild|wfind|wfoff)/.test(k)).forEach(k=>localStorage.removeItem(k));localStorage.setItem("pt-wild-gone","1");}}catch(e){}
 window.onNativeLocation=(lat,lon,acc,b)=>{navSpeed(lat,lon,acc);saveLastLL(lat,lon,acc);gpsBearing=(b!=null&&b>=0)?b:null;onLocation(lat,lon,acc);if(walking)walkUpdate();lastWarn();};
 window.onNativeHeading=deg=>{if(TL_HEAD)TL_HEAD(deg);heading=deg;updatePanel();if(mode==="street"){updateStreetHeading();headingTick();}if(walking)walkUpdate();};
 function startGPS(){
@@ -4879,7 +4871,7 @@ async function gPollG(G){
       if(env.ty==="checkin"){toast(`✅ ${env.name}${gl}: ${env.cap||"all OK"}`);continue;}
       if(env.ty==="nudge"){nuGot(G,env,m,gl);continue;}
       if(env.ty==="locfast"){if(env.to===G.me.id&&G.sharing&&Date.now()-(env.ts||0)<5*60e3){const u=Math.min(env.until||0,Date.now()+5*60e3);
-        if(gNative()){try{window.AndroidGroup.fastShare(G.topic,u);}catch(e){}}else{FAST={G,until:u};}}continue;}
+        if(gNative()){try{const AG=window.AndroidGroup;if(AG.fastShare2)AG.fastShare2(G.topic,u,env.rt===1);else AG.fastShare(G.topic,u);}catch(e){}}else{FAST={G,until:u};}}continue;}
       if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
         if(forMe&&Date.now()-(env.ts||0)<15*60e3){if(window.GAME_IN){try{GAME_IN(G,env);}catch(e){}}
         else if(env.k==="inv"){try{const a=(JSON.parse(localStorage.getItem("pt-ginv")||"[]")||[]).filter(x=>Date.now()-x.ts<15*60e3&&x.sid!==env.sid);a.push({g:G.id,from:env.from,name:env.name,game:env.g,sid:env.sid,ts:env.ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
@@ -4925,6 +4917,32 @@ function askFastNearby(){if(!me||isOffline()||NAVM!=="car"||!document.body.class
     if(hav([me.lat,me.lon],[m.last.lat,m.last.lon])>1)continue;if(now-(m.fastAsked||0)<120e3)continue;m.fastAsked=now;
     gPublish({ty:"locfast",to:id,until:now+180e3},null,G).catch(()=>{});}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&GRP)gPoll();});
+/* ---------- live on the map: while you look at the map, people in your circle who are on the move send their position every few seconds ----------
+   You ask (for 2.5 minutes, renewed every minute while the map is open and they keep moving); they send through your own relay to the circle's
+   live channel; your phone reads it every 2 seconds and glides their dot along. Close the map, or they stop, and it all winds down by itself. */
+const gLiveTopic=G=>"pt-"+G.topic.slice(11)+G.topic.slice(3,11);
+const mapLooking=()=>!document.hidden&&document.body.classList.contains("tab-map")&&GROUPS.length&&!isOffline();
+const LIVEPOS={};   // id -> {from,to,t0,dur}
+function askLive(){if(!mapLooking())return;const now=Date.now();
+  for(const G of GROUPS)for(const [id,m] of Object.entries(G.members||{})){if(id===G.me.id||!m.last||now-m.last.ts>5*60e3)continue;
+    const moving=(m.last.spd||0)>=2.5||(m.liveSeen&&now-m.liveSeen<30e3&&(m.last.spd==null||m.last.spd>=1.5));if(!moving)continue;
+    if(now-(m.liveAsked||0)<60e3)continue;m.liveAsked=now;m.liveUntil=now+150e3;gPublish({ty:"locfast",to:id,until:now+150e3,rt:1},null,G).catch(()=>{});}}
+let liveBusy=false;
+async function livePoll(){if(liveBusy||!mapLooking())return;const now=Date.now();const GS=GROUPS.filter(G=>Object.values(G.members||{}).some(m=>m&&m.liveUntil>now));if(!GS.length)return;
+  liveBusy=true;let moved=false;
+  try{for(const G of GS){try{const txt=await netGet(`${RELAY2}${gLiveTopic(G)}/json?poll=1&since=${G.lastLive||"1m"}`,6000);
+      for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;G.lastLive=o.id;
+        const env=gDec(o.message,G);if(!env||env.ty!=="loc"||env.from===G.me.id)continue;const m=G.members[env.from];if(!m||(m.last&&env.ts<=m.last.ts))continue;
+        const from=LIVEPOS[env.from]?livePos(env.from):m.last?[m.last.lat,m.last.lon]:[env.lat,env.lon];
+        LIVEPOS[env.from]={from,to:[env.lat,env.lon],t0:Date.now(),dur:Math.max(1500,Math.min(6000,m.last?env.ts-m.last.ts:3000))};
+        m.last={lat:env.lat,lon:env.lon,acc:env.acc,ts:env.ts,bat:env.bat,chg:env.chg,spd:env.spd};m.liveSeen=Date.now();
+        m.trail=(m.trail||[]);m.trail.push([env.ts,env.lat,env.lon,env.acc||40]);if(m.trail.length>1500)m.trail.splice(0,m.trail.length-1500);moved=true;}}catch(e){}}}
+  finally{liveBusy=false;}if(moved){if(Date.now()-(livePoll.saved||0)>30e3){livePoll.saved=Date.now();saveGrp();}liveAnim();}}
+function livePos(id){const L=LIVEPOS[id];if(!L)return null;const t=Math.min(1,(Date.now()-L.t0)/L.dur);return [L.from[0]+(L.to[0]-L.from[0])*t,L.from[1]+(L.to[1]-L.from[1])*t];}
+/* glide the dots between updates (only while one is moving and the map is on screen) */
+let liveRaf=0;function liveAnim(){if(liveRaf)return;const step=()=>{liveRaf=0;const now=Date.now(),busy=Object.values(LIVEPOS).some(L=>now-L.t0<L.dur);
+    try{if(ml&&ml.getSource("group"))ml.getSource("group").setData(groupGeo());}catch(e){}if(busy&&mapLooking())liveRaf=requestAnimationFrame(step);};liveRaf=requestAnimationFrame(step);}
+setInterval(askLive,5000);setInterval(livePoll,2000);
 /* opened from the emergency-card widget: show the card */
 function openFromWidget(){let t="";try{t=window.AndroidTools&&window.AndroidTools.takeOpenTool?String(window.AndroidTools.takeOpenTool()||""):"";}catch(e){}
   if(t)needSurv().then(()=>{try{openTool(t);}catch(e){}}).catch(()=>{});}
@@ -5713,7 +5731,8 @@ document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest
 
 function groupGeo(){if(!GROUPS.length)return EMPTY;const seen=new Set(),F=[];
   for(const G of GROUPS)for(const [i,m] of Object.entries(G.members)){if(!m.last||Date.now()-m.last.ts>24*3600e3||seen.has(i))continue;seen.add(i);
-    F.push({type:"Feature",properties:{id:i,label:`${m.name}${GROUPS.length>1?" ("+G.name+")":""} · ${ago(m.last.ts)}`,col:gColor(i),ini:(m.name||"?").slice(0,1).toUpperCase()},geometry:{type:"Point",coordinates:[m.last.lon,m.last.lat]}});}
+    const lp=typeof livePos==="function"?livePos(i):null,live=m.liveSeen&&Date.now()-m.liveSeen<15e3;
+    F.push({type:"Feature",properties:{id:i,label:`${m.name}${GROUPS.length>1?" ("+G.name+")":""} · ${live?`🔴 live${m.last.spd>=1?` · ${Math.round(m.last.spd*3.6)} km/h`:""}`:ago(m.last.ts)}`,col:gColor(i),ini:(m.name||"?").slice(0,1).toUpperCase()},geometry:{type:"Point",coordinates:lp?[lp[1],lp[0]]:[m.last.lon,m.last.lat]}});}
   return {type:"FeatureCollection",features:F};}
 
 /* ---------- MAKE YOUR OWN DAY TRIP ---------- */

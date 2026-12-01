@@ -75,7 +75,7 @@ public class GroupCore {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000); c.setReadTimeout(timeout);
         c.setRequestMethod(method);
-        c.setRequestProperty("User-Agent", "OutAndBack/1.37 (+https://github.com/jariplayz-source/puglia-transit)");
+        c.setRequestProperty("User-Agent", "OutAndBack/1.38 (+https://github.com/jariplayz-source/puglia-transit)");
         if (headers != null) { java.util.Iterator<String> it = headers.keys(); while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, headers.getString(k)); } }
         if (body != null) { c.setDoOutput(true); c.setFixedLengthStreamingMode(body.length); OutputStream os = c.getOutputStream(); os.write(body); os.close(); }
         int code = c.getResponseCode();
@@ -127,11 +127,13 @@ public class GroupCore {
     }
 
     /** Fast sharing: every 30 s to one circle until the given time (at most 5 minutes ahead, renewed by the asker). */
-    static void startFast(Context ctx, String topic, long until) {
+    static void startFast(Context ctx, String topic, long until) { startFast(ctx, topic, until, false); }
+    /** rt: someone is watching you on the map while you move: send every few seconds (over your own relay, to the circle's live channel). */
+    static void startFast(Context ctx, String topic, long until, boolean rt) {
         long now = System.currentTimeMillis(); until = Math.min(until, now + 5 * 60000L); if (until <= now) return;
-        SharedPreferences p = prefs(ctx); boolean was = p.getLong("fastUntil", 0) > now;
-        p.edit().putLong("fastUntil", until).putString("fastTopic", topic).apply();
-        if (!was) try { ctx.startService(new Intent(ctx, LocationShareService.class).putExtra("reprov", true)); } catch (Exception e) { }
+        SharedPreferences p = prefs(ctx); boolean was = p.getLong("fastUntil", 0) > now, wasRt = was && p.getBoolean("fastRt", false);
+        p.edit().putLong("fastUntil", until).putString("fastTopic", topic).putBoolean("fastRt", rt || wasRt).apply();
+        if (!was || (rt && !wasRt)) try { ctx.startService(new Intent(ctx, LocationShareService.class).putExtra("reprov", true)); } catch (Exception e) { }
     }
 
     /** Journey: adds a point to your own route (kept only on this phone). */
@@ -176,10 +178,13 @@ public class GroupCore {
     /** Sends one encrypted location update to every group you share with (used by the background location service). */
     static void sendLocation(Context ctx, double lat, double lon, float acc) { sendLocation(ctx, lat, lon, acc, -1, null); }
     static void sendLocation(Context ctx, double lat, double lon, float acc, float spd) { sendLocation(ctx, lat, lon, acc, spd, null); }
-    static void sendLocation(Context ctx, double lat, double lon, float acc, float spd, String onlyTopic) {
+    /** The circle's live channel: a topic derived from the circle's, for live positions only. */
+    static String liveTopic(String topic) { return topic.length() < 12 ? topic + "-live" : "pt-" + topic.substring(11) + topic.substring(3, 11); }
+    static void sendLocation(Context ctx, double lat, double lon, float acc, float spd, String onlyTopic) { sendLocation(ctx, lat, lon, acc, spd, onlyTopic, false); }
+    static void sendLocation(Context ctx, double lat, double lon, float acc, float spd, String onlyTopic, boolean live) {
         SharedPreferences p = prefs(ctx);
         JSONArray gs = groups(p);
-        if (!allow(ctx, onlyTopic != null ? 235 : 170)) return;     // routine location: keep ~80 messages a day for everything else
+        if (!live && !allow(ctx, onlyTopic != null ? 235 : 170)) return;     // routine location: keep ~80 messages a day for everything else
         int bat = battery(ctx);
         for (int i = 0; i < gs.length(); i++) {
             JSONObject g = gs.optJSONObject(i);
@@ -187,11 +192,12 @@ public class GroupCore {
             if (onlyTopic != null && !onlyTopic.equals(g.optString("topic"))) continue;
             try {
                 JSONObject m = new JSONObject();
-                m.put("v", 1); m.put("ver", "1.37"); m.put("r2", 1); m.put("ty", "loc"); m.put("from", g.optString("me")); m.put("name", g.optString("name"));
+                m.put("v", 1); m.put("ver", "1.38"); m.put("r2", 1); m.put("ty", "loc"); m.put("from", g.optString("me")); m.put("name", g.optString("name"));
                 m.put("ts", System.currentTimeMillis()); m.put("lat", Math.round(lat * 1e5) / 1e5); m.put("lon", Math.round(lon * 1e5) / 1e5); m.put("acc", Math.round(acc));
                 if (bat >= 0) { m.put("bat", bat % 1000); m.put("chg", bat >= 1000); }
                 if (spd >= 0) m.put("spd", Math.round(spd * 10) / 10.0);
-                post(g.getString("topic"), encrypt(g.getString("key"), m.toString().getBytes("UTF-8")).getBytes("UTF-8"), null, 20000, g.optBoolean("dual", true));
+                if (live) post(liveTopic(g.getString("topic")), encrypt(g.getString("key"), m.toString().getBytes("UTF-8")).getBytes("UTF-8"), null, 8000, false);
+                else post(g.getString("topic"), encrypt(g.getString("key"), m.toString().getBytes("UTF-8")).getBytes("UTF-8"), null, 20000, g.optBoolean("dual", true));
             } catch (Exception e) { }
         }
     }
@@ -257,7 +263,7 @@ public class GroupCore {
             if (push == null || !push.optBoolean(kind)) continue;
             try {
                 JSONObject m = new JSONObject();
-                m.put("v", 1); m.put("ver", "1.37"); m.put("r2", 1); m.put("ty", "event"); m.put("ev", ev); m.put("kind", kind); m.put("place", place);
+                m.put("v", 1); m.put("ver", "1.38"); m.put("r2", 1); m.put("ty", "event"); m.put("ev", ev); m.put("kind", kind); m.put("place", place);
                 m.put("from", g.optString("me")); m.put("name", g.optString("name")); m.put("ts", System.currentTimeMillis());
                 post(g.getString("topic"), encrypt(g.getString("key"), m.toString().getBytes("UTF-8")).getBytes("UTF-8"), null, 20000, g.optBoolean("dual", true));
             } catch (Exception e) { }
@@ -401,7 +407,7 @@ public class GroupCore {
                     if ("locfast".equals(ty)) {   // someone driving near you asks for your position every 30 s for a few minutes
                         if (!g.optString("me").equals(env.optString("to"))) continue;
                         if (System.currentTimeMillis() - env.optLong("ts", 0) > 5 * 60000L) continue;
-                        if (p.getBoolean("sharing", false) && g.optBoolean("share")) startFast(ctx, topic, env.optLong("until", 0));
+                        if (p.getBoolean("sharing", false) && g.optBoolean("share")) startFast(ctx, topic, env.optLong("until", 0), env.optInt("rt", 0) == 1);
                         continue;
                     }
                     if ("locreq".equals(ty)) {

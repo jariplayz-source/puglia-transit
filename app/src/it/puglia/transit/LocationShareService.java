@@ -118,7 +118,7 @@ public class LocationShareService extends Service implements LocationListener {
                 boolean net = LocationManager.NETWORK_PROVIDER.equals(p), pas = LocationManager.PASSIVE_PROVIDER.equals(p);
                 if (!moving && !net && !pas) continue;
                 long every = pas ? 30000 : net ? (moving ? 60000 : lp ? 300000 : 120000) : (lp ? 60000 : 20000);
-                if (fast && !net && !pas) every = 15000;
+                if (fast && !net && !pas) every = live() ? 2000 : 15000;
                 lm.requestLocationUpdates(p, every, fast ? 0 : pas ? 0 : moving ? (lp ? 30 : 10) : 50, this);
             }
             return true;
@@ -144,22 +144,25 @@ public class LocationShareService extends Service implements LocationListener {
         send(lastLoc, false);
     }
 
+    /** Live mode: asked for by someone watching you on the map, only through your own relay (no daily limit there). */
+    private boolean live() { android.content.SharedPreferences p = GroupCore.prefs(this); return p.getBoolean("fastRt", false) && System.currentTimeMillis() < p.getLong("fastUntil", 0) && GroupCore.relay2Ok(this); }
     private void send(final Location l, boolean force) {
         long now = System.currentTimeMillis();
         GroupCore.prefs(this).edit().putString("lastLoc", l.getLatitude() + "," + l.getLongitude() + "," + (l.hasAccuracy() ? l.getAccuracy() : 50) + "," + l.getTime()).apply();
         if (!GroupCore.anySharing(GroupCore.prefs(this))) return;
         // someone driving near you asked for your position every 30 s
         long fu = GroupCore.prefs(this).getLong("fastUntil", 0);
-        if (now < fu && now - lastFast >= 28000) {
+        final boolean rt = live();   // someone watches you move on the map: every ~4 s instead of 30
+        if (now < fu && now - lastFast >= (rt ? 4000 : 28000)) {
             lastFast = now; final String ft = GroupCore.prefs(this).getString("fastTopic", null);
             final boolean fpoll = now - lastPoll > 60000; if (fpoll) lastPoll = now;
             new Thread(new Runnable() { public void run() {
-                GroupCore.sendLocation(LocationShareService.this, l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 50, l.hasSpeed() ? l.getSpeed() : -1, ft);
+                GroupCore.sendLocation(LocationShareService.this, l.getLatitude(), l.getLongitude(), l.hasAccuracy() ? l.getAccuracy() : 50, l.hasSpeed() ? l.getSpeed() : -1, ft, rt);
                 if (fpoll) GroupCore.pollAndNotify(LocationShareService.this);
             }}).start();
         } else if (fastOn && now >= fu) providers(!still);   // the ask ran out: back to the normal, slower pace
-        // while you're on the move, look for messages about every 75 s (so an ask like that reaches you quickly)
-        if (!still && now - lastPoll > 75000) { lastPoll = now; new Thread(new Runnable() { public void run() { GroupCore.pollAndNotify(LocationShareService.this); } }).start(); }
+        // while you're on the move, look for messages about every 30 s (so an ask like that reaches you quickly)
+        if (!still && now - lastPoll > 30000) { lastPoll = now; new Thread(new Runnable() { public void run() { GroupCore.pollAndNotify(LocationShareService.this); } }).start(); }
         // Budget-friendly: send when you moved 150 m+ (at most every 4 min), otherwise a heartbeat every 45 min.
         double moved = sentLat == 999 ? 1e9 : Math.hypot((l.getLatitude() - sentLat) * 111320, (l.getLongitude() - sentLon) * 111320 * Math.cos(Math.toRadians(l.getLatitude())));
         if (force) { if (now - lastSent < 30000) return; }

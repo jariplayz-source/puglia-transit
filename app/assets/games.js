@@ -9,7 +9,32 @@ const u8hex=s=>[...new TextEncoder().encode(String(s||""))].slice(0,12).map(b=>b
 const hexu8=h=>{try{return new TextDecoder().decode(new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16))));}catch(e){return "";}};
 const bytes=h=>(h.match(/../g)||[]).map(x=>parseInt(x,16));
 function rng(seed){let s=seed>>>0;s=Math.imul(s^(s>>>16),0x85ebca6b)>>>0;s=Math.imul(s^(s>>>13),0xc2b2ae35)>>>0;s=(s^(s>>>16))>>>0||0x9e3779b9;   // mix small seeds first
-  const f=()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};for(let i=0;i<4;i++)f();return f;}
+  const f=rngAt(s);for(let i=0;i<4;i++)f();return f;}
+/* clone(): a copy that rolls the same numbers from here on (to show your own move straight away, before the host confirms it) */
+function rngAt(s){const f=()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};f.clone=()=>rngAt(s);return f;}
+/* play a card by dragging it: drop it on one of the targets. A tap (no drag) calls o.tap.
+   o: {targets:()=>[[element,data],…], drop:(data,element)=>void, tap:()=>void, x:true if the row scrolls sideways} */
+function dragPlay(el,o){el.style.touchAction=o.x?"pan-x":"none";
+  el.addEventListener("click",ev=>{if(Date.now()-(el._dr||0)<500){ev.stopImmediatePropagation();ev.preventDefault();}},true);   // no "tap" right after a drag
+  el.addEventListener("pointerdown",e=>{if(e.button>0)return;const sx=e.clientX,sy=e.clientY,id=e.pointerId,r0=el.getBoundingClientRect();let g=null,over=null,T=null,done=false;
+    const clear=()=>{if(T)T.forEach(([t])=>t.classList.remove("drop-on","drop-ok"));el.classList.remove("drag-src");};
+    const end=()=>{done=true;removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",cancel);};
+    const mv=ev=>{if(ev.pointerId!==id||done)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;
+      if(!g){if(Math.hypot(dx,dy)<10)return;if(o.x&&Math.abs(dx)>Math.abs(dy)*1.3){end();return;}   // sideways: that's scrolling the row
+        T=o.targets()||[];if(!T.length){end();return;}g=el.cloneNode(true);g.removeAttribute("id");g.classList.add("drag-ghost");
+        Object.assign(g.style,{position:"fixed",left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",zIndex:400,pointerEvents:"none",margin:"0",transition:"none"});
+        document.body.appendChild(g);el.classList.add("drag-src");T.forEach(([t])=>t.classList.add("drop-ok"));try{el.setPointerCapture(id);}catch(x){}tapv();}
+      ev.preventDefault();g.style.transform=`translate(${dx}px,${dy}px) rotate(${Math.max(-14,Math.min(14,dx/12))}deg) scale(1.1)`;
+      let hit=null;for(const t of T){const r=t[0].getBoundingClientRect();if(ev.clientX>=r.left-6&&ev.clientX<=r.right+6&&ev.clientY>=r.top-6&&ev.clientY<=r.bottom+6)hit=t;}
+      if(over&&(!hit||hit[0]!==over[0]))over[0].classList.remove("drop-on");if(hit&&(!over||hit[0]!==over[0])){hit[0].classList.add("drop-on");try{navigator.vibrate&&navigator.vibrate(8);}catch(x){}}over=hit;};
+    const up=ev=>{if(ev.pointerId!==id)return;end();clear();if(g)el._dr=Date.now();
+      if(!g){if(o.tap)o.tap(ev);return;}
+      if(over){const t=over[0].getBoundingClientRect(),gr=g.getBoundingClientRect();
+        g.animate([{transform:g.style.transform,opacity:1},{transform:`translate(${t.left+t.width/2-r0.left-r0.width/2}px,${t.top+t.height/2-r0.top-r0.height/2}px) scale(.6)`,opacity:.2}],{duration:180,easing:"ease-in"}).onfinish=()=>g.remove();void gr;
+        o.drop(over[1],over[0]);}
+      else g.animate([{transform:g.style.transform},{transform:"none"}],{duration:200,easing:"ease-out"}).onfinish=()=>g.remove();};
+    const cancel=ev=>{if(ev.pointerId!==id)return;end();clear();if(g){g.remove();el._dr=Date.now();}};
+    addEventListener("pointermove",mv,{passive:false});addEventListener("pointerup",up);addEventListener("pointercancel",cancel);});}
 function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const MYNAME=()=>{try{const g=typeof gActive==="function"?gActive():null;if(g&&g.me&&g.me.name)return g.me.name;}catch(e){}try{return (JSON.parse(localStorage.getItem("pt-card")||"{}").name||"").split(" ")[0]||"Me";}catch(e){return "Me";}};
 const store=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}};
@@ -30,6 +55,7 @@ const CSS=`
 .gm-link{margin-left:auto;align-self:center;font-size:13px;color:var(--muted)}
 .gm-drink{font-size:13px;line-height:1.4;color:var(--muted);background:var(--chip);border-radius:12px;padding:10px 12px;margin:10px 0}
 .gm-inv{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--chip);margin-bottom:8px}.gm-inv b{flex:1}
+.drag-src{opacity:.35}.drag-ghost{box-shadow:0 14px 30px rgba(0,0,0,.45)!important;border-radius:10px}.drop-ok{outline:2px dashed rgba(124,242,154,.9);outline-offset:3px}.drop-on{outline:3px solid #7cf29a!important;outline-offset:3px;filter:brightness(1.15)}
 .gc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:64px;border-radius:7px;background:#fffdf8;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.35);font:700 16px/1.05 system-ui,sans-serif;flex:none;border:0;padding:0;position:relative}
 .gc i{font-style:normal;font-size:19px}.gc.r{color:#c62828}.gc.jk{color:#6a1b9a;font-size:11px}
 .gc.back{background:repeating-linear-gradient(45deg,#2c5f8e 0 5px,#234e76 5px 10px);box-shadow:0 0 0 2px #fff inset,0 1px 3px rgba(0,0,0,.35)}
@@ -77,7 +103,8 @@ const CSS=`
 .pt-dir{position:absolute;top:10px;right:14px;font-size:22px;opacity:.7}
 @keyframes ptpop{from{transform:translateX(-50%) scale(.3)}to{transform:translateX(-50%) scale(1)}}
 .pt-msg{text-align:center;font:600 15px system-ui;min-height:22px;margin:2px 0}.pt-sub{text-align:center;font-size:13px;color:var(--muted);min-height:18px}
-.pt-hand{display:flex;justify-content:center;padding:14px 6px 6px;min-height:110px;flex:none;overflow-x:auto}
+.pt-hand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 6px;min-height:110px;flex:none}.pt-row{display:flex;justify-content:center;max-width:100%}
+.pt-hand.sm .gc{width:50px;height:74px;font-size:17px}.pt-hand.sm .gc i{font-size:19px}.pt-row .gc:first-child{margin-left:0}
 .pt-hand .gc{width:62px;height:90px;border-radius:9px;font-size:20px;margin-left:var(--ov,-14px);transition:transform .18s;flex:none}.pt-hand .gc i{font-size:24px}
 .pt-hand .gc:first-child{margin-left:0}.pt-hand .gc.ok{transform:translateY(-12px);box-shadow:0 0 0 3px var(--tc),0 8px 16px rgba(0,0,0,.3);z-index:1}
 .pt-hand .gc.no{filter:brightness(.82)}
@@ -187,9 +214,8 @@ const DRINK_NOTE=`<div class="gm-drink">🍺 Drinking games are for adults (18+)
 function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell("Games","",false);onBack(()=>{try{closeTool();}catch(e){}});HUB_REDRAW=()=>{if(EL&&EL.querySelector("#gmHub"))hub();};
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
-    <div class="gm-grid"><button class="gm-card wide" data-g="mon"><span>🌿</span><div><b>Wildlings</b> <small style="background:#e0531f;color:#fff;border-radius:6px;padding:1px 6px;font-weight:700">TEST</small><br><small>Walk around the real map to catch creatures, spin stops for supplies and beat the Wardens at landmarks for 8 badges. Battle and trade with your circle within 100 m.</small></div></button></div>
-    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>A story adventure with dice: the phone is the game master. Choose, roll the d20, help each other and fight together. Alone or 2 to 4 heroes, each on their own phone.</small></div></button></div>
-    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span>💎</span><div><b>Shards</b><br><small>A card battle: pick a champion, send units to the battlefields, first to 10 points wins. Against the phone or a friend.</small></div></button></div>
+    <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>A story adventure with dice: the phone is the game master. Choose, roll the d20, help each other and fight together. Alone or 2 to 4 heroes, each on their own phone.</small></div></button></div>
+    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span>💎</span><div><b>Shards</b><br><small>Collect cards: open packs every day, find pack spots, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
     <div class="tl-sec">Party games</div>
     <div class="gm-grid"><button class="gm-card" data-g="wolves"><span>🐺</span><b>Werewolves</b><small>Secret roles, a night and a day. 5–8 players</small></button><button class="gm-card" data-g="faker"><span>🤫</span><b>Faker</b><small>Everyone gets a task, except one. Who's faking? 3–8 players</small></button></div>
     <div class="tl-sec">Card games</div>
@@ -200,7 +226,7 @@ function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell(
       <button class="gm-card" data-g="hl"><span>↕️</span><b>Higher or lower</b><small>Drinking game: guess the next card</small></button>
       <button class="gm-card" data-g="bus"><span>🚌</span><b>The bus</b><small>Drinking game: 4 questions, the pyramid, then someone rides the bus</small></button>
     </div><p class="sv-note">Everything works without internet. Bluetooth reaches about 10 to 20 metres and needs no pairing: one phone shows a code, the other types it in.</p></div>`;
-  EL.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{tapv();const g=b.dataset.g;({mon:openMon,pesten:pestenMenu,race:()=>roomMenu("race"),kings:()=>roomMenu("kings"),hl:()=>roomMenu("hl"),bus:()=>roomMenu("bus"),rpg:()=>withRoom(()=>roomMenu("rpg",`<p class="sv-note">The phone is the game master and tells the story. Each of you picks a hero, chooses what to do, and rolls a d20 to see if it works. Everyone on their own phone, or alone with computer heroes.</p>`)),tcg:()=>withRoom(()=>roomMenu("tcg",`<p class="sv-note">Pick one of four champions, each with its own deck of 30 cards. Play units and spells with your energy, move units onto the two battlefields: conquer one for a point, and hold it for another point at the start of each of your turns. First to 10 points wins.</p>`)),wolves:()=>roomMenu("wolves",`<p class="sv-note">Everyone on their own phone, sitting together. The phone is the narrator: no game master needed.</p>`),faker:()=>roomMenu("faker",`<p class="sv-note">Everyone plays on their own phone. Sit together (or video call), because the tasks are done for real.</p>`)})[g]();});
+  EL.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{tapv();const g=b.dataset.g;({pesten:pestenMenu,race:()=>roomMenu("race"),kings:()=>roomMenu("kings"),hl:()=>roomMenu("hl"),bus:()=>roomMenu("bus"),rpg:()=>withRoom(()=>roomMenu("rpg",`<p class="sv-note">The phone is the game master and tells the story. Each of you picks a hero, chooses what to do, and rolls a d20 to see if it works. Everyone on their own phone, or alone with computer heroes.</p>`)),tcg:()=>withRoom(()=>SHARDS.home("play")),wolves:()=>roomMenu("wolves",`<p class="sv-note">Everyone on their own phone, sitting together. The phone is the narrator: no game master needed.</p>`),faker:()=>roomMenu("faker",`<p class="sv-note">Everyone plays on their own phone. Sit together (or video call), because the tasks are done for real.</p>`)})[g]();});
   EL.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{tapv();acceptInv(b.dataset.acc);});
   EL.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=INV().find(i=>i.sid===b.dataset.dec);save("pt-ginv",INV().filter(i=>i.sid!==b.dataset.dec));
     if(x){const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g);if(G)gPublish({ty:"game",k:"no",sid:x.sid,to:x.from},null,G).catch(()=>{});}hub();});}
@@ -208,7 +234,7 @@ function acceptInv(sid){const x=INV().find(i=>i.sid===sid);save("pt-ginv",INV().
   const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g);if(!G){toastG("That circle isn't on this phone anymore");return hub();}
   if(typeof isOffline==="function"&&isOffline()){toastG("📴 You're offline: online games need internet");return hub();}
   gPublish({ty:"game",k:"acc",sid,to:x.from},null,G).catch(()=>toastG("⚠ Couldn't answer: check your internet"));
-  if(x.game==="mb"||x.game==="mt")return withMon(()=>withRoom(()=>joinRoomNet(x.game,G,sid,x.from)));
+  if(x.game==="mb"||x.game==="mt"){toastG("Wildlings is gone: ask them to update the app");return hub();}
   if(RG[x.game])return withRoom(()=>joinRoomNet(x.game,G,sid,x.from));
   if(x.game==="mon"||x.game==="trade"){toastG("That invite is from an older version of the app: ask them to update");return hub();}
   LINK=netLink(G,sid,x.from,x.name,1);}
@@ -567,14 +593,20 @@ const RG={pesten:{def:PESTEN_DEF,title:"Pesten",view:(R)=>pestenView(R),opts:()=
   bus:{def:BUS_DEF,title:"The bus",view:R=>busView(R),opts:()=>[],local:()=>busSetup(),drink:true},
   faker:{def:FAKER_DEF,title:"Faker",view:R=>fakerView(R),opts:()=>[]},
   wolves:{def:WOLF_DEF,title:"Werewolves",view:R=>wolfView(R),opts:()=>[]},
-  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true},
+  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true,back:()=>withRoom(()=>SHARDS.home())},
   rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer heroes"]},
-  mb:{get def(){return window.MON?MON.MB_DEF:{min:2,max:2};},title:"Wildlings battle",view:R=>MON.mbView(R),opts:()=>[],back:()=>openMon()},
-  mt:{get def(){return window.MON?MON.MT_DEF:{min:2,max:2};},title:"Wildlings trade",view:R=>MON.mtView(R),opts:()=>[],back:()=>openMon()}};
+};
 let ROOMR=null;
 function loadJs(name,f){const sc=document.createElement("script");sc.src=location.protocol==="file:"?name:name+"?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");sc.onload=f;sc.onerror=()=>toastG("Couldn't load part of the games");document.head.appendChild(sc);}
 // the multiplayer part (room.js) and the card battle (shards.js) load the first time they're needed
-function withRoom(f){const H={EL:()=>EL,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti};
+/* Shards: a duel against a boss (a computer player with a special deck), and ranked rooms with someone from the ranked lobby */
+function soloRoom(key,aiName,opts){withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:["🏅 "+aiName]}));ROOMR.restart(opts);});}
+function rankedHost(G,toId,opts){let R=null;withRoom(()=>{R=ROOMR=ROOMS.host(Object.assign(roomCallbacks("tcg"),{mode:"net",name:MYNAME(),G,to:[toId]}));lobbyView(R,"tcg");
+    const t0=Date.now(),iv=setInterval(()=>{if(R!==ROOMR){clearInterval(iv);return;}if(R.players.length>=2&&!R.started){clearInterval(iv);R.restart(opts);}
+      else if(Date.now()-t0>60000&&!R.started){clearInterval(iv);toastG("Your opponent didn't connect");leaveRoom();SHARDS.home("rank");}},700);});return R;}
+function rankedJoin(G,sid,hostId){withRoom(()=>joinRoomNet("tcg",G,sid,hostId));}
+function myPos(){try{return typeof me!=="undefined"&&me&&me.lat!=null?{lat:me.lat,lon:me.lon,acc:me.acc||50}:null;}catch(e){return null;}}
+function withRoom(f){const H={EL:()=>EL,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti,dragPlay,hub,roomMenu:k=>roomMenu(k,k==="tcg"?`<p class="sv-note">Casual: play with a ready-made deck of any two colours, or one of your own decks. Against the phone, over Bluetooth, or online with your circle.</p>`:""),soloRoom,rankedHost,rankedJoin,pos:myPos,myName:MYNAME,leave:leaveRoom};
   const rpg=()=>{if(window.RPG)return f();loadJs("rpg.js",()=>{RPG.init(H);f();});};
   const go=()=>{if(window.SHARDS)return rpg();window.__rng=rng;window.__shuffle=shuffle;loadJs("shards.js",()=>{SHARDS.init(H);rpg();});};
   if(window.ROOMS)return go();loadJs("room.js",go);}
@@ -640,8 +672,10 @@ function lobbyView(R,key){const g=RG[key];shell(g.title,R.status(),false);onBack
 
 /* ---------------- the Pesten table ---------------- */
 let PV={};   // what was on screen last time, for the animations
-function pestenView(R){const S=R.S;if(!S)return;const me0=R.mySlot();if(me0>=S.n)return;const me=Math.max(0,me0),n=S.n,mine=S.turn===me&&S.win<0&&!R.pending,top=S.pile[S.pile.length-1];
+function pestenView(R){const S=R.shown?R.shown():R.S;if(!S)return;const me0=R.mySlot();if(me0>=S.n)return;const me=Math.max(0,me0),n=S.n,mine=S.turn===me&&S.win<0&&!R.pending,top=S.pile[S.pile.length-1];
   if(R.def!==PESTEN_DEF)return;
+  /* only redraw when something changed: a screen that redraws under your finger loses the tap */
+  const key=[R.log.length,R.pending?1:0,PV.pick,me,S.names.join("|"),R.status()].join(";");if(PV.R===R&&PV.key===key&&EL.querySelector("#ptHand"))return;
   const prev=PV.R===R&&PV.seed===S.seed?PV:null;const fresh=!prev||prev.logLen>R.log.length;
   // where things are before we redraw, so cards can fly from there
   const rect=sel=>{const e=EL.querySelector(sel);return e?e.getBoundingClientRect():null;};
@@ -655,7 +689,9 @@ function pestenView(R){const S=R.S;if(!S)return;const me0=R.mySlot();if(me0>=S.n
   else msg=`${esc(S.names[S.turn])}'s turn…`;
   if(S.win>=0&&S.drink)sub="🍺 "+S.hands.map((h,i)=>i===S.win?"":`${esc(S.names[i])} drinks ${Math.min(5,h.length)}`).filter(x=>x).join(" · ");
   const hand=S.hands[me].slice().sort((a,b)=>(isJk(a)?99:cS(a)*13+cR(a))-(isJk(b)?99:cS(b)*13+cR(b)));
-  const ov=hand.length>10?-34:hand.length>7?-24:-14;
+  /* the hand: as many rows as needed, every card at least partly visible */
+  const W=Math.max(240,(EL.clientWidth||innerWidth)-20),small=hand.length>18,cw=small?50:62,minVis=small?22:26,perRow=Math.max(4,Math.floor((W-cw)/minVis)+1),rows=Math.ceil(hand.length/perRow)||1,per=Math.ceil(hand.length/rows);
+  const rowsH=[];for(let r=0;r<rows;r++){const part=hand.slice(r*per,(r+1)*per),k=part.length,ov=k>1?Math.min(-8,Math.floor((W-k*cw)/(k-1))):0;rowsH.push([part,Math.max(-(cw-minVis),ov)]);}
   const under=S.pile.slice(-3,-1);
   EL.innerHTML=`<div class="pt-seats">${order.map(k=>`<div class="pt-seat ${S.turn===k&&S.win<0?"on":""}" data-seat="${k}">${avatar(S.names[k],k)}<small>${esc(S.names[k])}</small><div class="fan">${"<i></i>".repeat(Math.min(8,S.hands[k].length))}</div><span class="n">${S.hands[k].length}</span></div>`).join("")}</div>
     <div class="pt-table">${n>2?`<span class="pt-dir">${S.dir>0?"↻":"↺"}</span>`:""}${S.pend?`<span class="pt-badge">+${S.pend}</span>`:""}
@@ -664,7 +700,8 @@ function pestenView(R){const S=R.S;if(!S)return;const me0=R.mySlot();if(me0>=S.n
       ${S.suit!=null?`<span class="pt-suit" style="color:${S.suit===1||S.suit===2?"#c62828":"#111"}">${SUIT[S.suit]}</span>`:""}</div>
     <div class="pt-msg ${mine?"":""}">${msg}</div><div class="pt-sub">${esc(sub)}</div>
     ${PV.pick!=null&&mine?`<div class="gm-suits">${SUIT.map((s,i)=>`<button data-su="${i}" style="color:${i===1||i===2?"#c62828":"#111"}">${s}</button>`).join("")}</div>`:""}
-    <div class="pt-hand" id="ptHand" style="--ov:${ov}px">${hand.map(c=>{const ok=mine&&PV.pick==null&&PESTEN_DEF.check(S,me,[1,c]);return `<button class="gc ${isJk(c)?"jk":cS(c)===1||cS(c)===2?"r":""} ${mine?ok?"ok":"no":""}" data-c="${c}">${isJk(c)?"JOKER<i>★</i>":RANKS[cR(c)]+"<i>"+SUIT[cS(c)]+"</i>"}</button>`;}).join("")}</div>
+    <div class="pt-hand ${small?"sm":""}" id="ptHand">${rowsH.map(([part,ov])=>`<div class="pt-row" style="--ov:${ov}px">${part.map(c=>{const ok=mine&&PV.pick==null&&PESTEN_DEF.check(S,me,[1,c]);return `<button class="gc ${isJk(c)?"jk":cS(c)===1||cS(c)===2?"r":""} ${mine?ok?"ok":"no":""}" data-c="${c}">${isJk(c)?"JOKER<i>★</i>":RANKS[cR(c)]+"<i>"+SUIT[cS(c)]+"</i>"}</button>`;}).join("")}</div>`).join("")}</div>
+    ${mine&&!PV.hinted&&S.hands[me].some(c=>PESTEN_DEF.check(S,me,[1,c]))?`<div class="pt-sub" style="opacity:.75">Swipe a card up onto the pile to play it</div>`:""}
     <div class="pt-btns">${mine&&S.pend?`<button class="tl-act" id="ptTake">Draw ${S.pend}</button>`:""}${mine&&S.drew>=0?`<button class="tl-act ghost" id="ptPass">Pass</button>`:""}
       ${S.win>=0?(R.host?`<button class="tl-act" id="ptAgain">Play again</button>`:`<span class="sv-note" style="flex:1;text-align:center">Waiting for ${esc(R.players[0].name)} to start the next game…</span>`):""}</div>`;
   // animations: the card that was just played, cards drawn, the deal
@@ -673,14 +710,18 @@ function pestenView(R){const S=R.S;if(!S)return;const me0=R.mySlot();if(me0>=S.n
     order.forEach(k=>{const d=S.hands[k].length-prev.counts[k];if(d>0&&before.deck&&before.seats[k])for(let x=0;x<Math.min(d,6);x++)fly(cardH(-1),before.deck,before.seats[k],420,x*90);});}
   else if(fresh)[...EL.querySelectorAll("#ptHand .gc")].forEach((e,k)=>animateFrom(e,rect("#ptDeck"),460,k*70));
   if(S.win>=0&&(!prev||prev.win<0)){if(S.win===me)confetti();try{navigator.vibrate&&navigator.vibrate(S.win===me?[60,60,60]:90);}catch(e){}}
-  PV={leaveAsk:PV.leaveAsk,R,seed:S.seed,logLen:R.log.length,pile:S.pile.length,top,mine:S.hands[me].slice(),counts:S.hands.map(h=>h.length),win:S.win,pick:PV.R===R?PV.pick:null,picked:null};
+  PV={leaveAsk:PV.leaveAsk,key,hinted:PV.hinted,R,seed:S.seed,logLen:R.log.length,pile:S.pile.length,top,mine:S.hands[me].slice(),counts:S.hands.map(h=>h.length),win:S.win,pick:PV.R===R?PV.pick:null,picked:null};
   // input
   const act=a=>{PV.pick=null;R.act(a);};
   const dk=EL.querySelector("#ptDeck");if(dk)dk.onclick=()=>{if(!mine)return;tapv();act([2,0,0]);};
   const tk=EL.querySelector("#ptTake");if(tk)tk.onclick=()=>{tapv();act([2,0,0]);};
   const ps=EL.querySelector("#ptPass");if(ps)ps.onclick=()=>{tapv();act([3,0,0]);};
-  EL.querySelectorAll("#ptHand [data-c]").forEach(b=>b.onclick=()=>{const c=+b.dataset.c;if(!mine||!PESTEN_DEF.check(S,me,[1,c]))return;tapv();PV.picked=b.getBoundingClientRect();
-    if(!isJk(c)&&cR(c)===11&&S.hands[me].length>1){PV.pick=c;pestenView(R);return;}act([1,c,0]);});
+  /* play a card by swiping it onto the pile */
+  const playC=(b,c)=>{PV.picked=b.getBoundingClientRect();PV.hinted=true;if(!isJk(c)&&cR(c)===11&&S.hands[me].length>1){PV.pick=c;PV.key=null;pestenView(R);return;}act([1,c,0]);};
+  EL.querySelectorAll("#ptHand [data-c]").forEach(b=>{const c=+b.dataset.c,ok=()=>mine&&PV.pick==null&&PESTEN_DEF.check(S,me,[1,c]);
+    dragPlay(b,{targets:()=>ok()?[[EL.querySelector("#ptPile"),1]]:[],drop:()=>playC(b,c),
+      tap:()=>{if(!mine)return;if(!ok()){b.animate([{transform:"translateX(0)"},{transform:"translateX(-5px)"},{transform:"translateX(5px)"},{transform:"none"}],{duration:220});return;}
+        b.animate([{transform:"translateY(-12px)"},{transform:"translateY(-34px)"},{transform:"translateY(-12px)"}],{duration:420,easing:"ease-out"});toastG("Swipe the card up onto the pile to play it");}});});
   EL.querySelectorAll("[data-su]").forEach(b=>b.onclick=()=>{tapv();const c=PV.pick;act([1,c,+b.dataset.su]);});
   const ag=EL.querySelector("#ptAgain");if(ag)ag.onclick=()=>{tapv();const o=RG.pesten.opts();o[0]=(S.win+1)%n;R.restart(o);};
   clearInterval(pestenView.t);pestenView.t=setInterval(()=>{if(R!==ROOMR){clearInterval(pestenView.t);return;}setStatus(R.status());},2000);}
@@ -857,14 +898,9 @@ function busRun(P){rcCss();const R=rng(Date.now()&0xffffffff);let deck=shuffle([
     const ag=EL.querySelector("#gmAgain");if(ag)ag.onclick=()=>{tapv();busRun(P);};};
   draw();}
 
-/* ================= Wildlings lives in mon.js ================= */
-function withMon(f){if(window.MON)return f();const sc=document.createElement("script");sc.src=location.protocol==="file:"?"mon.js":"mon.js?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");
-  sc.onload=()=>{try{MON.init({EL:()=>EL,SHELL:()=>SHELL,shell,onBack,leaveAsk,leaveRoom,confetti,stopAll,hub,esc,tapv,rng,shuffle,store,save,toast:toastG,MYNAME,
-    roomMenu:k=>withRoom(()=>roomMenu(k)),
-    inviteRoom:(k,G,to)=>{if(typeof isOffline==="function"&&isOffline()){toastG("📴 You're offline: use Bluetooth from Team → Battle a friend");return openMon();}withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(k),{mode:"net",name:G.me.name||MYNAME(),G,to}));lobbyView(ROOMR,k);});}});f();}catch(e){EL.innerHTML=`<p class="sv-note">Wildlings couldn't start: ${esc(e.message)}</p>`;}};
-  sc.onerror=()=>{EL.innerHTML=backRow()+`<p class="sv-note">Wildlings couldn't load.</p>`;wireBack();};document.head.appendChild(sc);}
-function openMon(){withMon(()=>MON.home());}
+/* Wildlings was removed in 1.38: Shards (packs, pack spots and province bosses) took its place. */
+function openMon(){hub();}
 
 window.GAMES={run(el,tool){addCss();EL=makeShell(el);T=tool;try{const hd=document.querySelector("#tlOv .tl-head");if(hd)hd.hidden=true;}catch(e){}tool.stops.push(()=>{stopAll();HUB_REDRAW=null;});hub();},
-  open(sub){if(sub==="mon")openMon();},withMon,EL:()=>EL,_room:()=>ROOMR};
+  open(sub){if(sub==="mon")hub();},EL:()=>EL,_room:()=>ROOMR};
 })();

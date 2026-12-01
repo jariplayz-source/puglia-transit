@@ -46,6 +46,11 @@ Room.prototype.resync=function(to){if(this.host||this.syncing)return;this.syncin
 // does the host's fingerprint at log length L match ours? (twice wrong in a row = drifted)
 Room.prototype.checkHash=function(L,h){if(this.host||this.syncing||!this.def.sync||h<0||L!==this.log.length)return false;
   if(this.hash()===h){this.mism=0;return false;}this.mism=(this.mism||0)+1;if(this.mism>=2){this.resync(L);return true;}return false;};
+/* what to draw: the real game, or (while your own move is on its way to the host) a copy with your move already made */
+Room.prototype.shown=function(){if(this.host||!this.pending||!this.S||this.syncing)return this.S;if(this._oq===this.pending.q&&this._ol===this.log.length)return this._o;
+  let c=null;try{const S=this.S,fns={};for(const k in S)if(typeof S[k]==="function"){if(!S[k].clone)throw 0;fns[k]=S[k].clone();}
+    c=JSON.parse(JSON.stringify(S,(k,v)=>typeof v==="function"?undefined:v));Object.assign(c,fns);if(!this.def.apply(c,this.mySlot(),this.pending.a))c=null;}catch(e){c=null;}
+  this._o=c||this.S;this._oq=this.pending.q;this._ol=this.log.length;return this._o;};
 // a client receives log entry i
 Room.prototype._got=function(i,e){this.lastHeard=Date.now();
   if(this.syncing){if(i!==this.slog.length)return i>this.slog.length;this.slog.push(e);
@@ -116,17 +121,18 @@ BTTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.tx)
 /* ---------------- online: through your circle's encrypted messages ---------------- */
 function NetTr(room,G,sid){this.room=room;this.G=G;this.sid=sid;this.timer=0;this.q=[];this.sentAt=0;this.peers={};this.lastNeed=0;}
 /* moves go over the game's own channel (fast, through your own relay); invitations go through the circle so they're seen there */
-NetTr.prototype.pub=function(m){const env=Object.assign({ty:"game",sid:this.sid},m);if(this.room.host)env.L=this.room.log.length;
+NetTr.prototype.pub=function(m){this.lastAct=Date.now();const env=Object.assign({ty:"game",sid:this.sid},m);if(this.room.host)env.L=this.room.log.length;
   const send=()=>m.k==="inv"||typeof gPublishGame!=="function"?gPublish(env,null,this.G):gPublishGame(env,this.G).catch(()=>gPublish(env,null,this.G));
   return send().catch(()=>{setTimeout(()=>send().catch(()=>{}),2000);});};
-NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),2000);setTimeout(()=>this.tick(),1200);this.ft=setInterval(()=>this.fast(),1200);return "ok";};
-/* read the game channel every 1.2 seconds while the game is on screen */
-NetTr.prototype.fast=async function(){if(document.hidden||this.busy||typeof gGameTopic!=="function"||typeof netGet!=="function")return;this.busy=true;
+NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),2000);setTimeout(()=>this.tick(),1200);this.ft=setInterval(()=>this.fast(),700);return "ok";};
+/* read the game channel while the game is on screen: every 0.7 s while something's on its way, otherwise every 1.4 s */
+NetTr.prototype.fast=async function(){if(document.hidden||this.busy||typeof gGameTopic!=="function"||typeof netGet!=="function")return;
+  const R=this.room,hot=R.pending||Date.now()-(this.lastAct||0)<20000||!R.started;this.fn=(this.fn||0)+1;if(!hot&&this.fn%2)return;this.busy=true;
   const G=this.G,topic=gGameTopic(G),srcs=[[RELAY2,"gs"]];if((this.fails||0)>=3)srcs.push(["https://ntfy.sh/","gs2"]);   /* your relay doesn't answer: try the backup too */
   try{for(const [base,f] of srcs){try{const txt=await netGet(`${base}${topic}/json?poll=1&since=${this[f]||"5m"}`,8000);if(base===RELAY2)this.fails=0;
       for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;this[f]=o.id;
         const env=gDec(o.message,G);if(!env||env.ty!=="game"||env.from===G.me.id)continue;const k=`${env.from}:${env.ts}:${env.k}:${env.q||""}:${env.i||""}`;
-        this.seen=this.seen||[];if(this.seen.includes(k))continue;this.seen.push(k);if(this.seen.length>200)this.seen.shift();this.got(env);}}
+        this.seen=this.seen||[];if(this.seen.includes(k))continue;this.seen.push(k);if(this.seen.length>200)this.seen.shift();this.lastAct=Date.now();this.got(env);}}
     catch(e){if(base===RELAY2)this.fails=(this.fails||0)+1;}}}
   finally{this.busy=false;}};
 NetTr.prototype.tick=function(){if(document.hidden)return;const R=this.room;this.n=(this.n||0)+1;if(typeof gPollGame==="function"&&this.n%8===1)gPollGame(this.G);   /* the circle: now and then (invites, and the backup way) */
@@ -161,7 +167,7 @@ NetTr.prototype.published=function(i){const R=this.room,e=R.log[i],by=e[0]===255
   this.pub({k:"log",i:i0,e:R.log.slice(i0,i+1),by,q:by?this.peers[by]:undefined,h:R.hash()});};   /* the last few moves ride along, so one lost message doesn't stall anyone */
 NetTr.prototype.propose=function(p){this.pub({k:"prop",q:p.q,a:p.a});};
 NetTr.prototype.roster=function(){this.pub({k:"roster",pl:this.room.players.map(p=>[p.id,p.name,p.ai?1:0])});};
-NetTr.prototype.status=function(){const R=this.room;return R.host?`🌐 Online`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":"🌐 Online";};
+NetTr.prototype.status=function(){const R=this.room;const way=(this.fails||0)>=3?" · backup line (slower)":"";return R.host?`🌐 Online${way}`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":`🌐 Online${way}`;};
 NetTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.ft);this.pub({k:"bye"});};
 
 /* ---------------- on one phone only (against the computer) ---------------- */
