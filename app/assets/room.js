@@ -115,15 +115,27 @@ BTTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.tx)
 
 /* ---------------- online: through your circle's encrypted messages ---------------- */
 function NetTr(room,G,sid){this.room=room;this.G=G;this.sid=sid;this.timer=0;this.q=[];this.sentAt=0;this.peers={};this.lastNeed=0;}
-NetTr.prototype.pub=function(m){const env=Object.assign({ty:"game",sid:this.sid},m);if(this.room.host)env.L=this.room.log.length;return gPublish(env,null,this.G).catch(()=>{setTimeout(()=>gPublish(env,null,this.G).catch(()=>{}),3000);});};
-NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),5000);setTimeout(()=>this.tick(),1200);return "ok";};
-NetTr.prototype.tick=function(){if(document.hidden)return;if(typeof gPollGame==="function")gPollGame(this.G);const R=this.room;this.n=(this.n||0)+1;
-  if(R.host&&!R.started&&this.n%2===0)this.roster();   /* in the lobby: repeat who's in, for anyone who missed it */
-  if(!R.host&&R.mySlot()<0&&R.players.length<R.def.max)this.pub({k:"join"});   /* not in yet: ask again */
+/* moves go over the game's own channel (fast, through your own relay); invitations go through the circle so they're seen there */
+NetTr.prototype.pub=function(m){const env=Object.assign({ty:"game",sid:this.sid},m);if(this.room.host)env.L=this.room.log.length;
+  const send=()=>m.k==="inv"||typeof gPublishGame!=="function"?gPublish(env,null,this.G):gPublishGame(env,this.G).catch(()=>gPublish(env,null,this.G));
+  return send().catch(()=>{setTimeout(()=>send().catch(()=>{}),2000);});};
+NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),2000);setTimeout(()=>this.tick(),1200);this.ft=setInterval(()=>this.fast(),1200);return "ok";};
+/* read the game channel every 1.2 seconds while the game is on screen */
+NetTr.prototype.fast=async function(){if(document.hidden||this.busy||typeof gGameTopic!=="function"||typeof netGet!=="function")return;this.busy=true;
+  const G=this.G,topic=gGameTopic(G),srcs=[[RELAY2,"gs"]];if((this.fails||0)>=3)srcs.push(["https://ntfy.sh/","gs2"]);   /* your relay doesn't answer: try the backup too */
+  try{for(const [base,f] of srcs){try{const txt=await netGet(`${base}${topic}/json?poll=1&since=${this[f]||"5m"}`,8000);if(base===RELAY2)this.fails=0;
+      for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;this[f]=o.id;
+        const env=gDec(o.message,G);if(!env||env.ty!=="game"||env.from===G.me.id)continue;const k=`${env.from}:${env.ts}:${env.k}:${env.q||""}:${env.i||""}`;
+        this.seen=this.seen||[];if(this.seen.includes(k))continue;this.seen.push(k);if(this.seen.length>200)this.seen.shift();this.got(env);}}
+    catch(e){if(base===RELAY2)this.fails=(this.fails||0)+1;}}}
+  finally{this.busy=false;}};
+NetTr.prototype.tick=function(){if(document.hidden)return;const R=this.room;this.n=(this.n||0)+1;if(typeof gPollGame==="function"&&this.n%8===1)gPollGame(this.G);   /* the circle: now and then (invites, and the backup way) */
+  if(R.host&&!R.started&&this.n%5===0)this.roster();   /* in the lobby: repeat who's in, for anyone who missed it */
+  if(!R.host&&R.mySlot()<0&&R.players.length<R.def.max&&this.n%3===0)this.pub({k:"join"});   /* not in yet: ask again */
   if(!R.host){// a move that wasn't confirmed: send it again; and if it's gone quiet, ask what we missed
-    if(R.pending&&Date.now()-R.pending.at>8000){R.pending.at=Date.now();this.propose(R.pending);}
-    /* quiet for a while: ask the host what we missed (after 12 s, then less and less often while it stays quiet) */
-    const wait=Math.min(60000,12000*Math.pow(2,this.needs||0));
+    if(R.pending&&Date.now()-R.pending.at>4000){R.pending.at=Date.now();this.propose(R.pending);}
+    /* quiet for a while: ask the host what we missed (after 4 s, then less and less often while it stays quiet) */
+    const wait=Math.min(20000,4000*Math.pow(1.5,this.needs||0));
     if(R.mySlot()>=0&&!R.over&&Date.now()-R.lastHeard>wait&&Date.now()-this.lastNeed>wait){this.lastNeed=Date.now();this.needs=(this.needs||0)+1;this.pub({k:"need",have:R.have()});}}};
 NetTr.prototype.reinvite=function(){const R=this.room,inn=new Set(R.players.map(p=>p.id));this.pub({k:"inv",g:R.game,to:(this.to||[]).filter(id=>!inn.has(id)),host:R.myName});};
 NetTr.prototype.got=function(env){const R=this.room;if(env.sid!==this.sid||R.closed)return;const from=env.from;
@@ -149,8 +161,8 @@ NetTr.prototype.published=function(i){const R=this.room,e=R.log[i],by=e[0]===255
   this.pub({k:"log",i:i0,e:R.log.slice(i0,i+1),by,q:by?this.peers[by]:undefined,h:R.hash()});};   /* the last few moves ride along, so one lost message doesn't stall anyone */
 NetTr.prototype.propose=function(p){this.pub({k:"prop",q:p.q,a:p.a});};
 NetTr.prototype.roster=function(){this.pub({k:"roster",pl:this.room.players.map(p=>[p.id,p.name,p.ai?1:0])});};
-NetTr.prototype.status=function(){const R=this.room;return R.host?`🌐 Online · moves take a few seconds`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":"🌐 Online · moves take a few seconds";};
-NetTr.prototype.close=function(){clearInterval(this.timer);this.pub({k:"bye"});};
+NetTr.prototype.status=function(){const R=this.room;return R.host?`🌐 Online`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":"🌐 Online";};
+NetTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.ft);this.pub({k:"bye"});};
 
 /* ---------------- on one phone only (against the computer) ---------------- */
 function SoloTr(){}SoloTr.prototype.published=function(){};SoloTr.prototype.propose=function(){};SoloTr.prototype.status=function(){return "";};SoloTr.prototype.close=function(){};
