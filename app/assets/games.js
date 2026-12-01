@@ -631,12 +631,12 @@ function roomCallbacks(key){const g=RG[key];
 // how do you want to play?
 function roomMenu(key,extra){const g=RG[key];shell(g.title,"",false);onBack(()=>{leaveRoom();(g.back||hub)();});
   EL.innerHTML=`${g.drink?DRINK_NOTE:""}${extra||""}<div class="gm-how">
-    ${g.ai?`<button data-m="solo"><b>${g.soloLabel?g.soloLabel[0]:"🤖 Against the phone"}</b><small>${g.soloLabel?g.soloLabel[1]:`1 to ${g.def.max-1} computer players`}</small></button>`:""}
+    ${g.ai?`<button data-m="solo"><b>${g.soloLabel?g.soloLabel[0]:"🤖 Against the phone"}</b><small>${g.soloLabel?g.soloLabel[1]:(g.def.max-1<=1?"Against 1 computer player":`1 to ${g.def.max-1} computer players`)}</small></button>`:""}
     ${g.local?`<button data-m="local"><b>📱 One phone, pass it round</b><small>Everyone plays on this phone</small></button>`:""}
     <button data-m="bt"><b>📶 Host over Bluetooth</b><small>Friends next to you join with a code. No internet needed.</small></button>
-    <button data-m="net"><b>🌐 Host online with your circle</b><small>Invite one or more people from your circles, wherever they are</small></button>
+    <button data-m="net"><b>🌐 Host online with your circle</b><small>${g.def.max===2?"Invite someone":"Invite one or more people"} from your circles, wherever they are</small></button>
     <button data-m="join"><b>🔢 Join with a code</b><small>Someone nearby is hosting over Bluetooth</small></button></div>
-    <p class="sv-note">Up to ${g.def.max} players. Online invites arrive as a message; they open Games to join.</p><div id="gmWhy"></div>`;
+    <p class="sv-note">${g.def.max===2?"A duel for 2 players.":`Up to ${g.def.max} players.`} Online invites pop up on their screen with a Join button.</p><div id="gmWhy"></div>`;
   EL.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{tapv();const m=b.dataset.m;
     if(m==="solo")return soloSetup(key);
     if(m==="local")return g.local();
@@ -645,7 +645,9 @@ function roomMenu(key,extra){const g=RG[key];shell(g.title,"",false);onBack(()=>
       EL.querySelector("#gmWhy").innerHTML=`<div class="tl-why"><span>${window.AndroidTools?"Bluetooth is off or not allowed yet. Switch Bluetooth on (and allow “Nearby devices” if asked), then try again.":"Bluetooth games work in the Android app."}</span></div>`;return;}
     if(m==="bt")withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"bt",name:MYNAME()}));if(ROOMR.error){toastG("Bluetooth didn't start: "+ROOMR.error);ROOMR=null;return;}lobbyView(ROOMR,key);});
     if(m==="join")joinCode(key);});}
-function soloSetup(key){const g=RG[key],lo=g.soloMin!=null?g.soloMin:1;let n=g.soloMin===0?0:Math.min(3,g.def.max-1);const draw=()=>{shell(g.title,"",false);onBack(()=>roomMenu(key));
+function soloSetup(key){const g=RG[key],lo=g.soloMin!=null?g.soloMin:1;let n=g.soloMin===0?0:Math.min(3,g.def.max-1);
+  // only one possible choice (a duel): no counter screen, straight in
+  if(Math.min(3,g.def.max-1)<=lo){withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:AI_NAMES.slice(0,Math.max(lo,1))}));ROOMR.restart(g.opts());});return;}const draw=()=>{shell(g.title,"",false);onBack(()=>roomMenu(key));
   EL.innerHTML=`<div class="gm-big">${key==="rpg"?(n?`You and ${n} computer hero${n>1?"es":""}`:"Just you"):`Against ${n} computer player${n>1?"s":""}`}</div><div class="gm-row2" style="justify-content:center"><button class="tl-act ghost" id="gmM" style="flex:0 0 70px">−</button><button class="tl-act ghost" id="gmP" style="flex:0 0 70px">+</button></div>
     <div class="gm-row2"><button class="tl-act" id="gmGo">Start</button></div>`;
   EL.querySelector("#gmM").onclick=()=>{n=Math.max(lo,n-1);draw();};EL.querySelector("#gmP").onclick=()=>{n=Math.min(g.def.max-1,n+1);draw();};

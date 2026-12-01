@@ -347,19 +347,19 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 @keyframes shspark{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 .sh-var{padding:2px 8px;border-radius:8px;background:linear-gradient(90deg,#7cf2ff,#ff7ae0,#ffe58a);color:#1a1030}.sh-var.v3{background:linear-gradient(90deg,#fff3b0,#d4a017)}.sh-new{color:#ff6b9a}
 .sh-gc{animation:shin .45s cubic-bezier(.2,.8,.3,1.3) backwards}@keyframes shin{from{opacity:0;transform:translateY(30px) scale(.7)}}
-.sh-mapw{position:relative;height:270px;border-radius:16px;overflow:hidden;margin:6px 0 10px;background:#ddd8cc;box-shadow:0 2px 10px rgba(0,0,0,.15)}#shMap{position:absolute;inset:0}
+.sh-mapw{position:relative;height:270px;border-radius:16px;overflow:hidden;margin:6px 0 10px;background:#ddd8cc;box-shadow:0 2px 10px rgba(0,0,0,.15)}#shMap,#shBMap{position:absolute;inset:0}
 .sh-mapw.big{position:fixed;inset:0;z-index:60;border-radius:0;height:auto;margin:0}.sh-mbig,.sh-mme{position:absolute;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font:700 20px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3)}.sh-mbig{top:10px}.sh-mme{top:60px}
 .sh-mapw.big .sh-mbig{top:calc(10px + env(safe-area-inset-top))}.sh-mapw.big .sh-mme{top:calc(60px + env(safe-area-inset-top))}
 .sh-pin{cursor:pointer}.sh-pin span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;border:2px solid #7a5cf0;box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:18px}
 .sh-pin span{font-style:normal}.sh-pin span::first-letter{}.sh-pin.done{opacity:.45;filter:grayscale(1)}.sh-pin span>*{transform:rotate(45deg)}
 .sh-me{width:16px;height:16px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(47,124,246,.5);animation:shme 2s infinite}@keyframes shme{70%{box-shadow:0 0 0 14px rgba(47,124,246,0)}}
-.sh-shelf{position:relative;margin:-4px -12px 6px;padding:16px 0 18px;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--dc,#7a5cf0) 55%,#1a1030),#0d0a1c 72%);border-radius:0 0 26px 26px;transition:background .5s}
-.sh-rays2{position:absolute;left:50%;top:40%;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0 8deg,transparent 8deg 20deg);animation:shspin 40s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);pointer-events:none}
+.sh-shelf{position:relative;margin:-4px -12px 6px;padding:16px 0 18px;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--dc,#7a5cf0) 55%,#1a1030),#0d0a1c 72%);border-radius:0 0 26px 26px;contain:paint}
+.sh-rays2{position:absolute;left:50%;top:40%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,transparent 20%,#0d0a1c 68%),repeating-conic-gradient(from 0deg,rgba(255,255,255,.08) 0 8deg,transparent 8deg 20deg);animation:shspin 60s linear infinite;will-change:transform;pointer-events:none}
 .sh-shelf.empty .sh-rays2{opacity:.35}@keyframes shspin{to{transform:rotate(360deg)}}
-.sh-dust i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--dc,#fff);opacity:0;animation:shdust linear infinite}@keyframes shdust{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-480px);opacity:0}}
+.sh-dust i{position:absolute;bottom:-10px;width:6px;height:6px;border-radius:50%;background:radial-gradient(circle,#fff,transparent 70%);opacity:0;animation:shdust linear infinite;will-change:transform,opacity}@keyframes shdust{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-480px);opacity:0}}
 .sh-car{position:relative;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(50% - 95px) 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sh-car::-webkit-scrollbar{display:none}
-.sh-slot{flex:0 0 190px;height:290px;scroll-snap-align:center;transition:opacity .2s;will-change:transform;cursor:pointer}
-.sh-slot.on .sh-pf{animation:shbob 2.4s ease-in-out infinite;box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 40px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.35)}
+.sh-slot{flex:0 0 190px;height:290px;scroll-snap-align:center;will-change:transform;cursor:pointer;contain:layout paint}
+.sh-slot.on .sh-pf{animation:shbob 2.4s ease-in-out infinite;box-shadow:0 18px 36px rgba(0,0,0,.55),0 0 30px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.35)}
 .sh-pf{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--dc) 85%,#fff) 0%,var(--dc) 35%,color-mix(in srgb,var(--dc) 40%,#0b0818) 100%);box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.25);color:#fff}
 .sh-pf .crimp{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 2px,rgba(0,0,0,.18) 2px 5px);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.25)}.sh-pf .crimp.b{top:auto;bottom:0}
 .sh-pf .pf-in{position:absolute;inset:16px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)}
@@ -367,7 +367,7 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .pf-glow{position:absolute;left:50%;top:48%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 65%)}
 .pf-art{position:relative;width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}.pf-art.m0,.pf-art.m1,.pf-art.m2{position:absolute;top:70px;width:86px;height:86px}.pf-art.m0{left:14px;transform:rotate(-12deg)}.pf-art.m2{right:14px;transform:rotate(12deg)}.pf-art.m1{left:50%;margin-left:-48px;width:96px;height:96px;top:58px;z-index:1}
 .pf-name{font:900 19px system-ui;text-shadow:0 2px 6px rgba(0,0,0,.5);margin-top:auto}.pf-sub{font:600 11px system-ui;opacity:.85}
-.pf-foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.5) 40%,rgba(255,170,255,.35) 45%,rgba(140,240,255,.35) 50%,transparent 62%);background-size:260% 260%;mix-blend-mode:overlay;animation:sdholo 3.2s ease-in-out infinite;pointer-events:none;z-index:3}
+.pf-foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.28) 42%,rgba(255,190,255,.18) 47%,rgba(160,240,255,.18) 52%,transparent 62%);background-size:260% 260%;background-position:100% 0;pointer-events:none;z-index:3}.sh-slot.on .pf-foil,.sh-pk .pf-foil{animation:sdholo 3.2s ease-in-out infinite}
 .sh-pk>.sh-pf{position:absolute;inset:0}.sh-pk .tear,.sh-pk .tearline,.sh-pk .leak{z-index:4}.sh-pk .tear{height:16px;background:transparent;border-bottom:0}.sh-pk .tearline{top:16px}.sh-pk .leak{top:15px}
 .sh-fly{pointer-events:none;border-radius:12px;box-shadow:0 0 60px 10px var(--dc)}
 .sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
@@ -376,12 +376,18 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sh-openbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%);background-size:250% 100%;animation:shsweep 2.2s ease-in-out infinite}
 .sh-openbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a86400,0 6px 20px rgba(255,200,60,.5)}.sh-openbtn.off{background:#3a3550;color:#bbb;box-shadow:0 4px 0 #221f33;animation:none}.sh-openbtn.off::after{display:none}
 @keyframes shbtn{50%{box-shadow:0 6px 0 #a86400,0 10px 44px rgba(255,210,80,.9)}}@keyframes shsweep{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
-.sh-meter{position:relative;display:flex;align-items:center;gap:10px;margin:16px 14px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(4px)}
+.sh-meter{position:relative;display:flex;align-items:center;gap:10px;margin:16px 14px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08)}
 .sh-hg{position:relative;width:44px;height:44px;flex:0 0 44px}.sh-hg svg{width:44px;height:44px;transform:rotate(-90deg)}.sh-hg circle{fill:none;stroke-width:4}.sh-hg .bg{stroke:rgba(255,255,255,.15)}.sh-hg .fg{stroke:#ffd65a;stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .9s linear}
 .sh-hg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;animation:shhg 4s ease-in-out infinite}@keyframes shhg{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .sh-mtx{flex:1}.sh-mtx b{display:block;font:800 15px system-ui}.sh-mtx small{font:600 12px system-ui;opacity:.8;font-variant-numeric:tabular-nums}
 .sh-bonus{text-align:center;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}.sh-bonus b{font:900 17px system-ui}.sh-bonus small{display:block;font:600 10px system-ui;opacity:.75}
 .sh-rates{display:block;margin:2px auto 0;border:0;background:none;color:#fff;opacity:.75;font:700 12px system-ui;position:relative;text-decoration:underline}.sh-rt{width:100%;border-collapse:collapse;font:600 12px system-ui;margin:6px 0}.sh-rt th,.sh-rt td{padding:5px 3px;text-align:center;border-bottom:1px solid rgba(128,128,128,.25)}.sh-rt td:first-child,.sh-rt th:first-child{text-align:left}
+.sh-bpin{position:relative;width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#fff;border:3px solid #7a5cf0;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}.sh-bpin img{width:34px;height:34px;transform:rotate(45deg);margin:3px}
+.sh-bpin b{position:absolute;right:-8px;top:-6px;transform:rotate(45deg);min-width:20px;height:20px;border-radius:10px;background:#ffd65a;color:#2a1600;font:900 11px/20px system-ui;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sh-bpin.elite{border-color:#d4a017}.sh-bpin.elite b{background:#d4a017;color:#fff}.sh-bpin.done{filter:grayscale(1);opacity:.55}.sh-bpin.done b{background:#5fe39a}.sh-bpin.lock{opacity:.6}
+.sh-bpin.pop{animation:shpop .6s ease}@keyframes shpop{40%{transform:rotate(-45deg) scale(1.5)}}.sh-boss.hl{animation:shhl 1.2s ease}@keyframes shhl{30%{box-shadow:0 0 0 3px #ffd65a}}
+.sh-boss .sd-mini.ghost{min-width:40px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
+.lowpower .sh-rays2,.lowpower .sh-dust{display:none}.lowpower .sh-slot.on .pf-foil{animation:none}
 .sh-lab{font:800 15px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:1}.sh-hint{margin-top:10px;font:600 13px system-ui;opacity:.8}.sh-skip{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:700 12px system-ui}
 .sh-sum{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;max-height:100vh;overflow:auto}.sh-sum h3{margin:0;font:900 20px system-ui}.sh-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sh-gc{position:relative}
 .sh-gc .nw{position:absolute;top:-6px;left:-6px;background:#ff3d6e;color:#fff;font:900 10px system-ui;padding:2px 6px;border-radius:8px;z-index:2}
@@ -699,7 +705,7 @@ function rollPack(c,dom){const rs=["C","C","C",Math.random()<0.15?"R":"U"];const
   for(const [id,v] of out){out.find(o=>o[0]===id&&o[1]===v).isNew=!owned(c,id);addCard(c,id,v);}c.n=(c.n||0)+1;return out;}
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
-function home(tab){if(tab)HOMEV=tab;css();closeOverlays();const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
+function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
   if(!c.starter)return starterPick();
   const tabs=[["play","⚔️ Play"],["packs",`🎁 Packs${packsLeft(c)?` (${packsLeft(c)})`:""}`],["col","📚 Cards"],["boss","🏅 Bosses"],["rank","🏆 Ranked"]];
   EL.innerHTML=`<div class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${t}</button>`).join("")}</div><div id="shHome"></div>`;
@@ -729,7 +735,7 @@ function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":D
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
-  P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:14},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
+  P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       <div class="sh-car" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
@@ -741,14 +747,17 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div>`;
   const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
   // the shelf turns as you swipe: the middle pack is big and lit, the others lean away
-  const lay=()=>{const mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;
-    slots.forEach((el,i)=>{const cx=el.offsetLeft+el.offsetWidth/2,o=(cx-mid)/el.offsetWidth;if(Math.abs(o)<bd){bd=Math.abs(o);best=i;}
-      const a=Math.max(-1.6,Math.min(1.6,o));el.style.transform=`perspective(900px) rotateY(${-a*28}deg) scale(${1-Math.min(1,Math.abs(a))*0.22}) translateZ(${-Math.abs(a)*60}px)`;el.style.opacity=1-Math.min(1,Math.abs(a))*0.45;el.style.zIndex=10-Math.round(Math.abs(a)*3);el.classList.toggle("on",Math.abs(o)<0.5);});
+  let geo=null;const measure=()=>{geo={cw:car.clientWidth,c:slots.map(el=>[el.offsetLeft+el.offsetWidth/2,el.offsetWidth])};};
+  const lay=()=>{if(!geo)measure();const mid=car.scrollLeft+geo.cw/2;let best=0,bd=1e9;
+    slots.forEach((el,i)=>{const [cx,w]=geo.c[i],o=(cx-mid)/w;if(Math.abs(o)<bd){bd=Math.abs(o);best=i;}
+      if(Math.abs(o)>2.2&&el._far){return;}el._far=Math.abs(o)>2.2;   // far off-screen: leave it alone
+      const a=Math.max(-1.6,Math.min(1.6,o));el.style.transform=`perspective(900px) rotateY(${(-a*28).toFixed(1)}deg) scale(${(1-Math.min(1,Math.abs(a))*0.22).toFixed(3)})`;el.style.opacity=(1-Math.min(1,Math.abs(a))*0.45).toFixed(2);
+      const on=Math.abs(o)<0.5;if(on!==!!el._on){el._on=on;el.classList.toggle("on",on);}});
     if(best!==cur){cur=best;try{localStorage.setItem("pt-sh-lastpk",PACKS[cur].id);}catch(e){}buzzS(5);}
-    const pk=PACKS[cur];nm.innerHTML=`<b>${pk.n}</b><small>${pk.id==="X"?"Cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+" · "+DOM[pk.id][3]}</small>`;
-    dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?"#7a5cf0":dc(pk.id));};
-  let raf=0;car.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(lay);},{passive:true});
-  const go=i=>{const el=slots[i];car.scrollTo({left:el.offsetLeft-(car.clientWidth-el.offsetWidth)/2,behavior:"smooth"});};
+    const pk=PACKS[cur];if(lay.cur!==cur)nm.innerHTML=`<b>${pk.n}</b><small>${pk.id==="X"?"Cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+" · "+DOM[pk.id][3]}</small>`;
+    if(lay.cur!==cur){lay.cur=cur;dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?"#7a5cf0":dc(pk.id));}};
+  let raf=0;car.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;lay();});},{passive:true});addEventListener("resize",()=>{geo=null;},{passive:true});
+  const go=i=>{if(!geo)measure();car.scrollTo({left:geo.c[i][0]-geo.cw/2,behavior:"smooth"});};
   requestAnimationFrame(()=>{const el=slots[cur];car.scrollLeft=el.offsetLeft-(car.clientWidth-el.offsetWidth)/2;lay();});
   dots.forEach((d,i)=>d.onclick=()=>go(i));
   slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}open();});
@@ -839,7 +848,7 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
     snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();done&&done();};};}
 /* ---------- pack spots: sights, viewpoints, museums and parks near you (from OpenStreetMap), and town centres ---------- */
 let SPT=null;
-function stopSpots(){stopMap();stopPkTimer();SPOTS_TICK=null;if(SPT){clearInterval(SPT);SPT=null;if(typeof gameGpsOff==="function")gameGpsOff();}}
+function stopSpots(){stopMap();stopBossMap();stopPkTimer();SPOTS_TICK=null;if(SPT){clearInterval(SPT);SPT=null;if(typeof gameGpsOff==="function")gameGpsOff();}}
 const posNow=()=>{try{return X.pos();}catch(e){return null;}};
 const kmTo=(a,b)=>{const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
 /* Spots come from OpenStreetMap: sights, art, churches, fountains, parks, playgrounds, libraries, stations and more.
@@ -883,7 +892,7 @@ function readTileSpots(){if(!SM||!SM.isStyleLoaded())return 0;let f=[];try{f=SM.
     const k=(kind.match(TILEKIND)||["spot"])[0],name=pr["name:"+(typeof mapLang==="function"?mapLang():"en")]||pr.name||SPOTN[k]||"Pack spot";
     const id="m"+c[1].toFixed(4)+","+c[0].toFixed(4)+k;if(have.has(id))continue;have.add(id);st.t.push({id,n:name,lat:+c[1].toFixed(5),lon:+c[0].toFixed(5),k:k==="statue"?"artwork":k});n++;}
   if(n)spotSave(st);return n;}
-function stopMap(){if(SM){try{SM.remove();}catch(e){}SM=null;SMK={};SMME=null;}}
+function stopMap(){if(mapWanted.obs){mapWanted.obs.disconnect();mapWanted.obs=null;}mapWanted.on=false;if(SM){try{SM.remove();}catch(e){}SM=null;SMK={};SMME=null;}}
 async function startMap(p){const box=document.getElementById("shMap");if(!box||SM||typeof makeGameMap!=="function")return;
   const c0=p?[p.lat,p.lon]:null;if(!c0)return;
   try{SM=await makeGameMap(box,c0,15.5);}catch(e){document.getElementById("shMapW").style.display="none";return;}
@@ -892,7 +901,7 @@ async function startMap(p){const box=document.getElementById("shMap");if(!box||S
   SM.on("idle",()=>{if(readTileSpots()&&SPOTS_TICK)SPOTS_TICK();});
   document.getElementById("shMapBig").onclick=()=>{X.tapv();const w=document.getElementById("shMapW");w.classList.toggle("big");setTimeout(()=>{try{SM.resize();}catch(e){}},50);};
   document.getElementById("shMapMe").onclick=()=>{X.tapv();const q=posNow();if(q&&SM)SM.easeTo({center:[q.lon,q.lat],zoom:Math.max(SM.getZoom(),15.5)});};}
-let SPOTS_TICK=null;
+let SPOTS_TICK=null;const mapWanted={on:false,obs:null};
 function drawMap(p,list,c){if(!SM)return;
   if(p){if(!SMME){const e=document.createElement("div");e.className="sh-me";SMME=new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(SM);}else SMME.setLngLat([p.lon,p.lat]);}
   const keep=new Set();
@@ -916,7 +925,8 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
     if(typeof NAV_KMH!=="undefined"&&NAV_KMH>25){el.innerHTML="🚗 Not while you're driving.";return;}
     learnNight(p);
     if(!busy&&!spotsCovered(p)){busy=true;spotsFetch(p).then(()=>{busy=false;}).catch(()=>{busy=false;});}
-    if(!SM)startMap(p);
+    if(!SM&&!mapWanted.obs){const w=document.getElementById("shMapW");if(w&&"IntersectionObserver" in window){mapWanted.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){mapWanted.obs.disconnect();mapWanted.obs=null;mapWanted.on=true;const q=posNow();if(q)startMap(q);}},{rootMargin:"80px"});mapWanted.obs.observe(w);}else mapWanted.on=true;}
+    if(!SM&&mapWanted.on)startMap(p);
     let list=spotsKnown(p).concat(townSpots(p));const c=col();list=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).map(x=>x.s);drawMap(p,list,c);
     if(!list.length){el.innerHTML=busy?"🔎 Looking for spots around you…":"No pack spots found around here.";return;}
     const rows=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).slice(0,12);
@@ -955,6 +965,10 @@ function bossOf(pr,i){const h=hsh(pr.id+":"+i),c=DL[h%8];let d=DL[(h>>>3)%8];if(
   const town=el?pr.e[2]:pr.g[i][2];return {pr:pr.id,i,c,d,lv:el?9+(i-8):i+1,av:(h>>>7)%21,town,ll:el?[pr.e[0],pr.e[1]]:[pr.g[i][0],pr.g[i][1]],
     n:el?`${["Frost","Iron","Ember","Night"][(h>>>11)%4]} ${["Queen","King","Sage","Knight"][i-8]} of ${pr.n}`:`${BTITLE[i]} of ${town}`};}
 let BPROV=null;
+/* the bosses of your province: on a map (same tiles as the app's map, also offline) and as a list.
+   Every 8 s only the distances and pins update, so the map doesn't jump while you look at it. */
+let BM=null,BMK={},BMME=null,BMPROV=null;
+function stopBossMap(){if(BM){try{BM.remove();}catch(e){}}BM=null;BMK={};BMME=null;BMPROV=null;}
 function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-note">Loading the provinces…</p>`;return;}if(typeof gameGps==="function")gameGps();
   const p=posNow();const here=p?PT_PROV.find(pr=>pr.p.some(r=>inRing(p.lon,p.lat,r))):null;
   const cur=PT_PROV.find(x=>x.id===BPROV)||here||PT_PROV.find(x=>c.badges[x.id])||null;
@@ -962,17 +976,41 @@ function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-
   if(!cur){P.innerHTML=`<p class="sv-note">Waiting for your position to find your province… Bosses are in every province of the Netherlands and Italy.</p>`;setTimeout(()=>{if(HOMEV==="boss"&&document.getElementById("shHome"))home("boss");},4000);return;}
   const b=c.badges[cur.id]||0,nb=[0,1,2,3,4,5,6,7].filter(i=>b&(1<<i)).length,el=c.elite[cur.id]||0;
   const near=x=>p&&kmTo([p.lat,p.lon],x.ll)<=0.4&&(p.acc||999)<=150;
-  const row=(x,ok,done)=>`<div class="sh-boss ${done?"done":""}"><img src="sh/b_${x.av}.webp" alt=""><div><b>${X.esc(x.n)}</b><small>${DOM[x.c][2]}${DOM[x.d][2]} level ${x.lv} · ${done?"✓ beaten":p?(()=>{const d=kmTo([p.lat,p.lon],x.ll);return d<1?Math.round(d*1000)+" m away":d.toFixed(1)+" km away";})():"…"}</small></div>
-    <button class="sd-mini go" data-bo="${x.i}" ${ok?"":"disabled"}>${near(x)?"Duel":"Go there"}</button></div>`;
-  const gyms=[0,1,2,3,4,5,6,7].map(i=>bossOf(cur,i));
+  const all=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>bossOf(cur,i));
+  const st=x=>x.i<8?{done:!!(b&(1<<x.i)),open:true}:{done:el>x.i-8,open:nb===8&&el===x.i-8};
+  const dist=x=>p?(()=>{const d=kmTo([p.lat,p.lon],x.ll);return d<1?Math.round(d*1000)+" m away":d.toFixed(1)+" km away";})():"…";
+  const row=x=>{const s2=st(x),ok=near(x)&&s2.open&&!s2.done;return `<div class="sh-boss ${s2.done?"done":""}" data-brow="${x.i}"><img src="sh/b_${x.av}.webp" alt=""><div><b>${X.esc(x.n)}</b><small>${DOM[x.c][2]}${DOM[x.d][2]} level ${x.lv} · ${s2.done?"✓ beaten":dist(x)}${!s2.open&&!s2.done?" · 🔒 after the 8 badges":""}</small></div>
+    ${ok?`<button class="sd-mini go" data-bo="${x.i}">⚔️ Duel</button>`:`<button class="sd-mini ghost" data-bmap="${x.i}" aria-label="Show on the map">📍</button><a class="sd-mini ghost" href="https://www.google.com/maps/dir/?api=1&destination=${x.ll[0]},${x.ll[1]}" target="_blank" rel="noopener" aria-label="Route there">🧭</a>`}</div>`;};
+  const lists=`<div class="sh-bosses">${all.slice(0,8).map(row).join("")}</div><div class="sd-sec">Elite 4 · ${X.esc(cur.e[2])}</div><div class="sh-bosses">${all.slice(8).map(row).join("")}</div>`;
+  const wire=()=>{P.querySelectorAll("[data-bo]").forEach(x=>x.onclick=()=>{const bo=bossOf(cur,+x.dataset.bo);if(!near(bo)){X.toast(`Go to ${bo.town} first`);return;}X.tapv();stopBossMap();startBoss(bo);});
+    P.querySelectorAll("[data-bmap]").forEach(x=>x.onclick=()=>{X.tapv();const bo=all[+x.dataset.bmap];const w=document.getElementById("shBMapW");if(w)w.scrollIntoView({behavior:"smooth",block:"start"});if(BM)BM.flyTo({center:[bo.ll[1],bo.ll[0]],zoom:12.5});const m=BMK[bo.i];if(m){const e=m.getElement();e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");}});};
+  // already showing this province: just refresh the list and the pins
+  if(BM&&BMPROV===cur.id&&document.getElementById("shBList")){document.getElementById("shBList").innerHTML=lists;wire();drawBossPins(all,st,p);schedB();return;}
+  stopBossMap();
   P.innerHTML=`<div class="sh-hero"><img src="sh/x_badge.webp" alt=""><div><b>${X.esc(cur.n)}${cur===here?" · you're here":""}</b><small>${nb}/8 badges${el>=4?" · 🏆 Elite 4 beaten!":nb===8?" · the Elite 4 waits":""}</small></div></div>
     ${list.length>1?`<div class="sd-dms" style="margin:6px 0">${list.map(x=>`<button class="sd-dm ${x===cur?"on":""}" data-pv="${x.id}">${X.esc(x.n)}</button>`).join("")}</div>`:""}
-    <div class="sh-bosses">${gyms.map(x=>row(x,near(x)&&!(b&(1<<x.i)),b&(1<<x.i))).join("")}</div>
-    <div class="sd-sec">Elite 4 · ${X.esc(cur.e[2])}</div><div class="sh-bosses">${[8,9,10,11].map(i=>{const x=bossOf(cur,i);return row(x,nb===8&&near(x)&&el===i-8,el>i-8);}).join("")}</div>
-    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A win gives a badge and a rare card for your collection.</p>`;
-  P.querySelectorAll("[data-pv]").forEach(x=>x.onclick=()=>{BPROV=x.dataset.pv;home("boss");});
-  P.querySelectorAll("[data-bo]").forEach(x=>x.onclick=()=>{const bo=bossOf(cur,+x.dataset.bo);if(!near(bo)){X.toast(`Go to ${bo.town} first`);return;}X.tapv();startBoss(bo);});
-  clearTimeout(homeBoss.t);homeBoss.t=setTimeout(()=>{if(HOMEV==="boss"&&document.getElementById("shHome")&&!document.querySelector(".sd-ov"))home("boss");},8000);}
+    <div class="sh-mapw" id="shBMapW"><div id="shBMap"></div><button class="sh-mbig" id="shBMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shBMapMe" aria-label="Back to me">◎</button></div>
+    <div id="shBList">${lists}</div>
+    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A win gives a badge and a rare card for your collection. 📍 shows a boss on the map, 🧭 gives a route.</p>`;
+  P.querySelectorAll("[data-pv]").forEach(x=>x.onclick=()=>{BPROV=x.dataset.pv;stopBossMap();home("boss");});
+  wire();
+  (async()=>{if(typeof makeGameMap!=="function")return;const box=document.getElementById("shBMap");if(!box)return;
+    const ctr=all.reduce((a,x)=>[a[0]+x.ll[0]/12,a[1]+x.ll[1]/12],[0,0]);
+    try{BM=await makeGameMap(box,ctr,9);}catch(e){const w=document.getElementById("shBMapW");if(w)w.style.display="none";return;}
+    if(!document.getElementById("shBMap")){stopBossMap();return;}BMPROV=cur.id;
+    try{BM.setPitch(0);BM.setMinZoom(6);const bb=new maplibregl.LngLatBounds();all.forEach(x=>bb.extend([x.ll[1],x.ll[0]]));if(p&&kmTo([p.lat,p.lon],ctr)<80)bb.extend([p.lon,p.lat]);BM.fitBounds(bb,{padding:40,duration:0,maxZoom:13});}catch(e){}
+    drawBossPins(all,st,p);
+    document.getElementById("shBMapBig").onclick=()=>{X.tapv();const w=document.getElementById("shBMapW");w.classList.toggle("big");setTimeout(()=>{try{BM.resize();}catch(e){}},50);};
+    document.getElementById("shBMapMe").onclick=()=>{X.tapv();const q=posNow();if(q&&BM)BM.easeTo({center:[q.lon,q.lat],zoom:Math.max(BM.getZoom(),12)});};})();
+  schedB();
+  function schedB(){clearTimeout(homeBoss.t);homeBoss.t=setTimeout(()=>{const H=document.getElementById("shHome");if(HOMEV!=="boss"||!H){stopBossMap();return;}if(document.querySelector(".sd-ov")){schedB();return;}homeBoss(H,col());},8000);}}
+function drawBossPins(all,st,p){if(!BM)return;
+  if(p){if(!BMME){const e=document.createElement("div");e.className="sh-me";BMME=new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(BM);}else BMME.setLngLat([p.lon,p.lat]);}
+  for(const x of all){const s2=st(x);let m=BMK[x.i];
+    if(!m){const e=document.createElement("div");e.className="sh-bpin"+(x.i>=8?" elite":"");e.innerHTML=`<img src="sh/b_${x.av}.webp" alt=""><b>${x.i>=8?"E"+(x.i-7):x.lv}</b>`;
+      e.onclick=ev=>{ev.stopPropagation();const q=posNow(),d=q?kmTo([q.lat,q.lon],x.ll):null;X.toast(`${x.n}${d!=null?" · "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"):""}`);const r=document.querySelector(`[data-brow="${x.i}"]`);if(r){r.classList.remove("hl");void r.offsetWidth;r.classList.add("hl");}};
+      m=BMK[x.i]=new maplibregl.Marker({element:e,anchor:"bottom"}).setLngLat([x.ll[1],x.ll[0]]).addTo(BM);}
+    const e=m.getElement();e.classList.toggle("done",s2.done);e.classList.toggle("lock",!s2.open&&!s2.done);}}
 function inRing(x,y,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
 let CAMP=null;
 function startBoss(bo){CAMP=bo;X.soloRoom("tcg",bo.n,[2,DL.indexOf(bo.c),DL.indexOf(bo.d),bo.lv]);}
