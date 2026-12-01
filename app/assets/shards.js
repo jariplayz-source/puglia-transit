@@ -13,7 +13,7 @@ const DL="ETGSHIFU";
 const CHAMP={E:{n:"Kira, Ash Dancer",ab:"Spark",ac:1,at:"Deal 1 damage to a unit.",tg:"unit",eff:"spark"},T:{n:"Maelis, Deep Oracle",ab:"Insight",ac:2,at:"Draw a card.",tg:null,eff:"draw1"},
   G:{n:"Bramblemaw",ab:"Nurture",ac:2,at:"Give one of your units +1 might for good.",tg:"mine",eff:"grow1"},S:{n:"Zephra, Sky Runner",ab:"Gust",ac:1,at:"One of your units may move again this turn.",tg:"mine",eff:"again"},
   H:{n:"Vesper, Night Queen",ab:"Nightmare",ac:2,at:"Your opponent discards a random card.",tg:null,eff:"discard1"},I:{n:"Odo, Brass Marshal",ab:"Reinforce",ac:1,at:"Give one of your units a Shield.",tg:"mine",eff:"shieldOne"},
-  F:{n:"Isolde, Winter's Edge",ab:"Chill",ac:2,at:"Freeze an enemy unit: it can't move or deal damage until your next turn.",tg:"enemy",eff:"chill"},U:{n:"Aurelia, Dawnbringer",ab:"Bless",ac:2,at:"Give one of your units +1 might for good and a Shield.",tg:"mine",eff:"bless"}};
+  F:{n:"Isolde, Winter's Edge",ab:"Chill",ac:2,at:"Freeze an enemy unit: it can't move or deal damage until your next turn.",tg:"enemy",eff:"chill"},U:{n:"Aurelia, Dawnbringer",ab:"Protect",ac:1,at:"One of your units can't be damaged this turn.",tg:"mine",eff:"protect"}};
 // id: [domain, name, emoji, type, cost, might, keywords, effect, text]
 const C={
  e1:["E","Cinder Pup","🐕","u",1,2,"swift","",""],e2:["E","Ash Raider","🏹","u",2,3,"swift gank","",""],e3:["E","Flame Lancer","🔱","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
@@ -214,6 +214,7 @@ function aiTarget(S,k,eff,fight){const need=TARGET[eff];if(!need)return eff==="d
     if(/freeze|chill|dmg1fz/.test(eff))L=L.filter(u=>!u.fz);L.sort((x,y)=>val(y)-val(x));
     if(L[0])return L[0].id;return need==="enemy"&&!foes.some(u=>!u.el)?0:-1;}
   // help one of our own
+  if(eff==="protect"&&!fight){const L=ok.filter(u=>u.o===k&&!u.fz&&u.moved<u.moves&&[1,2].some(d=>at(S,d,1-k).length)).sort((x,y)=>mightOf(y)-mightOf(x));return L[0]?L[0].id:-1;}   // Sun's power: guard the unit that's about to attack
   if(/^(pump|protect)/.test(eff)&&!fight)return -1;   // only worth it in a fight
   let L=ok.filter(u=>u.o===k&&(!fight||u.loc===fight));if(eff==="again")L=L.filter(u=>u.moved>=u.moves&&!u.fz);if(/shield|plate|bless/.test(eff))L=L.filter(u=>!u.sh||eff==="bless");
   L.sort((x,y)=>(y.loc>0)-(x.loc>0)||mightOf(y)-mightOf(x));void mine;return L[0]?L[0].id:-1;}
@@ -651,7 +652,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(S.flash)view.fl=R.log.length;
   const prev=view.pos&&view.R===R?view.pos:{};const now={};EL.querySelectorAll("[data-u]").forEach(e=>{now[e.dataset.u]=e.getBoundingClientRect();if(prev[e.dataset.u]){const p=prev[e.dataset.u],r=now[e.dataset.u];if(Math.abs(p.left-r.left)+Math.abs(p.top-r.top)>4)X.animateFrom(e,p,380);}});
   view.pos=now;view.R=R;
-  if(S.win>=0&&view.won!==R.log.length){view.won=R.log.length;if(S.win===me)X.confetti();}
+  if(S.win>=0&&view.won!==R.log.length){view.won=R.log.length;if(S.win===me)X.confetti();else X.sfx&&X.sfx("lose");}
   playFx(R,S,me,EL,prev);
   const go=a=>{view.sel=null;view.arm=0;closeOverlays();R.act(a);};const reselect=s=>{view.sel=s;view.arm=0;view(R);};
   EL.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{X.tapv();const k=+b.dataset.ch,d=S.dom[k],c=CHAMP[d];
@@ -832,10 +833,7 @@ const buzzS=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
    Drag along the top to tear the pack (the strip follows your finger, light leaks out, the phone buzzes).
    The cards come out face down; the back glows in the colour of what's coming (rare blue, legendary gold that shakes first).
    Tap or swipe to turn each one: little sounds, sparks and rays for the big ones; shiny cards catch the light when you tilt. */
-let AC=null;function snd(kind){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
-  if(kind==="tear"){const n=AC.createBuffer(1,AC.sampleRate*0.35,AC.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const src=AC.createBufferSource(),f=AC.createBiquadFilter();f.type="bandpass";f.frequency.value=2400;src.buffer=n;src.connect(f);f.connect(g);g.gain.value=0.25;src.start(t);return;}
-  const notes={flip:[[660,0.05]],C:[[523,0.08]],U:[[523,0.07],[784,0.1]],R:[[523,0.07],[659,0.07],[988,0.16]],L:[[523,0.08],[659,0.08],[784,0.08],[1047,0.12],[1568,0.3]]}[kind]||[[600,0.05]];
-  let at=t;for(const [fq,du] of notes){const o=AC.createOscillator(),gg=AC.createGain();o.type=kind==="flip"?"triangle":"sine";o.frequency.value=fq;o.connect(gg);gg.connect(AC.destination);gg.gain.setValueAtTime(0.0001,at);gg.gain.exponentialRampToValueAtTime(kind==="flip"?0.08:0.18,at+0.01);gg.gain.exponentialRampToValueAtTime(0.0001,at+du+0.12);o.start(at);o.stop(at+du+0.15);at+=du*0.8;}}catch(e){}}
+function snd(kind){if(X.sfx)X.sfx(kind==="tear"?"tear":kind==="flip"?"flip":"r"+kind);}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 const RGLOW={C:"rgba(255,255,255,.25)",U:"#5fe39a",R:"#5fb6ff",L:"#ffd65a"};
 function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?"#7a5cf0":dc(pid);
@@ -875,7 +873,7 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
         f.animate([{transform:"rotateY(180deg) scale(.85)"},{transform:"rotateY(0) scale(1.06)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:big?700:380,easing:"cubic-bezier(.2,.8,.3,1)"});
         setTimeout(()=>snd(v===3?"L":r),big?320:140);
         if(r!=="C"||v){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",v===3?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?dc(c[0]):RGLOW[r]);if(!big)g.style.opacity=".3";st.prepend(g);}
-        if(big){X.confetti();buzz([40,40,80]);const sp=document.createElement("div");sp.className="sh-sparks";st.appendChild(sp);for(let i=0;i<18;i++){const e=document.createElement("i");const a=i/18*Math.PI*2,d=120+Math.random()*80;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.animationDelay=Math.random()*0.15+"s";sp.appendChild(e);}}
+        if(big){X.confetti(1);buzz([40,40,80]);const sp=document.createElement("div");sp.className="sh-sparks";st.appendChild(sp);for(let i=0;i<18;i++){const e=document.createElement("i");const a=i/18*Math.PI*2,d=120+Math.random()*80;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.animationDelay=Math.random()*0.15+"s";sp.appendChild(e);}}
         if(v){const move=e=>{const r2=cd.getBoundingClientRect(),x=(e.clientX-r2.left)/r2.width,y=(e.clientY-r2.top)/r2.height;cd.style.transform=`perspective(800px) rotateY(${(x-.5)*20}deg) rotateX(${(.5-y)*16}deg)`;const sh=cd.querySelector(".sh");if(sh)sh.style.backgroundPosition=`${x*100}% ${y*100}%`;};tiltF=move;}
         const lab=document.createElement("div");lab.className="sh-lab";lab.innerHTML=`${RAR[r][1]} ${RAR[r][0]}${v?` · <span class="sh-var v${v}">${["","Holo","Full art","Gold"][v]}</span>`:""}${cards[ci].isNew?` · <span class="sh-new">NEW</span>`:""}`;st.appendChild(lab);
         const next=document.createElement("div");next.className="sh-hint";next.textContent=k<cards.length?`${cards.length-k} more`:"Tap to see them all";st.appendChild(next);
@@ -1092,5 +1090,12 @@ function rankDone(S,me){if(S.mode!==1||rankDone.n===S.seed||S.win<0)return;rankD
   const nr=Math.max(100,Math.round(mine+32*((won?1:0)-ex)));c.rk.r=nr;if(won)c.rk.w++;else c.rk.l++;saveCol(c);X.toast(`🏆 Rating ${mine} → ${nr}`);
   const G=lobbyG(LADDER);if(typeof gPublishTo==="function")gPublishTo({ty:"rank",id:G.me.id,r:nr,w:c.rk.w,l:c.rk.l},null,G,LADDER,false).catch(()=>{});}
 
-window.SHARDS={def:DEF,view,stop,home:enter,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf}};
+/* sounds for each move (also the other player's): the effects list says what happened */
+let SFXN=0;const ABS={spark:"fire",chill:"freeze",protect:"shield",shieldOne:"shield",grow1:"heal",draw1:"draw",again:"magic",discard1:"zap"};
+function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SFXN=0;const F=(S.fx||[]).filter(f=>f.n>SFXN);SFXN=n;const out=[];
+  for(const f of F){if(f.k==="sum")out.push("play");else if(f.k==="spl"){out.push(f.ab?(ABS[CHAMP[S.dom[f.o]]&&CHAMP[S.dom[f.o]].eff]||"magic"):"magic");if(f.kill)out.push("die");else if(f.tid>0&&f.o!==undefined&&!f.ab&&!f.fd)out.push(null);}
+    else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
+  if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
+  return out.filter(Boolean).slice(0,4);}
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf}};
 })();

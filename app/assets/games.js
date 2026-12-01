@@ -3,6 +3,56 @@
 (function(){
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const tapv=()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
+/* ---------- sound effects: all made on the fly with Web Audio (no sound files), off with the 🔊 button ---------- */
+let SAC=null,SIDLE=0,SLAST=0;
+const sfxOn=()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}};
+function sCtx(){if(!SAC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SAC=new A();SAC._m=SAC.createGain();SAC._m.gain.value=0.7;SAC._m.connect(SAC.destination);}
+  if(SAC.state==="suspended")SAC.resume().catch(()=>{});clearTimeout(SIDLE);SIDLE=setTimeout(()=>{try{SAC&&SAC.suspend();}catch(e){}},6000);return SAC;}   // sleeps when quiet: saves battery
+function sTone(f,d,o){o=o||{};const A=SAC,t=A.currentTime+(o.at||0),os=A.createOscillator(),g=A.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.det)os.detune.value=o.det;
+  const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);os.start(t);os.stop(t+d+0.05);}
+let SNB=null;function sNoise(d,o){o=o||{};const A=SAC;if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
+  const t=A.currentTime+(o.at||0),s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;s.loop=true;f.type=o.ft||"bandpass";f.frequency.setValueAtTime(o.f||2000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;
+  const v=o.vol||0.2;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(A._m);s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}
+const arp=(fs,step,d,o)=>fs.forEach((f,i)=>sTone(f,d,Object.assign({},o,{at:(o&&o.at||0)+i*step})));
+const SFX={
+  tap:()=>sTone(1200,0.03,{type:"triangle",vol:0.04}),
+  card:()=>sNoise(0.09,{f:3200,to:1800,q:0.8,vol:0.22}),
+  draw:()=>{sNoise(0.07,{f:2600,q:0.9,vol:0.18});sTone(520,0.05,{type:"triangle",vol:0.05,at:0.03});},
+  flip:()=>{sNoise(0.05,{f:4200,q:1.2,vol:0.2});sTone(740,0.05,{type:"triangle",vol:0.06,at:0.02});},
+  play:()=>{sNoise(0.07,{f:2000,q:0.8,vol:0.2});sTone(190,0.1,{to:90,vol:0.22,at:0.04});},
+  shuffle:()=>{for(let i=0;i<7;i++)sNoise(0.05,{f:2500+Math.random()*1500,q:0.7,vol:0.14,at:i*0.055});},
+  turn:()=>{sTone(660,0.12,{vol:0.1});sTone(990,0.18,{vol:0.1,at:0.09});},
+  good:()=>{sTone(784,0.1,{vol:0.12,type:"triangle"});sTone(1175,0.2,{vol:0.12,type:"triangle",at:0.08});},
+  bad:()=>{sTone(233,0.22,{type:"square",vol:0.05,to:165});sTone(220,0.25,{type:"sawtooth",vol:0.03,to:150,at:0.02});},
+  zap:()=>{sTone(900,0.18,{type:"sawtooth",vol:0.06,to:180});sNoise(0.12,{f:5000,q:0.6,vol:0.08});},
+  win:()=>{arp([523,659,784,1047],0.09,0.16,{type:"triangle",vol:0.13});[523,659,784,1047].forEach(f=>sTone(f,0.7,{type:"triangle",vol:0.06,at:0.38}));sTone(2093,0.5,{vol:0.03,at:0.4});},
+  lose:()=>{arp([392,349,311,262],0.16,0.28,{type:"triangle",vol:0.1});},
+  coin:()=>{sTone(1319,0.06,{type:"square",vol:0.04});sTone(1760,0.25,{type:"square",vol:0.04,at:0.06});},
+  dice:()=>{for(let i=0;i<6;i++)sNoise(0.03,{ft:"highpass",f:2500+Math.random()*2500,vol:0.22,at:i*0.06+Math.random()*0.03});sTone(140,0.05,{vol:0.15,at:0.38});},
+  hit:()=>{sNoise(0.13,{ft:"lowpass",f:1100,to:300,vol:0.4});sTone(150,0.14,{to:55,vol:0.25});},
+  slash:()=>{sNoise(0.16,{f:6500,to:1400,q:1.4,vol:0.25});},
+  crit:()=>{SFX.slash();sNoise(0.18,{ft:"lowpass",f:1400,to:250,vol:0.45,at:0.06});sTone(120,0.2,{to:45,vol:0.3,at:0.06});sTone(1568,0.25,{type:"triangle",vol:0.06,at:0.08});},
+  miss:()=>sNoise(0.22,{f:700,to:2600,q:2,vol:0.12}),
+  magic:()=>{arp([880,1109,1319,1760],0.045,0.25,{type:"triangle",vol:0.06,det:8});sNoise(0.35,{ft:"highpass",f:6000,vol:0.04,att:0.1});},
+  heal:()=>{sTone(523,0.35,{to:784,vol:0.09});sTone(1047,0.4,{type:"triangle",vol:0.05,at:0.15});sTone(1319,0.4,{type:"triangle",vol:0.04,at:0.25});},
+  shield:()=>{sTone(1250,0.35,{type:"triangle",vol:0.07});sTone(1873,0.3,{vol:0.05,at:0.01});sNoise(0.05,{ft:"highpass",f:4000,vol:0.08});},
+  freeze:()=>{arp([2093,2637,3136],0.05,0.3,{vol:0.04});sNoise(0.3,{ft:"highpass",f:7000,vol:0.06});},
+  fire:()=>{sNoise(0.45,{ft:"lowpass",f:900,to:2500,vol:0.3,att:0.05});for(let i=0;i<5;i++)sNoise(0.02,{ft:"highpass",f:3000,vol:0.12,at:0.05+Math.random()*0.35});},
+  die:()=>{sTone(330,0.45,{type:"triangle",to:70,vol:0.12});},
+  level:()=>{arp([523,659,784,1047,1319],0.07,0.22,{type:"triangle",vol:0.1});sNoise(0.5,{ft:"highpass",f:7000,vol:0.04,at:0.3,att:0.1});},
+  gong:()=>{sTone(110,1.4,{vol:0.2});sTone(221,1.1,{vol:0.08});sTone(331,0.8,{vol:0.04});},
+  dawn:()=>{arp([587,740,880,1175],0.12,0.4,{vol:0.06});},
+  night:()=>{sTone(220,1.1,{vol:0.07,att:0.3});sTone(262,1.1,{vol:0.05,att:0.3,at:0.15});},
+  gallop:()=>{for(let i=0;i<6;i++)sTone(120+(i%2)*30,0.06,{to:70,vol:0.2,at:i*0.11+(i%2)*0.03});},
+  drum:()=>{for(let i=0;i<10;i++)sNoise(0.04,{ft:"lowpass",f:700,vol:0.18+i*0.02,at:i*0.06});},
+  conquer:()=>{sTone(392,0.12,{type:"triangle",vol:0.1});sTone(523,0.12,{type:"triangle",vol:0.1,at:0.1});sTone(784,0.3,{type:"triangle",vol:0.12,at:0.2});},
+  tear:()=>sNoise(0.35,{f:2400,q:0.7,vol:0.28}),
+  rC:()=>sTone(523,0.18,{vol:0.15}),rU:()=>arp([523,784],0.06,0.2,{vol:0.15}),rR:()=>arp([523,659,988],0.06,0.25,{vol:0.15}),
+  rL:()=>{arp([523,659,784,1047,1568],0.065,0.35,{vol:0.15});sNoise(0.6,{ft:"highpass",f:7000,vol:0.05,at:0.3,att:0.1});}
+};
+function sfx(n,delay){if(!sfxOn()||!SFX[n])return;if(delay)return setTimeout(()=>sfx(n),delay);const now=Date.now();if(n==="tap"&&now-SLAST<60)return;SLAST=now;try{if(sCtx())SFX[n]();}catch(e){}}
+window.ptSfx=sfx;
+
 const TT=f=>{try{const t=window.AndroidTools;return t?f(t):undefined;}catch(e){}};
 const h2=n=>(n&255).toString(16).padStart(2,"0");
 const u8hex=s=>[...new TextEncoder().encode(String(s||""))].slice(0,12).map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -90,6 +140,7 @@ const CSS=`
 .gx-top{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;flex:none}
 .gx-back{border:0;background:var(--card);color:var(--ink);width:44px;height:44px;border-radius:22px;font-size:22px;box-shadow:inset 0 0 0 1px var(--line);flex:none}
 .gx-title{font:700 18px system-ui,sans-serif;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gx-snd{flex:none;border:0;background:none;font-size:18px;padding:4px;margin-left:-2px;color:var(--ink);opacity:.8}
 .gx-st{font-size:12px;color:var(--muted);text-align:right;max-width:52%}
 .gx-body{flex:1;overflow:auto;padding:4px 12px calc(14px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
 .gx-body.fit{overflow:hidden;display:flex;flex-direction:column;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -132,8 +183,9 @@ function addCss(){if(document.getElementById("gmCss"))return;const s=document.cr
 
 /* ---------------- the full-screen frame every game screen sits in ---------------- */
 let SHELL=null;
-function makeShell(el){el.innerHTML=`<div class="gx"><div class="gx-top"><button class="gx-back" id="gxBack" aria-label="Back">‹</button><div class="gx-title" id="gxTitle">Games</div><div class="gx-st" id="gxSt"></div></div><div class="gx-body" id="gxBody"></div></div>`;
-  SHELL=el.querySelector(".gx");return SHELL.querySelector("#gxBody");}
+function makeShell(el){el.innerHTML=`<div class="gx"><div class="gx-top"><button class="gx-back" id="gxBack" aria-label="Back">‹</button><div class="gx-title" id="gxTitle">Games</div><div class="gx-st" id="gxSt"></div><button class="gx-snd" id="gxSnd" aria-label="Sound effects"></button></div><div class="gx-body" id="gxBody"></div></div>`;
+  SHELL=el.querySelector(".gx");const sb=SHELL.querySelector("#gxSnd"),paint=()=>{sb.textContent=sfxOn()?"🔊":"🔇";sb.setAttribute("aria-pressed",sfxOn());};paint();
+  sb.onclick=()=>{try{localStorage.setItem("pt-sfx-off",sfxOn()?"1":"0");}catch(e){}paint();if(sfxOn())sfx("good");toastG(sfxOn()?"Game sounds on":"Game sounds off");};return SHELL.querySelector("#gxBody");}
 /* a game redraws its screen on every move: only jump back to the top when the screen itself changes */
 let SHELLT="";
 function shell(title,status,fit){const t=title||"Games",inRoom=(()=>{try{return !!ROOMR&&ROOMR.started;}catch(e){return false;}})(),same=t===SHELLT&&inRoom;SHELLT=t;SHELL.querySelector("#gxTitle").textContent=t;setStatus(status);EL.className="gx-body"+(fit?" fit":"");if(!same)EL.scrollTop=0;return EL;}
@@ -149,7 +201,7 @@ function fly(html,from,to,ms,delay){if(!from||!to)return;const d=document.create
   an.onfinish=()=>d.remove();setTimeout(()=>d.remove(),(ms||380)+(delay||0)+200);}
 function animateFrom(el,from,ms,delay){if(!el||!from)return;const to=el.getBoundingClientRect();if(!to.width)return;
   el.animate([{transform:`translate(${from.left+from.width/2-to.left-to.width/2}px,${from.top+from.height/2-to.top-to.height/2}px) scale(${Math.max(.35,from.width/to.width)}) rotate(-10deg)`,opacity:.6},{transform:"none",opacity:1}],{duration:ms||420,delay:delay||0,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});}
-function confetti(){if(RM())return;const c=document.createElement("canvas");c.className="gx-confetti";document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,g=c.getContext("2d");
+function confetti(quiet){if(quiet!==1)sfx("win");if(RM())return;const c=document.createElement("canvas");c.className="gx-confetti";document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,g=c.getContext("2d");
   const P=Array.from({length:140},()=>({x:W/2+(Math.random()-.5)*80,y:H*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*16-6,r:Math.random()*6.28,vr:(Math.random()-.5)*.4,c:AVC[Math.floor(Math.random()*AVC.length)],w:6+Math.random()*6}));
   const t0=performance.now();const step=t=>{const dt=(t-t0)/1000;g.clearRect(0,0,W,H);for(const p of P){p.vy+=.45;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.fillStyle=p.c;g.fillRect(-p.w/2,-p.w/4,p.w,p.w/2);g.restore();}
     if(dt<2.6)requestAnimationFrame(step);else c.remove();};requestAnimationFrame(step);}
@@ -374,7 +426,7 @@ function raceView(R){dgCss();const S=R.S,me=R.mySlot(),host=R.host;shell("Horse 
     rcBoard(EL.querySelector("#rcHost"),S,key).querySelector(".rcb-msg").textContent=(S.phase===2?"🏆 ":"")+S.msg;
     EL.querySelector("#rcBelow").innerHTML=`${S.phase===2?`<div class="dg-res">${R.players.map((p,k)=>{const b=S.bets[k];if(!b)return `${esc(p.name)}: no bet`;return b.s===S.win?`<b>${esc(p.name)}</b> hands out ${b.n*2} sips`:`${esc(p.name)} drinks ${b.n}`;}).join("<br>")}</div>`:`<div class="gm-names" style="justify-content:center">${R.players.map((p,k)=>S.bets[k]?`<span>${esc(p.name)} ${SUIT[S.bets[k].s]} ${S.bets[k].n}🍺</span>`:"").join("")}</div>`}
       ${host?`<div class="gm-row2">${S.phase===1?`<button class="tl-act" id="rcNext">Next card</button><button class="tl-act ghost" id="rcAuto">${AUTO?"⏸ Pause":"▶ Auto"}</button>`:`<button class="tl-act" id="rcAgain">New race</button>`}</div>`:""}`;
-    if(S.phase===2&&raceView.done!==R.log.length){raceView.done=R.log.length;const b=S.bets[me];if(b&&b.s===S.win)setTimeout(confetti,800);clearInterval(AUTO);AUTO=0;}}
+    if(S.phase===2&&raceView.done!==R.log.length){raceView.done=R.log.length;const b=S.bets[me];if(b&&b.s===S.win)setTimeout(confetti,800);else if(b)sfx("lose",800);clearInterval(AUTO);AUTO=0;}}
   EL.querySelectorAll("[data-bs]").forEach(b=>b.onclick=()=>{tapv();R.act([1,+b.dataset.bs,mine.n]);});
   EL.querySelectorAll("[data-bn]").forEach(b=>b.onclick=()=>{tapv();R.act([1,mine.s,Math.max(1,Math.min(20,mine.n+ +b.dataset.bn))]);});
   const go=EL.querySelector("#rcGo");if(go)go.onclick=()=>{tapv();R.act([2]);};
@@ -521,7 +573,7 @@ function fakerView(R){dgCss();if(!document.getElementById("fkCss")){const st=doc
   else{const fk=R.players[S.faker];h=`<div class="dg-big">${S.caught?"Caught! 🎯":"Got away with it 😎"}</div><div class="fk-card fake"><div class="k">The faker was</div><div class="t">${esc(fk.name)}</div><small>${esc(FK_TASKS[S.task][1])}</small></div>
       <div class="dg-res">${R.players.map((p,k)=>`${esc(p.name)} voted ${S.votes[k]>=0?esc(R.players[S.votes[k]].name):"nobody"}`).join("<br>")}</div>${scores}
       ${host?`<div class="gm-row2"><button class="tl-act" id="fkNext">Next round</button></div>`:""}`;
-    if(fakerView.rev!==R.log.length){fakerView.rev=R.log.length;if((me===S.faker&&!S.caught)||(me!==S.faker&&S.votes[me]===S.faker))confetti();}}
+    if(fakerView.rev!==R.log.length){fakerView.rev=R.log.length;if((me===S.faker&&!S.caught)||(me!==S.faker&&S.votes[me]===S.faker))setTimeout(confetti,650);else sfx("lose",650);}}
   EL.innerHTML=h;
   const cd=EL.querySelector("#fkCd");if(cd){let n=3;const tick=()=>{n--;if(!cd.isConnected)return;if(n>0){cd.textContent=n;cd.style.animation="none";void cd.offsetWidth;cd.style.animation="";setTimeout(tick,1000);}else{cd.textContent="GO!";try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}setTimeout(()=>cd.remove(),900);}};setTimeout(tick,1000);}
   const card=EL.querySelector("#fkCard");if(card){const show=e=>{e.preventDefault();card.classList.remove("hide");},hide=()=>card.classList.add("hide");card.addEventListener("pointerdown",show);card.addEventListener("pointerup",hide);card.addEventListener("pointerleave",hide);card.addEventListener("pointercancel",hide);}
@@ -571,7 +623,7 @@ function wolfView(R){dgCss();if(!document.getElementById("wwCss")){const st=docu
   let h="";
   if(S.phase==="over"){h=`<div class="dg-big">${S.win==="village"?"🌞 The village wins!":"🐺 The werewolves win!"}</div>${S.lastLynch>=0?`<p class="dg-rule">${nm2(S.lastLynch)} was voted out.</p>`:""}
       <div class="dg-res">${R.players.map((p,k)=>`${WW_ROLES[S.roles[k]][0]} ${esc(p.name)}: ${WW_ROLES[S.roles[k]][1]}${S.alive[k]?"":" †"}`).join("<br>")}</div>${R.host?`<div class="gm-row2"><button class="tl-act" id="wwAgain">New game</button></div>`:""}`;
-    if(wolfView.over!==R.log.length){wolfView.over=R.log.length;if((S.win==="wolves")===(role==="w"))confetti();}}
+    if(wolfView.over!==R.log.length){wolfView.over=R.log.length;if((S.win==="wolves")===(role==="w"))confetti();else sfx("lose");}}
   else if(night){const sees=S.seen.filter(x=>x[0]===S.night);
     h=`<div class="ww-moon">🌙</div><div class="dg-big">Night ${S.night}</div><p class="dg-rule">Everyone closes their eyes… (keep your screen to yourself)</p>${roleCard}`;
     if(!alive)h+=`<p class="sv-note" style="text-align:center">You're out. Watch quietly.</p>`;
@@ -595,15 +647,16 @@ function wolfView(R){dgCss();if(!document.getElementById("wwCss")){const st=docu
   const ag=EL.querySelector("#wwAgain");if(ag)ag.onclick=()=>{tapv();R.restart([]);};}
 
 /* ---------------- room games: lobby, inviting and joining ---------------- */
-const RG={pesten:{def:PESTEN_DEF,title:"Pesten",view:(R)=>pestenView(R),opts:()=>[0,store("pt-pdrink",false)?1:0],ai:true},
-  race:{def:RACE_DEF,title:"Horse race",view:R=>raceView(R),opts:()=>[],local:()=>raceSetup(),drink:true},
-  kings:{def:KINGS_DEF,title:"Kingsen",view:R=>kingsView(R),opts:()=>[],local:()=>kingsStart(),drink:true},
-  hl:{def:HL_DEF,title:"Higher or lower",view:R=>hlView(R),opts:()=>[],local:()=>hlStart(),drink:true},
-  bus:{def:BUS_DEF,title:"The bus",view:R=>busView(R),opts:()=>[],local:()=>busSetup(),drink:true},
-  faker:{def:FAKER_DEF,title:"Faker",view:R=>fakerView(R),opts:()=>[]},
-  wolves:{def:WOLF_DEF,title:"Werewolves",view:R=>wolfView(R),opts:()=>[]},
-  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true,back:()=>withRoom(()=>SHARDS.home())},
-  rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer companions"]},
+const RG={pesten:{def:PESTEN_DEF,title:"Pesten",view:(R)=>pestenView(R),opts:()=>[0,store("pt-pdrink",false)?1:0],ai:true,
+    sfx:(S,e,me)=>{if(e[1]===1){const c=e[2];return S.win===e[0]&&e[0]!==me?["play","lose"]:isJk(c)||cR(c)===2?["play","zap"]:cR(c)===11||cR(c)===8||cR(c)===7||cR(c)===1?["play","magic"]:"play";}if(e[1]===2)return (S.drink&&S.drink.p===e[0])?["draw","bad"]:"draw";return null;}},
+  race:{def:RACE_DEF,title:"Horse race",view:R=>raceView(R),opts:()=>[],local:()=>raceSetup(),drink:true,sfx:(S,e)=>e[1]===1?"coin":e[1]===2?"gallop":e[1]===3?["flip","gallop"]:null},
+  kings:{def:KINGS_DEF,title:"Kingsen",view:R=>kingsView(R),opts:()=>[],local:()=>kingsStart(),drink:true,sfx:(S,e)=>e[1]===1?"flip":null},
+  hl:{def:HL_DEF,title:"Higher or lower",view:R=>hlView(R),opts:()=>[],local:()=>hlStart(),drink:true,sfx:(S,e,me,last)=>e[1]===1?["flip",last?(S.bad?"bad":"good"):null].filter(Boolean):e[1]===2?"card":e[1]===9?"shuffle":null},
+  bus:{def:BUS_DEF,title:"The bus",view:R=>busView(R),opts:()=>[],local:()=>busSetup(),drink:true,sfx:(S,e,me)=>{if(e[1]===1)return e[0]===me?["flip",S.res[e[0]][e[2]]?"good":"bad"]:"card";if(e[1]===2||e[1]===4)return "flip";if(e[1]===3)return ["drum","gong"];return null;}},
+  faker:{def:FAKER_DEF,title:"Faker",view:R=>fakerView(R),opts:()=>[],sfx:(S,e)=>e[1]===1?"card":e[1]===5?"tap":e[1]===2?"tap":e[1]===3?"drum":e[1]===4?"shuffle":null},
+  wolves:{def:WOLF_DEF,title:"Werewolves",view:R=>wolfView(R),opts:()=>[],sfx:(S,e,me)=>e[1]===5?"dawn":e[1]===6?["gong",S.phase==="night"?"night":null].filter(Boolean):e[0]===me?"tap":null},
+  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true,sfx:(S,e,me,last)=>window.SHARDS&&SHARDS.sfx?SHARDS.sfx(S,e,me,last):null,back:()=>withRoom(()=>SHARDS.home())},
+  rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),sfx:(S,e,me,last)=>window.RPG&&RPG.sfx?RPG.sfx(S,e,me,last):null,opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer companions"]},
 };
 let ROOMR=null;
 function loadJs(name,f){const sc=document.createElement("script");sc.src=location.protocol==="file:"?name:name+"?v="+(typeof APP_VERSION!=="undefined"?APP_VERSION:"");sc.onload=f;sc.onerror=()=>toastG("Couldn't load part of the games");document.head.appendChild(sc);}
@@ -615,15 +668,21 @@ function rankedHost(G,toId,opts){let R=null;withRoom(()=>{R=ROOMR=ROOMS.host(Obj
       else if(Date.now()-t0>60000&&!R.started){clearInterval(iv);toastG("Your opponent didn't connect");leaveRoom();SHARDS.home("rank");}},700);});return R;}
 function rankedJoin(G,sid,hostId){withRoom(()=>joinRoomNet("tcg",G,sid,hostId));}
 function myPos(){try{return typeof me!=="undefined"&&me&&me.lat!=null?{lat:me.lat,lon:me.lon,acc:me.acc||50}:null;}catch(e){return null;}}
-function withRoom(f){const H={EL:()=>EL,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti,dragPlay,hub,roomMenu:k=>roomMenu(k,k==="tcg"?`<p class="sv-note">Casual: play with a ready-made deck of any two colours, or one of your own decks. Against the phone, over Bluetooth, or online with your circle.</p>`:""),soloRoom,rankedHost,rankedJoin,pos:myPos,myName:MYNAME,leave:leaveRoom};
+function withRoom(f){const H={EL:()=>EL,sfx,sfxOn,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti,dragPlay,hub,roomMenu:k=>roomMenu(k,k==="tcg"?`<p class="sv-note">Casual: play with a ready-made deck of any two colours, or one of your own decks. Against the phone, over Bluetooth, or online with your circle.</p>`:""),soloRoom,rankedHost,rankedJoin,pos:myPos,myName:MYNAME,leave:leaveRoom};
   const rpg=()=>{if(window.RPG)return f();loadJs("rpg.js",()=>{RPG.init(H);f();});};
   const go=()=>{if(window.SHARDS)return rpg();window.__rng=rng;window.__shuffle=shuffle;loadJs("shards.js",()=>{SHARDS.init(H);rpg();});};
   if(window.ROOMS)return go();loadJs("room.js",go);}
 function leaveRoom(){if(ROOMR){try{ROOMS.close(ROOMR);}catch(e){}ROOMR=null;}}
 const AI_NAMES=["🤖 Robin","🤖 Sam","🤖 Kim","🤖 Alex","🤖 Noor","🤖 Max","🤖 Lou"];
+function roomSfx(R,g){const n=R.log.length,S=R.S,me=R.mySlot();if(!S)return;
+  if(R._sn==null||R.syncing||n<R._sn){R._sn=n;R._st=-2;return;}   // first look at a table, or catching up: stay quiet
+  if(n>R._sn&&g.sfx){const from=Math.max(R._sn,n-2);for(let i=from;i<n;i++){const e=R.log[i];let k=null;try{k=g.sfx(S,e,me,i===n-1);}catch(x){}if(k)[].concat(k).forEach((x,j)=>sfx(x,j*170+(i-from)*220));}}
+  let t=-1;try{t=g.def.turn?g.def.turn(S):-1;}catch(x){}
+  if(n>R._sn&&t===me&&R._st!==me&&R.players&&R.players.filter(p=>!p.ai).length>1)sfx("turn",350);   // your turn, in games with other people
+  R._st=t;R._sn=n;}
 function roomCallbacks(key){const g=RG[key];
   // the table only shows once this phone knows which seat is its own
-  const safeView=R=>{if(R.mySlot()<0){shell(g.title,R.status(),false);EL.innerHTML=`<div class="gm-big">🃏</div><p class="sv-note" style="text-align:center">Getting the table ready…</p>`;return;}try{g.view(R);}catch(e){console.error(e);}};
+  const safeView=R=>{if(R.mySlot()<0){shell(g.title,R.status(),false);EL.innerHTML=`<div class="gm-big">🃏</div><p class="sv-note" style="text-align:center">Getting the table ready…</p>`;return;}try{g.view(R);}catch(e){console.error(e);}roomSfx(R,g);};
   return {game:key,def:g.def,
     onUpdate:R=>{if(R!==ROOMR)return;if(R.started)safeView(R);else lobbyView(R,key);},
     onRoster:R=>{if(R!==ROOMR)return;if(!R.started)lobbyView(R,key);else safeView(R);},

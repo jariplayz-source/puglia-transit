@@ -1,7 +1,7 @@
 /* ---------------- the table: who's playing, the campaign, the story ---------------- */
 const roll=(S,n,d)=>{let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(S.R()*d);return t;};
 const d20=S=>1+Math.floor(S.R()*20);
-function log(S,t){S.log.push(t);if(S.log.length>60)S.log.shift();}
+function log(S,t){S.logN=(S.logN||0)+1;S.log.push(t);if(S.log.length>60)S.log.shift();}
 const alive=S=>S.heroes.filter(h=>h&&h.hp>0&&!h.dead);
 const node=S=>CAMP.nodes[S.node];
 const nm=(S,k)=>S.names[k]||"Hero";

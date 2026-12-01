@@ -415,7 +415,7 @@ const heroTitle=h=>`${RACE[h.race].n} ${CL[h.cl].n} ${h.lv}`;
 /* ---------------- the table: who's playing, the campaign, the story ---------------- */
 const roll=(S,n,d)=>{let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(S.R()*d);return t;};
 const d20=S=>1+Math.floor(S.R()*20);
-function log(S,t){S.log.push(t);if(S.log.length>60)S.log.shift();}
+function log(S,t){S.logN=(S.logN||0)+1;S.log.push(t);if(S.log.length>60)S.log.shift();}
 const alive=S=>S.heroes.filter(h=>h&&h.hp>0&&!h.dead);
 const node=S=>CAMP.nodes[S.node];
 const nm=(S,k)=>S.names[k]||"Hero";
@@ -1734,5 +1734,16 @@ function fireSel(S,R,me,t){const s=SEL;if(!s)return;const go=a=>{X.tapv();SEL=nu
   if(s.kind==="spell"){const tg=t.hero!=null?100+t.hero:t.enemy!=null?(s.twin&&s.first!=null?s.first:t.enemy):0;const twin=s.twin&&s.first!=null?t.enemy:255;return go([30,2,SPS.indexOf(s.s),s.L||0,tg,twin,s.quick?1:0]);}}
 function stop(){document.querySelectorAll(".rq-ov,.rq-dice,.q2-float").forEach(e=>e.remove());const s=document.getElementById("q2Css");if(s)s.remove();view.R=null;B=null;SEL=null;}
 function worldOpts(R){let cpu=0;if(R&&R.players)R.players.forEach((p,i)=>{if(p&&p.ai)cpu|=1<<i;});return [cpu];}
-window.RPG={def:DEF,view,stop,opts:worldOpts,init(h){X=h;},_t:{DEF,CAMP,CL,MON,RACE,SP,legal,aiMove,autoHero,packHero,unpackHero,packSave,loadSave,levelUp,bHero,newB,acOf,wInfo,maxHp}};
+/* sounds: read what the new log lines say happened (works the same on every phone) */
+let SFXL=0;
+function lineSfx(t){if(/CRITICAL/.test(t))return ["crit"];if(/^🎲/.test(t)||/^Group /.test(t))return ["dice",/success|✓/.test(t)?"good":/fail|✗/.test(t)?"bad":null];
+  if(/miss/.test(t))return ["miss"];if(/^💥|^☠️|crumbles/.test(t))return ["die"];if(/^🩸/.test(t))return ["bad"];if(/^⭐/.test(t))return ["level"];
+  if(/^🔥|^🐲|burns/.test(t))return ["fire"];if(/^🥶|^🧊|freezes/.test(t))return ["freeze"];if(/^🛡/.test(t))return ["shield"];
+  if(/^🙌|^🧘|^🧪|^🕊|^💨|\+\d+ HP|heals|Preserve Life/.test(t))return ["heal"];if(/^✨|^🎻|^🗡️|^☀️/.test(t))return ["magic"];
+  if(/ → /.test(t))return / \(.+\):/.test(t)?["magic","hit"]:["slash","hit"];if(/^😤|^⚡|^💫|^😱/.test(t))return ["zap"];if(/^🛒/.test(t))return ["coin"];
+  if(/^🏆/.test(t))return ["conquer"];if(/^⚔/.test(t))return ["drum"];return [];}
+function moveSfx(S,e,me,last){if(!last)return null;const n=S.logN||0;if(n<SFXL)SFXL=0;const k=Math.min(n-SFXL,S.log.length,6);SFXL=n;
+  let out=[];if(k>0)for(const t of S.log.slice(-k))out=out.concat(lineSfx(t));out=out.filter(Boolean);
+  if(!out.length&&e[1]===2)out=["card"];return out.slice(0,4);}
+window.RPG={sfx:moveSfx,def:DEF,view,stop,opts:worldOpts,init(h){X=h;},_t:{DEF,CAMP,CL,MON,RACE,SP,legal,aiMove,autoHero,packHero,unpackHero,packSave,loadSave,levelUp,bHero,newB,acOf,wInfo,maxHp}};
 })();

@@ -1865,9 +1865,11 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.44";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.45";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.45","Game sounds: cards, dice, swords, spells, wins and more in all games (turn them off with 🔊 at the top). Shards: Sun's champion power is now Protect (no longer a copy of Grove and Iron). The journey map opens on today and the day chips can be scrolled while the route plays."],
+ ["1.44","Questbook 2: real fifth-edition rules, 12 classes and 9 peoples with drawn portraits, a long campaign that saves where you stopped. Co-op saves continue only with the same friends."],
  ["1.43","Shards: the Packs page has its own loading screen (the pack pictures load first, then the packs fly in), and the title screen logo is no longer squashed."],
  ["1.42","Shards has its own logo and a short title screen that loads all card pictures first, so packs and cards show their art straight away."],
  ["1.41","Shards: the bosses of your province on a map, with a pin per boss, 📍 to find one and 🧭 for a route. The Packs screen opens and scrolls smoother (the spot map starts when you scroll to it). Against the phone starts the duel straight away."],
@@ -5760,20 +5762,25 @@ function jFit(){const B=jBuild();const pts=[].concat(...B.people.map(p=>[].conca
   else{const [x0,y0]=proj(Math.max(...la),Math.min(...lo)),[x1,y1]=proj(Math.min(...la),Math.max(...lo));const w=Math.max(40,(x1-x0)*1.4),hh=Math.max(36,(y1-y0)*1.6);vb=[(x0+x1)/2-w/2,(y0+y1)/2-hh/2-hh*.12,w,hh];}}
 function jReplay(){if(jAnim)cancelAnimationFrame(jAnim);const B=jBuild(),tot=Math.max(...B.people.map(p=>p.len),0);if(!tot){jProg=1;return jRender();}
   const dur=Math.min(9000,Math.max(3500,tot*1800)),t0=performance.now();const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
-  const tick=now=>{const t=Math.min(1,(now-t0)/dur);jProg=ease(t);jRender();renderJBar();jAnim=t<1?requestAnimationFrame(tick):null;};jAnim=requestAnimationFrame(tick);}
+  const tick=now=>{const t=Math.min(1,(now-t0)/dur);jProg=ease(t);jRender();jAnim=t<1?requestAnimationFrame(tick):null;jBarProg();};jAnim=requestAnimationFrame(tick);}
+function jKm(){const B=jBuild(),km=B.people.reduce((s,p)=>s+p.len,0);return `${km<10?km.toFixed(1):Math.round(km)} km${jProg<1?` · ${Math.round(jProg*100)}%`:MQ.length||mBusy?` · 🛣️ matching streets…`:""}`;}
+// replay frames only touch the distance and the play button, so the day chips can be scrolled while it plays
+function jBarProg(){const b=document.getElementById("jBar");if(!b||!journeyOn)return;const k=b.querySelector(".jb-km"),pl=b.querySelector(".jb-play");if(!k)return renderJBar();k.textContent=jKm();if(pl)pl.textContent=jAnim?"⏸":"▶";}
 function renderJBar(){const b=document.getElementById("jBar");if(!b)return;if(!journeyOn){b.innerHTML="";return;}
+  const keep=[...b.querySelectorAll(".jb-row")].map(r=>r.scrollLeft);
   const ppl=jPeople(),days=jDays();if(JF.who!=="all"&&!ppl.some(p=>p.id===JF.who))JF.who="all";if(JF.day!=="all"&&!days.includes(JF.day))JF.day="all";
-  const B=jBuild(),km=B.people.reduce((s,p)=>s+p.len,0);
-  b.innerHTML=`<div class="jb-top"><b>Journey</b><span class="jb-km">${km<10?km.toFixed(1):Math.round(km)} km${jProg<1?` · ${Math.round(jProg*100)}%`:MQ.length||mBusy?` · 🛣️ matching streets…`:""}</span><button class="jb-play" data-jb="play" aria-label="Replay">${jAnim?"⏸":"▶"}</button><button class="jb-x" data-jb="close" aria-label="Close">✕</button></div>
+  b.innerHTML=`<div class="jb-top"><b>Journey</b><span class="jb-km">${jKm()}</span><button class="jb-play" data-jb="play" aria-label="Replay">${jAnim?"⏸":"▶"}</button><button class="jb-x" data-jb="close" aria-label="Close">✕</button></div>
     <div class="jb-row">${[{id:"all",name:"Everyone"},...ppl].map(p=>`<button class="jb-chip ${JF.who===p.id?"on":""}" data-jwho="${p.id}">${p.col?`<i style="background:${p.col}"></i>`:""}${escH(p.name)}</button>`).join("")}</div>
-    ${days.length>1?`<div class="jb-row">${[["all","All days"],...days.map(d=>[d,jDayName(d)])].map(([k,n])=>`<button class="jb-chip ${JF.day===k?"on":""}" data-jday="${k}">${n}</button>`).join("")}</div>`:""}`;}
+    ${days.length>1?`<div class="jb-row">${[["all","All days"],...days.map(d=>[d,jDayName(d)])].map(([k,n])=>`<button class="jb-chip ${JF.day===k?"on":""}" data-jday="${k}">${n}</button>`).join("")}</div>`:""}`;
+  b.querySelectorAll(".jb-row").forEach((r,i)=>{if(keep[i]!=null)r.scrollLeft=keep[i];});
+  if(renderJBar.seek){renderJBar.seek=false;const on=b.querySelector("[data-jday].on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});}}
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest("#jBar [data-jb],#jBar [data-jwho],#jBar [data-jday]");if(!t)return;
   if(t.dataset.jb==="close")return showJourney(false);
   if(t.dataset.jb==="play"){if(jAnim){cancelAnimationFrame(jAnim);jAnim=null;jProg=1;jRender();renderJBar();}else jReplay();return;}
   if(t.dataset.jwho)JF.who=t.dataset.jwho;if(t.dataset.jday)JF.day=t.dataset.jday;
   if(jAnim){cancelAnimationFrame(jAnim);jAnim=null;}jProg=1;renderJBar();jFit();jRender();setTimeout(jReplay,450);});
 function showJourney(on){journeyOn=on;document.body.classList.toggle("journey",on);try{jDeclutter(on);}catch(e){}if(jAnim){cancelAnimationFrame(jAnim);jAnim=null;}jProg=1;
-  if(on){showTab("map");jFit();setTimeout(jReplay,500);}
+  if(on){const days=jDays();if(days.length>1){const td=jDayKey(Date.now());JF.day=days.includes(td)?td:days[days.length-1];renderJBar.seek=true;}showTab("map");jFit();setTimeout(jReplay,500);}
   renderJBar();drawMap();if(mlReady)updateStreet();setTimeout(()=>{try{ml&&ml.resize();if(on)jFit();}catch(e){}},60);}
 
 document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("[data-gseg]");if(!s)return;
