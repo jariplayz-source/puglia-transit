@@ -66,7 +66,7 @@ const CSS=`
 .drag-src{opacity:.35}[data-drg]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-drg] *{pointer-events:none}
 .drag-ghost{box-shadow:0 14px 30px rgba(0,0,0,.45)!important;border-radius:10px}.drop-ok{outline:2px dashed rgba(124,242,154,.9);outline-offset:3px}.drop-on{outline:3px solid #7cf29a!important;outline-offset:3px;filter:brightness(1.15)}
 .gc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:64px;border-radius:7px;background:#fffdf8;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.35);font:700 16px/1.05 system-ui,sans-serif;flex:none;border:0;padding:0;position:relative}
-.gc i{font-style:normal;font-size:19px}.gc.r{color:#c62828}.gc.jk{color:#6a1b9a;font-size:11px}
+.gc i{font-style:normal;font-size:19px}.gc.r{color:#c62828}.gc.jk{color:#6a1b9a}.gc .jkw{display:block;font:800 8px system-ui;letter-spacing:.5px;margin-top:3px}.gc.big .jkw{font-size:12px;letter-spacing:1px}.pt-hand .gc.jk .jkw{display:none}.pt-hand .gc.jk:last-child .jkw{display:block;font-size:9px;letter-spacing:1px}.pt-hand .gc.jk:last-child{font-size:0}.pt-hand .gc.jk:last-child i{font-size:30px}
 .gc.back{background:repeating-linear-gradient(45deg,#2c5f8e 0 5px,#234e76 5px 10px);box-shadow:0 0 0 2px #fff inset,0 1px 3px rgba(0,0,0,.35)}
 .gc.big{width:104px;height:148px;border-radius:12px;font-size:34px}.gc.big i{font-size:44px}
 .gc.mid{width:62px;height:88px;border-radius:9px;font-size:22px}.gc.mid i{font-size:26px}
@@ -157,7 +157,7 @@ function confetti(){if(RM())return;const c=document.createElement("canvas");c.cl
 /* ---------------- cards ---------------- */
 const SUIT=["♠","♥","♦","♣"],RANKS=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"];
 const cS=c=>Math.floor(c/13),cR=c=>c%13+1,isJk=c=>c>=52;
-function cardH(c,cls){if(c==null||c<0)return `<span class="gc back ${cls||""}"></span>`;if(isJk(c))return `<span class="gc jk ${cls||""}">JOKER<i>★</i></span>`;
+function cardH(c,cls){if(c==null||c<0)return `<span class="gc back ${cls||""}"></span>`;if(isJk(c))return `<span class="gc jk ${cls||""}"><i>🃏</i><small class="jkw">JOKER</small></span>`;
   return `<span class="gc ${cS(c)===1||cS(c)===2?"r":""} ${cls||""}">${RANKS[cR(c)]}<i>${SUIT[cS(c)]}</i></span>`;}
 const cName=c=>isJk(c)?"Joker":RANKS[cR(c)]+SUIT[cS(c)];
 
@@ -709,7 +709,7 @@ function pestenView(R){const S=R.shown?R.shown():R.S;if(!S)return;const me0=R.my
       ${S.suit!=null?`<span class="pt-suit" style="color:${S.suit===1||S.suit===2?"#c62828":"#111"}">${SUIT[S.suit]}</span>`:""}</div>
     <div class="pt-msg ${mine?"":""}">${msg}</div><div class="pt-sub">${esc(sub)}</div>
     ${PV.pick!=null&&mine?`<div class="gm-suits">${SUIT.map((s,i)=>`<button data-su="${i}" style="color:${i===1||i===2?"#c62828":"#111"}">${s}</button>`).join("")}</div>`:""}
-    <div class="pt-hand ${small?"sm":""}" id="ptHand">${rowsH.map(([part,ov])=>`<div class="pt-row" style="--ov:${ov}px">${part.map(c=>{const ok=mine&&PV.pick==null&&PESTEN_DEF.check(S,me,[1,c]);return `<button class="gc ${isJk(c)?"jk":cS(c)===1||cS(c)===2?"r":""} ${mine?ok?"ok":"no":""}" data-c="${c}">${isJk(c)?"JOKER<i>★</i>":RANKS[cR(c)]+"<i>"+SUIT[cS(c)]+"</i>"}</button>`;}).join("")}</div>`).join("")}</div>
+    <div class="pt-hand ${small?"sm":""}" id="ptHand">${rowsH.map(([part,ov])=>`<div class="pt-row" style="--ov:${ov}px">${part.map(c=>{const ok=mine&&PV.pick==null&&PESTEN_DEF.check(S,me,[1,c]);return `<button class="gc ${isJk(c)?"jk":cS(c)===1||cS(c)===2?"r":""} ${mine?ok?"ok":"no":""}" data-c="${c}">${isJk(c)?"★<i>🃏</i><small class=\"jkw\">JOKER</small>":RANKS[cR(c)]+"<i>"+SUIT[cS(c)]+"</i>"}</button>`;}).join("")}</div>`).join("")}</div>
     ${mine&&!PV.hinted&&S.hands[me].some(c=>PESTEN_DEF.check(S,me,[1,c]))?`<div class="pt-sub" style="opacity:.75">Swipe a card up onto the pile to play it</div>`:""}
     <div class="pt-btns">${mine&&S.pend?`<button class="tl-act" id="ptTake">Draw ${S.pend}</button>`:""}${mine&&S.drew>=0?`<button class="tl-act ghost" id="ptPass">Pass</button>`:""}
       ${S.win>=0?(R.host?`<button class="tl-act" id="ptAgain">Play again</button>`:`<span class="sv-note" style="flex:1;text-align:center">Waiting for ${esc(R.players[0].name)} to start the next game…</span>`):""}</div>`;

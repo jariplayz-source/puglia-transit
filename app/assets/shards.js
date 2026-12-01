@@ -51,7 +51,10 @@ const C={
  u6:["U","Radiance","🌞","s",2,0,"","buffAt2","Your units at one battlefield get +2 might this turn."],u7:["U","Sanctuary","⛪","s",1,0,"","protect","One of your units can't be damaged this turn."],
  u8:["U","Resurrection","✨","s",3,0,"","revive","The last of your units that was destroyed comes back to your base."],u9:["U","Sunlance Knight","🏇","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
  n1:["N","Wanderer","🧭","u",1,1,"","",""],n2:["N","Shardling","💎","u",2,2,"","",""],n3:["N","Watchtower Knight","🛡️","u",3,4,"guard","",""],
- n4:["N","Rift Golem","🗿","u",4,4,"","",""],n5:["N","Bolster","💪","s",2,0,"","buff1draw","Give a unit +1 might for good and draw a card."],n6:["N","Recall","↩️","s",0,0,"","recall","Bring one of your units back to your base."]};
+ n4:["N","Rift Golem","🗿","u",4,4,"","",""],n5:["N","Bolster","💪","s",2,0,"","buff1draw","Give a unit +1 might for good and draw a card."],n6:["N","Recall","↩️","s",0,0,"","recall","Bring one of your units back to your base."],
+ /* 1.40: 54 more cards */
+ e10:["E", "Ember Goblin", "👺", "u", 2, 2, "", "dmg1", "When played: deal 1 damage to an enemy unit."],e11:["E", "Magma Golem", "🪨", "u", 5, 6, "", "", ""],e12:["E", "Salamander", "🦎", "u", 2, 2, "swift gank", "", ""],e13:["E", "Battle Horn", "📯", "s", 1, 0, "", "pump2", "One of your units gets +2 might this turn."],e14:["E", "Dragonling", "🐲", "u", 3, 3, "swift", "", ""],e15:["E", "Wildfire", "🔥", "s", 3, 0, "", "dmgAll1", "Deal 1 damage to every enemy unit."],t10:["T", "Crab Knight", "🦀", "u", 2, 3, "guard", "", ""],t11:["T", "Pearl Diver", "🤿", "u", 2, 1, "", "draw1", "When played: draw a card."],t12:["T", "Old Turtle", "🐢", "u", 4, 5, "guard", "", ""],t13:["T", "Reef Shark", "🦈", "u", 4, 4, "swift", "", ""],t14:["T", "Rip Current", "💧", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],t15:["T", "Hook and Line", "🎣", "s", 3, 0, "", "bounce", "Return a unit to its owner's hand."],g10:["G", "Hedgehog", "🦔", "u", 1, 2, "guard", "", ""],g11:["G", "Pine Warden", "🌲", "u", 3, 4, "guard", "", ""],g12:["G", "Herbalist", "🌿", "u", 2, 1, "", "buff2", "When played: give a unit +2 might for good."],g13:["G", "Thunderhorn", "🦏", "u", 5, 6, "", "", ""],g14:["G", "Blossom", "🌸", "s", 2, 0, "", "buff1draw", "Give a unit +1 might for good and draw a card."],g15:["G", "Bee Swarm", "🐝", "u", 2, 2, "swift", "", ""],s10:["S", "Wind Kite", "🪁", "u", 1, 1, "swift gank", "", ""],s11:["S", "Storm Parrot", "🦜", "u", 3, 2, "swift gank", "dmg1", "Swift. When played: deal 1 damage to an enemy unit."],s12:["S", "Twister", "🌪️", "s", 4, 0, "", "dmgAt2", "Deal 2 damage to every enemy unit at one battlefield."],s13:["S", "Gust", "🌬️", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],s14:["S", "Storm Owl", "🦉", "u", 4, 4, "swift gank", "", ""],s15:["S", "Conductor", "📡", "u", 3, 4, "", "", ""],h10:["H", "Night Bat", "🦇", "u", 1, 1, "swift elusive", "", ""],h11:["H", "Widow", "🕷️", "u", 2, 2, "elusive", "dmg1", "Elusive. When played: deal 1 damage to an enemy unit."],h12:["H", "Bone Knight", "💀", "u", 4, 5, "", "", ""],h13:["H", "Dread", "🪦", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],h14:["H", "Black Cat", "🐈‍⬛", "u", 2, 3, "elusive", "", ""],h15:["H", "Ghoul", "🧟", "u", 3, 4, "", "", ""],i10:["I", "Tinker", "🪛", "u", 2, 1, "", "shieldOne", "When played: give one of your units a Shield."],i11:["I", "Helmet Drop", "🪖", "s", 1, 0, "", "plate", "Give one of your units a Shield and +1 might for good."],i12:["I", "Siege Tractor", "🚜", "u", 4, 5, "shield", "", ""],i13:["I", "Magnetize", "🧲", "s", 2, 0, "", "toBase", "Send an enemy unit back to its base."],i14:["I", "Anchor Guard", "⚓", "u", 4, 4, "guard", "", ""],i15:["I", "Chain Lock", "⛓️", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],f10:["F", "Penguin", "🐧", "u", 1, 2, "guard", "", ""],f11:["F", "Snow Sentinel", "⛄", "u", 3, 4, "guard", "", ""],f12:["F", "Ice Shard", "🧊", "s", 1, 0, "", "dmg1fz", "Deal 1 damage to a unit and freeze it."],f13:["F", "Ice Seal", "🦭", "u", 2, 2, "swift", "", ""],f14:["F", "Old Mammoth", "🦣", "u", 6, 7, "guard", "", ""],f15:["F", "Snowfall", "❄️", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],u10:["U", "Dawn Rooster", "🐓", "u", 1, 1, "", "draw1", "When played: draw a card."],u11:["U", "Sunrise", "🌅", "s", 2, 0, "", "buffAll2", "Your units get +2 might this turn."],u12:["U", "Cherub", "👼", "u", 2, 2, "swift", "", ""],u13:["U", "Sun Tiger", "🐅", "u", 4, 5, "", "", ""],u14:["U", "Vigil", "🕯️", "s", 3, 0, "", "revive", "The last of your units that was destroyed comes back to your base."],u15:["U", "Coronation", "👑", "s", 3, 0, "", "buff3", "Give a unit +3 might for good."],n7:["N", "Field Mouse", "🐭", "u", 1, 1, "swift", "", ""],n8:["N", "War Horse", "🐴", "u", 3, 3, "swift", "", ""],n9:["N", "Elephant", "🐘", "u", 5, 6, "guard", "", ""],n10:["N", "Crystal Ball", "🔮", "s", 3, 0, "", "draw2", "Draw 2 cards."],n11:["N", "Hourglass", "⏳", "s", 1, 0, "", "energy2", "Get 2 extra energy this turn."],n12:["N", "Smith", "🔨", "u", 2, 2, "", "shieldOne", "When played: give one of your units a Shield."]
+};
 const IDS=Object.keys(C),CI=id=>IDS.indexOf(id);
 const CHAMPU={E:"e5",T:"t5",G:"g5",S:"s5",H:"h5",I:"i5",F:"f5",U:"u5"};
 const KW={swift:"Swift: can move to a battlefield the same turn you play it.",guard:"Guard: in a battle, enemy damage hits this unit first.",
@@ -59,7 +62,8 @@ const KW={swift:"Swift: can move to a battlefield the same turn you play it.",gu
   frozen:"Frozen ❄: can't move and deals no damage in battles until its owner's next turn is over."};
 /* decks: 30 cards from two domains (your champion's and one more) plus neutral cards, at most 3 of a card and 1 of a champion */
 const DECK=30,isChampCard=id=>Object.values(CHAMPU).includes(id);
-function starterIds(c,d2){const L=[];IDS.filter(k=>C[k][0]===c).forEach(k=>{L.push(k);if(!isChampCard(k))L.push(k);});IDS.filter(k=>C[k][0]===d2&&!isChampCard(k)).forEach(k=>L.push(k));
+const BASE=k=>+k.slice(1)<=9;
+function starterIds(c,d2){const L=[];IDS.filter(k=>C[k][0]===c&&BASE(k)).forEach(k=>{L.push(k);if(!isChampCard(k))L.push(k);});IDS.filter(k=>C[k][0]===d2&&!isChampCard(k)&&BASE(k)).forEach(k=>L.push(k));
   for(const k of ["n3","n5","n2","n4","n1","n6"]){if(L.length>=DECK)break;L.push(k);}while(L.length<DECK)L.push("n2");return L.slice(0,DECK);}
 /* rarity: champions are legendary, big cards rare */
 const RAR={C:["Common","●"],U:["Uncommon","◆"],R:["Rare","★"],L:["Legendary","✦"]};
@@ -377,12 +381,13 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sh-hg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;animation:shhg 4s ease-in-out infinite}@keyframes shhg{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
 .sh-mtx{flex:1}.sh-mtx b{display:block;font:800 15px system-ui}.sh-mtx small{font:600 12px system-ui;opacity:.8;font-variant-numeric:tabular-nums}
 .sh-bonus{text-align:center;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}.sh-bonus b{font:900 17px system-ui}.sh-bonus small{display:block;font:600 10px system-ui;opacity:.75}
+.sh-rates{display:block;margin:2px auto 0;border:0;background:none;color:#fff;opacity:.75;font:700 12px system-ui;position:relative;text-decoration:underline}.sh-rt{width:100%;border-collapse:collapse;font:600 12px system-ui;margin:6px 0}.sh-rt th,.sh-rt td{padding:5px 3px;text-align:center;border-bottom:1px solid rgba(128,128,128,.25)}.sh-rt td:first-child,.sh-rt th:first-child{text-align:left}
 .sh-lab{font:800 15px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:1}.sh-hint{margin-top:10px;font:600 13px system-ui;opacity:.8}.sh-skip{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:700 12px system-ui}
 .sh-sum{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;max-height:100vh;overflow:auto}.sh-sum h3{margin:0;font:900 20px system-ui}.sh-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sh-gc{position:relative}
 .sh-gc .nw{position:absolute;top:-6px;left:-6px;background:#ff3d6e;color:#fff;font:900 10px system-ui;padding:2px 6px;border-radius:8px;z-index:2}
 .sh-spots{display:flex;flex-direction:column;gap:6px}.sh-spot{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sh-spot>span{font-size:22px}
 .sh-spot b{display:block;font:700 13.5px system-ui}.sh-spot small{color:var(--muted);font-size:12px}.sh-spot.done{opacity:.55}
-.sd-pc.no .sd-c{filter:grayscale(1) brightness(.45)}.sh-cn{font:700 12px system-ui;color:var(--muted)}.sh-view{display:flex;gap:10px;overflow-x:auto;justify-content:center;padding:4px}
+.sd-pc.no .sd-c{filter:grayscale(1) brightness(.45)}.sh-cn{font:700 12px system-ui;color:var(--muted)}.sh-view{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px max(0px,calc(50% - 115px)) 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sh-view::-webkit-scrollbar{display:none}.sh-view>.sh-vv{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.sh-view>.sh-vv:first-child{margin-left:auto}.sh-view>.sh-vv:last-child{margin-right:auto}.sh-vv>span{font:700 12px system-ui;opacity:.85}.sh-vdots{display:flex;justify-content:center;gap:6px;margin:4px 0}.sh-vdots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.3;transition:all .2s}.sh-vdots i.on{opacity:1;width:18px;border-radius:4px}
 .sh-bosses{display:flex;flex-direction:column;gap:6px}.sh-boss{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sh-boss img{width:44px;height:44px;object-fit:contain}
 .sh-boss>div{flex:1;min-width:0}.sh-boss b{display:block;font:800 13.5px system-ui}.sh-boss small{color:var(--muted);font-size:12px}.sh-boss.done{background:linear-gradient(90deg,rgba(46,157,91,.18),var(--card))}
 .sh-lad{margin:0;padding-left:22px}.sh-lad li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line);font:600 14px system-ui}.sh-lad li.me{color:var(--tc)}`;
@@ -700,8 +705,8 @@ function home(tab){if(tab)HOMEV=tab;css();closeOverlays();const EL=X.EL(),c=col(
   EL.innerHTML=`<div class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${t}</button>`).join("")}</div><div id="shHome"></div>`;
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
   const P=EL.querySelector("#shHome");({play:homePlay,packs:homePacks,col:homeCol,boss:homeBoss,rank:homeRank})[HOMEV](P,c);}
-function homePlay(P,c){const n=Object.keys(c.c).length;
-  P.innerHTML=`<div class="sh-hero"><img src="sh/x_pack.webp" alt=""><div><b>${n} of ${IDS.length} cards collected</b><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} to open today`:"No packs left today: visit pack spots for more"}</small></div></div>
+function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
+  P.innerHTML=`<div class="sh-hero"><img src="sh/x_pack.webp" alt=""><div><b>${n} of ${IDS.length} cards collected</b><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or find a pack spot`}</small></div></div>
     <div class="gm-how"><button data-p="casual"><b>🎮 Casual</b><small>Against the phone, over Bluetooth or online with your circle. Ready-made decks or your own.</small></button>
     <button data-p="boss"><b>🏅 Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></button>
     <button data-p="rank"><b>🏆 Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></button></div>`;
@@ -726,7 +731,7 @@ let PKT=null;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:14},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       <div class="sh-car" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
-      <div class="sh-pkname" id="shPkName"></div>
+      <div class="sh-pkname" id="shPkName"></div><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?"Open":"No packs ready"}</button>
       <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>⏳</span></div>
@@ -755,6 +760,17 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     const dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight*0.45-(r.top+r.height/2);
     fly.animate([{transform:"none",filter:"brightness(1)"},{transform:`translate(${dx*0.3}px,${dy*0.3-30}px) scale(1.08) rotate(-3deg)`,filter:"brightness(1.4)",offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,filter:"brightness(2.2)"}],{duration:650,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).onfinish=()=>{openPack(id,cards,()=>home("packs"));setTimeout(()=>fly.remove(),250);};};
   P.querySelector("#shOpen").onclick=open;
+  P.querySelector("#shRates").onclick=()=>{X.tapv();const p=x=>(x*100<1?(x*100).toFixed(2):(x*100).toFixed(1).replace(/\.0$/,""))+"%",one=x=>`about 1 in ${Math.round(1/x)} packs`;
+    const s4={U:.85,R:.15},s5={L:.08,R:.62,U:.30},V={C:[.02,0,0],U:[.06,0,0],R:[.12,.034,.006],L:[.12,.034,.006]};
+    const slotP=(sl,f)=>Object.entries(sl).reduce((a,[r,w])=>a+w*f(r),0),noAny=r=>1-V[r][0],noFull=r=>1-V[r][1],noGold=r=>1-V[r][2];
+    const shiny=1-Math.pow(1-.02,3)*slotP(s4,noAny)*slotP(s5,noAny),full=1-slotP(s4,noFull)*slotP(s5,noFull),gold=1-slotP(s4,noGold)*slotP(s5,noGold);
+    overlay(`<h3>Pull rates</h3><p class="sv-note">Every pack has 5 cards. Colour packs: 7 in 10 cards are that colour.</p>
+      <table class="sh-rt"><tr><th>Card</th><th>Common ●</th><th>Uncommon ◆</th><th>Rare ★</th><th>Legendary ✦</th></tr>
+      <tr><td>1–3</td><td>100%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>4</td><td>–</td><td>85%</td><td>15%</td><td>–</td></tr><tr><td>5</td><td>–</td><td>30%</td><td>62%</td><td>8%</td></tr></table>
+      <h4>Shiny versions</h4><table class="sh-rt"><tr><th></th><th>✨ Holo</th><th>🖼 Full art</th><th>👑 Gold</th></tr>
+      <tr><td>Common</td><td>2%</td><td>–</td><td>–</td></tr><tr><td>Uncommon</td><td>6%</td><td>–</td><td>–</td></tr><tr><td>Rare / Legendary</td><td>12%</td><td>3.4%</td><td>0.6%</td></tr></table>
+      <h4>Per pack</h4><p>✦ A Legendary: <b>8%</b> (${one(.08)}). No Legendary for 11 packs? The 12th has one for sure.<br>✨ Something shiny: <b>${p(shiny)}</b><br>🖼 A full art: <b>${p(full)}</b> (${one(full)})<br>👑 A gold card: <b>${p(gold)}</b> (${one(gold)})</p>
+      <p class="sv-note">Your Legendary counter: ${c.pity||0} of 11 packs without one.</p>`);};
   // the hourglass
   const tickT=()=>{const c2=col(),ready=packsLeft(c2),ms=nextIn(c2),ring=document.getElementById("shRing");if(!ring){stopPkTimer();return;}
     const b=document.getElementById("shReady"),n=document.getElementById("shNext");
@@ -855,7 +871,7 @@ async function spotsFetch(p){if(typeof netGet!=="function"||(typeof isOffline===
     if(seen.has(key))continue;if(!t.name&&list.some(o=>o.k===k&&kmTo([lat,lon],[o.lat,o.lon])<0.04))continue;seen.add(key);
     list.push({id:e.type[0]+e.id,n,lat:+lat.toFixed(5),lon:+lon.toFixed(5),k});}
   const st=spotStore();st.a.push({lat:p.lat,lon:p.lon,r:R,ts:Date.now(),list:list.slice(0,350)});spotSave(st);return list;}
-function townSpots(p){const T=[];if(window.PT_PROV)for(const pr of PT_PROV)for(const g of pr.g)if(kmTo([p.lat,p.lon],[g[0],g[1]])<30)T.push({id:"t"+g[0]+g[1],n:g[2]+" centre",lat:g[0],lon:g[1],k:"town",r:0.3});return T;}
+function townSpots(p){const T=[];if(window.PT_PROV)for(const pr of PT_PROV)for(const g of pr.g)if(kmTo([p.lat,p.lon],[g[0],g[1]])<30)T.push({id:"t"+g[0]+g[1],n:g[2]+" centre",lat:g[0],lon:g[1],k:"town",r:0.06});return T;}
 
 /* The map of pack spots: the same map tiles as the app's map (also offline), with every spot as an emoji pin.
    The map's own place data gives spots straight away (no waiting for a server); OpenStreetMap adds more in the background. */
@@ -887,30 +903,49 @@ function drawMap(p,list,c){if(!SM)return;
     m.getElement().classList.toggle("done",done);}
   for(const id in SMK)if(!keep.has(id)){SMK[id].remove();delete SMK[id];}}
 const SPOTE={place_of_worship:"⛪",fountain:"⛲",library:"📚",townhall:"🏛",theatre:"🎭",arts_centre:"🎨",cinema:"🎬",marketplace:"🧺",clock:"🕰",playground:"🛝",garden:"🌷",nature_reserve:"🌿",sports_centre:"🏟",stadium:"🏟",marina:"⛵",lighthouse:"🗼",windmill:"🌬",watermill:"💧",obelisk:"🗿",station:"🚉",aquarium:"🐠",picnic_site:"🧺",historic:"📜",attraction:"⭐",viewpoint:"👀",museum:"🏛",artwork:"🎨",gallery:"🖼",zoo:"🦁",theme_park:"🎢",monument:"🗽",castle:"🏰",memorial:"🕯",ruins:"🏚",fort:"🏯",tower:"🗼",park:"🌳",town:"🏘"};
+let spotWhy="";
+function walkLog(){let w=null;try{w=JSON.parse(localStorage.getItem("pt-sh-walk")||"null");}catch(e){}if(!w||w.day!==today())w={day:today(),m:0,a:null};return w;}
+function saveWalk(w){try{localStorage.setItem("pt-sh-walk",JSON.stringify(w));}catch(e){}}
+// home: the app's home address if you set one, else where the phone spends the night (learned quietly from the night positions)
+function homeLL(){try{if(typeof NLHOME!=="undefined"&&NLHOME&&NLHOME.lat)return [NLHOME.lat,NLHOME.lon];}catch(e){}try{const h=JSON.parse(localStorage.getItem("pt-sh-night")||"null");if(h&&h.n>=2)return h.ll;}catch(e){}return null;}
+function learnNight(p){const today=()=>new Date().toDateString(),hr=new Date().getHours();if(hr>=6&&hr<22||!p||(p.acc||99)>100)return;let h=null;try{h=JSON.parse(localStorage.getItem("pt-sh-night")||"null");}catch(e){}
+  if(h&&kmTo(h.ll,[p.lat,p.lon])<0.3){if(h.d!==today()){h.n++;h.d=today();}}else if(!h||h.n<2)h={ll:[p.lat,p.lon],n:1,d:today()};try{localStorage.setItem("pt-sh-night",JSON.stringify(h));}catch(e){}}
 function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let busy=false;
   const tick=async()=>{const el=document.getElementById("shSpots");if(!el){stopSpots();return;}const p=posNow();
     if(!p){el.innerHTML=`Waiting for your position… (GPS needs to be on)`;return;}
     if(typeof NAV_KMH!=="undefined"&&NAV_KMH>25){el.innerHTML="🚗 Not while you're driving.";return;}
+    learnNight(p);
     if(!busy&&!spotsCovered(p)){busy=true;spotsFetch(p).then(()=>{busy=false;}).catch(()=>{busy=false;});}
     if(!SM)startMap(p);
     let list=spotsKnown(p).concat(townSpots(p));const c=col();list=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).map(x=>x.s);drawMap(p,list,c);
     if(!list.length){el.innerHTML=busy?"🔎 Looking for spots around you…":"No pack spots found around here.";return;}
     const rows=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).slice(0,12);
     // close enough (and a good fix): the spot gives a pack, once a day
-    for(const {s,d} of rows){const r=s.r||0.06;if(d<=r&&(p.acc||99)<=80&&!c.spots.includes(s.id)&&c.spots.length<SPOTMAX){c.spots.push(s.id);c.sp=(c.sp||0)+1;saveCol(c);X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}}
+    /* no free packs from the sofa: a spot only counts with a sharp GPS fix, away from home, after a real walk (300 m since the last pack spot),
+       and never two spots close together. GPS wobble at home doesn't add up: a step only counts once you're 25 m from the last counted point. */
+    const wk=walkLog();if(!wk.a)wk.a=[p.lat,p.lon];if((p.acc||99)<=30){const st=kmTo(wk.a,[p.lat,p.lon]);if(st>=0.025&&st<0.5){wk.m+=st*1000;wk.a=[p.lat,p.lon];}else if(st>=0.5)wk.a=[p.lat,p.lon];saveWalk(wk);}
+    const atHome=hm=>hm&&kmTo([p.lat,p.lon],hm)<0.4,home0=homeLL();
+    for(const {s,d} of rows){const r=s.r||0.04;if(d>r||c.spots.includes(s.id)||c.spots.length>=SPOTMAX)continue;
+      if((p.acc||99)>30){spotWhy=`Getting a sharper GPS fix (now ±${Math.round(p.acc||99)} m)…`;continue;}
+      if(atHome(home0)||(home0&&kmTo(home0,[s.lat,s.lon])<0.4)){spotWhy="Spots near your home don't give packs: go out and explore!";continue;}
+      if(wk.m<300){spotWhy=`Walk ${Math.ceil((300-wk.m)/10)*10} m more to unlock the next spot.`;continue;}
+      if((c.spotAt||[]).some(q=>kmTo(q,[s.lat,s.lon])<0.3)){spotWhy="You already got a pack close to here today: try a spot further away.";continue;}
+      c.spots.push(s.id);c.sp=(c.sp||0)+1;(c.spotAt=c.spotAt||[]).push([s.lat,s.lon]);saveCol(c);wk.m=0;saveWalk(wk);spotWhy="";X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}
     el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||"📍"}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">🔎 Looking for more spots…</p>`:""}
-      <p class="sv-note">Walk to within ${Math.round((rows[0].s.r||0.06)*1000)} m of a spot with the app open to get a pack.${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
+      ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 40 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
   stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
 let CF="all";
-function homeCol(P,c){const ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))),n=Object.keys(c.c).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
+function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
   P.innerHTML=`<div class="sh-hero"><img src="sh/x_trophy.webp" alt=""><div><b>${n}/${IDS.length} different cards · ${tot} in all</b><small>${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]).length} shiny · ${c.n||0} packs opened</small></div></div>
     <div class="sd-dms" style="margin:6px 0">${["all","own",...DL.split(""),"N"].map(f=>`<button class="sd-dm ${CF===f?"on":""}" data-cf="${f}" ${f.length===1?`style="--dc:${dc(f)}"`:""}>${f==="all"?"All":f==="own"?"Mine":DOM[f][2]}</button>`).join("")}</div>
     <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?" ✨":""}${(c.c[k]||[])[2]?" 🖼":""}${(c.c[k]||[])[3]?" 👑":""}`:"not yet"}</div></div>`;}).join("")}</div>
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">🗂 My decks</button></div>`;
   P.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{X.tapv();CF=b.dataset.cf;home("col");});
   P.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{const k=b.dataset.cv,a=c.c[k]||[0,0,0,0];
-    overlay(`<div class="sh-view">${[0,1,2,3].filter(v=>a[v]).map(v=>cardHtml(CI(k),"sh-xl","",v)).join("")||cardHtml(CI(k),"sh-xl no","",0)}</div><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}</p>`);});
+    const vs=[0,1,2,3].filter(v=>a[v]),VN=["Normal","✨ Holo","🖼 Full art","👑 Gold"];
+    overlay(`<div class="sh-view" id="shVw">${vs.map(v=>`<div class="sh-vv">${cardHtml(CI(k),"sh-xl","",v)}${vs.length>1?`<span>${VN[v]} ×${a[v]}</span>`:""}</div>`).join("")||`<div class="sh-vv">${cardHtml(CI(k),"sh-xl no","",0)}</div>`}</div>${vs.length>1?`<div class="sh-vdots">${vs.map((v,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div><p class="sv-note" style="text-align:center;margin:0">Swipe to see your other versions</p>`:""}<p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}</p>`);
+    const vw=document.getElementById("shVw");if(vw&&vs.length>1){const dots=[...document.querySelectorAll(".sh-vdots i")];vw.addEventListener("scroll",()=>{const w=vw.firstElementChild.offsetWidth+14,i=Math.round(vw.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle("on",j===i));},{passive:true});}});
   P.querySelector("#shDecks").onclick=()=>{X.tapv();X.roomMenu("tcg");};}
 /* ---------- bosses: 8 in every province and an Elite 4, you have to go there ---------- */
 function loadProv(){if(window.PT_PROV||loadProv.ld)return;loadProv.ld=1;const sc=document.createElement("script");sc.src="provinces.js";sc.onload=()=>{if(HOMEV==="boss"&&document.getElementById("shHome"))home("boss");};document.head.appendChild(sc);}
@@ -967,14 +1002,14 @@ function seekStop(){if(SEEK){clearInterval(SEEK.t);SEEK=null;}}
 function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ranked needs internet");return;}seekStop();const c=col(),G=lobbyG(LOBBY);SEEK={G,t:null,since:"40s",msg:"Usually takes under a minute when someone else is looking too.",n:0};home("rank");
   const me=G.me.id;
   const step=async()=>{if(!SEEK||SEEK.busy)return;SEEK.busy=true;try{SEEK.n++;
-      if(SEEK.n%4===1&&typeof gPublishGame==="function")gPublishTo({ty:"seek",id:me,r:c.rk.r},null,G,LOBBY,false).catch(()=>{});
+      if(SEEK.n%4===1&&typeof gPublishGame==="function")gPublishTo({ty:"seek",id:me,r:c.rk.r,pool:IDS.length},null,G,LOBBY,false).catch(()=>{});
       const L=await lobbyRead(G,SEEK.since);if(G.last)SEEK.since=G.last;
       for(const e of L){if(!SEEK)break;
-        if(e.ty==="match"&&e.to===me&&Date.now()-e.ts<30000){const RG={id:"rk"+e.sid,name:"Ranked",topic:e.topic,key:e.key,me:G.me,members:{},ranked:true};seekStop();X.toast("Opponent found!");X.rankedJoin(RG,e.sid,e.from);return;}
-        if(e.ty==="seek"&&e.id!==me&&Date.now()-e.ts<25000&&me<e.id){   // the lower id hosts
+        if(e.ty==="match"&&e.to===me&&Date.now()-e.ts<30000&&(e.pool||78)===IDS.length){const RG={id:"rk"+e.sid,name:"Ranked",topic:e.topic,key:e.key,me:G.me,members:{},ranked:true};seekStop();X.toast("Opponent found!");X.rankedJoin(RG,e.sid,e.from);return;}
+        if(e.ty==="seek"&&e.id!==me&&Date.now()-e.ts<25000&&me<e.id&&(e.pool||78)===IDS.length){   // same cards only (both on the same app version)   // the lower id hosts
           const hex=()=>Array.from({length:32},()=>"0123456789abcdef"[Math.floor(Math.random()*16)]).join(""),RG={id:"rk",name:"Ranked",topic:"pt-"+hex(),key:(()=>{try{return window.AndroidGroup.newKey();}catch(x){return btoa(hex().slice(0,32));}})(),me:G.me,members:{},ranked:true};
           seekStop();const R=X.rankedHost(RG,e.id,[1,(c.rk.r>>8)&255,c.rk.r&255,((e.r||1000)>>8)&255,(e.r||1000)&255]);if(!R)return;
-          gPublishTo({ty:"match",to:e.id,sid:R.sid,topic:RG.topic,key:RG.key},null,G,LOBBY,false).catch(()=>{});X.toast("Opponent found!");return;}}}
+          gPublishTo({ty:"match",to:e.id,sid:R.sid,topic:RG.topic,key:RG.key,pool:IDS.length},null,G,LOBBY,false).catch(()=>{});X.toast("Opponent found!");return;}}}
     catch(e){if(SEEK)SEEK.msg="Can't reach your relay right now. Still trying…";}finally{if(SEEK)SEEK.busy=false;}};
   SEEK.t=setInterval(step,2000);step();}
 /* after a ranked game: both phones work out the same new ratings */
