@@ -388,6 +388,13 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sh-bpin.pop{animation:shpop .6s ease}@keyframes shpop{40%{transform:rotate(-45deg) scale(1.5)}}.sh-boss.hl{animation:shhl 1.2s ease}@keyframes shhl{30%{box-shadow:0 0 0 3px #ffd65a}}
 .sh-boss .sd-mini.ghost{min-width:40px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
 .lowpower .sh-rays2,.lowpower .sh-dust{display:none}.lowpower .sh-slot.on .pf-foil{animation:none}
+.sh-splash{position:fixed;inset:0;z-index:340;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#2b1f6e,#0b0820 70%);overflow:hidden;transition:opacity .4s}
+.sh-splash.out{opacity:0;pointer-events:none}.sp-rays{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,transparent 15%,#0b0820 66%),repeating-conic-gradient(rgba(140,220,255,.10) 0 7deg,transparent 7deg 18deg);animation:shspin 30s linear infinite}
+.sp-glow{position:absolute;left:50%;top:42%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgba(130,230,255,.55),transparent 65%);animation:spglow 1.6s ease-in-out infinite}@keyframes spglow{50%{transform:scale(1.25);opacity:.6}}
+.sp-logo{position:relative;width:min(92vw,460px);filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));animation:sppop .9s cubic-bezier(.2,1.6,.35,1) both}@keyframes sppop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.sp-bar{position:relative;width:200px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.sp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#38d6ff,#ffd65a);transition:width .15s}
+.sp-tip{position:relative;color:#cfe9ff;font:700 13px system-ui;opacity:.85}
+.sh-logo{display:block;width:min(78%,330px);margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
 .sh-lab{font:800 15px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:1}.sh-hint{margin-top:10px;font:600 13px system-ui;opacity:.8}.sh-skip{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:700 12px system-ui}
 .sh-sum{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;max-height:100vh;overflow:auto}.sh-sum h3{margin:0;font:900 20px system-ui}.sh-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sh-gc{position:relative}
 .sh-gc .nw{position:absolute;top:-6px;left:-6px;background:#ff3d6e;color:#fff;font:900 10px system-ui;padding:2px 6px;border-radius:8px;z-index:2}
@@ -705,6 +712,21 @@ function rollPack(c,dom){const rs=["C","C","C",Math.random()<0.15?"R":"U"];const
   for(const [id,v] of out){out.find(o=>o[0]===id&&o[1]===v).isNew=!owned(c,id);addCard(c,id,v);}c.n=(c.n||0)+1;return out;}
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
+/* ---------- the Shards title screen: the logo while the card pictures load (once per session, about a second) ---------- */
+let SPLASHED=false;
+function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(tab);}SPLASHED=true;css();
+  const o=document.createElement("div");o.className="sh-splash";
+  o.innerHTML=`<div class="sp-rays"></div><div class="sp-glow"></div><img class="sp-logo" src="sh/x_logo.webp" alt="Shards"><div class="sp-bar"><i id="spBar"></i></div><div class="sp-tip" id="spTip">Polishing the shards…</div>`;
+  (document.querySelector(".gx")||document.body).appendChild(o);try{navigator.vibrate&&navigator.vibrate([10,40,20]);}catch(e){}
+  // what the screens need first: the pack faces, the logo, icons, bosses, then every card picture
+  const L=["sh/x_pack.webp","sh/x_badge.webp","sh/x_trophy.webp"].concat(DL.split("").map(packArt),IDS.map(k=>`sh/c_${k}.webp`));
+  const tips=["Polishing the shards…","Shuffling the decks…","Waking the bosses…","Charging the packs…"];
+  let done=0,ok=false;const bar=o.querySelector("#spBar"),tip=o.querySelector("#spTip"),t0=Date.now();
+  const step=()=>{done++;bar.style.width=Math.round(done/L.length*100)+"%";tip.textContent=tips[Math.min(tips.length-1,Math.floor(done/L.length*tips.length))];};
+  L.forEach(src=>{const im=new Image();im.onload=im.onerror=step;im.src=src;});
+  const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
+  o.onclick=finish;
+  const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
 function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
   if(!c.starter)return starterPick();
   const tabs=[["play","⚔️ Play"],["packs",`🎁 Packs${packsLeft(c)?` (${packsLeft(c)})`:""}`],["col","📚 Cards"],["boss","🏅 Bosses"],["rank","🏆 Ranked"]];
@@ -712,7 +734,7 @@ function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();const EL
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
   const P=EL.querySelector("#shHome");({play:homePlay,packs:homePacks,col:homeCol,boss:homeBoss,rank:homeRank})[HOMEV](P,c);}
 function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
-  P.innerHTML=`<div class="sh-hero"><img src="sh/x_pack.webp" alt=""><div><b>${n} of ${IDS.length} cards collected</b><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or find a pack spot`}</small></div></div>
+  P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><img src="sh/x_pack.webp" alt=""><div><b>${n} of ${IDS.length} cards collected</b><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or find a pack spot`}</small></div></div>
     <div class="gm-how"><button data-p="casual"><b>🎮 Casual</b><small>Against the phone, over Bluetooth or online with your circle. Ready-made decks or your own.</small></button>
     <button data-p="boss"><b>🏅 Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></button>
     <button data-p="rank"><b>🏆 Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></button></div>`;
@@ -1055,5 +1077,5 @@ function rankDone(S,me){if(S.mode!==1||rankDone.n===S.seed||S.win<0)return;rankD
   const nr=Math.max(100,Math.round(mine+32*((won?1:0)-ex)));c.rk.r=nr;if(won)c.rk.w++;else c.rk.l++;saveCol(c);X.toast(`🏆 Rating ${mine} → ${nr}`);
   const G=lobbyG(LADDER);if(typeof gPublishTo==="function")gPublishTo({ty:"rank",id:G.me.id,r:nr,w:c.rk.w,l:c.rk.l},null,G,LADDER,false).catch(()=>{});}
 
-window.SHARDS={def:DEF,view,stop,home,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf}};
+window.SHARDS={def:DEF,view,stop,home:enter,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf}};
 })();
