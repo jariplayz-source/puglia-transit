@@ -391,10 +391,18 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sh-splash{position:fixed;inset:0;z-index:340;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#2b1f6e,#0b0820 70%);overflow:hidden;transition:opacity .4s}
 .sh-splash.out{opacity:0;pointer-events:none}.sp-rays{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,transparent 15%,#0b0820 66%),repeating-conic-gradient(rgba(140,220,255,.10) 0 7deg,transparent 7deg 18deg);animation:shspin 30s linear infinite}
 .sp-glow{position:absolute;left:50%;top:42%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgba(130,230,255,.55),transparent 65%);animation:spglow 1.6s ease-in-out infinite}@keyframes spglow{50%{transform:scale(1.25);opacity:.6}}
-.sp-logo{position:relative;width:min(92vw,460px);filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));animation:sppop .9s cubic-bezier(.2,1.6,.35,1) both}@keyframes sppop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
+.sp-logo{position:relative;flex:none;width:min(92vw,460px);height:auto;aspect-ratio:2/1;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));animation:sppop .9s cubic-bezier(.2,1.6,.35,1) both}@keyframes sppop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
 .sp-bar{position:relative;width:200px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.sp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#38d6ff,#ffd65a);transition:width .15s}
 .sp-tip{position:relative;color:#cfe9ff;font:700 13px system-ui;opacity:.85}
-.sh-logo{display:block;width:min(78%,330px);margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.sh-logo{display:block;flex:none;height:auto;aspect-ratio:2/1;object-fit:contain;width:min(78%,330px);margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
+.sh-shload{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 40%,#2b1f6e,#0d0a1c 75%);transition:opacity .45s,transform .45s}
+.sh-shload.out{opacity:0;transform:scale(1.08);pointer-events:none}.sh-shload img{flex:none;width:200px;height:auto;aspect-ratio:2/1;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}.sh-shload b{font:800 14px system-ui;color:#cfe9ff}
+.ld-bar{width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38d6ff,#ffd65a);transition:width .2s}
+.ld-gem{position:relative;width:64px;height:64px}.ld-gem i{position:absolute;left:50%;top:50%;width:22px;height:34px;margin:-17px 0 0 -11px;clip-path:polygon(50% 0,100% 35%,75% 100%,25% 100%,0 35%);background:linear-gradient(160deg,#7df9ff,#7a3cff);animation:ldorb 1.4s linear infinite}
+.ld-gem i:nth-child(2){background:linear-gradient(160deg,#ff9bf0,#8a5bff);animation-delay:-.47s}.ld-gem i:nth-child(3){background:linear-gradient(160deg,#fff3b0,#ff9a1a);animation-delay:-.93s}
+@keyframes ldorb{from{transform:rotate(0) translateY(-22px) rotate(0)}to{transform:rotate(360deg) translateY(-22px) rotate(-360deg)}}
+.sh-car.wait .sh-slot{visibility:hidden}.sh-car.enter .sh-slot>.sh-pf{animation:pkin .6s cubic-bezier(.2,1.3,.35,1) backwards}.sh-car.enter .sh-slot:nth-child(2)>.sh-pf{animation-delay:.05s}.sh-car.enter .sh-slot:nth-child(3)>.sh-pf{animation-delay:.1s}.sh-car.enter .sh-slot:nth-child(4)>.sh-pf{animation-delay:.15s}.sh-car.enter .sh-slot:nth-child(5)>.sh-pf{animation-delay:.2s}.sh-car.enter .sh-slot:nth-child(n+6)>.sh-pf{animation-delay:.25s}
+@keyframes pkin{from{transform:translateY(120px) rotate(8deg) scale(.7);opacity:0}}
 .sh-lab{font:800 15px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:1}.sh-hint{margin-top:10px;font:600 13px system-ui;opacity:.8}.sh-skip{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:700 12px system-ui}
 .sh-sum{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;max-height:100vh;overflow:auto}.sh-sum h3{margin:0;font:900 20px system-ui}.sh-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sh-gc{position:relative}
 .sh-gc .nw{position:absolute;top:-6px;left:-6px;background:#ff3d6e;color:#fff;font:900 10px system-ui;padding:2px 6px;border-radius:8px;z-index:2}
@@ -755,10 +763,11 @@ function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":D
   const art=x?["E","T","G"].map((d,i)=>`<img class="pf-art m${i}" src="${packArt(d)}" alt="">`).join(""):`<img class="pf-art" src="${packArt(pid)}" alt="">`;
   return `<div class="sh-pf" style="--dc:${col0}"><div class="crimp"></div><div class="pf-in"><div class="pf-logo">SHARDS</div><div class="pf-glow"></div>${art}<div class="pf-name">${x?"🎴":DOM[pid][2]} ${nm}</div><div class="pf-sub">5 cards · ${x?"every colour":"mostly "+nm}</div></div><div class="pf-foil"></div><div class="crimp b"></div></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
-let PKT=null;
+let PKT=null,PKLOAD=false;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
-      <div class="sh-car" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
+      ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
+      <div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?"Open":"No packs ready"}</button>
@@ -781,6 +790,12 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
   let raf=0;car.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;lay();});},{passive:true});addEventListener("resize",()=>{geo=null;},{passive:true});
   const go=i=>{if(!geo)measure();car.scrollTo({left:geo.c[i][0]-geo.cw/2,behavior:"smooth"});};
   requestAnimationFrame(()=>{const el=slots[cur];car.scrollLeft=el.offsetLeft-(car.clientWidth-el.offsetWidth)/2;lay();});
+  // first visit this session: load and decode every pack picture behind a short loading screen, then the packs fly in
+  if(!PKLOAD){const ld=P.querySelector("#shLoad"),bar=P.querySelector("#shLdBar"),imgs=[...car.querySelectorAll("img")],t0=Date.now();let n=0;
+    const one=im=>(im.decode?im.decode():Promise.resolve()).catch(()=>{}).then(()=>{n++;if(bar)bar.style.width=Math.round(n/imgs.length*100)+"%";});
+    Promise.all(imgs.map(one)).then(()=>new Promise(r=>setTimeout(r,Math.max(0,900-(Date.now()-t0))))).then(()=>{PKLOAD=true;if(!ld||!ld.isConnected)return;
+      ld.classList.add("out");car.classList.remove("wait");car.classList.add("enter");buzzS(8);setTimeout(()=>ld.remove(),500);setTimeout(()=>car.classList.remove("enter"),1100);});}
+  else setTimeout(()=>car.classList.remove("enter"),1100);
   dots.forEach((d,i)=>d.onclick=()=>go(i));
   slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}open();});
   const open=()=>{const c2=col();if(!packsLeft(c2)){X.toast(`⏳ Next free pack in ${hms(nextIn(c2))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
