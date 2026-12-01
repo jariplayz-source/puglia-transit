@@ -151,6 +151,10 @@ public class ToolsBridge {
     @JavascriptInterface public String takeOpenTool() {
         try { Intent i = a.getIntent(); if (i == null) return ""; String t = i.getStringExtra("tool"); if (t != null) i.removeExtra("tool"); return t == null ? "" : t; } catch (Exception e) { return ""; }
     }
+    /** Opened by tapping one of our notifications: its id (once). */
+    @JavascriptInterface public String takeNotif() {
+        try { Intent i = a.getIntent(); if (i == null) return ""; String t = i.getStringExtra("notif"); if (t != null) i.removeExtra("notif"); return t == null ? "" : t; } catch (Exception e) { return ""; }
+    }
     /** The emergency card as lock-screen picture (rows: [[label,value],…]); "" rows = back to the normal lock screen. */
     @JavascriptInterface public String iceWallpaper(String name, String rowsJson) {
         if (rowsJson == null || rowsJson.isEmpty()) return IceWallpaper.clear(a);

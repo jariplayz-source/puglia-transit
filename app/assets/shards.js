@@ -328,7 +328,7 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 @keyframes shbob{50%{transform:translateY(-8px) rotate(-1deg)}}.sh-pk img{width:110px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}.sh-pk b{font:900 18px system-ui}.sh-pk small{font:600 12px system-ui;opacity:.8}
 .sh-pk .tear{position:absolute;left:0;right:0;top:0;height:34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,rgba(255,255,255,.1) 6px 12px);border-bottom:2px dashed rgba(255,255,255,.6)}
 .sh-pk::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 250%;animation:sdholo 3s ease-in-out infinite}
-.sh-stack{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:420px;justify-content:center}.sh-flip{position:relative;z-index:1}
+.sh-stack *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.sh-stack{touch-action:none;width:100%;-webkit-user-select:none;user-select:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:420px;justify-content:center}.sh-flip{position:relative;z-index:1}
 .sd-c.sh-xl{width:230px;height:332px;font-size:13px;border-radius:18px}.sd-c.sh-xl .nm{font-size:17px;left:12px;top:10px}.sd-c.sh-xl .co{width:32px;height:32px;font-size:17px;top:7px;right:7px}
 .sd-c.sh-xl .art{top:46px;height:150px;left:10px;right:10px;border-radius:12px}.sd-c.sh-xl .ty{top:204px;font-size:11px;left:12px}.sd-c.sh-xl .tx{top:222px;left:12px;right:12px;font-size:13px;line-height:1.35}
 .sd-c.sh-xl .mt{width:40px;height:40px;font-size:20px;line-height:40px;border-radius:12px}.sd-c.sh-xl .rr{font-size:15px;left:12px;bottom:8px}.sd-c.sh-xl.v2 .art{top:0;left:0;right:0;height:100%}
@@ -343,6 +343,40 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 @keyframes shspark{0%{transform:translate(0,0) scale(1.2);opacity:1}100%{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
 .sh-var{padding:2px 8px;border-radius:8px;background:linear-gradient(90deg,#7cf2ff,#ff7ae0,#ffe58a);color:#1a1030}.sh-var.v3{background:linear-gradient(90deg,#fff3b0,#d4a017)}.sh-new{color:#ff6b9a}
 .sh-gc{animation:shin .45s cubic-bezier(.2,.8,.3,1.3) backwards}@keyframes shin{from{opacity:0;transform:translateY(30px) scale(.7)}}
+.sh-mapw{position:relative;height:270px;border-radius:16px;overflow:hidden;margin:6px 0 10px;background:#ddd8cc;box-shadow:0 2px 10px rgba(0,0,0,.15)}#shMap{position:absolute;inset:0}
+.sh-mapw.big{position:fixed;inset:0;z-index:60;border-radius:0;height:auto;margin:0}.sh-mbig,.sh-mme{position:absolute;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font:700 20px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3)}.sh-mbig{top:10px}.sh-mme{top:60px}
+.sh-mapw.big .sh-mbig{top:calc(10px + env(safe-area-inset-top))}.sh-mapw.big .sh-mme{top:calc(60px + env(safe-area-inset-top))}
+.sh-pin{cursor:pointer}.sh-pin span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;border:2px solid #7a5cf0;box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:18px}
+.sh-pin span{font-style:normal}.sh-pin span::first-letter{}.sh-pin.done{opacity:.45;filter:grayscale(1)}.sh-pin span>*{transform:rotate(45deg)}
+.sh-me{width:16px;height:16px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(47,124,246,.5);animation:shme 2s infinite}@keyframes shme{70%{box-shadow:0 0 0 14px rgba(47,124,246,0)}}
+.sh-shelf{position:relative;margin:-4px -12px 6px;padding:16px 0 18px;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--dc,#7a5cf0) 55%,#1a1030),#0d0a1c 72%);border-radius:0 0 26px 26px;transition:background .5s}
+.sh-rays2{position:absolute;left:50%;top:40%;width:760px;height:760px;margin:-380px 0 0 -380px;background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.09) 0 8deg,transparent 8deg 20deg);animation:shspin 40s linear infinite;-webkit-mask:radial-gradient(circle,#000 10%,transparent 60%);mask:radial-gradient(circle,#000 10%,transparent 60%);pointer-events:none}
+.sh-shelf.empty .sh-rays2{opacity:.35}@keyframes shspin{to{transform:rotate(360deg)}}
+.sh-dust i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px var(--dc,#fff);opacity:0;animation:shdust linear infinite}@keyframes shdust{0%{transform:translateY(0);opacity:0}15%{opacity:.8}100%{transform:translateY(-480px);opacity:0}}
+.sh-car{position:relative;display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px calc(50% - 95px) 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sh-car::-webkit-scrollbar{display:none}
+.sh-slot{flex:0 0 190px;height:290px;scroll-snap-align:center;transition:opacity .2s;will-change:transform;cursor:pointer}
+.sh-slot.on .sh-pf{animation:shbob 2.4s ease-in-out infinite;box-shadow:0 24px 50px rgba(0,0,0,.6),0 0 40px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.35)}
+.sh-pf{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:linear-gradient(165deg,color-mix(in srgb,var(--dc) 85%,#fff) 0%,var(--dc) 35%,color-mix(in srgb,var(--dc) 40%,#0b0818) 100%);box-shadow:0 16px 34px rgba(0,0,0,.55),inset 0 0 0 2px rgba(255,255,255,.25);color:#fff}
+.sh-pf .crimp{position:absolute;left:0;right:0;top:0;height:16px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 2px,rgba(0,0,0,.18) 2px 5px);z-index:2;box-shadow:0 2px 4px rgba(0,0,0,.25)}.sh-pf .crimp.b{top:auto;bottom:0}
+.sh-pf .pf-in{position:absolute;inset:16px 0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 8px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 10px,transparent 10px 20px)}
+.pf-logo{font:900 italic 21px/1 system-ui;letter-spacing:3px;background:linear-gradient(180deg,#fff,#ffe58a 60%,#d4a017);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 rgba(0,0,0,.45))}
+.pf-glow{position:absolute;left:50%;top:48%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.7),transparent 65%)}
+.pf-art{position:relative;width:128px;height:128px;object-fit:contain;filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}.pf-art.m0,.pf-art.m1,.pf-art.m2{position:absolute;top:70px;width:86px;height:86px}.pf-art.m0{left:14px;transform:rotate(-12deg)}.pf-art.m2{right:14px;transform:rotate(12deg)}.pf-art.m1{left:50%;margin-left:-48px;width:96px;height:96px;top:58px;z-index:1}
+.pf-name{font:900 19px system-ui;text-shadow:0 2px 6px rgba(0,0,0,.5);margin-top:auto}.pf-sub{font:600 11px system-ui;opacity:.85}
+.pf-foil{position:absolute;inset:0;background:linear-gradient(115deg,transparent 25%,rgba(255,255,255,.5) 40%,rgba(255,170,255,.35) 45%,rgba(140,240,255,.35) 50%,transparent 62%);background-size:260% 260%;mix-blend-mode:overlay;animation:sdholo 3.2s ease-in-out infinite;pointer-events:none;z-index:3}
+.sh-pk>.sh-pf{position:absolute;inset:0}.sh-pk .tear,.sh-pk .tearline,.sh-pk .leak{z-index:4}.sh-pk .tear{height:16px;background:transparent;border-bottom:0}.sh-pk .tearline{top:16px}.sh-pk .leak{top:15px}
+.sh-fly{pointer-events:none;border-radius:12px;box-shadow:0 0 60px 10px var(--dc)}
+.sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
+.sh-dots{display:flex;justify-content:center;gap:6px;margin:8px 0 10px;position:relative}.sh-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .2s}.sh-dots i.on{width:20px;border-radius:4px;background:#fff}
+.sh-openbtn{position:relative;display:block;margin:0 auto;width:210px;height:56px;border:0;border-radius:28px;font:900 21px system-ui;letter-spacing:1px;color:#2a1600;background:linear-gradient(180deg,#fff3b0,#ffc83a 55%,#e89a00);box-shadow:0 6px 0 #a86400,0 10px 30px rgba(255,200,60,.55);animation:shbtn 1.6s ease-in-out infinite;overflow:hidden}
+.sh-openbtn::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.8) 50%,transparent 65%);background-size:250% 100%;animation:shsweep 2.2s ease-in-out infinite}
+.sh-openbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #a86400,0 6px 20px rgba(255,200,60,.5)}.sh-openbtn.off{background:#3a3550;color:#bbb;box-shadow:0 4px 0 #221f33;animation:none}.sh-openbtn.off::after{display:none}
+@keyframes shbtn{50%{box-shadow:0 6px 0 #a86400,0 10px 44px rgba(255,210,80,.9)}}@keyframes shsweep{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+.sh-meter{position:relative;display:flex;align-items:center;gap:10px;margin:16px 14px 0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.08);backdrop-filter:blur(4px)}
+.sh-hg{position:relative;width:44px;height:44px;flex:0 0 44px}.sh-hg svg{width:44px;height:44px;transform:rotate(-90deg)}.sh-hg circle{fill:none;stroke-width:4}.sh-hg .bg{stroke:rgba(255,255,255,.15)}.sh-hg .fg{stroke:#ffd65a;stroke-linecap:round;stroke-dasharray:119.4;transition:stroke-dashoffset .9s linear}
+.sh-hg span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:19px;animation:shhg 4s ease-in-out infinite}@keyframes shhg{0%,40%{transform:rotate(0)}50%,90%{transform:rotate(180deg)}100%{transform:rotate(360deg)}}
+.sh-mtx{flex:1}.sh-mtx b{display:block;font:800 15px system-ui}.sh-mtx small{font:600 12px system-ui;opacity:.8;font-variant-numeric:tabular-nums}
+.sh-bonus{text-align:center;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}.sh-bonus b{font:900 17px system-ui}.sh-bonus small{display:block;font:600 10px system-ui;opacity:.75}
 .sh-lab{font:800 15px system-ui;text-shadow:0 2px 8px rgba(0,0,0,.6);z-index:1}.sh-hint{margin-top:10px;font:600 13px system-ui;opacity:.8}.sh-skip{border:0;background:rgba(255,255,255,.15);color:#fff;border-radius:10px;padding:6px 10px;font:700 12px system-ui}
 .sh-sum{display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px;max-height:100vh;overflow:auto}.sh-sum h3{margin:0;font:900 20px system-ui}.sh-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.sh-gc{position:relative}
 .sh-gc .nw{position:absolute;top:-6px;left:-6px;background:#ff3d6e;color:#fff;font:900 10px system-ui;padding:2px 6px;border-radius:8px;z-index:2}
@@ -631,12 +665,21 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
 // leaving Shards: the 3D, camera and sensors switch off and the styles go
 function stop(){closeOverlays();fxStop();view.R=null;view.fxR=null;const s=document.getElementById("shCss");if(s)s.remove();}
 /* ================= Your collection: packs, pack spots, bosses and ranked ================= */
-const COLK="pt-sh-col",PACKMAX=5,FREE=2;
+const COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5;
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}catch(e){}if(!c||c.v!==1)c={v:1,c:{},day:"",opened:0,spots:[],badges:{},elite:{},rk:{r:1000,w:0,l:0},n:0,pity:0,starter:null};
-  if(c.day!==today()){c.day=today();c.opened=0;c.spots=[];}return c;}
+  if(c.day!==today()){c.day=today();c.opened=0;c.spots=[];}return charge(c);}
+/* Free packs charge like an hourglass: one every 12 hours, you can hold 2. The clock starts when you open one while full.
+   Pack spots give bonus packs on top (3 spots a day); bonus packs don't run out. */
+function charge(c){const now=Date.now();
+  if(c.fp==null){c.fp=Math.max(0,FREE-(c.opened||0));c.sp=Math.max(0,(c.spots||[]).length-Math.max(0,(c.opened||0)-FREE));c.ft=now;}
+  if(c.ft>now)c.ft=now;   // the phone's clock went back
+  if(c.fp>=FREE){c.ft=now;return c;}
+  const n=Math.floor((now-c.ft)/REGEN);if(n>0){c.fp=Math.min(FREE,c.fp+n);c.ft=c.fp>=FREE?now:c.ft+n*REGEN;}return c;}
+const nextIn=c=>c.fp>=FREE?0:Math.max(0,c.ft+REGEN-Date.now());
+function usePack(c){if(c.fp>0){if(c.fp>=FREE)c.ft=Date.now();c.fp--;}else if(c.sp>0)c.sp--;else return false;c.opened++;return true;}
 function saveCol(c){try{localStorage.setItem(COLK,JSON.stringify(c));}catch(e){}}
-const packsLeft=c=>Math.max(0,Math.min(PACKMAX,FREE+c.spots.length)-c.opened);
+const packsLeft=c=>(c.fp||0)+(c.sp||0);
 const owned=(c,id)=>(c.c[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
 const bestVar=(c,id)=>{const a=c.c[id];if(!a)return 0;for(let v=3;v>0;v--)if(a[v])return v;return 0;};
 function addCard(c,id,v){(c.c[id]=c.c[id]||[0,0,0,0])[v]++;}
@@ -673,12 +716,56 @@ function starterPick(){const EL=X.EL();let ch=null,d2=null;const draw=()=>{
   const g=EL.querySelector("#stGo");if(g)g.onclick=()=>{X.tapv();const c=col();const ids=starterIds(ch,d2);ids.forEach(id=>addCard(c,id,0));c.starter=[ch,d2];saveCol(c);
     const a=myDecks();a.unshift({n:"Starter deck",c:ch,d2,ids});saveDecks(a);X.confetti();X.toast("Your starter deck is in your collection");home("packs");};};draw();}
 /* ---------- packs ---------- */
-function homePacks(P,c){const left=packsLeft(c),fromSpots=c.spots.length;
-  P.innerHTML=`<div class="sh-hero"><img src="sh/x_pack.webp" alt=""><div><b>${left?`${left} pack${left>1?"s":""} to open`:"All packs opened today"}</b><small>${FREE} free packs a day, +1 for every pack spot you visit (up to ${PACKMAX} a day in all). Today: ${c.opened} opened, ${fromSpots} spot${fromSpots===1?"":"s"} visited.</small></div></div>
-    ${left?`<div class="sd-sec">Choose a pack</div><div class="sh-packs">${PACKS.map(p=>`<button class="sh-pack" data-pk="${p.id}" style="--dc:${p.id==="X"?"#7a5cf0":dc(p.id)}"><span class="e">${p.e}</span><b>${p.n}</b><small>${p.id==="X"?"Any colour":"Mostly "+DOM[p.id][0]}</small></button>`).join("")}</div>`:""}
-    <div class="sd-sec">Pack spots near you</div><div id="shSpots" class="sv-note">Looking for your position…</div>`;
-  P.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{X.tapv();const c2=col();if(!packsLeft(c2))return;const id=b.dataset.pk;const cards=rollPack(c2,id==="X"?null:id);c2.opened++;saveCol(c2);openPack(id,cards,()=>home("packs"));});
+/* ---------- the pack screen: packs on a turning shelf, a glowing Open button and the hourglass for the next free pack ---------- */
+const packArt=d=>{const L=IDS.filter(k=>C[k][0]===d&&rarOf(k)==="L");const k=L[0]||IDS.filter(k=>C[k][0]===d).sort((a,b)=>C[b][4]-C[a][4])[0];return `sh/c_${k}.webp`;};
+function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
+  const art=x?["E","T","G"].map((d,i)=>`<img class="pf-art m${i}" src="${packArt(d)}" alt="">`).join(""):`<img class="pf-art" src="${packArt(pid)}" alt="">`;
+  return `<div class="sh-pf" style="--dc:${col0}"><div class="crimp"></div><div class="pf-in"><div class="pf-logo">SHARDS</div><div class="pf-glow"></div>${art}<div class="pf-name">${x?"🎴":DOM[pid][2]} ${nm}</div><div class="pf-sub">5 cards · ${x?"every colour":"mostly "+nm}</div></div><div class="pf-foil"></div><div class="crimp b"></div></div>`;}
+const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
+let PKT=null;
+function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
+  P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:14},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
+      <div class="sh-car" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
+      <div class="sh-pkname" id="shPkName"></div>
+      <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
+      <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?"Open":"No packs ready"}</button>
+      <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>⏳</span></div>
+        <div class="sh-mtx"><b id="shReady"></b><small id="shNext"></small></div>
+        <div class="sh-bonus" title="Packs from pack spots">📍 <b>${c.sp||0}</b><small>${c.spots.length}/${SPOTMAX} spots today</small></div></div>
+    </div>
+    <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div>`;
+  const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
+  // the shelf turns as you swipe: the middle pack is big and lit, the others lean away
+  const lay=()=>{const mid=car.scrollLeft+car.clientWidth/2;let best=0,bd=1e9;
+    slots.forEach((el,i)=>{const cx=el.offsetLeft+el.offsetWidth/2,o=(cx-mid)/el.offsetWidth;if(Math.abs(o)<bd){bd=Math.abs(o);best=i;}
+      const a=Math.max(-1.6,Math.min(1.6,o));el.style.transform=`perspective(900px) rotateY(${-a*28}deg) scale(${1-Math.min(1,Math.abs(a))*0.22}) translateZ(${-Math.abs(a)*60}px)`;el.style.opacity=1-Math.min(1,Math.abs(a))*0.45;el.style.zIndex=10-Math.round(Math.abs(a)*3);el.classList.toggle("on",Math.abs(o)<0.5);});
+    if(best!==cur){cur=best;try{localStorage.setItem("pt-sh-lastpk",PACKS[cur].id);}catch(e){}buzzS(5);}
+    const pk=PACKS[cur];nm.innerHTML=`<b>${pk.n}</b><small>${pk.id==="X"?"Cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+" · "+DOM[pk.id][3]}</small>`;
+    dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?"#7a5cf0":dc(pk.id));};
+  let raf=0;car.addEventListener("scroll",()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(lay);},{passive:true});
+  const go=i=>{const el=slots[i];car.scrollTo({left:el.offsetLeft-(car.clientWidth-el.offsetWidth)/2,behavior:"smooth"});};
+  requestAnimationFrame(()=>{const el=slots[cur];car.scrollLeft=el.offsetLeft-(car.clientWidth-el.offsetWidth)/2;lay();});
+  dots.forEach((d,i)=>d.onclick=()=>go(i));
+  slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}open();});
+  const open=()=>{const c2=col();if(!packsLeft(c2)){X.toast(`⏳ Next free pack in ${hms(nextIn(c2))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
+    X.tapv();buzzS([10,30,20]);const id=PACKS[cur].id;usePack(c2);const cards=rollPack(c2,id==="X"?null:id);saveCol(c2);stopPkTimer();
+    const el=slots[cur].firstChild,r=el.getBoundingClientRect();
+    // the chosen pack lifts off the shelf, glowing, before the opening scene takes over
+    const fly=el.cloneNode(true);fly.className+=" sh-fly";Object.assign(fly.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px",zIndex:330,margin:0});document.body.appendChild(fly);
+    const dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight*0.45-(r.top+r.height/2);
+    fly.animate([{transform:"none",filter:"brightness(1)"},{transform:`translate(${dx*0.3}px,${dy*0.3-30}px) scale(1.08) rotate(-3deg)`,filter:"brightness(1.4)",offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,filter:"brightness(2.2)"}],{duration:650,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).onfinish=()=>{openPack(id,cards,()=>home("packs"));setTimeout(()=>fly.remove(),250);};};
+  P.querySelector("#shOpen").onclick=open;
+  // the hourglass
+  const tickT=()=>{const c2=col(),ready=packsLeft(c2),ms=nextIn(c2),ring=document.getElementById("shRing");if(!ring){stopPkTimer();return;}
+    const b=document.getElementById("shReady"),n=document.getElementById("shNext");
+    b.textContent=ready?`${ready} pack${ready>1?"s":""} ready`:"No packs ready";
+    n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;
+    ring.style.strokeDashoffset=String(119.4*(c2.fp>=FREE?0:ms/REGEN));
+    if(ready!==left){stopPkTimer();home("packs");}};
+  stopPkTimer();PKT=setInterval(tickT,1000);tickT();
   startSpots();}
+function stopPkTimer(){if(PKT){clearInterval(PKT);PKT=null;}}
+const buzzS=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 /* ---------- the pack opening: made to feel good ----------
    Drag along the top to tear the pack (the strip follows your finger, light leaks out, the phone buzzes).
    The cards come out face down; the back glows in the colour of what's coming (rare blue, legendary gold that shakes first).
@@ -691,7 +778,7 @@ const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 const RGLOW={C:"rgba(255,255,255,.25)",U:"#5fe39a",R:"#5fb6ff",L:"#ffd65a"};
 function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?"#7a5cf0":dc(pid);
   const o=document.createElement("div");o.className="sh-open";
-  o.innerHTML=`<div class="sh-pk" style="--dc:${col0}"><div class="tearline"></div><div class="tear"></div><div class="leak"></div><img src="sh/x_pack.webp" alt=""><b>${pk.e} ${pk.n}</b><small>Drag along the top to tear it open</small></div><div class="sh-hint">or tap the pack</div>`;
+  o.innerHTML=`<div class="sh-pk" style="--dc:${col0}">${packFace(pid)}<div class="tearline"></div><div class="tear"></div><div class="leak"></div></div><div class="sh-hint">Drag along the top to tear it open · or tap the pack</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);const pkEl=o.querySelector(".sh-pk"),strip=o.querySelector(".tear"),leak=o.querySelector(".leak");
   // tilt the pack with your finger
   let sx=null,prog=0,opened=false,lastBuzz=0;const W=210;
@@ -713,50 +800,107 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
   const stack=()=>{o.innerHTML=`<div class="sh-stack"></div><div class="sh-hint">Tap or swipe to turn over · <button class="sh-skip">Show all</button></div>`;const st=o.querySelector(".sh-stack");
     const backs=()=>{st.innerHTML=order.slice(k).reverse().map((ci,j,a)=>{const [id,v]=cards[ci],r=rarOf(id),top=j===a.length-1;
         return `<div class="sh-back ${top?"top":""} ${top&&(r==="R"||r==="L"||v>=2)?"hot":""} ${top&&(r==="L"||v>=2)?"shake":""}" style="--g:${v===3?"#ffd65a":v===2?"#ff7ae0":RGLOW[r]};transform:translate(${(a.length-1-j)*-3}px,${(a.length-1-j)*-4}px) rotate(${(a.length-1-j)*-2}deg)"><div class="bk"><img src="sh/x_pack.webp" alt=""></div></div>`;}).join("");
-      const t=st.querySelector(".sh-back.top");if(!t)return;let y0=null;
-      t.addEventListener("pointerdown",e=>{y0=[e.clientX,e.clientY];});t.addEventListener("pointerup",e=>{if(!y0)return;y0=null;flip();});};
-    const flip=()=>{const ci=order[k],[id,v]=cards[ci],r=rarOf(id),c=C[id],big=r==="L"||v>=2;k++;
+      phase=st.querySelector(".sh-back.top")?"back":"";};
+    /* one handler for the whole area: a tap or a swipe anywhere (also over the card's text) turns the card or goes on */
+    let phase="",down=null,busy=false,tiltF=null;
+    st.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];try{st.setPointerCapture(e.pointerId);}catch(x){}});
+    st.addEventListener("pointermove",e=>{if(tiltF)tiltF(e);});
+    const up=e=>{if(!down)return;down=null;if(busy)return;if(phase==="back")flip();else if(phase==="face"){phase="";if(k>=cards.length){summary();return;}backs();}};
+    st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+    const flip=()=>{busy=true;phase="";tiltF=null;const ci=order[k],[id,v]=cards[ci],r=rarOf(id),c=C[id],big=r==="L"||v>=2;k++;
       const wait=big?650:r==="R"?260:0;const t=st.querySelector(".sh-back.top");if(t&&wait){t.classList.add("charge");buzz(big?[15,40,15,40,15]:[15,30,15]);}
       setTimeout(()=>{snd("flip");buzz(12);st.innerHTML=`<div class="sh-flip ${big?"big":""}">${cardHtml(CI(id),"sh-xl","",v)}</div>`;const f=st.firstChild,cd=f.firstChild;
         f.animate([{transform:"rotateY(180deg) scale(.85)"},{transform:"rotateY(0) scale(1.06)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:big?700:380,easing:"cubic-bezier(.2,.8,.3,1)"});
         setTimeout(()=>snd(v===3?"L":r),big?320:140);
         if(r!=="C"||v){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",v===3?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?dc(c[0]):RGLOW[r]);if(!big)g.style.opacity=".3";st.prepend(g);}
         if(big){X.confetti();buzz([40,40,80]);const sp=document.createElement("div");sp.className="sh-sparks";st.appendChild(sp);for(let i=0;i<18;i++){const e=document.createElement("i");const a=i/18*Math.PI*2,d=120+Math.random()*80;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.animationDelay=Math.random()*0.15+"s";sp.appendChild(e);}}
-        if(v){const move=e=>{const r2=cd.getBoundingClientRect(),x=(e.clientX-r2.left)/r2.width,y=(e.clientY-r2.top)/r2.height;cd.style.transform=`perspective(800px) rotateY(${(x-.5)*20}deg) rotateX(${(.5-y)*16}deg)`;const sh=cd.querySelector(".sh");if(sh)sh.style.backgroundPosition=`${x*100}% ${y*100}%`;};f.addEventListener("pointermove",move);}
+        if(v){const move=e=>{const r2=cd.getBoundingClientRect(),x=(e.clientX-r2.left)/r2.width,y=(e.clientY-r2.top)/r2.height;cd.style.transform=`perspective(800px) rotateY(${(x-.5)*20}deg) rotateX(${(.5-y)*16}deg)`;const sh=cd.querySelector(".sh");if(sh)sh.style.backgroundPosition=`${x*100}% ${y*100}%`;};tiltF=move;}
         const lab=document.createElement("div");lab.className="sh-lab";lab.innerHTML=`${RAR[r][1]} ${RAR[r][0]}${v?` · <span class="sh-var v${v}">${["","Holo","Full art","Gold"][v]}</span>`:""}${cards[ci].isNew?` · <span class="sh-new">NEW</span>`:""}`;st.appendChild(lab);
         const next=document.createElement("div");next.className="sh-hint";next.textContent=k<cards.length?`${cards.length-k} more`:"Tap to see them all";st.appendChild(next);
-        st.onclick=()=>{st.onclick=null;if(k>=cards.length){summary();return;}backs();};},wait);};
+        setTimeout(()=>{busy=false;phase="face";},big?500:220);},wait);};
     o.querySelector(".sh-skip").onclick=e=>{e.stopPropagation();summary();};backs();};
   const summary=()=>{const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
     snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();done&&done();};};}
 /* ---------- pack spots: sights, viewpoints, museums and parks near you (from OpenStreetMap), and town centres ---------- */
 let SPT=null;
-function stopSpots(){if(SPT){clearInterval(SPT);SPT=null;if(typeof gameGpsOff==="function")gameGpsOff();}}
+function stopSpots(){stopMap();stopPkTimer();SPOTS_TICK=null;if(SPT){clearInterval(SPT);SPT=null;if(typeof gameGpsOff==="function")gameGpsOff();}}
 const posNow=()=>{try{return X.pos();}catch(e){return null;}};
 const kmTo=(a,b)=>{const R=6371,dLa=(b[0]-a[0])*Math.PI/180,dLo=(b[1]-a[1])*Math.PI/180,x=Math.sin(dLa/2)**2+Math.cos(a[0]*Math.PI/180)*Math.cos(b[0]*Math.PI/180)*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(x));};
-async function spotsNear(p){const cell=`${(p.lat).toFixed(2)},${(p.lon).toFixed(2)}`;let cache=null;try{cache=JSON.parse(localStorage.getItem("pt-sh-spots")||"null");}catch(e){}
-  if(cache&&cache.cell===cell&&Date.now()-cache.ts<7*864e5)return cache.list;
-  let list=[];if(typeof netGet==="function"&&!(typeof isOffline==="function"&&isOffline())){try{
-    const q=`[out:json][timeout:20];(nwr(around:2500,${p.lat},${p.lon})[tourism~"^(attraction|viewpoint|museum|artwork|gallery|zoo|theme_park)$"][name];nwr(around:2500,${p.lat},${p.lon})[historic~"^(monument|castle|memorial|ruins|fort|tower)$"][name];way(around:2500,${p.lat},${p.lon})[leisure=park][name];);out center 80;`;
-    const j=JSON.parse(await netGet("https://overpass-api.de/api/interpreter?data="+encodeURIComponent(q),25000));
-    list=(j.elements||[]).map(e=>({id:e.type[0]+e.id,n:e.tags.name,lat:e.lat||(e.center&&e.center.lat),lon:e.lon||(e.center&&e.center.lon),k:e.tags.tourism||e.tags.historic||"park"})).filter(x=>x.lat);}catch(e){list=null;}}
-  if(list&&list.length){const seen=new Set();list=list.filter(x=>!seen.has(x.n)&&seen.add(x.n)).sort((a,b)=>kmTo([p.lat,p.lon],[a.lat,a.lon])-kmTo([p.lat,p.lon],[b.lat,b.lon])).slice(0,30);
-    try{localStorage.setItem("pt-sh-spots",JSON.stringify({cell,ts:Date.now(),list}));}catch(e){}return list;}
-  // offline: the town centres of the bosses' towns
-  const T=[];if(window.PT_PROV)for(const pr of PT_PROV)for(const g of pr.g)if(kmTo([p.lat,p.lon],[g[0],g[1]])<30)T.push({id:"t"+g[0]+g[1],n:g[2]+" centre",lat:g[0],lon:g[1],k:"town",r:0.3});
-  return T.sort((a,b)=>kmTo([p.lat,p.lon],[a.lat,a.lon])-kmTo([p.lat,p.lon],[b.lat,b.lon])).slice(0,15);}
-const SPOTE={attraction:"⭐",viewpoint:"👀",museum:"🏛",artwork:"🎨",gallery:"🖼",zoo:"🦁",theme_park:"🎢",monument:"🗽",castle:"🏰",memorial:"🕯",ruins:"🏚",fort:"🏯",tower:"🗼",park:"🌳",town:"🏘"};
-function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let list=null,busy=false;
+/* Spots come from OpenStreetMap: sights, art, churches, fountains, parks, playgrounds, libraries, stations and more.
+   Everything found is kept on the phone (per area, for 2 weeks), so a place you've been before shows its spots at once and works offline.
+   A new area asks two map servers at the same time and takes whichever answers first (short timeout); while it looks, nearby town centres are shown. */
+const SPQ=(lat,lon,r)=>`[out:json][timeout:12];(`+
+  `nwr(around:${r},${lat},${lon})[tourism~"^(attraction|viewpoint|museum|artwork|gallery|zoo|theme_park|aquarium|picnic_site)$"];`+
+  `nwr(around:${r},${lat},${lon})[historic][name];`+
+  `nwr(around:${r},${lat},${lon})[amenity~"^(place_of_worship|fountain|library|townhall|theatre|arts_centre|cinema|marketplace|clock)$"];`+
+  `nwr(around:${r},${lat},${lon})[leisure~"^(park|playground|garden|nature_reserve|sports_centre|stadium|marina)$"][name];`+
+  `nwr(around:${r},${lat},${lon})[man_made~"^(lighthouse|windmill|watermill|tower|obelisk)$"];`+
+  `node(around:${r},${lat},${lon})[railway~"^(station|halt)$"][name];`+
+  `);out center 400;`;
+const spotKind=t=>t.tourism||(t.historic&&(/^(castle|fort|ruins|monument|memorial|tower)$/.test(t.historic)?t.historic:"historic"))||t.amenity||t.leisure||t.man_made||(t.railway&&"station")||"spot";
+const SPOTN={place_of_worship:"Church",fountain:"Fountain",library:"Library",townhall:"Town hall",theatre:"Theatre",playground:"Playground",park:"Park",garden:"Garden",artwork:"Artwork",viewpoint:"Viewpoint",clock:"Clock",lighthouse:"Lighthouse",windmill:"Windmill",tower:"Tower",memorial:"Memorial",picnic_site:"Picnic spot",station:"Station",historic:"Old place",obelisk:"Obelisk",watermill:"Watermill"};
+function spotStore(){try{localStorage.removeItem("pt-sh-spots");return JSON.parse(localStorage.getItem("pt-sh-spots2")||"null")||{a:[]};}catch(e){return {a:[]};}}
+function spotSave(st){if(st.t&&st.t.length>800)st.t=st.t.slice(-800);st.a=st.a.filter(x=>Date.now()-x.ts<14*864e5).slice(-8);try{localStorage.setItem("pt-sh-spots2",JSON.stringify(st));}catch(e){st.a=st.a.slice(-3);try{localStorage.setItem("pt-sh-spots2",JSON.stringify(st));}catch(e2){}}}
+// the spots we already have for where you are (no waiting)
+function spotsKnown(p){const st=spotStore(),out=[],seen=new Set(),names=new Set();for(const x of (st.t||[]))if(kmTo([p.lat,p.lon],[x.lat,x.lon])<3){seen.add(x.id);names.add(x.n+Math.round(x.lat*500)+Math.round(x.lon*500));out.push(x);}
+  for(const ar of st.a)if(kmTo([p.lat,p.lon],[ar.lat,ar.lon])<ar.r/1000+1)for(const x of ar.list)if(!seen.has(x.id)&&!names.has(x.n+Math.round(x.lat*500)+Math.round(x.lon*500))){seen.add(x.id);out.push(x);}return out;}
+function spotsCovered(p){return spotStore().a.some(ar=>kmTo([p.lat,p.lon],[ar.lat,ar.lon])<ar.r/1000-0.6);}
+const OVS=["https://overpass-api.de/api/interpreter","https://overpass.private.coffee/api/interpreter","https://overpass.kumi.systems/api/interpreter"];
+async function spotsFetch(p){if(typeof netGet!=="function"||(typeof isOffline==="function"&&isOffline()))return null;const R=2000,q=SPQ(p.lat.toFixed(5),p.lon.toFixed(5),R);
+  const ask=u=>netGet(u+"?data="+encodeURIComponent(q),15000).then(t=>{const j=JSON.parse(t);if(!j.elements)throw 0;return j;});
+  let j=null;try{j=await Promise.any([ask(OVS[0]),ask(OVS[1])]);}catch(e){try{j=await ask(OVS[2]);}catch(e2){return null;}}
+  const seen=new Set(),list=[];for(const e of j.elements){const t=e.tags||{},lat=e.lat||(e.center&&e.center.lat),lon=e.lon||(e.center&&e.center.lon);if(!lat)continue;
+    const k=spotKind(t),n=t.name||SPOTN[k]||"Pack spot";const key=t.name?t.name+k:e.type+e.id;
+    // unnamed things of the same kind closer than 40 m to each other count once
+    if(seen.has(key))continue;if(!t.name&&list.some(o=>o.k===k&&kmTo([lat,lon],[o.lat,o.lon])<0.04))continue;seen.add(key);
+    list.push({id:e.type[0]+e.id,n,lat:+lat.toFixed(5),lon:+lon.toFixed(5),k});}
+  const st=spotStore();st.a.push({lat:p.lat,lon:p.lon,r:R,ts:Date.now(),list:list.slice(0,350)});spotSave(st);return list;}
+function townSpots(p){const T=[];if(window.PT_PROV)for(const pr of PT_PROV)for(const g of pr.g)if(kmTo([p.lat,p.lon],[g[0],g[1]])<30)T.push({id:"t"+g[0]+g[1],n:g[2]+" centre",lat:g[0],lon:g[1],k:"town",r:0.3});return T;}
+
+/* The map of pack spots: the same map tiles as the app's map (also offline), with every spot as an emoji pin.
+   The map's own place data gives spots straight away (no waiting for a server); OpenStreetMap adds more in the background. */
+let SM=null,SMK={},SMME=null;
+const TILEKIND=/library|museum|attraction|artwork|statue|monument|memorial|place_of_worship|fountain|playground|townhall|cinema|theatre|viewpoint|castle|ruins|station|park|garden|zoo|marina|lighthouse|windmill|bridge|marketplace|arts_centre|aquarium|picnic_site|nature_reserve|stadium|clock/;
+function readTileSpots(){if(!SM||!SM.isStyleLoaded())return 0;let f=[];try{f=SM.querySourceFeatures("protomaps",{sourceLayer:"pois"});}catch(e){return 0;}
+  const st=spotStore();st.t=st.t||[];const have=new Set(st.t.map(x=>x.id));let n=0;
+  for(const x of f){const pr=x.properties||{},kind=String(pr.kind||pr.pmap_kind||"");if(!TILEKIND.test(kind))continue;const c=x.geometry&&x.geometry.coordinates;if(!c||typeof c[0]!=="number")continue;
+    const k=(kind.match(TILEKIND)||["spot"])[0],name=pr["name:"+(typeof mapLang==="function"?mapLang():"en")]||pr.name||SPOTN[k]||"Pack spot";
+    const id="m"+c[1].toFixed(4)+","+c[0].toFixed(4)+k;if(have.has(id))continue;have.add(id);st.t.push({id,n:name,lat:+c[1].toFixed(5),lon:+c[0].toFixed(5),k:k==="statue"?"artwork":k});n++;}
+  if(n)spotSave(st);return n;}
+function stopMap(){if(SM){try{SM.remove();}catch(e){}SM=null;SMK={};SMME=null;}}
+async function startMap(p){const box=document.getElementById("shMap");if(!box||SM||typeof makeGameMap!=="function")return;
+  const c0=p?[p.lat,p.lon]:null;if(!c0)return;
+  try{SM=await makeGameMap(box,c0,15.5);}catch(e){document.getElementById("shMapW").style.display="none";return;}
+  if(!document.getElementById("shMap")){stopMap();return;}
+  try{SM.setPitch(0);SM.setMinZoom(11);}catch(e){}
+  SM.on("idle",()=>{if(readTileSpots()&&SPOTS_TICK)SPOTS_TICK();});
+  document.getElementById("shMapBig").onclick=()=>{X.tapv();const w=document.getElementById("shMapW");w.classList.toggle("big");setTimeout(()=>{try{SM.resize();}catch(e){}},50);};
+  document.getElementById("shMapMe").onclick=()=>{X.tapv();const q=posNow();if(q&&SM)SM.easeTo({center:[q.lon,q.lat],zoom:Math.max(SM.getZoom(),15.5)});};}
+let SPOTS_TICK=null;
+function drawMap(p,list,c){if(!SM)return;
+  if(p){if(!SMME){const e=document.createElement("div");e.className="sh-me";SMME=new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(SM);}else SMME.setLngLat([p.lon,p.lat]);}
+  const keep=new Set();
+  for(const s of list.slice(0,150)){keep.add(s.id);const done=c.spots.includes(s.id);let m=SMK[s.id];
+    if(!m){const e=document.createElement("div");e.className="sh-pin";e.innerHTML=`<span><i style="transform:rotate(45deg);font-style:normal">${SPOTE[s.k]||"📍"}</i></span>`;
+      e.onclick=ev=>{ev.stopPropagation();const q=posNow(),d=q?kmTo([q.lat,q.lon],[s.lat,s.lon]):null;X.toast(`${SPOTE[s.k]||"📍"} ${s.n}${d!=null?" · "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"):""}${col().spots.includes(s.id)?" · ✓ visited today":""}`);};
+      m=SMK[s.id]=new maplibregl.Marker({element:e,anchor:"bottom"}).setLngLat([s.lon,s.lat]).addTo(SM);}
+    m.getElement().classList.toggle("done",done);}
+  for(const id in SMK)if(!keep.has(id)){SMK[id].remove();delete SMK[id];}}
+const SPOTE={place_of_worship:"⛪",fountain:"⛲",library:"📚",townhall:"🏛",theatre:"🎭",arts_centre:"🎨",cinema:"🎬",marketplace:"🧺",clock:"🕰",playground:"🛝",garden:"🌷",nature_reserve:"🌿",sports_centre:"🏟",stadium:"🏟",marina:"⛵",lighthouse:"🗼",windmill:"🌬",watermill:"💧",obelisk:"🗿",station:"🚉",aquarium:"🐠",picnic_site:"🧺",historic:"📜",attraction:"⭐",viewpoint:"👀",museum:"🏛",artwork:"🎨",gallery:"🖼",zoo:"🦁",theme_park:"🎢",monument:"🗽",castle:"🏰",memorial:"🕯",ruins:"🏚",fort:"🏯",tower:"🗼",park:"🌳",town:"🏘"};
+function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let busy=false;
   const tick=async()=>{const el=document.getElementById("shSpots");if(!el){stopSpots();return;}const p=posNow();
     if(!p){el.innerHTML=`Waiting for your position… (GPS needs to be on)`;return;}
     if(typeof NAV_KMH!=="undefined"&&NAV_KMH>25){el.innerHTML="🚗 Not while you're driving.";return;}
-    if(!list&&!busy){busy=true;list=await spotsNear(p);busy=false;}if(!list)return;const c=col();
+    if(!busy&&!spotsCovered(p)){busy=true;spotsFetch(p).then(()=>{busy=false;}).catch(()=>{busy=false;});}
+    if(!SM)startMap(p);
+    let list=spotsKnown(p).concat(townSpots(p));const c=col();list=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).map(x=>x.s);drawMap(p,list,c);
+    if(!list.length){el.innerHTML=busy?"🔎 Looking for spots around you…":"No pack spots found around here.";return;}
     const rows=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).slice(0,12);
     // close enough (and a good fix): the spot gives a pack, once a day
-    for(const {s,d} of rows){const r=s.r||0.06;if(d<=r&&(p.acc||99)<=80&&!c.spots.includes(s.id)&&Math.min(PACKMAX,FREE+c.spots.length)<PACKMAX){c.spots.push(s.id);saveCol(c);X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}}
-    el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||"📍"}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>
-      <p class="sv-note">Walk to within ${Math.round((rows[0].s.r||0.06)*1000)} m of a spot with the app open to get a pack.${Math.min(PACKMAX,FREE+c.spots.length)>=PACKMAX?" You've reached today's maximum.":""}</p>`:"No pack spots found around here.";};
-  stopSpots();if(typeof gameGps==="function")gameGps();SPT=setInterval(tick,4000);tick();}
+    for(const {s,d} of rows){const r=s.r||0.06;if(d<=r&&(p.acc||99)<=80&&!c.spots.includes(s.id)&&c.spots.length<SPOTMAX){c.spots.push(s.id);c.sp=(c.sp||0)+1;saveCol(c);X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}}
+    el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||"📍"}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">🔎 Looking for more spots…</p>`:""}
+      <p class="sv-note">Walk to within ${Math.round((rows[0].s.r||0.06)*1000)} m of a spot with the app open to get a pack.${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
+  stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
 let CF="all";
 function homeCol(P,c){const ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))),n=Object.keys(c.c).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);

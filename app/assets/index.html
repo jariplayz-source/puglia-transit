@@ -869,6 +869,15 @@ html:not([data-country="nl"]) .nl-only{display:none!important}
 .tl-skyk{display:block;margin-top:8px;font-size:13px;color:rgba(244,241,232,.75);line-height:1.6}.tl-skyk i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .tl-moonic{display:inline-block;vertical-align:-4px;margin-right:6px}
 .tl-moonx{background:var(--card);border-radius:18px;padding:12px 16px;margin:12px 0}.tl-moonx summary{font-weight:600;cursor:pointer;list-style:none}.tl-moonx summary::-webkit-details-marker{display:none}
+.nu-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px}.nu-tabs::-webkit-scrollbar{display:none}.nu-tab{flex:none;border:0;border-radius:14px;padding:6px 12px;background:var(--card);color:var(--ink);font:700 13px system-ui;border:1px solid var(--line)}.nu-tab.on{background:#6b3fd0;color:#fff;border-color:#6b3fd0}
+#invSheet{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:500;padding:14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#3a1d7a,#16123a);box-shadow:0 14px 40px rgba(20,10,60,.55),0 0 0 2px rgba(255,214,90,.5);animation:invUp .45s cubic-bezier(.2,.9,.3,1.3)}
+@keyframes invUp{from{transform:translateY(140%)}}.inv-card{display:flex;gap:12px;align-items:center}.inv-ic{width:52px;height:52px;flex:none;border-radius:16px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:30px;animation:invWig 1.6s ease-in-out infinite}
+@keyframes invWig{0%,70%,100%{transform:rotate(0)}75%{transform:rotate(-10deg)}85%{transform:rotate(10deg)}}.inv-tx b{display:block;font:800 16px/1.25 system-ui}.inv-tx small{font:500 12.5px system-ui;opacity:.8}
+.inv-btns{display:flex;gap:10px;margin-top:12px}.inv-btns button{flex:1;height:48px;border:0;border-radius:24px;font:800 16px system-ui}.inv-no{background:rgba(255,255,255,.12);color:#fff}.inv-go{flex:1.6!important;background:linear-gradient(180deg,#fff3b0,#ffc83a 55%,#e89a00);color:#2a1600;box-shadow:0 4px 0 #a86400}
+.sky-now{position:relative;margin:0 0 12px;padding:14px 14px 12px;border-radius:18px;color:#fff;background:radial-gradient(circle at 85% 20%,rgba(255,214,90,.35),transparent 45%),linear-gradient(135deg,#2a1d5c,#0f1530);box-shadow:0 6px 20px rgba(42,29,92,.45)}
+.sky-now b{display:block;font:800 17px system-ui;margin:4px 0}.sky-now small{font:500 13px/1.4 system-ui;opacity:.9}.sky-tag{display:inline-block;padding:2px 9px;border-radius:9px;background:#ffd65a;color:#2a1600;font:800 11px system-ui}
+.sky-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}.sky-ev{padding:11px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line)}.sky-ev b{font:700 15px system-ui}.sky-ev small{display:block;font:500 12.5px/1.4 system-ui;opacity:.8;margin-top:3px}
+.sky-when{float:right;font:700 12px system-ui;color:var(--tc);margin-left:8px}.sky-ev.off{opacity:.55}.sky-tog{display:flex;gap:8px;align-items:center;font:600 13px system-ui;margin:6px 0 14px}
 .tl-mrow{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.tl-mrow:last-of-type{border-bottom:0}.tl-mrow .e{font-size:26px;line-height:1}
 .tl-mrow b{display:block;font-size:15px}.tl-mrow small{display:block;color:var(--muted);font-size:13.5px;line-height:1.4;margin-top:2px}.tl-mrow.now b{color:var(--accent)}
 .tl-switch span small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;font-weight:400}
@@ -1856,9 +1865,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.38";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.39";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.39","Shards: a new pack screen with a turning shelf of packs and a big Open button; free packs now charge one every 12 hours (hold 2) with a countdown, pack spots give up to 3 extra a day. Pack spots show on a map and appear right away, with many more kinds of places. Swiping through your hand works anywhere on a card, and Pesten shows big hands on two readable rows. Sky events: eclipses, supermoons, blue and harvest moons and meteor showers for where you are, in Sun & moon and the star map (Show me points you there), with a notification before each. Game invites pop up with a Join button and the notification joins in one tap. 17 new nudges in tabs: Plans, Hello, Love, Friends."],
  ["1.38","Shards is now a collecting game. Open 2 free packs a day and tear them open with your finger; find pack spots out in the world for extra packs (up to 5 a day). Rare cards come as holo, full art or gold. Build decks from your own cards, play casual games with ready decks, climb the ranked ladder against everyone with the app, and beat 8 bosses and an Elite 4 in every province, in person, for badges. Wildlings is gone."],
  ["1.37","Shards: four new colours (Shadow, Iron, Frost and Sun) with their own champions, decks with two colours, and a deck builder to make and save your own. Bigger effects for every colour, battlefields that glow and move, frozen and shielded units you can see. Taps no longer get lost, End turn asks on the button itself. Online games now have their own fast channel: moves arrive in about a second."],
  ["1.36","Questbook grows up: painted scenes and portraits, build your own hero (people, look, background, trait and stat points), a world that remembers your choices (reputation, shops, several endings) and heroes that carry over to the next game. You lead the story, computer heroes no longer choose for you. Shards and other games: phones that drift apart fix themselves, Bluetooth recovers from missed messages, no more jumpy screen or lost taps. Your circle now uses your own message relay: no more daily message limit (ntfy.sh stays as backup)."],
@@ -4571,6 +4581,8 @@ document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest
   document.querySelectorAll("#v-trips [data-tp]").forEach(p=>p.hidden=p.dataset.tp!==s.dataset.tseg);if(s.dataset.tseg==="flights")renderFlights();window.scrollTo(0,0);});
 function tripsPane(k){const s=document.querySelector(`[data-tseg="${k}"]`);if(s)s.click();}
 setTimeout(planFlightNotifs,3000);
+/* sky events (eclipses, special moons, meteor showers): plan their notifications once a day, a little after start-up */
+setTimeout(()=>{try{if(localStorage.getItem("pt-sky-plan")!==new Date().toDateString())(window.COSMIC?Promise.resolve():loadScript("cosmic.js")).then(()=>window.planSkyNotifs&&planSkyNotifs()).catch(()=>{});}catch(e){}},9000);
 
 /* ---------- WEATHER (Open-Meteo: free, no account) ---------- */
 let WX={};try{WX=JSON.parse(localStorage.getItem("pt-wx"))||{};}catch(e){}
@@ -4875,7 +4887,7 @@ async function gPollG(G){
       if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
         if(forMe&&Date.now()-(env.ts||0)<15*60e3){if(window.GAME_IN){try{GAME_IN(G,env);}catch(e){}}
         else if(env.k==="inv"){try{const a=(JSON.parse(localStorage.getItem("pt-ginv")||"[]")||[]).filter(x=>Date.now()-x.ts<15*60e3&&x.sid!==env.sid);a.push({g:G.id,from:env.from,name:env.name,game:env.g,sid:env.sid,ts:env.ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
-          toast(`🎮 ${env.name}${gl} invites you to play: Group tab → Games`);}}continue;}
+          inviteSheet();}}continue;}
       if(env.phone)m.phone=env.phone;
       if(env.ty==="profile"&&env.del){albumGone(G,A,env);continue;}
       if(env.ty==="profile")continue;
@@ -4947,7 +4959,31 @@ setInterval(askLive,5000);setInterval(livePoll,2000);
 function openFromWidget(){let t="";try{t=window.AndroidTools&&window.AndroidTools.takeOpenTool?String(window.AndroidTools.takeOpenTool()||""):"";}catch(e){}
   if(t)needSurv().then(()=>{try{openTool(t);}catch(e){}}).catch(()=>{});}
 setTimeout(openFromWidget,800);
-window.onAppOpened=()=>{if(GRP)gPoll();openFromWidget();};
+/* ---------- game invites: a sheet over whatever you're doing, one tap to join ---------- */
+const GNAMES={tcg:"Shards",pesten:"Pesten",rpg:"Questbook",race:"Horse race",kings:"Kingsen",hl:"Higher or lower",bus:"The bus",faker:"Faker",wolves:"Werewolves"};
+const GICON={tcg:"🃏",pesten:"🂡",rpg:"📖",race:"🏇",kings:"👑",hl:"🔼",bus:"🚌",faker:"🕵️",wolves:"🐺"};
+const INV_SKIP=new Set();
+function gInvites(){try{return (JSON.parse(localStorage.getItem("pt-ginv")||"[]")||[]).filter(x=>Date.now()-x.ts<15*60e3);}catch(e){return [];}}
+function inviteSheet(){const L=gInvites().filter(x=>!INV_SKIP.has(x.sid));let el=document.getElementById("invSheet");
+  if(!L.length){if(el)el.remove();clearInterval(inviteSheet.t);return;}
+  const x=L[L.length-1],G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g),left=Math.max(0,15*60e3-(Date.now()-x.ts));
+  if(!el){el=document.createElement("div");el.id="invSheet";document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}}
+  el.innerHTML=`<div class="inv-card"><div class="inv-ic">${GICON[x.game]||"🎮"}</div><div class="inv-tx"><b>${escH(x.name)} invites you to ${escH(GNAMES[x.game]||"a game")}</b><small>${G?escH(G.name)+" · ":""}${Math.ceil(left/60e3)} min to answer${L.length>1?` · ${L.length} invites`:""}</small></div></div>
+    <div class="inv-btns"><button class="inv-no" id="invNo">Not now</button><button class="inv-go" id="invGo">▶ Join</button></div>`;
+  el.querySelector("#invNo").onclick=()=>{INV_SKIP.add(x.sid);inviteSheet();};
+  el.querySelector("#invGo").onclick=()=>joinInvite(x.sid);
+  clearInterval(inviteSheet.t);inviteSheet.t=setInterval(()=>{if(!document.getElementById("invSheet")){clearInterval(inviteSheet.t);return;}inviteSheet();},30000);}
+function joinInvite(sid){INV_SKIP.add(sid);const el=document.getElementById("invSheet");if(el)el.remove();
+  const go=()=>{if(window.GAMES&&GAMES.accept&&GAMES.EL&&GAMES.EL()&&document.body.contains(GAMES.EL())){GAMES.accept(sid);return true;}return false;};
+  if(go())return;needSurv().then(()=>{try{openTool("games");}catch(e){}let n=0;const t=setInterval(()=>{if(go()||++n>40)clearInterval(t);},150);}).catch(e=>toast("⚠ "+e.message));}
+/* tapped a notification: an invite opens straight into the game */
+function openFromNotif(){let id="";try{id=window.AndroidTools&&window.AndroidTools.takeNotif?String(window.AndroidTools.takeNotif()||""):"";}catch(e){}
+  if(!id.startsWith("ginv\t"))return;const [,topic,from,sid,game,name,ts]=id.split("\t");const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.topic===topic);if(!G)return;
+  if(Date.now()-(+ts||0)>15*60e3){toast(`⌛ ${name}'s invite has run out: ask them to invite you again`);return;}
+  try{const a=gInvites().filter(x=>x.sid!==sid);a.push({g:G.id,from,name,game,sid,ts:+ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
+  joinInvite(sid);}
+setTimeout(()=>{openFromNotif();if(!document.getElementById("invSheet"))inviteSheet();},900);
+window.onAppOpened=()=>{if(GRP)gPoll();openFromWidget();openFromNotif();};
 // voice notes from others play by themselves, one after the other
 let voiceQ=[],voicePlaying=false;
 function playNewVoices(){const nw=ALBUM.filter(a=>a.ty==="voice"&&!a.played&&a.from!==(GRP&&GRP.me.id)&&a.media);for(const a of nw)if(!voiceQ.includes(a.id))voiceQ.push(a.id);nextVoice();}
@@ -5095,7 +5131,13 @@ async function checkIn(){if(!GRP)return;const ll=me?[+me.lat.toFixed(5),+me.lon.
 const NUDGES=[["omw","🏃","On my way","dash"],["late","⏰","Running late","pop"],["here","📍","I'm here","pop"],["wait","✋","Wait for me","pop"],
   ["food","🍕","Food?","rain",["🍕","🍝","🥐","🍦","🧀"]],["coffee","☕","Coffee?","float",["☕","🥐","🤎"]],["drink","🥂","Drinks?","burst",["🥂","🍷","🍹","🎉"]],
   ["love","❤️","Thinking of you","float",["❤️","💛","💕","🧡"]],["lol","😂","Haha","burst",["😂","🤣","😆"]],["yes","👍","Sounds good","pop"],
-  ["night","🌙","Good night","float",["🌙","✨","⭐","💤"]],["yay","🎉","Yay!","burst",["🎉","🎊","✨","🥳"]]];
+  ["night","🌙","Good night","float",["🌙","✨","⭐","💤"]],["yay","🎉","Yay!","burst",["🎉","🎊","✨","🥳"]],
+  ["morning","☀️","Good morning","float",["☀️","🌻","☕","🌤️"]],["hi","👋","Hey!","pop"],["sleep","😴","Sleep well","float",["😴","💤","🛌","🌙"]],["home","🏠","Home safe","pop"],["call","📞","Call me?","pop"],
+  ["miss","🥺","Miss you","float",["🥺","💗","💞","🫂"]],["hug","🤗","Sending a hug","burst",["🤗","🫂","💛","💕"]],["kiss","😘","Kisses","float",["😘","💋","💕","😚"]],["lovey","💞","Love you","float",["💞","💖","💘","💗","❤️"]],["proud","🥹","Proud of you","burst",["🥹","🌟","🏆","💛"]],
+  ["bff","🫶","Best friends","burst",["🫶","💛","💜","💙","💚"]],["cheers","🍻","Cheers!","burst",["🍻","🥂","🍺","🎉"]],["party","🪩","Party!","rain",["🪩","🕺","💃","🎶","✨"]],["five","🙌","High five","pop"],["luck","🍀","Good luck","float",["🍀","🤞","⭐","🌈"]],["pic","📸","Send a pic!","pop"],["omg","😱","OMG","burst",["😱","🤯","😲"]]];
+/* the nudges in tabs, so there's room for many */
+const NUCAT=[["plans","📍 Plans",["omw","late","here","wait","home","call","food","coffee","drink"]],["hello","☀️ Hello",["morning","hi","night","sleep","yes","lol","omg"]],["love","❤️ Love",["love","miss","hug","kiss","lovey","proud"]],["friends","🫶 Friends",["bff","yay","cheers","party","five","luck","pic"]]];
+let NU_TAB=localStorage.getItem("pt-nutab")||"plans";
 const NU=k=>NUDGES.find(n=>n[0]===k);
 let NULOG=[];try{NULOG=JSON.parse(localStorage.getItem("pt-nulog")||"[]");}catch(e){}
 function nuWait(G,k){const now=Date.now();NULOG=NULOG.filter(x=>now-x[0]<24*3600e3);
@@ -5133,9 +5175,12 @@ function nuFx(k,from,mine){const n=NU(k);if(!n)return;const calm=(typeof LOWPOWE
     if(navigator.vibrate&&!calm)try{navigator.vibrate(40);}catch(e){}}}
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("[data-nu-reply]");if(r){const G=GROUPS.find(g=>g.id===r.dataset.nuReply);if(G&&G!==GRP)switchGroup(G.id);sendNudge("yes");const b=document.getElementById("nuBan");if(b)b.remove();return;}
   const t=e.target.closest&&e.target.closest("[data-nudge]");if(t){sendNudge(t.dataset.nudge);return;}
+  const nt=e.target.closest&&e.target.closest("[data-nutab]");if(nt){NU_TAB=nt.dataset.nutab;try{localStorage.setItem("pt-nutab",NU_TAB);}catch(x){}renderGroup();return;}
   const mu=e.target.closest&&e.target.closest("#nuMute");if(mu&&GRP){GRP.nudgeOff=!GRP.nudgeOff;saveGrp();gCfg();renderGroup();toast(GRP.nudgeOff?"🔕 Nudges from this group are muted":"🔔 Nudges from this group are on");}});
 function nuRow(){if(!GRP)return "";const now=Date.now();
-  return `<div class="nu-row" role="group" aria-label="Send a nudge">${NUDGES.map(([k,ic,l])=>{const w=nuWait(GRP,k);return `<button class="nu-chip${w?" wait":""}" data-nudge="${k}"${w?` title="${escH(w.why)}"`:""}><span>${ic}</span>${l}</button>`;}).join("")}</div>
+  const cat=NUCAT.find(c=>c[0]===NU_TAB)||NUCAT[0];
+  return `<div class="nu-tabs" role="tablist">${NUCAT.map(c=>`<button role="tab" class="nu-tab${c===cat?" on":""}" data-nutab="${c[0]}">${c[1]}</button>`).join("")}</div>
+    <div class="nu-row" role="group" aria-label="Send a nudge">${cat[2].map(k=>NU(k)).filter(Boolean).map(([k,ic,l])=>{const w=nuWait(GRP,k);return `<button class="nu-chip${w?" wait":""}" data-nudge="${k}"${w?` title="${escH(w.why)}"`:""}><span>${ic}</span>${l}</button>`;}).join("")}</div>
     <div class="small nu-foot">Pops up on their screen with a little effect. <button class="linkbtn" id="nuMute">${GRP.nudgeOff?"🔕 Muted: turn on":"Mute nudges from them"}</button></div>`;}
 async function sendSOS(){if(!GRP)return;const ll=me?[+me.lat.toFixed(5),+me.lon.toFixed(5)]:null,where=ll?placeOf(ll):"";
   const cap=`I need help${where?" · "+where.replace("🏠 ",""):""}${ll?` · https://maps.google.com/?q=${ll[0]},${ll[1]}`:""}`;

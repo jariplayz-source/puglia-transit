@@ -142,6 +142,7 @@ function run(el,T){
       <button class="sk-b" id="skGuide" aria-label="Navigate by the stars">🧭</button></div>
     <div class="sk-side"><button class="sk-b ${ST.cam?"on":""}" id="skCam" aria-label="Camera behind the stars">📷</button><button class="sk-b ${ST.lines?"on":""}" id="skLines" aria-label="Constellation lines">✶</button><button class="sk-b ${ST.names?"on":""}" id="skNames" aria-label="Names">Aa</button><button class="sk-b" id="skCal" aria-label="Line up with the sky">🎯</button></div>
     <div class="sk-cal" id="skCalBar" hidden></div>
+    <div class="sk-ev" id="skEv" hidden></div>
     <div class="sk-hint" id="skHint"></div>
     <div class="sk-card" id="skCard" hidden></div>
     <div class="sk-time"><button class="sk-b" id="skMinus" aria-label="One hour earlier">−1h</button><div class="sk-tl"><span id="skTime"></span><input type="range" id="skSl" min="-720" max="720" step="10" value="0" aria-label="Shift the time"></div><button class="sk-b" id="skPlus" aria-label="One hour later">+1h</button><button class="sk-b" id="skNow">Now</button></div>
@@ -239,13 +240,18 @@ function run(el,T){
     // highlighted stars from the guide
     g.strokeStyle=t.acc;g.lineWidth=2;for(const id of HL){const s=C.byId[id];if(!s)continue;const p=proj(s.v);if(!p)continue;g.beginPath();g.arc(p[0],p[1],10,0,7);g.stroke();
       const n=starName(id);if(n){g.font=t.nameFont.replace(/\d+(\.\d+)?px/,"13px").replace(/^(italic )?\d+ /,"$1700 ");g.fillStyle=t.acc;g.textAlign="left";g.fillText(n,p[0]+13,p[1]-11);}}
+    // a sky event: the meteor shower's radiant with a few trails flying out of it
+    if(EVM&&EVM.radec){const v=C.E(EVM.radec[0],EVM.radec[1]),p=proj(v);if(p){const ph=(Date.now()%2400)/2400;g.save();g.strokeStyle="#ffd65a";g.globalAlpha=.9;g.setLineDash([3,4]);g.lineWidth=1.5;g.beginPath();g.arc(p[0],p[1],16+ph*10,0,7);g.stroke();g.setLineDash([]);
+      for(let i=0;i<7;i++){const a=i*0.9+0.4,r0=26,r1=26+40+((i*37)%30),gr=g.createLinearGradient(p[0]+Math.cos(a)*r0,p[1]+Math.sin(a)*r0,p[0]+Math.cos(a)*r1,p[1]+Math.sin(a)*r1);gr.addColorStop(0,"rgba(255,240,190,0)");gr.addColorStop(1,"rgba(255,240,190,.9)");
+        g.strokeStyle=gr;g.lineWidth=2;g.beginPath();g.moveTo(p[0]+Math.cos(a)*r0,p[1]+Math.sin(a)*r0);g.lineTo(p[0]+Math.cos(a)*r1,p[1]+Math.sin(a)*r1);g.stroke();}
+      g.globalAlpha=1;g.fillStyle="#ffd65a";g.font="700 13px system-ui";g.textAlign="center";g.fillText("☄️ "+EVM.name+" radiant",p[0],p[1]-34);g.restore();if(!raf)setTimeout(need,60);}}
     // horizon, ground and compass points
     drawHorizon(C);
     // target ring or arrow
     const tv=targetVec(C);if(tv){const p=proj(tv);const inView=p&&p[0]>20&&p[0]<W-20&&p[1]>90&&p[1]<H-110;
       if(inView){g.strokeStyle=t.acc;g.lineWidth=2.5;g.beginPath();g.arc(p[0],p[1],22,0,7);g.stroke();for(let k=0;k<4;k++){const a=k*Math.PI/2;g.beginPath();g.moveTo(p[0]+Math.cos(a)*26,p[1]+Math.sin(a)*26);g.lineTo(p[0]+Math.cos(a)*34,p[1]+Math.sin(a)*34);g.stroke();}}
       else arrow(tv);
-      const aa=altaz(tv);hint.hidden=false;hint.textContent=`${targetName()}: ${aa.alt>=0?Math.round(aa.alt)+"° up":"below the horizon"}, ${dirName(aa.az)} (${Math.round(aa.az)}°)${GUIDE&&GUIDE.latitude?` · your latitude ${Math.abs(LAT).toFixed(0)}°${LAT<0?"S":"N"}`:""}`;}
+      const aa=altaz(tv);hint.hidden=false;hint.textContent=`${targetName()}: ${aa.alt>=0?Math.round(aa.alt)+"° up":"below the horizon"}, ${dirName(aa.az)} (${Math.round(aa.az)}°)${GUIDE&&GUIDE.latitude?` · your latitude ${Math.abs(LAT).toFixed(0)}°${LAT<0?"S":"N"}`:""}${TARGET.tip?" · "+TARGET.tip:""}`;}
     // crosshair while lining up
     if(ALIGN){g.strokeStyle="#ff5d5d";g.lineWidth=2;g.beginPath();g.arc(W/2,H/2,16,0,7);g.moveTo(W/2-30,H/2);g.lineTo(W/2-8,H/2);g.moveTo(W/2+8,H/2);g.lineTo(W/2+30,H/2);g.moveTo(W/2,H/2-30);g.lineTo(W/2,H/2-8);g.moveTo(W/2,H/2+8);g.lineTo(W/2,H/2+30);g.stroke();}
     // time label
@@ -324,6 +330,22 @@ function run(el,T){
     const hit=index.filter(x=>x.n.toLowerCase().includes(s)||x.alt.some(a=>String(a).toLowerCase().includes(s))).sort((a,b)=>(a.n.toLowerCase().startsWith(s)?0:1)-(b.n.toLowerCase().startsWith(s)?0:1)).slice(0,8);
     res.hidden=!hit.length;res.innerHTML=hit.map((x,i)=>`<button data-i="${i}"><b>${esc(x.n)}</b>${x.kind?` <small>${x.kind}</small>`:""}</button>`).join("");
     res.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const x=hit[+b.dataset.i];TARGET=Object.assign({},x.o);GUIDE=null;HL.clear();q.value="";res.hidden=true;q.blur();goTo();need();});};
+  /* sky events (cosmic.js): a bar with what's coming; "Show me" sets the clock to then and points at where to look */
+  let EVM=null;
+  function evBar(){const bar=el.querySelector("#skEv");if(!bar)return;if(!window.skyEvents){if(typeof loadScript==="function"&&!evBar.l){evBar.l=1;loadScript("cosmic.js").then(evBar).catch(()=>{});}return;}
+    const L=(skyEvents()||[]).filter(e=>e.visible&&e.t>Date.now()-6*36e5&&e.t<Date.now()+7*864e5);if(!L.length){bar.hidden=true;return;}const e=L[0];
+    const d=new Date(e.t),days=Math.round((new Date(e.t).setHours(0,0,0,0)-new Date().setHours(0,0,0,0))/864e5);
+    const when=days<=0?(e.t<Date.now()?"now":"tonight"):days===1?"tomorrow":d.toLocaleDateString([], {weekday:"long"});
+    bar.hidden=false;bar.innerHTML=`<span>${esc(e.title)} · ${when}</span><button id="skEvGo">Show me</button>`;
+    bar.querySelector("#skEvGo").onclick=()=>{let t=e.t;if(e.k==="meteor"){const x=new Date(e.t);x.setHours(23,30,0,0);t=x.getTime();}
+      else if(e.k==="super"||e.k==="blue"||e.k==="harvest"){const x=new Date(e.t);if(x.getHours()<6)x.setDate(x.getDate()-1);x.setHours(21,0,0,0);t=x.getTime();}
+      else if(e.d&&e.d.t)t=Math.max(e.t,e.d.t);
+      ST.off=Math.max(-720*14,Math.min(720*14,Math.round((t-Date.now())/60e3/10)*10));sl.value=Math.max(-720,Math.min(720,ST.off));
+      EVM=e.k==="meteor"?{radec:e.radec,name:e.name}:null;
+      TARGET=e.k==="meteor"?{radec:e.radec,label:e.name+" radiant"}:e.k==="solar"?{body:"sun",label:"The sun (eclipse: never look without eclipse glasses)"}:{body:"moon",label:e.title.replace(/^\S+\s/,"")};
+      TARGET.tip=e.k==="meteor"?"meteors fly out of this point but show up all over the sky: look about 40° away from it, where it's darkest":e.k==="solar"?"only look through eclipse glasses":"the clock is set to the event";
+      SEL=null;GUIDE=null;HL.clear();goTo();need();};}
+  setTimeout(evBar,300);
   /* line up with the sky: aim the cross at something bright you can see, then tap Align */
   let ALIGN=null;
   function alignPick(C){const cands=[];const add=(o,n,v,score)=>{const aa=altaz(v);if(aa.alt>8)cands.push({o,n,v,score:score+aa.alt*0.02});};
@@ -361,7 +383,8 @@ function run(el,T){
   tlEvery(T,10000,()=>{try{if(typeof me!=="undefined"&&me){LAT=me.lat;LON=me.lon;}}catch(e){}need();});
   if(ST.cam)camOn();size();}
 
-const CSS=`.sk{position:fixed;inset:0;z-index:60;background:#03060f;overflow:hidden;touch-action:none;color:var(--ski);font-family:var(--skf)}
+const CSS=`.sk-ev{position:absolute;left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(80,50,160,.9),rgba(20,20,60,.9));color:#fff;font:700 13px system-ui;box-shadow:0 4px 18px rgba(0,0,0,.4)}.sk-ev span{flex:1}.sk-ev button{border:0;border-radius:14px;padding:8px 12px;background:#ffd65a;color:#2a1600;font:800 13px system-ui}
+.sk{position:fixed;inset:0;z-index:60;background:#03060f;overflow:hidden;touch-action:none;color:var(--ski);font-family:var(--skf)}
 .sk-cv,.sk-vid{position:absolute;inset:0;width:100%;height:100%}.sk-vid{object-fit:cover}
 .sk-scan::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px);mix-blend-mode:multiply}
 .sk-top{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px;align-items:flex-start}

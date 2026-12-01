@@ -14,13 +14,21 @@ function rng(seed){let s=seed>>>0;s=Math.imul(s^(s>>>16),0x85ebca6b)>>>0;s=Math.
 function rngAt(s){const f=()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296;};f.clone=()=>rngAt(s);return f;}
 /* play a card by dragging it: drop it on one of the targets. A tap (no drag) calls o.tap.
    o: {targets:()=>[[element,data],…], drop:(data,element)=>void, tap:()=>void, x:true if the row scrolls sideways} */
-function dragPlay(el,o){el.style.touchAction=o.x?"pan-x":"none";
+/* The row of cards scrolls under your finger by our own hand (with a little fling), so a swipe works wherever it starts on a card,
+   also on its text: leaving it to the browser lost swipes that began on text. */
+function scrollerOf(el){for(let p=el.parentElement;p;p=p.parentElement){const cs=getComputedStyle(p);if(/(auto|scroll)/.test(cs.overflowX)&&p.scrollWidth>p.clientWidth+2)return p;}return null;}
+function dragPlay(el,o){el.style.touchAction="none";el.setAttribute("data-drg","1");
   el.addEventListener("click",ev=>{if(Date.now()-(el._dr||0)<500){ev.stopImmediatePropagation();ev.preventDefault();}},true);   // no "tap" right after a drag
   el.addEventListener("pointerdown",e=>{if(e.button>0)return;const sx=e.clientX,sy=e.clientY,id=e.pointerId,r0=el.getBoundingClientRect();let g=null,over=null,T=null,done=false;
     const clear=()=>{if(T)T.forEach(([t])=>t.classList.remove("drop-on","drop-ok"));el.classList.remove("drag-src");};
     const end=()=>{done=true;removeEventListener("pointermove",mv);removeEventListener("pointerup",up);removeEventListener("pointercancel",cancel);};
     const mv=ev=>{if(ev.pointerId!==id||done)return;const dx=ev.clientX-sx,dy=ev.clientY-sy;
-      if(!g){if(Math.hypot(dx,dy)<10)return;if(o.x&&Math.abs(dx)>Math.abs(dy)*1.3){end();return;}   // sideways: that's scrolling the row
+      if(!g){if(Math.hypot(dx,dy)<10)return;if(o.x&&Math.abs(dx)>Math.abs(dy)*1.3){const sc=scrollerOf(el);end();if(!sc)return;   // sideways: scroll the row
+          const sl0=sc.scrollLeft+(dx>0?10:-10);let lx=ev.clientX,lt=performance.now(),vel=0;try{el.setPointerCapture(id);}catch(x){}el._dr=Date.now();
+          const smv=e2=>{if(e2.pointerId!==id)return;const now=performance.now();vel=(e2.clientX-lx)/Math.max(1,now-lt)*0.8+vel*0.2;lx=e2.clientX;lt=now;sc.scrollLeft=sl0-(e2.clientX-sx);el._dr=Date.now();};
+          const sup=e2=>{if(e2.pointerId!==id)return;removeEventListener("pointermove",smv);removeEventListener("pointerup",sup);removeEventListener("pointercancel",sup);el._dr=Date.now();
+            let v=vel*16;const fl=()=>{if(Math.abs(v)<0.5)return;sc.scrollLeft-=v;v*=0.93;requestAnimationFrame(fl);};requestAnimationFrame(fl);};
+          addEventListener("pointermove",smv);addEventListener("pointerup",sup);addEventListener("pointercancel",sup);sc.scrollLeft=sl0-dx;return;}
         T=o.targets()||[];if(!T.length){end();return;}g=el.cloneNode(true);g.removeAttribute("id");g.classList.add("drag-ghost");
         Object.assign(g.style,{position:"fixed",left:r0.left+"px",top:r0.top+"px",width:r0.width+"px",height:r0.height+"px",zIndex:400,pointerEvents:"none",margin:"0",transition:"none"});
         document.body.appendChild(g);el.classList.add("drag-src");T.forEach(([t])=>t.classList.add("drop-ok"));try{el.setPointerCapture(id);}catch(x){}tapv();}
@@ -55,7 +63,8 @@ const CSS=`
 .gm-link{margin-left:auto;align-self:center;font-size:13px;color:var(--muted)}
 .gm-drink{font-size:13px;line-height:1.4;color:var(--muted);background:var(--chip);border-radius:12px;padding:10px 12px;margin:10px 0}
 .gm-inv{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--chip);margin-bottom:8px}.gm-inv b{flex:1}
-.drag-src{opacity:.35}.drag-ghost{box-shadow:0 14px 30px rgba(0,0,0,.45)!important;border-radius:10px}.drop-ok{outline:2px dashed rgba(124,242,154,.9);outline-offset:3px}.drop-on{outline:3px solid #7cf29a!important;outline-offset:3px;filter:brightness(1.15)}
+.drag-src{opacity:.35}[data-drg]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}[data-drg] *{pointer-events:none}
+.drag-ghost{box-shadow:0 14px 30px rgba(0,0,0,.45)!important;border-radius:10px}.drop-ok{outline:2px dashed rgba(124,242,154,.9);outline-offset:3px}.drop-on{outline:3px solid #7cf29a!important;outline-offset:3px;filter:brightness(1.15)}
 .gc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:64px;border-radius:7px;background:#fffdf8;color:#1a1a1a;box-shadow:0 1px 3px rgba(0,0,0,.35);font:700 16px/1.05 system-ui,sans-serif;flex:none;border:0;padding:0;position:relative}
 .gc i{font-style:normal;font-size:19px}.gc.r{color:#c62828}.gc.jk{color:#6a1b9a;font-size:11px}
 .gc.back{background:repeating-linear-gradient(45deg,#2c5f8e 0 5px,#234e76 5px 10px);box-shadow:0 0 0 2px #fff inset,0 1px 3px rgba(0,0,0,.35)}
@@ -105,7 +114,7 @@ const CSS=`
 .pt-msg{text-align:center;font:600 15px system-ui;min-height:22px;margin:2px 0}.pt-sub{text-align:center;font-size:13px;color:var(--muted);min-height:18px}
 .pt-hand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 6px;min-height:110px;flex:none}.pt-row{display:flex;justify-content:center;max-width:100%}
 .pt-hand.sm .gc{width:50px;height:74px;font-size:17px}.pt-hand.sm .gc i{font-size:19px}.pt-row .gc:first-child{margin-left:0}
-.pt-hand .gc{width:62px;height:90px;border-radius:9px;font-size:20px;margin-left:var(--ov,-14px);transition:transform .18s;flex:none}.pt-hand .gc i{font-size:24px}
+.pt-hand .gc{width:62px;height:90px;border-radius:9px;font-size:20px;margin-left:var(--ov,-14px);transition:transform .18s;flex:none}.pt-hand .gc i{font-size:22px}.pt-hand .gc{justify-content:flex-start;align-items:flex-start;padding:6px 0 0 5px;font-size:18px;text-align:left}.pt-hand.sm .gc{padding:4px 0 0 4px;font-size:15px}.pt-hand.sm .gc i{font-size:17px}.pt-hand .gc:last-child{align-items:center;justify-content:center;padding:0;font-size:22px}.pt-hand .gc:last-child i{font-size:28px}
 .pt-hand .gc:first-child{margin-left:0}.pt-hand .gc.ok{transform:translateY(-12px);box-shadow:0 0 0 3px var(--tc),0 8px 16px rgba(0,0,0,.3);z-index:1}
 .pt-hand .gc.no{filter:brightness(.82)}
 .pt-btns{display:flex;gap:8px;flex:none}.pt-btns .tl-act{min-height:52px}
@@ -190,7 +199,7 @@ window.GAME_IN=function(G,env){
   if(window.ROOM_IN&&ROOM_IN(G,env))return;
   if(env.k==="inv"&&Array.isArray(env.to)){if(!env.to.includes(G.me.id))return;env=Object.assign({},env,{to:G.me.id});}
   if(env.k==="inv"){const a=INV().filter(x=>x.sid!==env.sid);a.push({g:G.id,from:env.from,name:env.name,game:env.g,sid:env.sid,ts:env.ts||Date.now()});save("pt-ginv",a.slice(-5));
-    toastG(`🎮 ${env.name} invites you to ${GNAME[env.g]||"a game"}: open Games`);if(HUB_REDRAW)HUB_REDRAW();return;}
+    if(HUB_REDRAW)HUB_REDRAW();else if(window.inviteSheet)inviteSheet();else toastG(`🎮 ${env.name} invites you to ${GNAME[env.g]||"a game"}: open Games`);return;}
   if(env.k==="acc"&&ACCEPT_WAIT&&env.sid===ACCEPT_WAIT.sid&&env.from===ACCEPT_WAIT.peer){const w=ACCEPT_WAIT;ACCEPT_WAIT=null;w.onAcc(G,env);return;}
   if(env.k==="no"&&ACCEPT_WAIT&&env.sid===ACCEPT_WAIT.sid){ACCEPT_WAIT=null;toastG(`${env.name} can't play right now`);if(HUB_REDRAW)HUB_REDRAW();return;}
   NET.got(env);};
@@ -690,7 +699,7 @@ function pestenView(R){const S=R.shown?R.shown():R.S;if(!S)return;const me0=R.my
   if(S.win>=0&&S.drink)sub="🍺 "+S.hands.map((h,i)=>i===S.win?"":`${esc(S.names[i])} drinks ${Math.min(5,h.length)}`).filter(x=>x).join(" · ");
   const hand=S.hands[me].slice().sort((a,b)=>(isJk(a)?99:cS(a)*13+cR(a))-(isJk(b)?99:cS(b)*13+cR(b)));
   /* the hand: as many rows as needed, every card at least partly visible */
-  const W=Math.max(240,(EL.clientWidth||innerWidth)-20),small=hand.length>18,cw=small?50:62,minVis=small?22:26,perRow=Math.max(4,Math.floor((W-cw)/minVis)+1),rows=Math.ceil(hand.length/perRow)||1,per=Math.ceil(hand.length/rows);
+  const W=Math.max(240,(EL.clientWidth||innerWidth)-20),small=hand.length>16,cw=small?50:62,minVis=small?28:32,perRow=Math.max(4,Math.floor((W-cw)/minVis)+1),rows=Math.ceil(hand.length/perRow)||1,per=Math.ceil(hand.length/rows);
   const rowsH=[];for(let r=0;r<rows;r++){const part=hand.slice(r*per,(r+1)*per),k=part.length,ov=k>1?Math.min(-8,Math.floor((W-k*cw)/(k-1))):0;rowsH.push([part,Math.max(-(cw-minVis),ov)]);}
   const under=S.pile.slice(-3,-1);
   EL.innerHTML=`<div class="pt-seats">${order.map(k=>`<div class="pt-seat ${S.turn===k&&S.win<0?"on":""}" data-seat="${k}">${avatar(S.names[k],k)}<small>${esc(S.names[k])}</small><div class="fan">${"<i></i>".repeat(Math.min(8,S.hands[k].length))}</div><span class="n">${S.hands[k].length}</span></div>`).join("")}</div>
@@ -902,5 +911,5 @@ function busRun(P){rcCss();const R=rng(Date.now()&0xffffffff);let deck=shuffle([
 function openMon(){hub();}
 
 window.GAMES={run(el,tool){addCss();EL=makeShell(el);T=tool;try{const hd=document.querySelector("#tlOv .tl-head");if(hd)hd.hidden=true;}catch(e){}tool.stops.push(()=>{stopAll();HUB_REDRAW=null;});hub();},
-  open(sub){if(sub==="mon")hub();},EL:()=>EL,_room:()=>ROOMR};
+  open(sub){if(sub==="mon")hub();},EL:()=>EL,_room:()=>ROOMR,_pv:R=>pestenView(R),accept:sid=>acceptInv(sid)};
 })();

@@ -75,7 +75,7 @@ public class GroupCore {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         c.setConnectTimeout(10000); c.setReadTimeout(timeout);
         c.setRequestMethod(method);
-        c.setRequestProperty("User-Agent", "OutAndBack/1.38 (+https://github.com/jariplayz-source/puglia-transit)");
+        c.setRequestProperty("User-Agent", "OutAndBack/1.39 (+https://github.com/jariplayz-source/puglia-transit)");
         if (headers != null) { java.util.Iterator<String> it = headers.keys(); while (it.hasNext()) { String k = it.next(); c.setRequestProperty(k, headers.getString(k)); } }
         if (body != null) { c.setDoOutput(true); c.setFixedLengthStreamingMode(body.length); OutputStream os = c.getOutputStream(); os.write(body); os.close(); }
         int code = c.getResponseCode();
@@ -192,7 +192,7 @@ public class GroupCore {
             if (onlyTopic != null && !onlyTopic.equals(g.optString("topic"))) continue;
             try {
                 JSONObject m = new JSONObject();
-                m.put("v", 1); m.put("ver", "1.38"); m.put("r2", 1); m.put("ty", "loc"); m.put("from", g.optString("me")); m.put("name", g.optString("name"));
+                m.put("v", 1); m.put("ver", "1.39"); m.put("r2", 1); m.put("ty", "loc"); m.put("from", g.optString("me")); m.put("name", g.optString("name"));
                 m.put("ts", System.currentTimeMillis()); m.put("lat", Math.round(lat * 1e5) / 1e5); m.put("lon", Math.round(lon * 1e5) / 1e5); m.put("acc", Math.round(acc));
                 if (bat >= 0) { m.put("bat", bat % 1000); m.put("chg", bat >= 1000); }
                 if (spd >= 0) m.put("spd", Math.round(spd * 10) / 10.0);
@@ -263,7 +263,7 @@ public class GroupCore {
             if (push == null || !push.optBoolean(kind)) continue;
             try {
                 JSONObject m = new JSONObject();
-                m.put("v", 1); m.put("ver", "1.38"); m.put("r2", 1); m.put("ty", "event"); m.put("ev", ev); m.put("kind", kind); m.put("place", place);
+                m.put("v", 1); m.put("ver", "1.39"); m.put("r2", 1); m.put("ty", "event"); m.put("ev", ev); m.put("kind", kind); m.put("place", place);
                 m.put("from", g.optString("me")); m.put("name", g.optString("name")); m.put("ts", System.currentTimeMillis());
                 post(g.getString("topic"), encrypt(g.getString("key"), m.toString().getBytes("UTF-8")).getBytes("UTF-8"), null, 20000, g.optBoolean("dual", true));
             } catch (Exception e) { }
@@ -353,6 +353,23 @@ public class GroupCore {
             case "yes": return new String[]{"👍", "Sounds good"};
             case "night": return new String[]{"🌙", "Good night"};
             case "yay": return new String[]{"🎉", "Yay!"};
+            case "morning": return new String[]{"☀️", "Good morning"};
+            case "hi": return new String[]{"👋", "Hey!"};
+            case "sleep": return new String[]{"😴", "Sleep well"};
+            case "home": return new String[]{"🏠", "Home safe"};
+            case "call": return new String[]{"📞", "Call me?"};
+            case "miss": return new String[]{"🥺", "Miss you"};
+            case "hug": return new String[]{"🤗", "Sending a hug"};
+            case "kiss": return new String[]{"😘", "Kisses"};
+            case "lovey": return new String[]{"💞", "Love you"};
+            case "proud": return new String[]{"🥹", "Proud of you"};
+            case "bff": return new String[]{"🫶", "Best friends"};
+            case "cheers": return new String[]{"🍻", "Cheers!"};
+            case "party": return new String[]{"🪩", "Party!"};
+            case "five": return new String[]{"🙌", "High five"};
+            case "luck": return new String[]{"🍀", "Good luck"};
+            case "pic": return new String[]{"📸", "Send a pic!"};
+            case "omg": return new String[]{"😱", "OMG"};
             default: return null;
         }
     }
@@ -402,7 +419,10 @@ public class GroupCore {
                         if (toA != null) for (int q = 0; q < toA.length(); q++) if (g.optString("me").equals(toA.optString(q))) forMe = true;
                         if (!forMe) continue;
                         if (System.currentTimeMillis() - env.optLong("ts", 0) > 15 * 60000L) continue;
-                        AlarmReceiver.show(ctx, "game:" + topic + ":" + env.optString("from"), "🎮 " + name + " wants to play", "Open Out & Back → Group → Games to join.", true); continue;
+                        String gk = env.optString("g"), gn = gameName(gk);
+                        // the id carries the invite, so tapping the notification joins straight away
+                        String nid = "ginv\t" + topic + "\t" + env.optString("from") + "\t" + env.optString("sid") + "\t" + gk + "\t" + env.optString("name", "Someone") + "\t" + env.optLong("ts", System.currentTimeMillis());
+                        AlarmReceiver.show(ctx, nid, "🎮 " + name + " invites you to " + gn, "Tap to join now.", true); continue;
                     }
                     if ("locfast".equals(ty)) {   // someone driving near you asks for your position every 30 s for a few minutes
                         if (!g.optString("me").equals(env.optString("to"))) continue;
@@ -430,6 +450,13 @@ public class GroupCore {
             }
             if (last != null) p.edit().putString(lk, last).apply();
         } catch (Exception e) { }
+        }
+    }
+    static String gameName(String k) {
+        switch (k == null ? "" : k) {
+            case "tcg": return "Shards"; case "pesten": return "Pesten"; case "rpg": return "a Questbook adventure"; case "race": return "Horse race";
+            case "kings": return "Kingsen"; case "hl": return "Higher or lower"; case "bus": return "The bus"; case "faker": return "Faker"; case "wolves": return "Werewolves";
+            default: return "a game";
         }
     }
 }

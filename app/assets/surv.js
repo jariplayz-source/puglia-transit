@@ -426,6 +426,16 @@ const MOON_SPECIAL=[["Supermoon","A full moon when the moon is closest to the ea
   ["Blood moon","A total eclipse of the moon: the earth's shadow covers the full moon and it turns copper-red."],
   ["Harvest moon","The full moon nearest the start of autumn (around 22 September). For several evenings it rises soon after sunset, so there's light after dark."],
   ["Spring tides","Around full and new moon the sea goes higher and lower than usual. Good to know on the coast and the Wadden."]];
+
+/* sky events in the sun & moon page: what's coming up (from cosmic.js, worked out offline for where you are) */
+const skyFmt=t=>{const d=new Date(t),n=new Date(),days=Math.round((new Date(d).setHours(0,0,0,0)-new Date(n).setHours(0,0,0,0))/864e5);
+  const hm=d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});return days===0?`Today ${hm}`:days===1?`Tomorrow ${hm}`:days<7?d.toLocaleDateString("en-GB",{weekday:"long"})+" "+hm:d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:d.getFullYear()!==n.getFullYear()?"numeric":undefined});};
+function skyNow(){if(!window.skyEvents)return "";const ev=(skyEvents()||[]).filter(e=>e.visible&&e.t>Date.now()-6*36e5&&e.t<Date.now()+30*36e5);if(!ev.length)return "";
+  return ev.map(e=>`<div class="sky-now"><span class="sky-tag">${e.t<Date.now()?"Now":"Tonight"}</span><b>${e.title}</b><small>${skyFmt(e.t)} · ${e.text}</small></div>`).join("");}
+function skyHtml(){if(!window.skyEvents)return `<div class="tl-sec">Coming up in the sky</div><p class="sv-note">Working it out…</p>`;const all=skyEvents();if(!all)return "";
+  const ev=all.filter(e=>e.t>Date.now()-6*36e5&&(e.visible||e.k==="lunar")).slice(0,8);
+  return `<div class="tl-sec">Coming up in the sky</div><div class="sky-list">${ev.map(e=>`<div class="sky-ev${e.visible?"":" off"}"><b>${e.title}</b><span class="sky-when">${skyFmt(e.t)}</span><small>${e.text}</small></div>`).join("")}</div>
+    ${window.AndroidNotify?`<label class="sky-tog"><input type="checkbox" id="skyNotif" ${localStorage.getItem("pt-sky-notif")==="0"?"":"checked"}> 🔔 Send me a notification before each one</label>`:""}`;}
 function tlWhere(){if(typeof me!=="undefined"&&me&&me.lat)return [me.lat,me.lon,me.acc||50];
   try{const h=JSON.parse(localStorage.getItem("pt-lastll")||"null");if(h&&Date.now()-h[3]<7*864e5)return h;}catch(e){}
   if(typeof NLHOME!=="undefined"&&NLHOME)return [NLHOME.lat,NLHOME.lon,5000];return null;}
@@ -494,7 +504,7 @@ const TL_RUN={
         <path d="M0 -122l7 12h-14z" fill="var(--tc)"/></svg>`;
     const nf=SUN.nextPhase(now,0.5),nn=SUN.nextPhase(now,0),dd=d=>d?d.t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+", ≈ "+tlHM(d.t):"–";
     const sup=nf&&nf.dist<361000;
-    el.innerHTML=`<div class="tl-face">${arc}<div class="tl-read"><span class="tl-num">${big}</span><span class="tl-cap">${sub}</span></div></div>
+    el.innerHTML=`${skyNow()}<div class="tl-face">${arc}<div class="tl-read"><span class="tl-num">${big}</span><span class="tl-cap">${sub}</span></div></div>
      <div class="tl-face tl-skyface">${sky}<div class="tl-read"><span class="tl-cap" id="tlSkyCap">${head==null?"North is at the top. Edge = horizon, middle = straight up.":"Turns with your phone: hold it flat and face where you look."}</span>
        <span class="tl-skyk"><i style="background:#f0a828"></i>Sun ${sUp?`${card8(p.az)}, ${Math.round(p.alt)}° up`:"below the horizon"} &nbsp; <i style="background:#f4f1e8"></i>Moon ${mUp?`${card8(mp.az)}, ${Math.round(mp.alt)}° up`:"below the horizon"}</span></div></div>
      <div class="tl-list">
@@ -504,12 +514,15 @@ const TL_RUN={
       <div><span>Moon</span><b><span class="tl-moonic">${moonSvg(9).replace("<g>",'<svg viewBox="-10 -10 20 20" width="18" height="18">').replace(/<\/g>$/,"</svg>")}</span>${mo.name} · ${Math.round(mo.lit*100)}% lit</b></div>
       <div><span>Moonrise</span><b>${mt.rise?tlHM(mt.rise):"not today"}</b></div><div><span>Moonset</span><b>${mt.set?tlHM(mt.set):"not today"}</b></div>
       <div><span>Next full moon</span><b>${dd(nf)}${sup?" · supermoon":""}</b></div><div><span>Next new moon</span><b>${dd(nn)}</b></div></div>
+     ${skyHtml()}
      <details class="tl-moonx"${open?" open":""}><summary>What the moon phases mean ▸</summary>
        ${MOON_INFO.map(([n,e,txt])=>`<div class="tl-mrow${n===mo.name?" now":""}"><span class="e">${e}</span><div><b>${n}${n===mo.name?" · now":""}</b><small>${txt}</small></div></div>`).join("")}
        <div class="tl-sec">Special moons</div>${MOON_SPECIAL.map(([n,txt])=>`<div class="tl-mrow"><div><b>${n}</b><small>${txt}</small></div></div>`).join("")}
        <p class="sv-note">A whole cycle, new moon to new moon, takes 29.5 days. In the southern hemisphere the lit side is the other way round.</p></details>
      <p class="sv-note">Hand trick: hold your arm out with your fingers sideways under the sun. Each finger to the horizon is about 15 minutes of sun left.${w[2]>2000?" Location is approximate, so times can be a few minutes off.":""}</p>`;
     const dt=el.querySelector(".tl-moonx");if(dt)dt.ontoggle=()=>{open=dt.open;};
+    const sn=el.querySelector("#skyNotif");if(sn)sn.onchange=()=>{tap();localStorage.setItem("pt-sky-notif",sn.checked?"1":"0");if(sn.checked){try{window.AndroidNotify.askPermission();}catch(e){}}if(window.planSkyNotifs)planSkyNotifs(true);};
+    if(!window.COSMIC&&!draw.cl){draw.cl=1;(typeof loadScript==="function"?loadScript("cosmic.js"):Promise.reject()).then(()=>draw()).catch(()=>{});}
     if(head!=null){const r=el.querySelector("#tlSkyR");if(r)r.setAttribute("transform",`rotate(${(-head).toFixed(1)})`);}};
   const spin=tlSpinner(T,v=>{head=v;const r=el.querySelector("#tlSkyR");if(r)r.setAttribute("transform",`rotate(${(-v).toFixed(1)})`);const c=el.querySelector("#tlSkyCap");if(c&&!c.dataset.h){c.dataset.h=1;c.textContent="Turns with your phone: hold it flat and face where you look.";}});
   tlHeading(T,d=>spin(norm(d)));
