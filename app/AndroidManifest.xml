@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="it.puglia.transit" android:versionCode="177" android:versionName="1.45">
+    package="it.puglia.transit" android:versionCode="183" android:versionName="1.46">
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.WAKE_LOCK"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING"/>
+  <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
@@ -50,6 +52,7 @@
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter>
     </receiver>
     <service android:name=".LocationShareService" android:exported="false" android:foregroundServiceType="location"/>
+    <service android:name=".InstantService" android:exported="false" android:foregroundServiceType="remoteMessaging"/>
     <service android:name=".GroupPollJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE"/>
     <provider android:name=".ShareProvider" android:authorities="it.puglia.transit.share" android:exported="false" android:grantUriPermissions="true"/>

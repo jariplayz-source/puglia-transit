@@ -11,6 +11,7 @@ public class BootReceiver extends BroadcastReceiver {
             android.content.SharedPreferences p = ToolsBridge.prefs(c);
             String t = p.getString("cardT", ""), x = p.getString("cardX", "");
             if (x != null && !x.isEmpty()) ToolsBridge.postCard(c, t, x);
+            InstantService.sync(c);   // instant circle messages come back after a restart or update
         } catch (Exception e) { }
     }
 }

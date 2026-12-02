@@ -49,7 +49,7 @@ const DEF={min:1,max:4,sync:true,
    18 k s t cast spell outside fights           25 … level-up picks       30 … fight actions */
 function legal(S,k,a){const t=a[0];if(k<0||k>=S.n)return false;
   if(t===5)return S.phase==="join"&&!S.dev[k]&&a.length===5;
-  if(t===11)return S.phase==="menu"&&k===0&&(a[1]===0||a[1]===1);
+  if(t===11)return S.phase==="menu"&&k===0&&(a[1]===0||a[1]===1)&&(a[2]==null||(a[2]>=0&&a[2]<=250));
   if(t===20)return S.phase==="load"&&k===0&&a[1]===(S.load.got)&&a[2]>0;
   if(t===1){if(S.phase!=="build"||S.heroes[k])return false;const b=S.build[k]||{got:0};return a[1]===b.got&&a[2]>0&&a[1]<a[2];}
   if(t===9)return S.phase==="end"&&k===0;
@@ -71,7 +71,7 @@ function legal(S,k,a){const t=a[0];if(k<0||k>=S.n)return false;
 const price=(S,it)=>IT[it]?IT[it][3]:WP[it]?WP[it][5]:AR[it]?AR[it][6]:9999;
 function act(S,k,a){const t=a[0],who=nm(S,k);if(![14,16,17,18,3].includes(t))S.notes=[];
   if(t===5){S.dev[k]=a.slice(1);if(S.dev.every(Boolean)){S.phase="menu";S.key=partyKey(S);}return;}
-  if(t===11){if(a[1]===0){S.phase="build";log(S,"📖 A new campaign begins");return;}S.phase="load";S.load={got:0,b:[],n:0};return;}
+  if(t===11){S.slot=a[2]|0;if(a[1]===0){S.phase="build";log(S,"📖 A new campaign begins");return;}S.phase="load";S.load={got:0,b:[],n:0};return;}
   if(t===20){S.load.b.push(...a.slice(3));S.load.got++;S.load.n=a[2];if(S.load.got>=a[2]){loadSave(S,S.load.b);S.load=null;}return;}
   if(t===1){const b=S.build[k]||(S.build[k]={got:0,b:[]});b.b.push(...a.slice(3));b.got++;
     if(b.got>=a[2]){const h=ready(unpackHero(b.b));longRest(h);S.heroes[k]=h;S.build[k]=null;log(S,`${who} is a ${heroTitle(h).toLowerCase()}`);

@@ -970,14 +970,14 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
        and never two spots close together. GPS wobble at home doesn't add up: a step only counts once you're 25 m from the last counted point. */
     const wk=walkLog();if(!wk.a)wk.a=[p.lat,p.lon];if((p.acc||99)<=30){const st=kmTo(wk.a,[p.lat,p.lon]);if(st>=0.025&&st<0.5){wk.m+=st*1000;wk.a=[p.lat,p.lon];}else if(st>=0.5)wk.a=[p.lat,p.lon];saveWalk(wk);}
     const atHome=hm=>hm&&kmTo([p.lat,p.lon],hm)<0.4,home0=homeLL();
-    for(const {s,d} of rows){const r=s.r||0.04;if(d>r||c.spots.includes(s.id)||c.spots.length>=SPOTMAX)continue;
+    for(const {s,d} of rows){const r=Math.max(s.r||0,0.05);if(d>r||c.spots.includes(s.id)||c.spots.length>=SPOTMAX)continue;
       if((p.acc||99)>30){spotWhy=`Getting a sharper GPS fix (now ±${Math.round(p.acc||99)} m)…`;continue;}
       if(atHome(home0)||(home0&&kmTo(home0,[s.lat,s.lon])<0.4)){spotWhy="Spots near your home don't give packs: go out and explore!";continue;}
       if(wk.m<300){spotWhy=`Walk ${Math.ceil((300-wk.m)/10)*10} m more to unlock the next spot.`;continue;}
       if((c.spotAt||[]).some(q=>kmTo(q,[s.lat,s.lon])<0.3)){spotWhy="You already got a pack close to here today: try a spot further away.";continue;}
       c.spots.push(s.id);c.sp=(c.sp||0)+1;(c.spotAt=c.spotAt||[]).push([s.lat,s.lon]);saveCol(c);wk.m=0;saveWalk(wk);spotWhy="";X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}
     el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||"📍"}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">🔎 Looking for more spots…</p>`:""}
-      ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 40 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
+      ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 50 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
   stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
 let CF="all";

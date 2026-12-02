@@ -68,7 +68,7 @@ const CSS=`.q2{display:flex;flex-direction:column;gap:9px}
 .q2-ab .nm{flex:1;font:700 14px system-ui}.q2-ab .nm small{display:block;font:500 11.5px system-ui;color:var(--muted)}.q2-ab .v{font:900 20px system-ui;width:56px;text-align:center}.q2-ab .v small{display:block;font:700 11px system-ui;color:var(--muted)}
 .q2-ab button{width:36px;height:36px;border:0;border-radius:11px;background:var(--chip);color:var(--ink);font:800 18px system-ui}.q2-ab button:disabled{opacity:.3}
 .q2-chip{display:inline-flex;align-items:center;gap:4px;border:0;border-radius:999px;padding:7px 11px;margin:3px;background:var(--chip);color:var(--ink);font:600 12.5px system-ui}.q2-chip.on{background:var(--tc);color:#fff}.q2-chip:disabled{opacity:.35}
-.q2-saves{display:flex;flex-direction:column;gap:8px}.q2-save{border:0;border-radius:16px;overflow:hidden;background:#15121f;color:#f1ead8;text-align:left;display:flex;gap:10px;align-items:center;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+.q2-saves{display:flex;flex-direction:column;gap:8px}.q2-srow{display:flex;gap:6px;align-items:stretch}.q2-srow .q2-save{flex:1;min-width:0}.q2-sdel{flex:none;border:0;border-radius:14px;width:46px;background:rgba(0,0,0,.08);color:inherit;font:700 12px system-ui}.q2-sdel.sure{width:72px;background:#b8403a;color:#fff}.q2-save{border:0;border-radius:16px;overflow:hidden;background:#15121f;color:#f1ead8;text-align:left;display:flex;gap:10px;align-items:center;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 .q2-save .pp{display:flex}.q2-save .pp img{width:38px;height:38px;border-radius:50%;object-fit:cover;margin-right:-10px;box-shadow:0 0 0 2px #15121f}.q2-save b{font:800 15px Georgia,serif;color:#ffd98a;display:block}.q2-save small{font:500 12px system-ui;opacity:.8}
 .q2-title{text-align:center;padding:16px 10px 6px;border-radius:20px;background:radial-gradient(circle at 50% 30%,#3a2a6a,#15121f 70%);color:#f1ead8}
 .q2-title h2{margin:0;font:900 26px Georgia,serif;color:#ffd98a;text-shadow:0 2px 10px rgba(0,0,0,.6)}.q2-title p{margin:6px 0 10px;font:400 14px/1.45 Georgia,serif;opacity:.85}
@@ -99,9 +99,13 @@ function store(k,v){try{if(v===undefined){const s=localStorage.getItem(k);return
 const b64=a=>btoa(String.fromCharCode(...a)),unb64=s=>Array.from(atob(s),c=>c.charCodeAt(0));
 function myDev(){let d=store("pt-rq2-dev");if(!d){d=[0,0,0,0].map(()=>Math.floor(Math.random()*256));store("pt-rq2-dev",d);}return d;}
 function saveList(){return store("pt-rq2-saves")||{};}
+/* each group can keep several campaigns: slot 0 is the old single save, later ones are "key#n" */
+const SLOTMAX=6,slotKey=S=>S.slot?S.key+"#"+S.slot:S.key,slotOf=k=>{const i=k.indexOf("#");return i<0?0:+k.slice(i+1)|0;};
 function writeSave(S,me){const L=saveList();const H=S.heroes.map((h,k)=>h&&{n:S.names[k],c:h.cl,l:h.lv,p:h.po,r:h.race,cpu:S.cpu[k]});
-  L[S.key]={at:Date.now(),ch:S.ch,t:(CAMP.nodes[S.node]||{}).t||"",h:H,d:b64(packSave(S)),n:S.n};store("pt-rq2-saves",L);}
-function savesFor(S){const L=saveList();return Object.entries(L).filter(([k])=>k===S.key).map(([k,v])=>Object.assign({key:k},v));}
+  L[slotKey(S)]={at:Date.now(),ch:S.ch,t:(CAMP.nodes[S.node]||{}).t||"",h:H,d:b64(packSave(S)),n:S.n};store("pt-rq2-saves",L);}
+function savesFor(S){const L=saveList();return Object.entries(L).filter(([k])=>k===S.key||k.startsWith(S.key+"#")).map(([k,v])=>Object.assign({key:k,slot:slotOf(k)},v)).sort((a,b)=>b.at-a.at);}
+function freeSlot(sv){for(let i=0;i<=250;i++)if(!sv.some(s=>s.slot===i))return i;return 0;}
+function dropSave(key){const L=saveList();delete L[key];store("pt-rq2-saves",L);}
 /* ---------------- building a hero ---------------- */
 let B=null;
 function newB(){return {step:0,race:"human",cl:"fighter",po:13,ab:null,sk:[],ex:[],sp:null,style:"defense",keep:0};}
@@ -202,13 +206,14 @@ function view(R){const S=R.S,me=R.mySlot(),EL=X.EL();if(!document.getElementById
   if(S.phase==="join"){EL.innerHTML=`<div class="q2"><div class="q2-title"><h2>Questbook</h2><p>The heroes gather…</p></div></div>`;return;}
   if(S.phase==="menu"){const sv=savesFor(S);
     EL.innerHTML=`<div class="q2"><div class="q2-title"><h2>Ashes of Valecrest</h2><p>A long campaign for one to four heroes, with the real fifth-edition rules.<br>The phone is your game master.</p></div>
-      ${me===0?`${sv.length?`<div class="q2-sec">Continue</div><div class="q2-saves">${sv.map(s=>`<button class="q2-save" id="qCont"><span class="pp">${s.h.map(h=>h?`<img src="${avatar(h.r||"human",h.c,h.p%AVN)}" alt="">`:"").join("")}</span><span style="margin-left:14px"><b>Chapter ${s.ch}: ${CH[s.ch]||""}</b><small>${X.esc(s.t)} · ${s.h.map(h=>h?`${X.esc(h.n)} (${CL[h.c].n} ${h.l})`:"").join(", ")}<br>${new Date(s.at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</small></span></button>`).join("")}</div>`:
+      ${me===0?`${sv.length?`<div class="q2-sec">Continue</div><div class="q2-saves">${sv.map((s,i)=>`<div class="q2-srow"><button class="q2-save" data-qcont="${i}"><span class="pp">${s.h.map(h=>h?`<img src="${avatar(h.r||"human",h.c,h.p%AVN)}" alt="">`:"").join("")}</span><span style="margin-left:14px"><b>Chapter ${s.ch}: ${CH[s.ch]||""}</b><small>${X.esc(s.t)} · ${s.h.map(h=>h?`${X.esc(h.n)} (${CL[h.c].n} ${h.l})`:"").join(", ")}<br>${new Date(s.at).toLocaleString([], {dateStyle:"medium",timeStyle:"short"})}</small></span></button><button class="q2-sdel" data-qdel="${i}" aria-label="Delete this save">🗑</button></div>`).join("")}</div>`:
         `<p class="q2-note">${S.n>1&&S.cpu.some(c=>!c)&&S.cpu.filter(c=>!c).length>1?"No saved campaign for exactly this group yet. A campaign with friends only continues when the same friends are together.":"No saved campaign yet."}</p>`}
-        <button class="q2-big ${sv.length?"alt":""}" id="qNew">${sv.length?"Start a new campaign (replaces the save)":"Start the campaign"}</button>`
+        ${sv.length>=SLOTMAX?`<p class="q2-note">You have ${SLOTMAX} saved campaigns with this group. Delete one (🗑) to start another.</p>`:`<button class="q2-big ${sv.length?"alt":""}" id="qNew">${sv.length?"Start a new campaign (your saves stay)":"Start the campaign"}</button>`}`
       :`<p class="q2-note">${X.esc(S.names[0])} is choosing: a new campaign or continuing yours together.</p>`}
       <button class="q2-big alt" id="qHelp">How to play</button></div>`;
-    const c=EL.querySelector("#qCont");if(c)c.onclick=()=>{X.tapv();const s=sv[0];const b=unb64(s.d);R.act([11,1]);const parts=Math.ceil(b.length/9);for(let i=0;i<parts;i++)R.act([20,i,parts,...b.slice(i*9,i*9+9)]);};
-    const n=EL.querySelector("#qNew");if(n)n.onclick=()=>{X.tapv();R.act([11,0]);};EL.querySelector("#qHelp").onclick=()=>ov(HELP);return;}
+    EL.querySelectorAll("[data-qdel]").forEach(d=>d.onclick=()=>{X.tapv();if(d.dataset.sure){dropSave(sv[+d.dataset.qdel].key);view(R);return;}d.dataset.sure=1;d.textContent="Delete?";d.classList.add("sure");setTimeout(()=>{if(d.isConnected){delete d.dataset.sure;d.textContent="🗑";d.classList.remove("sure");}},3500);});
+    EL.querySelectorAll("[data-qcont]").forEach(c=>c.onclick=()=>{X.tapv();const s=sv[+c.dataset.qcont];const b=unb64(s.d);R.act([11,1,s.slot]);const parts=Math.ceil(b.length/9);for(let i=0;i<parts;i++)R.act([20,i,parts,...b.slice(i*9,i*9+9)]);});
+    const n=EL.querySelector("#qNew");if(n)n.onclick=()=>{X.tapv();R.act([11,0,freeSlot(sv)]);};EL.querySelector("#qHelp").onclick=()=>ov(HELP);return;}
   if(S.phase==="load"){EL.innerHTML=`<div class="q2"><div class="q2-title"><h2>📖</h2><p>Opening the campaign… ${S.load?Math.round(S.load.got/Math.max(1,S.load.n)*100):100}%</p></div></div>`;return;}
   if(S.phase==="build"&&me>=0&&!S.heroes[me]){if(S.build[me]&&S.build[me].got){EL.innerHTML=`<div class="q2"><div class="q2-title"><h2>…</h2><p>Sending your hero…</p></div></div>`;return;}builder(S,R,me,EL);return;}
   if(S.phase==="level"&&S.lvq[me]&&!R.pending){levelScreen(S,R,me,EL);return;}

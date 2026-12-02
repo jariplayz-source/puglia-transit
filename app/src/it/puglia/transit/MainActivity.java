@@ -535,7 +535,20 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 ed.apply();
                 GroupPollJob.schedule(MainActivity.this, any && o.optBoolean("notify", true));
                 restartService();
+                InstantService.sync(MainActivity.this);
             } catch (Exception e) { }
+        }
+        /** Ring the circle's doorbell so friends' phones fetch the new message right away. */
+        @JavascriptInterface public void ring(String topic) { InstantService.ring(topic); }
+        /** May the instant connection keep running while the phone sleeps? */
+        @JavascriptInterface public boolean batteryOk() {
+            if (Build.VERSION.SDK_INT < 23) return true;
+            try { return ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName()); } catch (Exception e) { return true; }
+        }
+        @JavascriptInterface public void askBattery() {
+            if (Build.VERSION.SDK_INT < 23) return;
+            try { Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS); i.setData(Uri.parse("package:" + getPackageName())); startActivity(i); }
+            catch (Exception e) { try { startActivity(new Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception x) { } }
         }
         @JavascriptInterface public void share(final boolean on) { GroupCore.prefs(MainActivity.this).edit().putBoolean("sharing", on).apply(); restartService(); }
         /** Journey: record your route in the background (stays on this phone). */
@@ -1029,8 +1042,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
 
     /* In the background the page's timers stop (no polling, no redraws: that's battery). Group messages, location sharing
        and alerts keep working natively. Only while a download is running do the page's timers keep going. */
-    @Override protected void onPause() { super.onPause(); paused = true; stopLocation(); if (tools != null) tools.torchOff(); if (!bgBusy) { try { web.pauseTimers(); } catch (Exception e) { } } }
-    @Override protected void onResume() { super.onResume(); paused = false; try { web.resumeTimers(); } catch (Exception e) { } if (gpsWanted) startLocation(); else if (headingWanted) { Sensor rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if (rv != null) sm.registerListener(this, rv, SensorManager.SENSOR_DELAY_GAME); } }
+    @Override protected void onPause() { super.onPause(); paused = true; InstantService.onRing = null; stopLocation(); if (tools != null) tools.torchOff(); if (!bgBusy) { try { web.pauseTimers(); } catch (Exception e) { } } }
+    @Override protected void onResume() { super.onResume(); paused = false; InstantService.onRing = new Runnable() { public void run() { runOnUiThread(new Runnable() { public void run() { try { web.evaluateJavascript("window.gPollNow&&gPollNow()", null); } catch (Exception e) { } } }); } }; try { web.resumeTimers(); } catch (Exception e) { } if (gpsWanted) startLocation(); else if (headingWanted) { Sensor rv = sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR); if (rv != null) sm.registerListener(this, rv, SensorManager.SENSOR_DELAY_GAME); } }
 
     void clearWebCache() { runOnUiThread(new Runnable() { public void run() { try { web.clearCache(false); } catch (Exception e) { } } }); }
     @Override protected void onDestroy() { if (tools != null) tools.shutdown(); super.onDestroy(); }

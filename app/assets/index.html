@@ -1865,9 +1865,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.45";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.46";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.46","Nudges and circle messages arrive instantly (one quiet connection; allow unrestricted battery for while your phone sleeps). Questbook keeps up to 6 campaigns per group, so a new game no longer replaces your save. Shards: pack spots work from 50 m, and bosses stand in the centres of the biggest towns."],
  ["1.45","Game sounds: cards, dice, swords, spells, wins and more in all games (turn them off with 🔊 at the top). Shards: Sun's champion power is now Protect (no longer a copy of Grove and Iron). The journey map opens on today and the day chips can be scrolled while the route plays."],
  ["1.44","Questbook 2: real fifth-edition rules, 12 classes and 9 peoples with drawn portraits, a long campaign that saves where you stopped. Co-op saves continue only with the same friends."],
  ["1.43","Shards: the Packs page has its own loading screen (the pack pictures load first, then the packs fly in), and the title screen logo is no longer squashed."],
@@ -4836,10 +4837,14 @@ const gGameTopic=G=>"pt-"+G.topic.slice(19)+G.topic.slice(3,19);
 function gPublishGame(env,G){return gPublishTo(env,null,G,gGameTopic(G),false);}
 function gPublishTo(env,full,G,topic,dual){return new Promise((res,rej)=>{
   const id="g"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer from the relay"));},120000);
-  netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};
+  const AG0=window.AndroidGroup,rg=topic===G.topic&&GRING.has(env.ty)&&AG0&&AG0.ring;
+  // once it's on the relay, ring the circle's doorbell so friends fetch it instantly (the bell carries nothing, it only says "look now")
+  netCbs[id]=(ok,txt)=>{clearTimeout(tm);if(ok&&rg)try{AG0.ring(topic);}catch(x){}ok?res(txt):rej(new Error(txt||"failed"));};
   const e={v:1,ver:APP_VERSION,r2:1,from:G.me.id,name:G.me.name,ts:Date.now(),...env},AG=window.AndroidGroup;
   const pub=(a,b)=>AG.publish2?AG.publish2(id,topic,a,b,dual):AG.publish(id,topic,a,b);
   try{if(full)pub(gEnc({...e,...full},G),gEnc(e,G));else pub(gEnc(e,G),"");}catch(x){clearTimeout(tm);rej(x);}});}
+const GRING=new Set(["nudge","sos","checkin","event","photo","voice","locreq","game","hello"]);
+window.gPollNow=()=>{gPolledAt=0;gPoll();};
 /* your own relay on Cloudflare; a second copy goes through ntfy.sh while someone in the circle (seen in the last 3 weeks) runs an app that doesn't know it yet */
 const RELAY2="https://outandback-relay.jariplayz.workers.dev/";
 function gDual(G){return Object.values(G.members||{}).some(m=>m&&!m.r2&&Date.now()-(m.seen||0)<21*864e5);}
@@ -5185,12 +5190,16 @@ function nuFx(k,from,mine){const n=NU(k);if(!n)return;const calm=(typeof LOWPOWE
 document.addEventListener("click",e=>{const r=e.target.closest&&e.target.closest("[data-nu-reply]");if(r){const G=GROUPS.find(g=>g.id===r.dataset.nuReply);if(G&&G!==GRP)switchGroup(G.id);sendNudge("yes");const b=document.getElementById("nuBan");if(b)b.remove();return;}
   const t=e.target.closest&&e.target.closest("[data-nudge]");if(t){sendNudge(t.dataset.nudge);return;}
   const nt=e.target.closest&&e.target.closest("[data-nutab]");if(nt){NU_TAB=nt.dataset.nutab;try{localStorage.setItem("pt-nutab",NU_TAB);}catch(x){}renderGroup();return;}
+  if(e.target.closest&&e.target.closest("#nuBatt")){try{window.AndroidGroup.askBattery();}catch(x){}setTimeout(renderGroup,4000);return;}
   const mu=e.target.closest&&e.target.closest("#nuMute");if(mu&&GRP){GRP.nudgeOff=!GRP.nudgeOff;saveGrp();gCfg();renderGroup();toast(GRP.nudgeOff?"🔕 Nudges from this group are muted":"🔔 Nudges from this group are on");}});
 function nuRow(){if(!GRP)return "";const now=Date.now();
   const cat=NUCAT.find(c=>c[0]===NU_TAB)||NUCAT[0];
   return `<div class="nu-tabs" role="tablist">${NUCAT.map(c=>`<button role="tab" class="nu-tab${c===cat?" on":""}" data-nutab="${c[0]}">${c[1]}</button>`).join("")}</div>
     <div class="nu-row" role="group" aria-label="Send a nudge">${cat[2].map(k=>NU(k)).filter(Boolean).map(([k,ic,l])=>{const w=nuWait(GRP,k);return `<button class="nu-chip${w?" wait":""}" data-nudge="${k}"${w?` title="${escH(w.why)}"`:""}><span>${ic}</span>${l}</button>`;}).join("")}</div>
-    <div class="small nu-foot">Pops up on their screen with a little effect. <button class="linkbtn" id="nuMute">${GRP.nudgeOff?"🔕 Muted: turn on":"Mute nudges from them"}</button></div>`;}
+    <div class="small nu-foot">Pops up on their screen with a little effect. <button class="linkbtn" id="nuMute">${GRP.nudgeOff?"🔕 Muted: turn on":"Mute nudges from them"}</button></div>${nuBatt()}`;}
+/* instant nudges keep one quiet connection open; Android cuts it while the phone sleeps unless the app may run unrestricted */
+function nuBatt(){const AG=window.AndroidGroup;let ok=true;try{ok=!AG||!AG.batteryOk||AG.batteryOk();}catch(e){}
+  return ok?"":`<div class="small nu-foot">⚡ Nudges arrive instantly while the app runs. To also get them instantly while your phone sleeps, <button class="linkbtn" id="nuBatt">allow unrestricted battery</button>.</div>`;}
 async function sendSOS(){if(!GRP)return;const ll=me?[+me.lat.toFixed(5),+me.lon.toFixed(5)]:null,where=ll?placeOf(ll):"";
   const cap=`I need help${where?" · "+where.replace("🏠 ",""):""}${ll?` · https://maps.google.com/?q=${ll[0]},${ll[1]}`:""}`;
   let ok=false;try{if(!isOffline()){await gPublish({ty:"sos",cap,ll});ok=true;}}catch(e){}
