@@ -5,10 +5,50 @@
 /* ---------------- the cards ----------------
    u = unit [cost, might, keywords, effect]; s = spell [cost, effect]. Might is both attack and health.
    Keywords: swift (can move the turn it's played), guard (takes hits first). */
-const DOM={E:["Ember","#e0533c","🔥","Fast and fierce: burn and rush."],T:["Tide","#2f7fd0","🌊","Patient control: draw cards, push enemies back."],
-  G:["Grove","#2e9d5b","🌿","Big, tough units that grow."],S:["Storm","#c49a1a","⚡","Swift units and sudden lightning."],
-  H:["Shadow","#6a3fa0","🌑","Sneaky: elusive units, discarding and dark deals."],I:["Iron","#7d8a99","⚙️","Armoured: shields that block the first hit."],
-  F:["Frost","#3fb6e0","❄️","Freeze enemies so they can't move or hit."],U:["Sun","#f08a24","☀️","Heal, protect and bring units back."],N:["Neutral","#7a7f8c","◇",""]};
+const IP={flame:'<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>',
+waves:'<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+shield:'<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+snow:'<path d="M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-17.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+gem:'<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/>',
+sparkle:'<path d="M12 3l1.9 5.6 5.6 1.9-5.6 1.9L12 18l-1.9-5.6-5.6-1.9 5.6-1.9z"/>',
+burst:'<path d="M12 2l2 6 6-3-3 6 5 3-6 1 1 6-5-4-5 4 1-6-6-1 5-3-3-6 6 3z"/>',
+drop:'<path d="M12 2.7l5.7 5.7a8 8 0 1 1-11.3 0z"/>',
+wind:'<path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2M9.6 4.6A2 2 0 1 1 11 8H2m10.6 11.4A2 2 0 1 0 14 16H2"/>',
+cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M4.9 4.9 7 7m10 10 2.1 2.1M2 12h3m14 0h3M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+sword:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2"/>',
+swords:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6m-3 3 4 4m-1 1 2-2M14.5 6.5 18 3h3v3l-3.5 3.5M5 14l4 4m-2-1-3 3m-1-1 2 2"/>',
+flag:'<path d="M4 22V4h13l-2 4 2 4H4"/>',
+trophy:'<path d="M8 21h8m-4-4v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4m10-4h3a3 3 0 0 1-3 4"/>',
+medal:'<circle cx="12" cy="15" r="6"/><path d="M8.5 10 6 2h4l2 4 2-4h4l-2.5 8"/>',
+pencil:'<path d="M17 3a2.8 2.8 0 0 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>',
+trash:'<path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6"/>',
+cards:'<rect x="5" y="3" width="12" height="17" rx="2"/><path d="M19 7v13a2 2 0 0 1-2 2H9"/>',
+pin:'<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+compass:'<circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/>',
+landmark:'<path d="M3 22h18M6 18v-7m4 7v-7m4 7v-7m4 7v-7M12 2l8 5H4z"/>',
+church:'<path d="M12 2v5m-2-3h4M6 22V11l6-4 6 4v11M2 22h20m-12 0v-5h4v5"/>',
+tree:'<path d="M12 22v-6M12 2 5 12h4l-3 4h12l-3-4h4z"/>',
+book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-1.5zm0 0A2 2 0 0 1 6 17.5h14"/>',
+star:'<path d="m12 2 3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+boat:'<path d="M2 20c2 1 4 1 6 0s4-1 6 0 4 1 6 0M4 17l-1-4h18l-2 4m-7-4V3l6 8"/>',
+tower:'<path d="M9 22V8h6v14M7 8l5-6 5 6M5 22h14"/>',
+castle:'<path d="M4 22V8h3v3h3V8h4v3h3V8h3v14zm6 0v-5h4v5"/>',
+eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+home:'<path d="M3 10 12 3l9 7v11H3z"/>',
+dot:'<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>'};
+function ic(n,c,w){return `<svg class="shi" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="${c||"currentColor"}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[n]||IP.dot}</svg>`;}
+const DI={E:"flame",T:"waves",G:"leaf",S:"zap",H:"moon",I:"shield",F:"snow",U:"sun",N:"gem"};
+const noEmo=t=>String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{23E9}-\u{23FF}]️?\s?/gu,"");
+const DOM={E:["Ember","#e0533c","","Fast and fierce: burn and rush."],T:["Tide","#2f7fd0","","Patient control: draw cards, push enemies back."],
+  G:["Grove","#2e9d5b","","Big, tough units that grow."],S:["Storm","#c49a1a","","Swift units and sudden lightning."],
+  H:["Shadow","#6a3fa0","","Sneaky: elusive units, discarding and dark deals."],I:["Iron","#7d8a99","","Armoured: shields that block the first hit."],
+  F:["Frost","#3fb6e0","","Freeze enemies so they can't move or hit."],U:["Sun","#f08a24","","Heal, protect and bring units back."],N:["Neutral","#7a7f8c","",""]};
+for(const k in DOM)DOM[k][2]=ic(DI[k],DOM[k][1]);
 const DL="ETGSHIFU";
 const CHAMP={E:{n:"Kira, Ash Dancer",ab:"Spark",ac:1,at:"Deal 1 damage to a unit.",tg:"unit",eff:"spark"},T:{n:"Maelis, Deep Oracle",ab:"Insight",ac:2,at:"Draw a card.",tg:null,eff:"draw1"},
   G:{n:"Bramblemaw",ab:"Nurture",ac:2,at:"Give one of your units +1 might for good.",tg:"mine",eff:"grow1"},S:{n:"Zephra, Sky Runner",ab:"Gust",ac:1,at:"One of your units may move again this turn.",tg:"mine",eff:"again"},
@@ -16,57 +56,58 @@ const CHAMP={E:{n:"Kira, Ash Dancer",ab:"Spark",ac:1,at:"Deal 1 damage to a unit
   F:{n:"Isolde, Winter's Edge",ab:"Chill",ac:2,at:"Freeze an enemy unit: it can't move or deal damage until your next turn.",tg:"enemy",eff:"chill"},U:{n:"Aurelia, Dawnbringer",ab:"Protect",ac:1,at:"One of your units can't be damaged this turn.",tg:"mine",eff:"protect"}};
 // id: [domain, name, emoji, type, cost, might, keywords, effect, text]
 const C={
- e1:["E","Cinder Pup","🐕","u",1,2,"swift","",""],e2:["E","Ash Raider","🏹","u",2,3,"swift gank","",""],e3:["E","Flame Lancer","🔱","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
- e4:["E","Blaze Brute","👹","u",4,5,"","",""],e5:["E","Kira, Ash Dancer","💃","u",5,5,"swift gank","conqDmg2","Champion. When she conquers: deal 2 damage to the weakest enemy unit."],
- e6:["E","Firebolt","☄️","s",1,0,"","dmg2","Deal 2 damage to a unit."],e7:["E","Inferno","🌋","s",4,0,"","dmgAt2","Deal 2 damage to every enemy unit at one battlefield."],
- e8:["E","War Drums","🥁","s",2,0,"","buffAll2","Your units get +2 might this turn."],e9:["E","Smoke Screen","💨","s",1,0,"","toBase","Send an enemy unit back to its base."],
- t1:["T","Reef Sprite","🧚","u",1,1,"","draw1","When played: draw a card."],t2:["T","Shell Guard","🐚","u",2,3,"guard","",""],t3:["T","Tidecaller","🧜","u",3,3,"","bounce2","When played: return an enemy unit with 2 might or less to its owner's hand."],
- t4:["T","Deep Leviathan","🐋","u",6,7,"guard","",""],t5:["T","Maelis, Deep Oracle","🔮","u",5,4,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
- t6:["T","Undertow","🌀","s",2,0,"","toBase","Send an enemy unit back to its base."],t7:["T","Foresight","📜","s",2,0,"","draw2","Draw 2 cards."],
- t8:["T","Riptide","🌊","s",3,0,"","bounce","Return a unit to its owner's hand."],t9:["T","Mist Wall","🌫️","u",3,4,"guard","",""],
- g1:["G","Seedling","🌱","u",1,2,"","",""],g2:["G","Moss Boar","🐗","u",2,3,"","",""],g3:["G","Vinecaller","🌿","u",3,2,"","buff2","When played: give a unit +2 might for good."],
- g4:["G","Old Grove Bear","🐻","u",4,5,"","",""],g5:["G","Bramblemaw","🌳","u",6,7,"guard","",""+"Champion. Guard."],
- g6:["G","Overgrowth","🍄","s",2,0,"","buff3","Give a unit +3 might for good."],g7:["G","Wild Growth","🌾","s",1,0,"","energy2","Get 2 extra energy this turn."],
- g8:["G","Thorn Hedge","🌵","u",2,4,"guard","",""],g9:["G","Ancient Stag","🦌","u",5,5,"swift","",""],
- s1:["S","Gale Kit","🦊","u",1,1,"swift","",""],s2:["S","Sky Scout","🕊️","u",2,2,"swift gank","draw1","Swift. When played: draw a card."],s3:["S","Thunder Hawk","🦅","u",3,3,"swift gank","",""],
- s4:["S","Storm Giant","🌩️","u",5,5,"swift","",""],s5:["S","Zephra, Sky Runner","🌪️","u",4,4,"swift gank","conqDraw","Champion. Swift. When she conquers: draw a card."],
- s6:["S","Lightning","⚡","s",2,0,"","dmg3","Deal 3 damage to a unit."],s7:["S","Tailwind","🍃","s",1,0,"","rally","Your units that already moved this turn may move again."],
- s8:["S","Chain Spark","✨","s",3,0,"","dmgAll1","Deal 1 damage to every enemy unit."],s9:["S","Static Field","🔌","s",2,0,"","weakAt1","Enemy units at one battlefield get −1 might this turn."],
- h1:["H","Shade Rat","🐀","u",1,1,"swift elusive gank","",""],h2:["H","Cutpurse","🥷","u",2,2,"","discard1","When played: your opponent discards a random card."],
- h3:["H","Nightblade","🗡️","u",3,4,"elusive gank","",""],h4:["H","Grave Hound","🐺","u",4,4,"","drain1","When played: deal 1 damage to an enemy unit and get +1 might for good."],
- h5:["H","Vesper, Night Queen","🦇","u",5,5,"elusive","conqDisc","Champion. Elusive. When she conquers: your opponent discards a random card and you draw one."],
- h6:["H","Soul Leech","👁️","s",2,0,"","dmg2draw","Deal 2 damage to a unit. If it's destroyed, draw a card."],h7:["H","Whispers","🗯️","s",1,0,"","discard1","Your opponent discards a random card."],
- h8:["H","Veil","🌫️","s",1,0,"","pump2","One of your units gets +2 might this turn."],h9:["H","Nightfall","🌑","s",4,0,"","kill3","Destroy an enemy unit with 3 might or less."],
- i1:["I","Cog Squire","🔩","u",1,1,"shield","",""],i2:["I","Rivet Golem","🤖","u",2,2,"shield","",""],i3:["I","Steam Knight","🚂","u",3,4,"guard","",""],
- i4:["I","Clockwork Titan","🏗️","u",5,6,"guard shield","",""],i5:["I","Odo, Brass Marshal","🎖️","u",4,4,"shield","shieldOne","Champion. Shield. When played: give one of your units a Shield."],
- i6:["I","Forge Plating","🛠️","s",1,0,"","plate","Give one of your units a Shield and +1 might for good."],i7:["I","Overclock","⚙️","s",2,0,"","pump3","One of your units gets +3 might this turn."],
- i8:["I","Barricade","🧱","s",2,0,"","shieldAt","Your units at one battlefield get a Shield."],i9:["I","Iron Bulwark","🛡️","u",3,2,"guard shield","",""],
- f1:["F","Snow Fox","🦊","u",1,1,"swift gank","",""],f2:["F","Ice Warden","🧊","u",2,3,"guard","",""],f3:["F","Frostcaller","🧙","u",3,2,"","freeze","When played: freeze an enemy unit."],
- f4:["F","Glacier Wyrm","🐉","u",6,6,"","freezeAt","When played: freeze every enemy unit at one battlefield."],f5:["F","Isolde, Winter's Edge","👸","u",4,4,"","conqFreeze","Champion. When she conquers: freeze the strongest enemy unit."],
- f6:["F","Frostbite","🥶","s",1,0,"","dmg1fz","Deal 1 damage to a unit and freeze it."],f7:["F","Blizzard","🌨️","s",5,0,"","freezeAll","Freeze every enemy unit."],
- f8:["F","Shatter","💥","s",2,0,"","shatter","Destroy a frozen enemy unit."],f9:["F","Mountain Yeti","🦍","u",5,5,"","",""],
- u1:["U","Dawn Squire","🌅","u",1,2,"","",""],u2:["U","Sun Priest","📿","u",2,2,"","raise","When played: a random unit from your graveyard goes back to your hand."],
- u3:["U","Solar Guard","🌻","u",3,4,"guard","",""],u4:["U","Phoenix","🦚","u",4,3,"swift gank","rebirth","Swift. The first time it would be destroyed, it goes back to your base instead."],
- u5:["U","Aurelia, Dawnbringer","👼","u",5,5,"guard","dawn","Champion. Guard. At the start of your turn your units get +1 might this turn."],
- u6:["U","Radiance","🌞","s",2,0,"","buffAt2","Your units at one battlefield get +2 might this turn."],u7:["U","Sanctuary","⛪","s",1,0,"","protect","One of your units can't be damaged this turn."],
- u8:["U","Resurrection","✨","s",3,0,"","revive","The last of your units that was destroyed comes back to your base."],u9:["U","Sunlance Knight","🏇","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
- n1:["N","Wanderer","🧭","u",1,1,"","",""],n2:["N","Shardling","💎","u",2,2,"","",""],n3:["N","Watchtower Knight","🛡️","u",3,4,"guard","",""],
- n4:["N","Rift Golem","🗿","u",4,4,"","",""],n5:["N","Bolster","💪","s",2,0,"","buff1draw","Give a unit +1 might for good and draw a card."],n6:["N","Recall","↩️","s",0,0,"","recall","Bring one of your units back to your base."],
+ e1:["E","Cinder Pup","","u",1,2,"swift","",""],e2:["E","Ash Raider","","u",2,3,"swift gank","",""],e3:["E","Flame Lancer","","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
+ e4:["E","Blaze Brute","","u",4,5,"","",""],e5:["E","Kira, Ash Dancer","","u",5,5,"swift gank","conqDmg2","Champion. When she conquers: deal 2 damage to the weakest enemy unit."],
+ e6:["E","Firebolt","","s",1,0,"","dmg2","Deal 2 damage to a unit."],e7:["E","Inferno","","s",4,0,"","dmgAt2","Deal 2 damage to every enemy unit at one battlefield."],
+ e8:["E","War Drums","","s",2,0,"","buffAll2","Your units get +2 might this turn."],e9:["E","Smoke Screen","","s",1,0,"","toBase","Send an enemy unit back to its base."],
+ t1:["T","Reef Sprite","","u",1,1,"","draw1","When played: draw a card."],t2:["T","Shell Guard","","u",2,3,"guard","",""],t3:["T","Tidecaller","","u",3,3,"","bounce2","When played: return an enemy unit with 2 might or less to its owner's hand."],
+ t4:["T","Deep Leviathan","","u",6,7,"guard","",""],t5:["T","Maelis, Deep Oracle","","u",5,4,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
+ t6:["T","Undertow","","s",2,0,"","toBase","Send an enemy unit back to its base."],t7:["T","Foresight","","s",2,0,"","draw2","Draw 2 cards."],
+ t8:["T","Riptide","","s",3,0,"","bounce","Return a unit to its owner's hand."],t9:["T","Mist Wall","","u",3,4,"guard","",""],
+ g1:["G","Seedling","","u",1,2,"","",""],g2:["G","Moss Boar","","u",2,3,"","",""],g3:["G","Vinecaller","","u",3,2,"","buff2","When played: give a unit +2 might for good."],
+ g4:["G","Old Grove Bear","","u",4,5,"","",""],g5:["G","Bramblemaw","","u",6,7,"guard","",""+"Champion. Guard."],
+ g6:["G","Overgrowth","","s",2,0,"","buff3","Give a unit +3 might for good."],g7:["G","Wild Growth","","s",1,0,"","energy2","Get 2 extra energy this turn."],
+ g8:["G","Thorn Hedge","","u",2,4,"guard","",""],g9:["G","Ancient Stag","","u",5,5,"swift","",""],
+ s1:["S","Gale Kit","","u",1,1,"swift","",""],s2:["S","Sky Scout","","u",2,2,"swift gank","draw1","Swift. When played: draw a card."],s3:["S","Thunder Hawk","","u",3,3,"swift gank","",""],
+ s4:["S","Storm Giant","","u",5,5,"swift","",""],s5:["S","Zephra, Sky Runner","","u",4,4,"swift gank","conqDraw","Champion. Swift. When she conquers: draw a card."],
+ s6:["S","Lightning","","s",2,0,"","dmg3","Deal 3 damage to a unit."],s7:["S","Tailwind","","s",1,0,"","rally","Your units that already moved this turn may move again."],
+ s8:["S","Chain Spark","","s",3,0,"","dmgAll1","Deal 1 damage to every enemy unit."],s9:["S","Static Field","","s",2,0,"","weakAt1","Enemy units at one battlefield get −1 might this turn."],
+ h1:["H","Shade Rat","","u",1,1,"swift elusive gank","",""],h2:["H","Cutpurse","","u",2,2,"","discard1","When played: your opponent discards a random card."],
+ h3:["H","Nightblade","","u",3,4,"elusive gank","",""],h4:["H","Grave Hound","","u",4,4,"","drain1","When played: deal 1 damage to an enemy unit and get +1 might for good."],
+ h5:["H","Vesper, Night Queen","","u",5,5,"elusive","conqDisc","Champion. Elusive. When she conquers: your opponent discards a random card and you draw one."],
+ h6:["H","Soul Leech","","s",2,0,"","dmg2draw","Deal 2 damage to a unit. If it's destroyed, draw a card."],h7:["H","Whispers","","s",1,0,"","discard1","Your opponent discards a random card."],
+ h8:["H","Veil","","s",1,0,"","pump2","One of your units gets +2 might this turn."],h9:["H","Nightfall","","s",4,0,"","kill3","Destroy an enemy unit with 3 might or less."],
+ i1:["I","Cog Squire","","u",1,1,"shield","",""],i2:["I","Rivet Golem","","u",2,2,"shield","",""],i3:["I","Steam Knight","","u",3,4,"guard","",""],
+ i4:["I","Clockwork Titan","","u",5,6,"guard shield","",""],i5:["I","Odo, Brass Marshal","","u",4,4,"shield","shieldOne","Champion. Shield. When played: give one of your units a Shield."],
+ i6:["I","Forge Plating","","s",1,0,"","plate","Give one of your units a Shield and +1 might for good."],i7:["I","Overclock","","s",2,0,"","pump3","One of your units gets +3 might this turn."],
+ i8:["I","Barricade","","s",2,0,"","shieldAt","Your units at one battlefield get a Shield."],i9:["I","Iron Bulwark","","u",3,2,"guard shield","",""],
+ f1:["F","Snow Fox","","u",1,1,"swift gank","",""],f2:["F","Ice Warden","","u",2,3,"guard","",""],f3:["F","Frostcaller","","u",3,2,"","freeze","When played: freeze an enemy unit."],
+ f4:["F","Glacier Wyrm","","u",6,6,"","freezeAt","When played: freeze every enemy unit at one battlefield."],f5:["F","Isolde, Winter's Edge","","u",4,4,"","conqFreeze","Champion. When she conquers: freeze the strongest enemy unit."],
+ f6:["F","Frostbite","","s",1,0,"","dmg1fz","Deal 1 damage to a unit and freeze it."],f7:["F","Blizzard","","s",5,0,"","freezeAll","Freeze every enemy unit."],
+ f8:["F","Shatter","","s",2,0,"","shatter","Destroy a frozen enemy unit."],f9:["F","Mountain Yeti","","u",5,5,"","",""],
+ u1:["U","Dawn Squire","","u",1,2,"","",""],u2:["U","Sun Priest","","u",2,2,"","raise","When played: a random unit from your graveyard goes back to your hand."],
+ u3:["U","Solar Guard","","u",3,4,"guard","",""],u4:["U","Phoenix","","u",4,3,"swift gank","rebirth","Swift. The first time it would be destroyed, it goes back to your base instead."],
+ u5:["U","Aurelia, Dawnbringer","","u",5,5,"guard","dawn","Champion. Guard. At the start of your turn your units get +1 might this turn."],
+ u6:["U","Radiance","","s",2,0,"","buffAt2","Your units at one battlefield get +2 might this turn."],u7:["U","Sanctuary","","s",1,0,"","protect","One of your units can't be damaged this turn."],
+ u8:["U","Resurrection","","s",3,0,"","revive","The last of your units that was destroyed comes back to your base."],u9:["U","Sunlance Knight","","u",3,3,"","dmg1","When played: deal 1 damage to an enemy unit."],
+ n1:["N","Wanderer","","u",1,1,"","",""],n2:["N","Shardling","","u",2,2,"","",""],n3:["N","Watchtower Knight","","u",3,4,"guard","",""],
+ n4:["N","Rift Golem","","u",4,4,"","",""],n5:["N","Bolster","","s",2,0,"","buff1draw","Give a unit +1 might for good and draw a card."],n6:["N","Recall","↩️","s",0,0,"","recall","Bring one of your units back to your base."],
  /* 1.40: 54 more cards */
- e10:["E", "Ember Goblin", "👺", "u", 2, 2, "", "dmg1", "When played: deal 1 damage to an enemy unit."],e11:["E", "Magma Golem", "🪨", "u", 5, 6, "", "", ""],e12:["E", "Salamander", "🦎", "u", 2, 2, "swift gank", "", ""],e13:["E", "Battle Horn", "📯", "s", 1, 0, "", "pump2", "One of your units gets +2 might this turn."],e14:["E", "Dragonling", "🐲", "u", 3, 3, "swift", "", ""],e15:["E", "Wildfire", "🔥", "s", 3, 0, "", "dmgAll1", "Deal 1 damage to every enemy unit."],t10:["T", "Crab Knight", "🦀", "u", 2, 3, "guard", "", ""],t11:["T", "Pearl Diver", "🤿", "u", 2, 1, "", "draw1", "When played: draw a card."],t12:["T", "Old Turtle", "🐢", "u", 4, 5, "guard", "", ""],t13:["T", "Reef Shark", "🦈", "u", 4, 4, "swift", "", ""],t14:["T", "Rip Current", "💧", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],t15:["T", "Hook and Line", "🎣", "s", 3, 0, "", "bounce", "Return a unit to its owner's hand."],g10:["G", "Hedgehog", "🦔", "u", 1, 2, "guard", "", ""],g11:["G", "Pine Warden", "🌲", "u", 3, 4, "guard", "", ""],g12:["G", "Herbalist", "🌿", "u", 2, 1, "", "buff2", "When played: give a unit +2 might for good."],g13:["G", "Thunderhorn", "🦏", "u", 5, 6, "", "", ""],g14:["G", "Blossom", "🌸", "s", 2, 0, "", "buff1draw", "Give a unit +1 might for good and draw a card."],g15:["G", "Bee Swarm", "🐝", "u", 2, 2, "swift", "", ""],s10:["S", "Wind Kite", "🪁", "u", 1, 1, "swift gank", "", ""],s11:["S", "Storm Parrot", "🦜", "u", 3, 2, "swift gank", "dmg1", "Swift. When played: deal 1 damage to an enemy unit."],s12:["S", "Twister", "🌪️", "s", 4, 0, "", "dmgAt2", "Deal 2 damage to every enemy unit at one battlefield."],s13:["S", "Gust", "🌬️", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],s14:["S", "Storm Owl", "🦉", "u", 4, 4, "swift gank", "", ""],s15:["S", "Conductor", "📡", "u", 3, 4, "", "", ""],h10:["H", "Night Bat", "🦇", "u", 1, 1, "swift elusive", "", ""],h11:["H", "Widow", "🕷️", "u", 2, 2, "elusive", "dmg1", "Elusive. When played: deal 1 damage to an enemy unit."],h12:["H", "Bone Knight", "💀", "u", 4, 5, "", "", ""],h13:["H", "Dread", "🪦", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],h14:["H", "Black Cat", "🐈‍⬛", "u", 2, 3, "elusive", "", ""],h15:["H", "Ghoul", "🧟", "u", 3, 4, "", "", ""],i10:["I", "Tinker", "🪛", "u", 2, 1, "", "shieldOne", "When played: give one of your units a Shield."],i11:["I", "Helmet Drop", "🪖", "s", 1, 0, "", "plate", "Give one of your units a Shield and +1 might for good."],i12:["I", "Siege Tractor", "🚜", "u", 4, 5, "shield", "", ""],i13:["I", "Magnetize", "🧲", "s", 2, 0, "", "toBase", "Send an enemy unit back to its base."],i14:["I", "Anchor Guard", "⚓", "u", 4, 4, "guard", "", ""],i15:["I", "Chain Lock", "⛓️", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],f10:["F", "Penguin", "🐧", "u", 1, 2, "guard", "", ""],f11:["F", "Snow Sentinel", "⛄", "u", 3, 4, "guard", "", ""],f12:["F", "Ice Shard", "🧊", "s", 1, 0, "", "dmg1fz", "Deal 1 damage to a unit and freeze it."],f13:["F", "Ice Seal", "🦭", "u", 2, 2, "swift", "", ""],f14:["F", "Old Mammoth", "🦣", "u", 6, 7, "guard", "", ""],f15:["F", "Snowfall", "❄️", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],u10:["U", "Dawn Rooster", "🐓", "u", 1, 1, "", "draw1", "When played: draw a card."],u11:["U", "Sunrise", "🌅", "s", 2, 0, "", "buffAll2", "Your units get +2 might this turn."],u12:["U", "Cherub", "👼", "u", 2, 2, "swift", "", ""],u13:["U", "Sun Tiger", "🐅", "u", 4, 5, "", "", ""],u14:["U", "Vigil", "🕯️", "s", 3, 0, "", "revive", "The last of your units that was destroyed comes back to your base."],u15:["U", "Coronation", "👑", "s", 3, 0, "", "buff3", "Give a unit +3 might for good."],n7:["N", "Field Mouse", "🐭", "u", 1, 1, "swift", "", ""],n8:["N", "War Horse", "🐴", "u", 3, 3, "swift", "", ""],n9:["N", "Elephant", "🐘", "u", 5, 6, "guard", "", ""],n10:["N", "Crystal Ball", "🔮", "s", 3, 0, "", "draw2", "Draw 2 cards."],n11:["N", "Hourglass", "⏳", "s", 1, 0, "", "energy2", "Get 2 extra energy this turn."],n12:["N", "Smith", "🔨", "u", 2, 2, "", "shieldOne", "When played: give one of your units a Shield."]
+ e10:["E", "Ember Goblin", "", "u", 2, 2, "", "dmg1", "When played: deal 1 damage to an enemy unit."],e11:["E", "Magma Golem", "", "u", 5, 6, "", "", ""],e12:["E", "Salamander", "", "u", 2, 2, "swift gank", "", ""],e13:["E", "Battle Horn", "", "s", 1, 0, "", "pump2", "One of your units gets +2 might this turn."],e14:["E", "Dragonling", "", "u", 3, 3, "swift", "", ""],e15:["E", "Wildfire", "", "s", 3, 0, "", "dmgAll1", "Deal 1 damage to every enemy unit."],t10:["T", "Crab Knight", "", "u", 2, 3, "guard", "", ""],t11:["T", "Pearl Diver", "", "u", 2, 1, "", "draw1", "When played: draw a card."],t12:["T", "Old Turtle", "", "u", 4, 5, "guard", "", ""],t13:["T", "Reef Shark", "", "u", 4, 4, "swift", "", ""],t14:["T", "Rip Current", "", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],t15:["T", "Hook and Line", "", "s", 3, 0, "", "bounce", "Return a unit to its owner's hand."],g10:["G", "Hedgehog", "", "u", 1, 2, "guard", "", ""],g11:["G", "Pine Warden", "", "u", 3, 4, "guard", "", ""],g12:["G", "Herbalist", "", "u", 2, 1, "", "buff2", "When played: give a unit +2 might for good."],g13:["G", "Thunderhorn", "", "u", 5, 6, "", "", ""],g14:["G", "Blossom", "", "s", 2, 0, "", "buff1draw", "Give a unit +1 might for good and draw a card."],g15:["G", "Bee Swarm", "", "u", 2, 2, "swift", "", ""],s10:["S", "Wind Kite", "", "u", 1, 1, "swift gank", "", ""],s11:["S", "Storm Parrot", "", "u", 3, 2, "swift gank", "dmg1", "Swift. When played: deal 1 damage to an enemy unit."],s12:["S", "Twister", "", "s", 4, 0, "", "dmgAt2", "Deal 2 damage to every enemy unit at one battlefield."],s13:["S", "Gust", "", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],s14:["S", "Storm Owl", "", "u", 4, 4, "swift gank", "", ""],s15:["S", "Conductor", "", "u", 3, 4, "", "", ""],h10:["H", "Night Bat", "", "u", 1, 1, "swift elusive", "", ""],h11:["H", "Widow", "", "u", 2, 2, "elusive", "dmg1", "Elusive. When played: deal 1 damage to an enemy unit."],h12:["H", "Bone Knight", "", "u", 4, 5, "", "", ""],h13:["H", "Dread", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],h14:["H", "Black Cat", "", "u", 2, 3, "elusive", "", ""],h15:["H", "Ghoul", "", "u", 3, 4, "", "", ""],i10:["I", "Tinker", "", "u", 2, 1, "", "shieldOne", "When played: give one of your units a Shield."],i11:["I", "Helmet Drop", "", "s", 1, 0, "", "plate", "Give one of your units a Shield and +1 might for good."],i12:["I", "Siege Tractor", "", "u", 4, 5, "shield", "", ""],i13:["I", "Magnetize", "", "s", 2, 0, "", "toBase", "Send an enemy unit back to its base."],i14:["I", "Anchor Guard", "", "u", 4, 4, "guard", "", ""],i15:["I", "Chain Lock", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],f10:["F", "Penguin", "", "u", 1, 2, "guard", "", ""],f11:["F", "Snow Sentinel", "", "u", 3, 4, "guard", "", ""],f12:["F", "Ice Shard", "", "s", 1, 0, "", "dmg1fz", "Deal 1 damage to a unit and freeze it."],f13:["F", "Ice Seal", "", "u", 2, 2, "swift", "", ""],f14:["F", "Old Mammoth", "", "u", 6, 7, "guard", "", ""],f15:["F", "Snowfall", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],u10:["U", "Dawn Rooster", "", "u", 1, 1, "", "draw1", "When played: draw a card."],u11:["U", "Sunrise", "", "s", 2, 0, "", "buffAll2", "Your units get +2 might this turn."],u12:["U", "Cherub", "", "u", 2, 2, "swift", "", ""],u13:["U", "Sun Tiger", "", "u", 4, 5, "", "", ""],u14:["U", "Vigil", "", "s", 3, 0, "", "revive", "The last of your units that was destroyed comes back to your base."],u15:["U", "Coronation", "", "s", 3, 0, "", "buff3", "Give a unit +3 might for good."],n7:["N", "Field Mouse", "", "u", 1, 1, "swift", "", ""],n8:["N", "War Horse", "", "u", 3, 3, "swift", "", ""],n9:["N", "Elephant", "", "u", 5, 6, "guard", "", ""],n10:["N", "Crystal Ball", "", "s", 3, 0, "", "draw2", "Draw 2 cards."],n11:["N", "Hourglass", "", "s", 1, 0, "", "energy2", "Get 2 extra energy this turn."],n12:["N", "Smith", "", "u", 2, 2, "", "shieldOne", "When played: give one of your units a Shield."]
 };
+for(const k in C)C[k][2]=DOM[C[k][0]]?DOM[C[k][0]][2]:ic("gem");
 const IDS=Object.keys(C),CI=id=>IDS.indexOf(id);
 const CHAMPU={E:"e5",T:"t5",G:"g5",S:"s5",H:"h5",I:"i5",F:"f5",U:"u5"};
 const KW={swift:"Swift: can move to a battlefield the same turn you play it.",guard:"Guard: in a battle, enemy damage hits this unit first.",
   elusive:"Elusive: enemy spells and abilities can't target it.",gank:"Ganking ⇄: can move from one battlefield straight to the other. Other units first go back to base.",shield:"Shield: the first damage it would take is blocked, then the shield breaks.",
-  frozen:"Frozen ❄: can't move and deals no damage in battles until its owner's next turn is over."};
+  frozen:"Frozen: can't move and deals no damage in battles until its owner's next turn is over."};
 /* decks: 30 cards from two domains (your champion's and one more) plus neutral cards, at most 3 of a card and 1 of a champion */
 const DECK=30,isChampCard=id=>Object.values(CHAMPU).includes(id);
 const BASE=k=>+k.slice(1)<=9;
 function starterIds(c,d2){const L=[];IDS.filter(k=>C[k][0]===c&&BASE(k)).forEach(k=>{L.push(k);if(!isChampCard(k))L.push(k);});IDS.filter(k=>C[k][0]===d2&&!isChampCard(k)&&BASE(k)).forEach(k=>L.push(k));
   for(const k of ["n3","n5","n2","n4","n1","n6"]){if(L.length>=DECK)break;L.push(k);}while(L.length<DECK)L.push("n2");return L.slice(0,DECK);}
 /* rarity: champions are legendary, big cards rare */
-const RAR={C:["Common","●"],U:["Uncommon","◆"],R:["Rare","★"],L:["Legendary","✦"]};
+const RAR={C:["Common","●"],U:["Uncommon","◆"],R:["Rare",""],L:["Legendary",""]};
 const RARE_X=["e7","f7","h9","i4","t4","g9","s4","u8"];
 const rarOf=id=>!C[id]?"C":isChampCard(id)?"L":C[id][4]>=5||RARE_X.includes(id)?"R":C[id][4]>=3?"U":"C";
 function deckOk(c,d2,ids){if(ids.length!==DECK)return false;const n={};for(const k of ids){const x=C[k];if(!x||![c,d2,"N"].includes(x[0]))return false;n[k]=(n[k]||0)+1;if(n[k]>(isChampCard(k)?1:3))return false;}return true;}
@@ -243,7 +284,8 @@ function aiPick(S,k){if(S.phase==="pick"&&S.boss&&S.boss.k===k)return [5,DL.inde
   return [4];}
 
 /* ---------------- the board ---------------- */
-const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
+const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
+.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sd-top,.sd-me{display:flex;align-items:center;gap:8px;font-size:13px}.sd-top b,.sd-me b{font-size:14px}
 .sd-pts{display:flex;gap:3px;align-items:center}.sd-pts i{width:11px;height:11px;border-radius:50%;background:var(--chip);box-shadow:inset 0 0 0 1px var(--line)}.sd-pts i.on{background:var(--c,#f2b233);box-shadow:0 0 6px var(--c,#f2b233)}
 .sd-pts em{font:800 12px system-ui;font-style:normal;margin-left:4px}
@@ -299,7 +341,7 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sd-kw{display:inline-block;margin:3px 4px 0 0;padding:3px 8px;border-radius:10px;background:var(--chip);font:600 12.5px system-ui}
 .sd-sec{font:800 12.5px system-ui;color:var(--muted);margin:10px 2px 4px}
 .sd-chs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.sd-ch{border:0;border-radius:14px;padding:8px 4px 6px;color:#fff;background:linear-gradient(160deg,var(--dc),#1c1a2a 85%);display:flex;flex-direction:column;align-items:center;gap:1px;box-shadow:0 3px 8px rgba(0,0,0,.25);touch-action:manipulation}
-.sd-ch .e{font-size:28px;line-height:1.1}.sd-ch b{font:800 11.5px system-ui}.sd-ch small{font:500 9.5px/1.15 system-ui;opacity:.85;text-align:center}.sd-ch.on{box-shadow:0 0 0 3px #fff,0 0 16px var(--dc)}
+.sd-ch{position:relative;overflow:hidden;min-height:92px;justify-content:flex-end}.sd-ch .e{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% var(--fy,25%)}.sd-ch::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(10,8,20,.92),rgba(10,8,20,.25) 55%,transparent);pointer-events:none}.sd-ch b,.sd-ch small{position:relative;z-index:1}.sd-ch b{font:800 11.5px system-ui}.sd-ch small{font:500 9.5px/1.15 system-ui;opacity:.85;text-align:center}.sd-ch.on{box-shadow:0 0 0 3px #fff,0 0 16px var(--dc)}
 .sd-dms{display:flex;flex-wrap:wrap;gap:6px}.sd-dm{border:0;border-radius:12px;padding:8px 11px;font:700 13px system-ui;background:var(--chip);color:var(--ink);box-shadow:inset 0 0 0 2px var(--dc,transparent);touch-action:manipulation}.sd-dm.on{background:var(--dc,var(--tc));color:#fff}
 .sd-decks{display:flex;flex-direction:column;gap:6px}.sd-dk{display:flex;gap:6px;align-items:center;padding:8px 8px 8px 12px;border-radius:14px;background:linear-gradient(100deg,var(--dc) 0 6px,var(--card) 6px);box-shadow:inset 0 0 0 1px var(--line)}
 .sd-dk>div{flex:1;min-width:0}.sd-dk b{display:block;font:800 14px system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sd-dk small{font:500 11.5px system-ui;color:var(--muted)}
@@ -310,7 +352,7 @@ const CSS=`.sh{display:flex;flex-direction:column;gap:6px;height:100%}
 .sd-c.mini{width:100%;height:auto;aspect-ratio:63/88;container-type:inline-size}.sd-c.mini:not(.v2):not(.v3) .art{top:21cqw;height:60cqw}.sd-c.mini .ty{top:83cqw}.sd-c.mini .tx{top:94cqw}.sd-pc.has .sd-c{box-shadow:0 0 0 2px #7cf29a,0 3px 8px rgba(0,0,0,.35)}
 .sd-pm{display:flex;align-items:center;gap:6px}.sd-pm button{width:40px;height:36px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:900 20px system-ui;touch-action:manipulation}.sd-pm button:disabled{opacity:.35}.sd-pm span{font:800 13px system-ui;min-width:28px;text-align:center}
 .sd-edbar{position:sticky;bottom:0;background:var(--bg,var(--card));padding-top:8px;margin-top:6px}.sd-edbar input{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;font:600 15px system-ui;background:var(--chip);color:var(--ink)}
-.sd-u.fz{filter:saturate(.5) brightness(1.15) hue-rotate(-20deg)}.sd-u.fz::after{content:"❄";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(150,220,255,.35);text-shadow:0 0 8px #fff}
+.sd-u.fz{filter:saturate(.5) brightness(1.15) hue-rotate(-20deg)}.sd-u.fz::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6f8ff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4'/%3E%3C/svg%3E") center/55% no-repeat;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(150,220,255,.35);text-shadow:0 0 8px #fff}
 .sd-u.sh{box-shadow:0 0 0 2px #8fe3ff,0 0 10px #8fe3ff}.sd-u.el{animation:sdel 2.4s ease-in-out infinite}@keyframes sdel{50%{opacity:.72}}
 .sd-u.pr{box-shadow:0 0 0 2px #ffd35a,0 0 12px #ffd35a}
 .sd-bf .amb{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:16px}
@@ -440,12 +482,12 @@ function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   cd.addEventListener("pointerup",end);cd.addEventListener("pointercancel",end);cd.addEventListener("lostpointercapture",end);
   cd.addEventListener("click",e=>{if(cd.__moved){e.preventDefault();e.stopPropagation();}},true);}
 function unitHtml(u,cls){const c=C[IDS[u.c]],m=mightOf(u),a=artOf(u.c);
-  return `<button class="sd-u ${cls||""}${u.fz?" fz":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?"🛡":""}${u.sh?"💠":""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
+  return `<button class="sd-u ${cls||""}${u.fz?" fz":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
 const HELP=`<h3>How to play Shards</h3>
   <p><b>Goal:</b> be the first to <b>${WIN} points</b>. You score by taking the two battlefields in the middle and keeping them.</p>
   <h4>Your turn, step by step</h4><ol>
-  <li><b>Energy ⚡</b> refills at the start of your turn: 2 on your first turn, then one more each turn (up to 8).</li>
+  <li><b>Energy ${ic("zap")}</b> refills at the start of your turn: 2 on your first turn, then one more each turn (up to 8).</li>
   <li><b>Play cards</b> from your hand: tap a card to read it, then <i>Play</i>. The number in the gold circle is what it costs. Cards you can play glow green.
     <br>• <b>Units</b> (they have might, the number bottom-right) arrive in <b>your base</b>, at the bottom.<br>• <b>Spells</b> do something once and are gone.</li>
   <li><b>Move units</b>: drag one of your units (ready ones pulse green) onto a battlefield, or tap it and then tap the battlefield. Each unit moves once per turn. A unit you just played has to wait a turn, unless it's <b>Swift »</b>. From a battlefield a unit can only go back to base, unless it has <b>Ganking ⇄</b>: then it can move straight to the other battlefield.</li>
@@ -454,18 +496,18 @@ const HELP=`<h3>How to play Shards</h3>
   <li><b>Champion ability</b>: the button next to End turn. Once per turn, costs energy. Tap a player's name (ⓘ) to read their champion.</li>
   <li><b>End turn</b> when you're done. Damage heals and units can move again next turn.</li></ol>
   <h4>Your deck</h4><p>Pick a <b>champion</b> (your first colour and your ability) and a <b>second colour</b>. Play the ready deck, or build your own: ${DECK} cards from those two colours plus neutral cards, at most 3 of a card and 1 champion card.</p>
-  <h4>Champions and their abilities</h4><ul>${DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CHAMP[d].n}</b>: <i>${CHAMP[d].ab}</i> (${CHAMP[d].ac}⚡): ${CHAMP[d].at}</li>`).join("")}</ul>
+  <h4>Champions and their abilities</h4><ul>${DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CHAMP[d].n}</b>: <i>${CHAMP[d].ab}</i> (${CHAMP[d].ac}${ic("zap")}): ${CHAMP[d].at}</li>`).join("")}</ul>
   <h4>Battlefields and points</h4><ul>
-  <li>Move onto a battlefield nobody holds, or beat everyone there: you <b>conquer</b> it, <b>+1 point</b> 🟢.</li>
+  <li>Move onto a battlefield nobody holds, or beat everyone there: you <b>conquer</b> it, <b>+1 point</b>.</li>
   <li>Still holding it (with a unit there) at the start of your next turn: <b>+1 point</b> again.</li>
   <li>When none of your units are left on it, nobody holds it any more.</li></ul>
   <h4>Battles</h4><ul>
   <li>When you move onto a battlefield with enemies, everyone there fights at once: your <b>total might</b> against theirs.</li>
-  <li>Each side deals damage equal to its total. Damage goes to <b>Guard 🛡</b> units first, then the weakest. A unit with as much damage as its might is destroyed.</li>
+  <li>Each side deals damage equal to its total. Damage goes to <b>Guard ${ic("shield")}</b> units first, then the weakest. A unit with as much damage as its might is destroyed.</li>
   <li>If both sides have units left, the attackers go back to base.</li>
   <li><b>Reacting:</b> a battle doesn't happen straight away. First the defender may cast spells (with energy left over from their own turn), then the attacker, back and forth. When both pass, they fight. Tip: keep some energy at the end of your turn to defend.</li></ul>
-  <h4>Words on cards</h4><ul><li>${KW.swift}</li><li>${KW.guard}</li><li>${KW.gank}</li><li>${KW.elusive} ◌</li><li>${KW.shield} 💠</li><li>${KW.frozen}</li><li><b>Might</b> is both how hard a unit hits and how much damage it can take.</li></ul>
-  <h4>Animations</h4><p>Short effects show what happened on the board: new units pop in, battlefields shake in a fight, destroyed units shatter. Switch them off with <b>✨ Animations</b>. Tap any unit on the board to read its card.</p>`;
+  <h4>Words on cards</h4><ul><li>${KW.swift}</li><li>${KW.guard}</li><li>${KW.gank}</li><li>${KW.elusive} ◌</li><li>${KW.shield} ${ic("gem")}</li><li>${KW.frozen}</li><li><b>Might</b> is both how hard a unit hits and how much damage it can take.</li></ul>
+  <h4>Animations</h4><p>Short effects show what happened on the board: new units pop in, battlefields shake in a fight, destroyed units shatter. Switch them off with <b>Animations</b>. Tap any unit on the board to read its card.</p>`;
 function overlay(html,wire){const o=document.createElement("div");o.className="sd-ov";o.innerHTML=`<div class="sd-sheet">${html}<div class="gm-row2" style="margin-top:10px"><button class="tl-act ghost" data-x>Close</button></div></div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);o.querySelectorAll(".sd-big .sd-c,.sd-c.sh-xl").forEach(showcase);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close();};o.querySelector("[data-x]").onclick=close;if(wire)wire(o,close);return close;}
 function closeOverlays(){document.querySelectorAll(".sd-ov").forEach(o=>o.remove());}
@@ -481,9 +523,9 @@ const FXCSS=`.sdfx{position:fixed;pointer-events:none;z-index:250;line-height:1}
 const fxOpt=()=>{try{return Object.assign({fx:true},JSON.parse(localStorage.getItem("pt-shards-fx")||"{}"));}catch(e){return {fx:true};}};
 const fxOn=()=>fxOpt().fx;
 function setOpt(k,v){const o=fxOpt();o[k]=v;try{localStorage.setItem("pt-shards-fx",JSON.stringify(o));}catch(e){}}
-const P={E:"🔥",T:"💧",G:"🍃",S:"⚡",H:"🌑",I:"⚙️",F:"❄️",U:"☀️",N:"✨"};
+const P={E:ic("flame","#ff7a3c"),T:ic("drop","#5fb6ff"),G:ic("leaf","#4cc27a"),S:ic("zap","#ffd23c"),H:ic("moon","#a77bff"),I:ic("cog","#b9c4d2"),F:ic("snow","#9fe4ff"),U:ic("sun","#ffb43c"),N:ic("sparkle","#fff2b0")};
 function fxCss(){if(document.getElementById("sdfxCss"))return;const st=document.createElement("style");st.id="sdfxCss";st.textContent=FXCSS;document.head.appendChild(st);}
-function bit(x,y,ch,size,kf,dur,delay){const d=document.createElement("div");d.className="sdfx";d.textContent=ch;d.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px`;document.body.appendChild(d);
+function bit(x,y,ch,size,kf,dur,delay){const d=document.createElement("div");d.className="sdfx";if(String(ch)[0]==="<")d.innerHTML=ch;else d.textContent=ch;d.style.cssText=`left:${x}px;top:${y}px;font-size:${size}px`;document.body.appendChild(d);
   const a=d.animate(kf,{duration:dur,delay:delay||0,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});a.onfinish=()=>d.remove();setTimeout(()=>d.remove(),dur+(delay||0)+300);}
 function sparks(r,ch,n){const cx=r.left+r.width/2,cy=r.top+r.height/2;for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,d=24+Math.random()*26;
   bit(cx,cy,ch,12+Math.random()*8,[{transform:"translate(-50%,-50%) scale(.5)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1)`,opacity:0}],420+Math.random()*200);}}
@@ -491,7 +533,7 @@ function sparks(r,ch,n){const cx=r.left+r.width/2,cy=r.top+r.height/2;for(let i=
 function shatterAt(r,ch){if(!r)return;const cx=r.left+r.width/2,cy=r.top+r.height/2;
   [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>bit(cx,cy,ch,26,[{transform:"translate(-50%,-50%)",opacity:1,clipPath:`inset(${dy>0?50:0}% ${dx<0?50:0}% ${dy<0?50:0}% ${dx>0?50:0}%)`},
     {transform:`translate(calc(-50% + ${dx*26}px),calc(-50% + ${dy*20+18}px)) rotate(${dx*50}deg)`,opacity:0,clipPath:`inset(${dy>0?50:0}% ${dx<0?50:0}% ${dy<0?50:0}% ${dx>0?50:0}%)`}],520));
-  sparks(r,"💎",4);}
+  sparks(r,ic("gem","#e9e4ff"),4);}
 function floatNum(r,t){if(!r)return;bit(r.left+r.width/2,r.top+8,t,20,[{transform:"translate(-50%,0) scale(.6)",opacity:0},{transform:"translate(-50%,-14px) scale(1.1)",opacity:1,offset:.3},{transform:"translate(-50%,-30px)",opacity:0}],750);}
 /* bigger effects, one per colour: a fireball, a wave, swirling leaves, lightning, shadow smoke, gears, ice, sun rays */
 function ring(r,col,size,dur,delay,w){if(!r)return;const d=document.createElement("div");d.className="sdfx";const cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -510,47 +552,47 @@ function projectile(from,to,ch,trail,dur){if(!to)return;const sx=from.x,sy=from.
   if(trail)for(let i=1;i<6;i++){const t=i/6;setTimeout(()=>bit(sx+(tx-sx)*t,sy+(ty-sy)*t,trail,14,[{transform:"translate(-50%,-50%) scale(1)",opacity:.9},{transform:"translate(-50%,-50%) scale(.2)",opacity:0}],380),(dur||380)*t);}}
 function colourFx(dom,r,from){if(!r)return;const col=dc(dom),cx=r.left+r.width/2,cy=r.top+r.height/2;
   switch(dom){
-    case "E":projectile(from,r,"🔥","🔸",360);setTimeout(()=>{bit(cx,cy,"💥",40,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.5)",opacity:0}],450);ring(r,"#ff7a3c",110,500);sparks(r,"🔥",7);},360);break;
-    case "T":ring(r,"#5fb6ff",120,700);ring(r,"#2f7fd0",90,700,150);sparks(r,"💧",8);bit(cx,cy+10,"🌊",34,[{transform:"translate(-50%,0) scale(.4)",opacity:0},{transform:"translate(-50%,-30px) scale(1.2)",opacity:1,offset:.5},{transform:"translate(-50%,-50px)",opacity:0}],700);break;
-    case "G":for(let i=0;i<8;i++){const a=i/8*Math.PI*2;bit(cx+Math.cos(a)*44,cy+Math.sin(a)*44,i%2?"🍃":"🌿",16,[{transform:"translate(-50%,-50%) rotate(0)",opacity:0},{transform:`translate(calc(-50% + ${-Math.cos(a)*40}px),calc(-50% + ${-Math.sin(a)*40}px)) rotate(240deg)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${-Math.cos(a)*44}px),calc(-50% + ${-Math.sin(a)*44}px)) scale(.3)`,opacity:0}],650,i*30);}ring(r,"#5bd68a",100,650,300);break;
-    case "S":bolt(r);sparks(r,"⚡",6);ring(r,"#ffe14d",90,380);break;
-    case "H":for(let i=0;i<6;i++)bit(cx+(Math.random()*40-20),cy+(Math.random()*30-15),i%2?"💨":"🌑",22+Math.random()*12,[{transform:"translate(-50%,-50%) scale(.4)",opacity:.95,filter:"hue-rotate(250deg)"},{transform:`translate(calc(-50% + ${Math.random()*60-30}px),calc(-50% - ${20+Math.random()*30}px)) scale(1.6)`,opacity:0}],750,i*50);
+    case "E":projectile(from,r,ic("flame","#ff7a3c"),ic("dot","#ffa040"),360);setTimeout(()=>{bit(cx,cy,ic("burst","#ffcc4d"),40,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.5)",opacity:0}],450);ring(r,"#ff7a3c",110,500);sparks(r,ic("flame","#ff7a3c"),7);},360);break;
+    case "T":ring(r,"#5fb6ff",120,700);ring(r,"#2f7fd0",90,700,150);sparks(r,ic("drop","#5fb6ff"),8);bit(cx,cy+10,ic("waves","#5fb6ff"),34,[{transform:"translate(-50%,0) scale(.4)",opacity:0},{transform:"translate(-50%,-30px) scale(1.2)",opacity:1,offset:.5},{transform:"translate(-50%,-50px)",opacity:0}],700);break;
+    case "G":for(let i=0;i<8;i++){const a=i/8*Math.PI*2;bit(cx+Math.cos(a)*44,cy+Math.sin(a)*44,i%2?ic("leaf","#4cc27a"):ic("leaf","#2e9d5b"),16,[{transform:"translate(-50%,-50%) rotate(0)",opacity:0},{transform:`translate(calc(-50% + ${-Math.cos(a)*40}px),calc(-50% + ${-Math.sin(a)*40}px)) rotate(240deg)`,opacity:1,offset:.7},{transform:`translate(calc(-50% + ${-Math.cos(a)*44}px),calc(-50% + ${-Math.sin(a)*44}px)) scale(.3)`,opacity:0}],650,i*30);}ring(r,"#5bd68a",100,650,300);break;
+    case "S":bolt(r);sparks(r,ic("zap","#ffd23c"),6);ring(r,"#ffe14d",90,380);break;
+    case "H":for(let i=0;i<6;i++)bit(cx+(Math.random()*40-20),cy+(Math.random()*30-15),i%2?ic("wind","#cbb8ff"):ic("moon","#a77bff"),22+Math.random()*12,[{transform:"translate(-50%,-50%) scale(.4)",opacity:.95,filter:"hue-rotate(250deg)"},{transform:`translate(calc(-50% + ${Math.random()*60-30}px),calc(-50% - ${20+Math.random()*30}px)) scale(1.6)`,opacity:0}],750,i*50);
       ring(r,"#9b6cff",110,700);flash("rgba(40,10,70,.9)",.22);break;
-    case "I":for(let i=0;i<3;i++)bit(cx+(i-1)*26,cy,"⚙️",24,[{transform:"translate(-50%,-50%) rotate(0) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) rotate(200deg) scale(1.1)",opacity:1,offset:.5},{transform:"translate(-50%,-50%) rotate(360deg) scale(.8)",opacity:0}],700,i*70);
+    case "I":for(let i=0;i<3;i++)bit(cx+(i-1)*26,cy,ic("cog","#b9c4d2"),24,[{transform:"translate(-50%,-50%) rotate(0) scale(.4)",opacity:0},{transform:"translate(-50%,-50%) rotate(200deg) scale(1.1)",opacity:1,offset:.5},{transform:"translate(-50%,-50%) rotate(360deg) scale(.8)",opacity:0}],700,i*70);
       ring(r,"#bfe9ff",84,650,0,4);ring(r,"#8fe3ff",120,700,200,2);break;
-    case "F":for(let i=0;i<8;i++){const a=i/8*Math.PI*2;bit(cx+Math.cos(a)*60,cy+Math.sin(a)*60,"❄️",16,[{transform:"translate(-50%,-50%)",opacity:0},{transform:`translate(calc(-50% + ${-Math.cos(a)*60}px),calc(-50% + ${-Math.sin(a)*60}px)) rotate(180deg)`,opacity:1}],420,i*25);}
+    case "F":for(let i=0;i<8;i++){const a=i/8*Math.PI*2;bit(cx+Math.cos(a)*60,cy+Math.sin(a)*60,ic("snow","#9fe4ff"),16,[{transform:"translate(-50%,-50%)",opacity:0},{transform:`translate(calc(-50% + ${-Math.cos(a)*60}px),calc(-50% + ${-Math.sin(a)*60}px)) rotate(180deg)`,opacity:1}],420,i*25);}
       setTimeout(()=>{ring(r,"#d9f6ff",100,500,0,5);flash("rgba(190,240,255,.9)",.25);},420);break;
     case "U":{const d=document.createElement("div");d.className="sdfx";d.style.cssText=`left:${cx-80}px;top:${cy-80}px;width:160px;height:160px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.75) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 70%);mask:radial-gradient(circle,#000 20%,transparent 70%)`;
-      document.body.appendChild(d);d.animate([{transform:"scale(.3) rotate(0)",opacity:0},{transform:"scale(1) rotate(60deg)",opacity:1,offset:.4},{transform:"scale(1.2) rotate(120deg)",opacity:0}],{duration:800,fill:"forwards"}).onfinish=()=>d.remove();sparks(r,"✨",7);ring(r,"#ffd35a",100,700,150);break;}
-    default:sparks(r,P[dom]||"✨",6);ring(r,col,90,500);}}
+      document.body.appendChild(d);d.animate([{transform:"scale(.3) rotate(0)",opacity:0},{transform:"scale(1) rotate(60deg)",opacity:1,offset:.4},{transform:"scale(1.2) rotate(120deg)",opacity:0}],{duration:800,fill:"forwards"}).onfinish=()=>d.remove();sparks(r,ic("sparkle","#fff2b0"),7);ring(r,"#ffd35a",100,700,150);break;}
+    default:sparks(r,P[dom]||ic("sparkle","#fff2b0"),6);ring(r,col,90,500);}}
 function boardFx(EL,S,e,me,prev){const q=sel=>EL.querySelector(sel),rect=el=>el&&el.getBoundingClientRect(),c=C[IDS[e.c]]||[],dom=c[0]||"N";
   const from={x:innerWidth/2,y:e.o===me?innerHeight-60:60};
-  if(e.k==="sum"){const u=q(`[data-u="${e.id}"]`);if(u){u.classList.add("pop");const r=rect(u);sparks(r,P[dom]||"✨",6);ring(r,dc(dom),80,520);ring(r,"#fff",60,380,80,2);}}
+  if(e.k==="sum"){const u=q(`[data-u="${e.id}"]`);if(u){u.classList.add("pop");const r=rect(u);sparks(r,P[dom]||ic("sparkle","#fff2b0"),6);ring(r,dc(dom),80,520);ring(r,"#fff",60,380,80,2);}}
   if(e.k==="spl"){const t=e.tid>=0?q(`[data-u="${e.tid}"]`):null,r=t?rect(t):e.tid>=0&&prev[e.tid]?prev[e.tid]:null;
     if(r){if(t)t.classList.add("zap");colourFx(dom,r,from);}
-    else if(e.fd){const f=q(`.sd-bf[data-f="${e.fd}"]`);if(f){f.classList.add("hit");const fr=rect(f);colourFx(dom,{left:fr.left+fr.width/2-30,top:fr.top+fr.height/2-30,width:60,height:60},from);sparks(fr,P[dom]||"✨",10);}}
+    else if(e.fd){const f=q(`.sd-bf[data-f="${e.fd}"]`);if(f){f.classList.add("hit");const fr=rect(f);colourFx(dom,{left:fr.left+fr.width/2-30,top:fr.top+fr.height/2-30,width:60,height:60},from);sparks(fr,P[dom]||ic("sparkle","#fff2b0"),10);}}
     else{const r0={left:innerWidth/2-30,top:(e.o===me?innerHeight*0.62:innerHeight*0.25),width:60,height:60};colourFx(dom,r0,from);}
-    if(e.kill&&prev[e.tid])setTimeout(()=>shatterAt(prev[e.tid],(C[IDS[e.tc]]||[])[2]||"✨"),dom==="E"?380:250);}
-  if(e.k==="dis"){bit(innerWidth/2,e.o===me?innerHeight-90:70,"🂠",44,[{transform:"translate(-50%,-50%) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${e.o===me?-120:120}px),calc(-50% + ${e.o===me?40:-40}px)) rotate(${e.o===me?-160:160}deg) scale(.5)`,opacity:0}],700);}
-  if(e.k==="reb"){const u=q(`[data-u="${e.id}"]`);if(u){const r=rect(u);bit(r.left+r.width/2,r.top+r.height/2,"🔥",34,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-90%) scale(1.4)",opacity:0}],800);ring(r,"#ffb347",90,700);}}
+    if(e.kill&&prev[e.tid])setTimeout(()=>shatterAt(prev[e.tid],(C[IDS[e.tc]]||[])[2]||ic("sparkle","#fff2b0")),dom==="E"?380:250);}
+  if(e.k==="dis"){bit(innerWidth/2,e.o===me?innerHeight-90:70,`<img src="sh/x_back.webp" alt="" style="width:.72em;height:1em;border-radius:3px">`,44,[{transform:"translate(-50%,-50%) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${e.o===me?-120:120}px),calc(-50% + ${e.o===me?40:-40}px)) rotate(${e.o===me?-160:160}deg) scale(.5)`,opacity:0}],700);}
+  if(e.k==="reb"){const u=q(`[data-u="${e.id}"]`);if(u){const r=rect(u);bit(r.left+r.width/2,r.top+r.height/2,ic("flame","#ff7a3c"),34,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-90%) scale(1.4)",opacity:0}],800);ring(r,"#ffb347",90,700);}}
   if(e.k==="bat"){const f=q(`.sd-bf[data-f="${e.d}"]`);if(f){f.classList.add("hit");const r=rect(f),cx=r.left+r.width/2,cy=r.top+r.height/2,ca=dc(S.dom[e.o]),cb=dc(S.dom[1-e.o]);
-      bit(cx-40,cy,"🗡️",34,[{transform:"translate(-50%,-50%) rotate(-40deg)",opacity:0},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:0}],520);
-      bit(cx+40,cy,"🗡️",34,[{transform:"translate(-50%,-50%) scaleX(-1) rotate(-40deg)",opacity:0},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:0}],520);
-      setTimeout(()=>{bit(cx,cy,"💥",42,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.6)",opacity:0}],480);ring(r,ca,150,600);ring(r,cb,110,600,90);flash("rgba(255,255,255,.9)",.18);
+      bit(cx-40,cy,ic("sword","#fff",2.4),34,[{transform:"translate(-50%,-50%) rotate(-40deg)",opacity:0},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:0}],520);
+      bit(cx+40,cy,ic("sword","#fff",2.4),34,[{transform:"translate(-50%,-50%) scaleX(-1) rotate(-40deg)",opacity:0},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:0}],520);
+      setTimeout(()=>{bit(cx,cy,ic("burst","#ffcc4d"),42,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.6)",opacity:0}],480);ring(r,ca,150,600);ring(r,cb,110,600,90);flash("rgba(255,255,255,.9)",.18);
         floatNum({left:r.left,top:r.top+r.height*0.25,width:r.width},`−${e.my}`);floatNum({left:r.left,top:r.top+r.height*0.7,width:r.width},`−${e.their}`);},230);}
-    for(const [id,ci] of (e.dead||[]))if(prev[id])setTimeout(()=>shatterAt(prev[id],(C[IDS[ci]]||[])[2]||"✨"),420);
+    for(const [id,ci] of (e.dead||[]))if(prev[id])setTimeout(()=>shatterAt(prev[id],(C[IDS[ci]]||[])[2]||ic("sparkle","#fff2b0")),420);
     if(e.ml&&!e.fl&&f){f.style.setProperty("--wc",dc(S.dom[e.o]));setTimeout(()=>{f.classList.add("won");conquerFx(f,S.dom[e.o]);},520);}}
   if(e.k==="con"){const f=q(`.sd-bf[data-f="${e.d}"]`);if(f){f.style.setProperty("--wc",dc(S.dom[e.o]));f.classList.add("won");conquerFx(f,S.dom[e.o]);}}}
 function conquerFx(f,dom){const r=f.getBoundingClientRect(),cx=r.left+r.width/2;
-  bit(cx,r.top+26,"🚩",30,[{transform:"translate(-50%,-40px) scale(.5)",opacity:0},{transform:"translate(-50%,0) scale(1.2)",opacity:1,offset:.35},{transform:"translate(-50%,0)",opacity:1,offset:.75},{transform:"translate(-50%,0)",opacity:0}],1100);
+  bit(cx,r.top+26,ic("flag","#fff",2.4),30,[{transform:"translate(-50%,-40px) scale(.5)",opacity:0},{transform:"translate(-50%,0) scale(1.2)",opacity:1,offset:.35},{transform:"translate(-50%,0)",opacity:1,offset:.75},{transform:"translate(-50%,0)",opacity:0}],1100);
   ring(r,dc(dom),Math.max(r.width,r.height)*1.1,800);for(let i=0;i<10;i++){const a=-Math.PI/2+(Math.random()-.5)*2.2,d=50+Math.random()*60;
-    bit(cx,r.top+r.height/2,P[dom]||"✨",14+Math.random()*8,[{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) rotate(${Math.random()*360}deg)`,opacity:0}],800+Math.random()*300,100);}}
+    bit(cx,r.top+r.height/2,P[dom]||ic("sparkle","#fff2b0"),14+Math.random()*8,[{transform:"translate(-50%,-50%)",opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) rotate(${Math.random()*360}deg)`,opacity:0}],800+Math.random()*300,100);}}
 function playFx(R,S,me,EL,prev){if(!S.fx)return;if(view.fxR!==R){view.fxR=R;view.fxSeen=S.fxn||0;return;}   // a game you join: don't replay what already happened
   const fresh=S.fx.filter(e=>e.n>(view.fxSeen||0));view.fxSeen=S.fxn||0;if(!fresh.length||!fxOn())return;fxCss();
   for(const e of fresh)try{boardFx(EL,S,e,me,prev||{});}catch(err){}}
 function fxStop(){document.querySelectorAll(".sdfx").forEach(e=>e.remove());const c=document.getElementById("sdfxCss");if(c)c.remove();}
 function inspectUnit(S,ci,u,me){const c=C[IDS[ci]];
-  const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}⚡`:`Spell · costs ${c[4]}⚡`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${X.esc(cardText(c))}</p>
+  const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${X.esc(cardText(c))}</p>
     ${["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<span class="sd-kw">${KW[w]}</span>`).join("")}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
   overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c")}<div>${html}</div></div>`);}
 /* ---------- choosing a deck, and building your own ---------- */
@@ -566,15 +608,15 @@ function pump(R){const S=R.S,me=R.mySlot();if(!view.q||!view.q.length||!S||S.pha
 function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R===R?view.pk:{R,mode:"list",c:null,d2:null};const op=1-me,re=()=>{view.key=null;view(R);};
   if(S.dom[me]!=null||view.q){EL.innerHTML=`${tools}<div class="gm-big">${view.q?"Sending your deck…":"Deck chosen"}</div><p class="sv-note" style="text-align:center">${S.dom[me]?`${CHAMP[S.dom[me]].n} · ${dname(S.dom[me],S.dom2[me])}. `:""}Waiting for ${X.esc(S.names[op])} to choose…</p>`;wireTools();return;}
   if(P.mode==="edit"){deckEditor(R,P,EL,re);return;}
-  const champs=DL.split("").map(d=>`<button class="sd-ch ${P.c===d?"on":""}" data-pc="${d}" style="--dc:${dc(d)}"><span class="e">${C[CHAMPU[d]][2]}</span><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("");
+  const champs=DL.split("").map(d=>`<button class="sd-ch ${P.c===d?"on":""}" data-pc="${d}" style="--dc:${dc(d)}"><img class="e" src="sh/a_${d.toLowerCase()}5.webp" alt="" style="--fy:${fyOf("sh/a_"+d.toLowerCase()+"5.webp")}"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("");
   const twos=P.c?DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-pd="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join(""):"";
   const md=myDecks(),cc=col(),okD=d=>deckOk(d.c,d.d2,d.ids)&&deckOwned(d.ids,cc),casual=!S.mode;
   EL.innerHTML=`${tools}<div class="gm-big">Choose your deck</div>${casual?"":`<p class="sv-note" style="text-align:center">${S.mode===1?"Ranked":"Boss duel"}: only decks made of cards you own.</p>`}
     ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${X.esc(d.n||dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
       <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${deckOk(d.c,d.d2,d.ids)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
     ${casual?`<div class="sd-sec">Or a ready-made deck · 1 · Champion: decides your first colour and your ability</div>`:`<div class="sd-sec">Build a deck from your cards · champion</div>`}<div class="sd-chs">${champs}</div>
-    ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}⚡): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms">${twos}</div>`:""}
-    ${P.c&&P.d2?`<p class="sv-note">${DOM[P.c][0]}: ${DOM[P.c][3]}<br>${DOM[P.d2][0]}: ${DOM[P.d2][3]}</p><div class="gm-row2"><button class="tl-act ghost" id="pkEdit">✏️ Build my own</button>${casual?`<button class="tl-act" id="pkGo">Play the ready deck</button>`:""}</div>`:""}
+    ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms">${twos}</div>`:""}
+    ${P.c&&P.d2?`<p class="sv-note">${DOM[P.c][0]}: ${DOM[P.c][3]}<br>${DOM[P.d2][0]}: ${DOM[P.d2][3]}</p><div class="gm-row2"><button class="tl-act ghost" id="pkEdit">${ic("pencil")} Build my own</button>${casual?`<button class="tl-act" id="pkGo">Play the ready deck</button>`:""}</div>`:""}
     <div class="gm-row2"><button class="tl-act ghost" id="pkNew">＋ New deck from scratch</button></div>
     <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion each. Units move onto the two battlefields to conquer them; first to ${WIN} points wins.</p>`;
   wireTools();
@@ -596,7 +638,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
     <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <div class="sd-edbar"><input id="edN" maxlength="24" placeholder="${dname(P.c,P.d2).replace(/[^\w +]/g,"").trim()}" value="${X.esc(P.n||"")}">
       <div class="gm-row2"><button class="tl-act ghost" id="edBack">Back</button><button class="tl-act ghost" id="edFill" ${n>=DECK?"disabled":""}>Fill up</button><button class="tl-act ghost" id="edSave">Save</button><button class="tl-act" id="edPlay" ${ok?"":"disabled"}>Play</button></div>
-      ${P.idx>=0?`<button class="sd-mini" id="edDel" style="margin:0 auto;display:block">🗑 Delete this deck</button>`:""}</div></div>`;
+      ${P.idx>=0?`<button class="sd-mini" id="edDel" style="margin:0 auto;display:block">${ic("trash")} Delete this deck</button>`:""}</div></div>`;
   const keep=()=>{P.n=EL.querySelector("#edN").value.trim();},sc=EL.querySelector(".sd-pool"),top=sc?sc.scrollTop:0,lift=()=>{keep();const y=EL.scrollTop;re();EL.scrollTop=y;};void top;
   const setDom=(c,d2)=>{P.c=c;P.d2=d2;P.ids=P.ids.filter(k=>[c,d2,"N"].includes(C[k][0]));};
   EL.querySelectorAll("[data-ec]").forEach(b=>b.onclick=()=>{X.tapv();const c=b.dataset.ec;setDom(c,P.d2===c?P.c:P.d2);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
@@ -703,7 +745,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
   view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});
   try{if(!localStorage.getItem("pt-shards-help")){localStorage.setItem("pt-shards-help","1");setTimeout(()=>overlay(HELP),300);}}catch(e){}
-  const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">✨ Animations</button></div>`;
+  const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button></div>`;
   const wireTools=()=>{EL.querySelector("#shHelp").onclick=()=>{X.tapv();overlay(HELP);};
     EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};};
   if(S.phase==="pick"){pickView(R,S,me,EL,tools,wireTools);playFx(R,S,me,EL,{});return;}
@@ -720,32 +762,32 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(sel&&sel.kind==="unit"){const u=U(S,sel.id);if(u)[0,1,2].forEach(d=>{if(legal(S,me,[2,u.id,d]))tgtF.add(d);});}
   const pts=k=>`<span class="sd-pts" style="--c:${dc(S.dom[k])}">${Array.from({length:WIN},(_,i)=>`<i class="${i<S.pts[k]?"on":""}"></i>`).join("")}<em>${S.pts[k]}/${WIN}</em></span>`;
   const ucls=u=>(sel&&sel.id===u.id?"sel ":"")+(tgtU.has(u.id)?"tgt ":"")+(u.o===me&&mine?(canMove(u)?"ready ":"tired "):"");
-  const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"🟢 you hold it":`🔴 ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
+  const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#c8a6ff":"#7cf2d8"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
       <div class="sd-row them">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
   const ch=CHAMP[S.dom[me]];
   const playable=S.hand[me].filter((ci,i)=>canPlay(i)).length,movable=S.units.filter(canMove).length,abOk=!S.abUsed&&ch.ac<=E&&(ch.tg==null||S.units.some(u=>legal(S,me,[3,u.id])));
   let coach="";
-  const bt=S.bt,btTxt=bt?(()=>{const a=at(S,bt.d,bt.att),f=at(S,bt.d,1-bt.att),sm=l=>l.reduce((x,u)=>x+mightOf(u),0);return `⚔ <b>Battle at ${BFN[bt.d-1]}</b>: ${bt.att===me?"you attack":X.esc(S.names[bt.att])+" attacks"} with ${sm(a)} might against ${sm(f)}.`;})():"";
+  const bt=S.bt,btTxt=bt?(()=>{const a=at(S,bt.d,bt.att),f=at(S,bt.d,1-bt.att),sm=l=>l.reduce((x,u)=>x+mightOf(u),0);return `${ic("swords")} <b>Battle at ${BFN[bt.d-1]}</b>: ${bt.att===me?"you attack":X.esc(S.names[bt.att])+" attacks"} with ${sm(a)} might against ${sm(f)}.`;})():"";
   if(bt&&S.win<0)coach=react?`${btTxt} <b>Respond</b> with a spell (the green ones) or <b>Pass</b>. When you both pass, they fight.`:`${btTxt} Waiting for <b>${X.esc(S.names[bt.pr])}</b> to respond…`;
-  else if(S.win>=0)coach=S.win===me?"🏆 You win! Play again from the button below.":`${X.esc(S.names[S.win])} wins this one.`;
+  else if(S.win>=0)coach=S.win===me?ic("trophy")+" You win! Play again from the button below.":`${X.esc(S.names[S.win])} wins this one.`;
   else if(!mine)coach=R.pending?"Sending your move…":`<b>${X.esc(S.names[S.turn])}</b> is playing. Watch the battlefields; tap any unit to see it up close.`;
   else if(sel&&sel.kind==="card"){const c=C[IDS[S.hand[me][sel.i]]];coach=TARGET[c[7]]==="field"?`<b>${X.esc(c[1])}</b>: tap a battlefield.`:`<b>${X.esc(c[1])}</b>: tap a unit with a dashed outline. Tap the card again to cancel.`;}
   else if(sel&&sel.kind==="unit")coach="Tap a battlefield to move there (or your base to pull back). Tap the unit again to cancel.";
   else if(sel&&sel.kind==="ab")coach=`<b>${ch.ab}</b>: ${ch.at} Tap a unit with a dashed outline.`;
   else{const st=[];if(playable)st.push(`play a card (<b>${playable}</b> glow${playable>1?"":"s"} green)`);if(movable)st.push(`move a ready unit (<b>${movable}</b> pulse${movable>1?"":"s"}) to a battlefield`);if(abOk)st.push(`use <b>${ch.ab}</b> (${ch.at.replace(/\.$/,"").toLowerCase()})`);
-    coach=st.length?`<b>Your turn</b> · ⚡${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
+    coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
   EL.innerHTML=`<div class="sh">${tools}
-    <div class="sd-top"><button class="sd-champ" data-ch="${op}">${DOM[S.dom[op]][2]}${S.dom2[op]?DOM[S.dom2[op]][2]:""} <b>${X.esc(S.names[op])}</b> ⓘ</button> ${pts(op)}<span class="sd-en">🂠 ${S.hand[op].length} · ⚡${S.energy[op]}</span></div>
+    <div class="sd-top"><button class="sd-champ" data-ch="${op}">${DOM[S.dom[op]][2]}${S.dom2[op]?DOM[S.dom2[op]][2]:""} <b>${X.esc(S.names[op])}</b> ⓘ</button> ${pts(op)}<span class="sd-en">${ic("cards")} ${S.hand[op].length} · ${ic("zap")}${S.energy[op]}</span></div>
     <div class="sd-base" style="min-height:44px;opacity:.9">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
     <div class="sd-base ${tgtF.has(0)?"tgt":""}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
-    <div class="sd-me"><button class="sd-champ" data-ch="${me}">${DOM[S.dom[me]][2]}${S.dom2[me]?DOM[S.dom2[me]][2]:""} <b>You</b> ⓘ</button> ${pts(me)}<span class="sd-en">⚡ ${E} energy · 🂠 ${S.deck[me].length} in deck</span></div>
+    <div class="sd-me"><button class="sd-champ" data-ch="${me}">${DOM[S.dom[me]][2]}${S.dom2[me]?DOM[S.dom2[me]][2]:""} <b>You</b> ⓘ</button> ${pts(me)}<span class="sd-en">${ic("zap")} ${E} energy · ${ic("cards")} ${S.deck[me].length} in deck</span></div>
     <div class="sd-coach">${coach}</div>
-    <div class="sd-log" id="shLog">${X.esc(S.ev[S.ev.length-1]||"")}${S.ev.length?" · tap for history":""}</div>
+    <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
     <div class="sd-hand">${S.hand[me].map((ci,i)=>{const ok=canPlay(i);return cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0);}).join("")}</div>
-    <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:""):react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}⚡<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
+    <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:""):react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
   wireTools();
   if(S.flash)view.fl=R.log.length;
   const prev=view.pos&&view.R===R?view.pos:{};const now={};EL.querySelectorAll("[data-u]").forEach(e=>{now[e.dataset.u]=e.getBoundingClientRect();if(prev[e.dataset.u]){const p=prev[e.dataset.u],r=now[e.dataset.u];if(Math.abs(p.left-r.left)+Math.abs(p.top-r.top)>4)X.animateFrom(e,p,380);}});
@@ -755,15 +797,15 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const go=a=>{view.sel=null;view.arm=0;closeOverlays();R.act(a);};const reselect=s=>{view.sel=s;view.arm=0;view(R);};
   EL.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{X.tapv();const k=+b.dataset.ch,d=S.dom[k],c=CHAMP[d];
     overlay(`<h3>${DOM[d][2]} ${X.esc(c.n)}</h3><p>${k===me?"Your":X.esc(S.names[k])+"'s"} champion · deck ${dname(d,S.dom2[k]||d)}</p><p class="sv-note">${DOM[d][0]}: ${DOM[d][3]}${S.dom2[k]?`<br>${DOM[S.dom2[k]][0]}: ${DOM[S.dom2[k]][3]}`:""}</p>
-      <h4>Ability: ${c.ab}</h4><p><b>${c.at}</b></p><p class="sv-note">Costs ${c.ac}⚡, once per turn, on your own turn. Use it with the ${c.ab} button next to End turn${c.tg?", then tap the unit":""}.</p>`);});
-  EL.querySelector("#shLog").onclick=()=>overlay(`<h3>What happened</h3><ul>${S.ev.slice().reverse().map(t=>`<li>${X.esc(t)}</li>`).join("")}</ul>`);
+      <h4>Ability: ${c.ab}</h4><p><b>${c.at}</b></p><p class="sv-note">Costs ${c.ac}${ic("zap")}, once per turn, on your own turn. Use it with the ${c.ab} button next to End turn${c.tg?", then tap the unit":""}.</p>`);});
+  EL.querySelector("#shLog").onclick=()=>overlay(`<h3>What happened</h3><ul>${S.ev.slice().reverse().map(t=>`<li>${X.esc(noEmo(t))}</li>`).join("")}</ul>`);
   // a card: read it first, then play it
   EL.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{X.tapv();const i=+b.dataset.h,ci=S.hand[me][i],c=C[IDS[ci]];
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
     const need=TARGET[c[7]],afford=c[4]<=E,why=react&&c[3]!=="s"?"During a battle you can only cast spells.":!act?"It's not your turn.":!afford?`Needs ${c[4]} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
     const kws=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
     overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c")}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
-      <p class="sv-note">Costs ${c[4]}⚡ · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))?"Play: pick a target":"Play"}</button></div>`,
+      <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
   EL.querySelectorAll("[data-u]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=+b.dataset.u;X.tapv();const u=U(S,id);if(!u)return;
@@ -811,7 +853,7 @@ function addCard(c,id,v){(c.c[id]=c.c[id]||[0,0,0,0])[v]++;}
 function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0)+1;return Object.keys(n).every(k=>owned(c,k)>=n[k]);}
 /* a pack: 5 cards. Three commons, one uncommon (sometimes rare), one rare slot (sometimes legendary). A domain pack leans to its colour.
    Every 12 packs without a legendary, the next one has one. Shiny versions: holo, full art and (very rarely) gold. */
-const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:"🎴"}]);
+const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:ic("gem")}]);
 function pullOne(r,dom){let L=IDS.filter(k=>rarOf(k)===r);if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
 function variant(r){const x=Math.random();if(r==="R"||r==="L"){if(x<0.006)return 3;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
 function rollPack(c,dom){const rs=["C","C","C",Math.random()<0.15?"R":"U"];const x=Math.random();let r5=x<0.08?"L":x<0.7?"R":"U";if((c.pity||0)>=11)r5="L";
@@ -901,7 +943,7 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
   else setTimeout(()=>car.classList.remove("enter"),1100);
   dots.forEach((d,i)=>d.onclick=()=>go(i));
   slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}open();});
-  const open=()=>{const c2=col();if(!packsLeft(c2)){X.toast(`⏳ Next free pack in ${hms(nextIn(c2))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
+  const open=()=>{const c2=col();if(!packsLeft(c2)){X.toast(`Next free pack in ${hms(nextIn(c2))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
     X.tapv();buzzS([10,30,20]);const id=PACKS[cur].id;usePack(c2);const cards=rollPack(c2,id==="X"?null:id);saveCol(c2);stopPkTimer();
     const el=slots[cur].firstChild,r=el.getBoundingClientRect();
     // the chosen pack lifts off the shelf, glowing, before the opening scene takes over
@@ -916,9 +958,9 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     overlay(`<h3>Pull rates</h3><p class="sv-note">Every pack has 5 cards. Colour packs: 7 in 10 cards are that colour.</p>
       <table class="sh-rt"><tr><th>Card</th><th>Common ●</th><th>Uncommon ◆</th><th>Rare ★</th><th>Legendary ✦</th></tr>
       <tr><td>1–3</td><td>100%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>4</td><td>–</td><td>85%</td><td>15%</td><td>–</td></tr><tr><td>5</td><td>–</td><td>30%</td><td>62%</td><td>8%</td></tr></table>
-      <h4>Shiny versions</h4><table class="sh-rt"><tr><th></th><th>✨ Holo</th><th>🖼 Full art</th><th>👑 Gold</th></tr>
+      <h4>Shiny versions</h4><table class="sh-rt"><tr><th></th><th>Holo</th><th>Full art</th><th>Gold</th></tr>
       <tr><td>Common</td><td>2%</td><td>–</td><td>–</td></tr><tr><td>Uncommon</td><td>6%</td><td>–</td><td>–</td></tr><tr><td>Rare / Legendary</td><td>12%</td><td>3.4%</td><td>0.6%</td></tr></table>
-      <h4>Per pack</h4><p>✦ A Legendary: <b>8%</b> (${one(.08)}). No Legendary for 11 packs? The 12th has one for sure.<br>✨ Something shiny: <b>${p(shiny)}</b><br>🖼 A full art: <b>${p(full)}</b> (${one(full)})<br>👑 A gold card: <b>${p(gold)}</b> (${one(gold)})</p>
+      <h4>Per pack</h4><p>A Legendary: <b>8%</b> (${one(.08)}). No Legendary for 11 packs? The 12th has one for sure.<br>Something shiny: <b>${p(shiny)}</b><br>A full art: <b>${p(full)}</b> (${one(full)})<br>A gold card: <b>${p(gold)}</b> (${one(gold)})</p>
       <p class="sv-note">Your Legendary counter: ${c.pity||0} of 11 packs without one.</p>`);};
   // the hourglass
   const tickT=()=>{const c2=col(),ready=packsLeft(c2),ms=nextIn(c2),ring=document.getElementById("shRing");if(!ring){stopPkTimer();return;}
@@ -1042,12 +1084,12 @@ function drawMap(p,list,c){if(!SM)return;
   if(p){if(!SMME){const e=document.createElement("div");e.className="sh-me";SMME=new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(SM);}else SMME.setLngLat([p.lon,p.lat]);}
   const keep=new Set();
   for(const s of list.slice(0,150)){keep.add(s.id);const done=c.spots.includes(s.id);let m=SMK[s.id];
-    if(!m){const e=document.createElement("div");e.className="sh-pin";e.innerHTML=`<span><i style="transform:rotate(45deg);font-style:normal">${SPOTE[s.k]||"📍"}</i></span>`;
-      e.onclick=ev=>{ev.stopPropagation();const q=posNow(),d=q?kmTo([q.lat,q.lon],[s.lat,s.lon]):null;X.toast(`${SPOTE[s.k]||"📍"} ${s.n}${d!=null?" · "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"):""}${col().spots.includes(s.id)?" · ✓ visited today":""}`);};
+    if(!m){const e=document.createElement("div");e.className="sh-pin";e.innerHTML=`<span><i style="transform:rotate(45deg);font-style:normal">${SPOTE[s.k]||ic("pin")}</i></span>`;
+      e.onclick=ev=>{ev.stopPropagation();const q=posNow(),d=q?kmTo([q.lat,q.lon],[s.lat,s.lon]):null;X.toast(`${s.n}${d!=null?" · "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"):""}${col().spots.includes(s.id)?" · ✓ visited today":""}`);};
       m=SMK[s.id]=new maplibregl.Marker({element:e,anchor:"bottom"}).setLngLat([s.lon,s.lat]).addTo(SM);}
     m.getElement().classList.toggle("done",done);}
   for(const id in SMK)if(!keep.has(id)){SMK[id].remove();delete SMK[id];}}
-const SPOTE={place_of_worship:"⛪",fountain:"⛲",library:"📚",townhall:"🏛",theatre:"🎭",arts_centre:"🎨",cinema:"🎬",marketplace:"🧺",clock:"🕰",playground:"🛝",garden:"🌷",nature_reserve:"🌿",sports_centre:"🏟",stadium:"🏟",marina:"⛵",lighthouse:"🗼",windmill:"🌬",watermill:"💧",obelisk:"🗿",station:"🚉",aquarium:"🐠",picnic_site:"🧺",historic:"📜",attraction:"⭐",viewpoint:"👀",museum:"🏛",artwork:"🎨",gallery:"🖼",zoo:"🦁",theme_park:"🎢",monument:"🗽",castle:"🏰",memorial:"🕯",ruins:"🏚",fort:"🏯",tower:"🗼",park:"🌳",town:"🏘"};
+const SPOTE={place_of_worship:ic("church"),fountain:ic("drop"),library:ic("book"),townhall:ic("landmark"),theatre:ic("star"),arts_centre:ic("star"),cinema:ic("star"),marketplace:ic("home"),clock:ic("clock"),playground:ic("star"),garden:ic("leaf"),nature_reserve:ic("leaf"),sports_centre:ic("trophy"),stadium:ic("trophy"),marina:ic("boat"),lighthouse:ic("tower"),windmill:ic("wind"),watermill:ic("drop"),obelisk:ic("tower"),station:ic("landmark"),aquarium:ic("waves"),picnic_site:ic("tree"),historic:ic("landmark"),attraction:ic("star"),viewpoint:ic("eye"),museum:ic("landmark"),artwork:ic("star"),gallery:ic("star"),zoo:ic("leaf"),theme_park:ic("star"),monument:ic("tower"),castle:ic("castle"),memorial:ic("landmark"),ruins:ic("castle"),fort:ic("castle"),tower:ic("tower"),park:ic("tree"),town:ic("home")};
 let spotWhy="";
 function walkLog(){let w=null;try{w=JSON.parse(localStorage.getItem("pt-sh-walk")||"null");}catch(e){}if(!w||w.day!==today())w={day:today(),m:0,a:null};return w;}
 function saveWalk(w){try{localStorage.setItem("pt-sh-walk",JSON.stringify(w));}catch(e){}}
@@ -1058,13 +1100,13 @@ function learnNight(p){const today=()=>new Date().toDateString(),hr=new Date().g
 function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let busy=false;
   const tick=async()=>{const el=document.getElementById("shSpots");if(!el){stopSpots();return;}const p=posNow();
     if(!p){el.innerHTML=`Waiting for your position… (GPS needs to be on)`;return;}
-    if(typeof NAV_KMH!=="undefined"&&NAV_KMH>25){el.innerHTML="🚗 Not while you're driving.";return;}
+    if(typeof NAV_KMH!=="undefined"&&NAV_KMH>25){el.innerHTML="Not while you're driving.";return;}
     learnNight(p);
     if(!busy&&!spotsCovered(p)){busy=true;spotsFetch(p).then(()=>{busy=false;}).catch(()=>{busy=false;});}
     if(!SM&&!mapWanted.obs){const w=document.getElementById("shMapW");if(w&&"IntersectionObserver" in window){mapWanted.obs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){mapWanted.obs.disconnect();mapWanted.obs=null;mapWanted.on=true;const q=posNow();if(q)startMap(q);}},{rootMargin:"80px"});mapWanted.obs.observe(w);}else mapWanted.on=true;}
     if(!SM&&mapWanted.on)startMap(p);
     let list=spotsKnown(p).concat(townSpots(p));const c=col();list=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).map(x=>x.s);drawMap(p,list,c);
-    if(!list.length){el.innerHTML=busy?"🔎 Looking for spots around you…":"No pack spots found around here.";return;}
+    if(!list.length){el.innerHTML=busy?"Looking for spots around you…":"No pack spots found around here.";return;}
     const rows=list.map(s=>({s,d:kmTo([p.lat,p.lon],[s.lat,s.lon])})).sort((a,b)=>a.d-b.d).slice(0,12);
     // close enough (and a good fix): the spot gives a pack, once a day
     /* no free packs from the sofa: a spot only counts with a sharp GPS fix, away from home, after a real walk (300 m since the last pack spot),
@@ -1076,8 +1118,8 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
       if(atHome(home0)||(home0&&kmTo(home0,[s.lat,s.lon])<0.4)){spotWhy="Spots near your home don't give packs: go out and explore!";continue;}
       if(wk.m<300){spotWhy=`Walk ${Math.ceil((300-wk.m)/10)*10} m more to unlock the next spot.`;continue;}
       if((c.spotAt||[]).some(q=>kmTo(q,[s.lat,s.lon])<0.3)){spotWhy="You already got a pack close to here today: try a spot further away.";continue;}
-      c.spots.push(s.id);c.sp=(c.sp||0)+1;(c.spotAt=c.spotAt||[]).push([s.lat,s.lon]);saveCol(c);wk.m=0;saveWalk(wk);spotWhy="";X.confetti();X.toast(`🎁 ${s.n}: +1 pack!`);home("packs");return;}
-    el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||"📍"}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">🔎 Looking for more spots…</p>`:""}
+      c.spots.push(s.id);c.sp=(c.sp||0)+1;(c.spotAt=c.spotAt||[]).push([s.lat,s.lon]);saveCol(c);wk.m=0;saveWalk(wk);spotWhy="";X.confetti();X.toast(`${s.n}: +1 pack!`);home("packs");return;}
+    el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||ic("pin")}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">Looking for more spots…</p>`:""}
       ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 50 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
   stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
@@ -1089,7 +1131,7 @@ function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]==
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">${sxi("deck")}My decks</button></div>`;
   P.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{X.tapv();CF=b.dataset.cf;home("col");});
   P.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{const k=b.dataset.cv,a=c.c[k]||[0,0,0,0];
-    const vs=[0,1,2,3].filter(v=>a[v]),VN=["Normal","✨ Holo","🖼 Full art","👑 Gold"];
+    const vs=[0,1,2,3].filter(v=>a[v]),VN=["Normal","Holo","Full art","Gold"];
     overlay(`<div class="sh-view" id="shVw">${vs.map(v=>`<div class="sh-vv">${cardHtml(CI(k),"sh-xl","",v)}${vs.length>1?`<span>${VN[v]} ×${a[v]}</span>`:""}</div>`).join("")||`<div class="sh-vv">${cardHtml(CI(k),"sh-xl no","",0)}</div>`}</div>${vs.length>1?`<div class="sh-vdots">${vs.map((v,i)=>`<i class="${i?"":"on"}" data-vd="${i}"></i>`).join("")}</div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${vs.length>1?" · tap the dots (or swipe beside the card) for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}</p>`);
     const vw=document.getElementById("shVw");if(vw&&vs.length>1){const dots=[...document.querySelectorAll(".sh-vdots i")];vw.addEventListener("scroll",()=>{const w=vw.firstElementChild.offsetWidth+14,i=Math.round(vw.scrollLeft/w);dots.forEach((d,j)=>d.classList.toggle("on",j===i));},{passive:true});dots.forEach((d,j)=>d.onclick=()=>{X.tapv();vw.scrollTo({left:j*(vw.firstElementChild.offsetWidth+14),behavior:"smooth"});});}});
   P.querySelector("#shDecks").onclick=()=>{X.tapv();X.roomMenu("tcg");};}
@@ -1115,19 +1157,19 @@ function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-
   const all=[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>bossOf(cur,i));
   const st=x=>x.i<8?{done:!!(b&(1<<x.i)),open:true}:{done:el>x.i-8,open:nb===8&&el===x.i-8};
   const dist=x=>p?(()=>{const d=kmTo([p.lat,p.lon],x.ll);return d<1?Math.round(d*1000)+" m away":d.toFixed(1)+" km away";})():"…";
-  const row=x=>{const s2=st(x),ok=near(x)&&s2.open&&!s2.done;return `<div class="sh-boss ${s2.done?"done":""}" data-brow="${x.i}"><img src="sh/b_${x.av}.webp" alt=""><div><b>${X.esc(x.n)}</b><small>${DOM[x.c][2]}${DOM[x.d][2]} level ${x.lv} · ${s2.done?"✓ beaten":dist(x)}${!s2.open&&!s2.done?" · 🔒 after the 8 badges":""}</small></div>
-    ${ok?`<button class="sd-mini go" data-bo="${x.i}">⚔️ Duel</button>`:`<button class="sd-mini ghost" data-bmap="${x.i}" aria-label="Show on the map">📍</button><a class="sd-mini ghost" href="https://www.google.com/maps/dir/?api=1&destination=${x.ll[0]},${x.ll[1]}" target="_blank" rel="noopener" aria-label="Route there">🧭</a>`}</div>`;};
+  const row=x=>{const s2=st(x),ok=near(x)&&s2.open&&!s2.done;return `<div class="sh-boss ${s2.done?"done":""}" data-brow="${x.i}"><img src="sh/b_${x.av}.webp" alt=""><div><b>${X.esc(x.n)}</b><small>${DOM[x.c][2]}${DOM[x.d][2]} level ${x.lv} · ${s2.done?"✓ beaten":dist(x)}${!s2.open&&!s2.done?" · locked until the 8 badges":""}</small></div>
+    ${ok?`<button class="sd-mini go" data-bo="${x.i}">${ic("swords")} Duel</button>`:`<button class="sd-mini ghost" data-bmap="${x.i}" aria-label="Show on the map">${ic("pin")}</button><a class="sd-mini ghost" href="https://www.google.com/maps/dir/?api=1&destination=${x.ll[0]},${x.ll[1]}" target="_blank" rel="noopener" aria-label="Route there">${ic("compass")}</a>`}</div>`;};
   const lists=`<div class="sh-bosses">${all.slice(0,8).map(row).join("")}</div><div class="sd-sec">Elite 4 · ${X.esc(cur.e[2])}</div><div class="sh-bosses">${all.slice(8).map(row).join("")}</div>`;
   const wire=()=>{P.querySelectorAll("[data-bo]").forEach(x=>x.onclick=()=>{const bo=bossOf(cur,+x.dataset.bo);if(!near(bo)){X.toast(`Go to ${bo.town} first`);return;}X.tapv();stopBossMap();startBoss(bo);});
     P.querySelectorAll("[data-bmap]").forEach(x=>x.onclick=()=>{X.tapv();const bo=all[+x.dataset.bmap];const w=document.getElementById("shBMapW");if(w)w.scrollIntoView({behavior:"smooth",block:"start"});if(BM)BM.flyTo({center:[bo.ll[1],bo.ll[0]],zoom:12.5});const m=BMK[bo.i];if(m){const e=m.getElement();e.classList.remove("pop");void e.offsetWidth;e.classList.add("pop");}});};
   // already showing this province: just refresh the list and the pins
   if(BM&&BMPROV===cur.id&&document.getElementById("shBList")){document.getElementById("shBList").innerHTML=lists;wire();drawBossPins(all,st,p);schedB();return;}
   stopBossMap();
-  P.innerHTML=`<div class="sh-hero"><img src="sh/x_badge.webp" alt=""><div><b>${X.esc(cur.n)}${cur===here?" · you're here":""}</b><small>${nb}/8 badges${el>=4?" · 🏆 Elite 4 beaten!":nb===8?" · the Elite 4 waits":""}</small></div></div>
+  P.innerHTML=`<div class="sh-hero"><img src="sh/x_badge.webp" alt=""><div><b>${X.esc(cur.n)}${cur===here?" · you're here":""}</b><small>${nb}/8 badges${el>=4?" · Elite 4 beaten!":nb===8?" · the Elite 4 waits":""}</small></div></div>
     ${list.length>1?`<div class="sd-dms" style="margin:6px 0">${list.map(x=>`<button class="sd-dm ${x===cur?"on":""}" data-pv="${x.id}">${X.esc(x.n)}</button>`).join("")}</div>`:""}
     <div class="sh-mapw" id="shBMapW"><div id="shBMap"></div><button class="sh-mbig" id="shBMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shBMapMe" aria-label="Back to me">◎</button></div>
     <div id="shBList">${lists}</div>
-    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A win gives a badge and a rare card for your collection. 📍 shows a boss on the map, 🧭 gives a route.</p>`;
+    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A win gives a badge and a rare card for your collection. ${ic("pin")} shows a boss on the map, ${ic("compass")} gives a route.</p>`;
   P.querySelectorAll("[data-pv]").forEach(x=>x.onclick=()=>{BPROV=x.dataset.pv;stopBossMap();home("boss");});
   wire();
   (async()=>{if(typeof makeGameMap!=="function")return;const box=document.getElementById("shBMap");if(!box)return;
@@ -1154,7 +1196,7 @@ function startBoss(bo){CAMP=bo;X.soloRoom("tcg",bo.n,[2,DL.indexOf(bo.c),DL.inde
 function bossDone(S,me){if(!CAMP||bossDone.n===S.seed)return;bossDone.n=S.seed;if(S.win!==me)return;const c=col(),bo=CAMP;
   if(bo.i<8)c.badges[bo.pr]=(c.badges[bo.pr]||0)|(1<<bo.i);else c.elite[bo.pr]=Math.max(c.elite[bo.pr]||0,bo.i-7);
   const r=bo.i>=11?"L":"R",id=pullOne(r,bo.c),v=variant(r);addCard(c,id,v);saveCol(c);
-  setTimeout(()=>openPack(bo.c,[[id,v]],()=>{}),900);X.toast(bo.i<8?`🏅 Badge from ${bo.town}!`:bo.i===11?"🏆 You beat the Elite 4!":"🏅 Elite win!");}
+  setTimeout(()=>openPack(bo.c,[[id,v]],()=>{}),900);X.toast(bo.i<8?`Badge from ${bo.town}!`:bo.i===11?"You beat the Elite 4!":"Elite win!");}
 /* ---------- ranked: anyone with the app, through your own relay ---------- */
 const LOBBY="pt-5a4e1d3c9b7f8a6e2d1c0b9a8f7e6d5c",LADDER="pt-c0ffee5a4e1d3c9b7f8a6e2d1c0b9a8f",RKEY="c2hhcmRzLXJhbmtlZC1sb2JieS1rZXktdjEtMDAwMDA=";
 const rid=()=>{let r=localStorage.getItem("pt-sh-rid");if(!r){r="r"+Math.random().toString(36).slice(2,10);localStorage.setItem("pt-sh-rid",r);}return r;};
@@ -1170,7 +1212,7 @@ function homeRank(P,c){const ok=myDecks().some(d=>deckOk(d.c,d.d2,d.ids)&&deckOw
     <p class="sv-note">Ranked uses decks from your own collection only. Everyone with the app can be your opponent; you need internet.</p>`;
   const g=P.querySelector("#rkGo");if(g)g.onclick=()=>{X.tapv();seekStart();};const st=P.querySelector("#rkStop");if(st)st.onclick=()=>{X.tapv();seekStop();home("rank");};
   ladder().then(L=>{const el=document.getElementById("rkLad");if(!el)return;el.innerHTML=L.length?`<ol class="sh-lad">${L.slice(0,30).map(x=>`<li class="${x.id===rid()?"me":""}"><b>${X.esc(x.name)}</b><span>${x.r}</span></li>`).join("")}</ol>`:"Nobody on the ladder yet: be the first.";}).catch(()=>{const el=document.getElementById("rkLad");if(el)el.textContent="The ladder needs internet (and your relay).";});}
-const rankName=r=>r>=1500?"💎 Diamond":r>=1300?"🥇 Gold":r>=1150?"🥈 Silver":r>=1000?"🥉 Bronze":"🪨 Stone";
+const rankName=r=>r>=1500?"Diamond":r>=1300?"Gold":r>=1150?"Silver":r>=1000?"Bronze":"Stone";
 async function ladder(){const G=lobbyG(LADDER),L=await lobbyRead(G,"72h"),by={};for(const e of L)if(e.ty==="rank"&&e.id)by[e.id]=e;return Object.values(by).sort((a,b)=>b.r-a.r);}
 function seekStop(){if(SEEK){clearInterval(SEEK.t);SEEK=null;}}
 function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ranked needs internet");return;}seekStop();const c=col(),G=lobbyG(LOBBY);SEEK={G,t:null,since:"40s",msg:"Usually takes under a minute when someone else is looking too.",n:0};home("rank");
@@ -1188,7 +1230,7 @@ function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ran
   SEEK.t=setInterval(step,2000);step();}
 /* after a ranked game: both phones work out the same new ratings */
 function rankDone(S,me){if(S.mode!==1||rankDone.n===S.seed||S.win<0)return;rankDone.n=S.seed;const c=col(),mine=S.rr[me],theirs=S.rr[1-me],ex=1/(1+Math.pow(10,(theirs-mine)/400)),won=S.win===me;
-  const nr=Math.max(100,Math.round(mine+32*((won?1:0)-ex)));c.rk.r=nr;if(won)c.rk.w++;else c.rk.l++;saveCol(c);X.toast(`🏆 Rating ${mine} → ${nr}`);
+  const nr=Math.max(100,Math.round(mine+32*((won?1:0)-ex)));c.rk.r=nr;if(won)c.rk.w++;else c.rk.l++;saveCol(c);X.toast(`Rating ${mine} → ${nr}`);
   const G=lobbyG(LADDER);if(typeof gPublishTo==="function")gPublishTo({ty:"rank",id:G.me.id,r:nr,w:c.rk.w,l:c.rk.l},null,G,LADDER,false).catch(()=>{});}
 
 /* sounds for each move (also the other player's): the effects list says what happened */

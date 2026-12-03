@@ -184,7 +184,7 @@ function addCss(){if(document.getElementById("gmCss"))return;const s=document.cr
 /* ---------------- the full-screen frame every game screen sits in ---------------- */
 let SHELL=null;
 function makeShell(el){el.innerHTML=`<div class="gx"><div class="gx-top"><button class="gx-back" id="gxBack" aria-label="Back">‹</button><div class="gx-title" id="gxTitle">Games</div><div class="gx-st" id="gxSt"></div><button class="gx-snd" id="gxSnd" aria-label="Sound effects"></button></div><div class="gx-body" id="gxBody"></div></div>`;
-  SHELL=el.querySelector(".gx");const sb=SHELL.querySelector("#gxSnd"),paint=()=>{sb.textContent=sfxOn()?"🔊":"🔇";sb.setAttribute("aria-pressed",sfxOn());};paint();
+  SHELL=el.querySelector(".gx");const sb=SHELL.querySelector("#gxSnd"),paint=()=>{sb.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sfxOn()?'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>':'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6m0-6 6 6"/>'}</svg>`;sb.setAttribute("aria-pressed",sfxOn());};paint();
   sb.onclick=()=>{try{localStorage.setItem("pt-sfx-off",sfxOn()?"1":"0");}catch(e){}paint();if(sfxOn())sfx("good");toastG(sfxOn()?"Game sounds on":"Game sounds off");};return SHELL.querySelector("#gxBody");}
 /* a game redraws its screen on every move: only jump back to the top when the screen itself changes */
 let SHELLT="";
@@ -276,7 +276,7 @@ function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell(
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
     <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>Ashes of Valecrest: a long campaign with real fifth-edition rules. 12 classes, 9 peoples, spells and tactics. The phone is the game master and your progress is saved. Alone (with computer companions) or 2 to 4 heroes, each on their own phone.</small></div></button></div>
-    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span>💎</span><div><b>Shards</b><br><small>Collect cards: open packs every day, find pack spots, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
+    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span><img src="sh/x_mark.webp" alt="" style="width:1.15em;height:1.15em;object-fit:contain;vertical-align:middle"></span><div><b>Shards</b><br><small>Collect cards: open packs every day, find pack spots, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
     <div class="tl-sec">Party games</div>
     <div class="gm-grid"><button class="gm-card" data-g="wolves"><span>🐺</span><b>Werewolves</b><small>Secret roles, a night and a day. 5–8 players</small></button><button class="gm-card" data-g="faker"><span>🤫</span><b>Faker</b><small>Everyone gets a task, except one. Who's faking? 3–8 players</small></button></div>
     <div class="tl-sec">Card games</div>
@@ -674,6 +674,7 @@ function withRoom(f){const H={EL:()=>EL,sfx,sfxOn,shell,onBack,leaveAsk,tapv,esc
   if(window.ROOMS)return go();loadJs("room.js",go);}
 function leaveRoom(){if(ROOMR){try{ROOMS.close(ROOMR);}catch(e){}ROOMR=null;}}
 const AI_NAMES=["🤖 Robin","🤖 Sam","🤖 Kim","🤖 Alex","🤖 Noor","🤖 Max","🤖 Lou"];
+const aiN=k=>k==="tcg"?AI_NAMES.map(n=>n.replace(/^\u{1F916}\s*/u,"")):AI_NAMES;
 function roomSfx(R,g){const n=R.log.length,S=R.S,me=R.mySlot();if(!S)return;
   if(R._sn==null||R.syncing||n<R._sn){R._sn=n;R._st=-2;return;}   // first look at a table, or catching up: stay quiet
   if(n>R._sn&&g.sfx){const from=Math.max(R._sn,n-2);for(let i=from;i<n;i++){const e=R.log[i];let k=null;try{k=g.sfx(S,e,me,i===n-1);}catch(x){}if(k)[].concat(k).forEach((x,j)=>sfx(x,j*170+(i-from)*220));}}
@@ -696,6 +697,7 @@ function roomMenu(key,extra){const g=RG[key];shell(g.title,"",false);onBack(()=>
     <button data-m="net"><b>🌐 Host online with your circle</b><small>${g.def.max===2?"Invite someone":"Invite one or more people"} from your circles, wherever they are</small></button>
     <button data-m="join"><b>🔢 Join with a code</b><small>Someone nearby is hosting over Bluetooth</small></button></div>
     <p class="sv-note">${g.def.max===2?"A duel for 2 players.":`Up to ${g.def.max} players.`} Online invites pop up on their screen with a Join button.</p><div id="gmWhy"></div>`;
+  if(key==="tcg")EL.querySelectorAll(".gm-how b").forEach(b=>{b.textContent=b.textContent.replace(/^[^A-Za-z]+/,"");});
   EL.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{tapv();const m=b.dataset.m;
     if(m==="solo")return soloSetup(key);
     if(m==="local")return g.local();
@@ -706,11 +708,11 @@ function roomMenu(key,extra){const g=RG[key];shell(g.title,"",false);onBack(()=>
     if(m==="join")joinCode(key);});}
 function soloSetup(key){const g=RG[key],lo=g.soloMin!=null?g.soloMin:1;let n=g.soloMin===0?0:Math.min(3,g.def.max-1);
   // only one possible choice (a duel): no counter screen, straight in
-  if(Math.min(3,g.def.max-1)<=lo){withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:AI_NAMES.slice(0,Math.max(lo,1))}));ROOMR.restart(g.opts());});return;}const draw=()=>{shell(g.title,"",false);onBack(()=>roomMenu(key));
+  if(Math.min(3,g.def.max-1)<=lo){withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:aiN(key).slice(0,Math.max(lo,1))}));ROOMR.restart(g.opts());});return;}const draw=()=>{shell(g.title,"",false);onBack(()=>roomMenu(key));
   EL.innerHTML=`<div class="gm-big">${key==="rpg"?(n?`You and ${n} computer hero${n>1?"es":""}`:"Just you"):`Against ${n} computer player${n>1?"s":""}`}</div><div class="gm-row2" style="justify-content:center"><button class="tl-act ghost" id="gmM" style="flex:0 0 70px">−</button><button class="tl-act ghost" id="gmP" style="flex:0 0 70px">+</button></div>
     <div class="gm-row2"><button class="tl-act" id="gmGo">Start</button></div>`;
   EL.querySelector("#gmM").onclick=()=>{n=Math.max(lo,n-1);draw();};EL.querySelector("#gmP").onclick=()=>{n=Math.min(g.def.max-1,n+1);draw();};
-  EL.querySelector("#gmGo").onclick=()=>{tapv();withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:AI_NAMES.slice(0,n)}));ROOMR.restart(g.opts());});};};draw();}
+  EL.querySelector("#gmGo").onclick=()=>{tapv();withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks(key),{mode:"solo",name:MYNAME(),ai:aiN(key).slice(0,n)}));ROOMR.restart(g.opts());});};};draw();}
 function netInvite(key){const g=RG[key],GS=(typeof gGroups==="function"?gGroups():[]);
   if(typeof isOffline==="function"&&isOffline()){toastG("📴 You're offline: online games need internet. Bluetooth works without.");return;}
   shell(g.title+": invite","",false);onBack(()=>roomMenu(key));
