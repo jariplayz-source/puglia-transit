@@ -188,7 +188,7 @@ function makeShell(el){el.innerHTML=`<div class="gx"><div class="gx-top"><button
   sb.onclick=()=>{try{localStorage.setItem("pt-sfx-off",sfxOn()?"1":"0");}catch(e){}paint();if(sfxOn())sfx("good");toastG(sfxOn()?"Game sounds on":"Game sounds off");};return SHELL.querySelector("#gxBody");}
 /* a game redraws its screen on every move: only jump back to the top when the screen itself changes */
 let SHELLT="";
-function shell(title,status,fit){const t=title||"Games",inRoom=(()=>{try{return !!ROOMR&&ROOMR.started;}catch(e){return false;}})(),same=t===SHELLT&&inRoom;SHELLT=t;SHELL.querySelector("#gxTitle").textContent=t;setStatus(status);EL.className="gx-body"+(fit?" fit":"");if(!same)EL.scrollTop=0;return EL;}
+function shell(title,status,fit){const t=title||"Games",inRoom=(()=>{try{return !!ROOMR&&ROOMR.started;}catch(e){return false;}})(),same=t===SHELLT&&inRoom;SHELLT=t;SHELL.querySelector("#gxTitle").textContent=t;{const g=SHELL.classList.contains("gx")?SHELL:SHELL.querySelector(".gx");if(g)g.classList.toggle("shx",t==="Shards");}setStatus(status);EL.className="gx-body"+(fit?" fit":"");if(!same)EL.scrollTop=0;return EL;}
 function setStatus(t){const x=SHELL&&SHELL.querySelector("#gxSt");if(x)x.textContent=t||"";}
 function onBack(f){const b=SHELL&&SHELL.querySelector("#gxBack");if(b)b.onclick=()=>{tapv();f();};}
 const AVC=["#e0533c","#2f7fd0","#2e9d5b","#c4602a","#8a4fc0","#c23f86","#178a8a","#6b6f1f"];
