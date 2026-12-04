@@ -40,7 +40,7 @@ tower:'<path d="M9 22V8h6v14M7 8l5-6 5 6M5 22h14"/>',
 castle:'<path d="M4 22V8h3v3h3V8h4v3h3V8h3v14zm6 0v-5h4v5"/>',
 eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
 home:'<path d="M3 10 12 3l9 7v11H3z"/>',
-chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',
+grave:'<path d="M6 21V10a6 6 0 0 1 12 0v11M4 21h16M12 8v6m-2.5-3.5h5"/>',chevL:'<path d="m15 18-6-6 6-6"/>',chevR:'<path d="m9 18 6-6-6-6"/>',
 dot:'<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>'};
 function ic(n,c,w){return `<svg class="shi" viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="${c||"currentColor"}" stroke-width="${w||2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IP[n]||IP.dot}</svg>`;}
 const DI={E:"flame",T:"waves",G:"leaf",S:"zap",H:"moon",I:"shield",F:"snow",U:"sun",N:"gem"};
@@ -162,9 +162,12 @@ function fx(S,e){S.fxn=(S.fxn||0)+1;e.n=S.fxn;(S.fx=S.fx||[]).push(e);if(S.fx.le
 function damage(S,u,n){if(n<=0||u.pr)return;if(u.sh){u.sh=false;return;}u.dmg=(u.dmg||0)+n;if(u.dmg>=mightOf(u))die(S,u);}
 // destroyed: off the board and into its owner's graveyard (a phoenix comes back once)
 function die(S,u){if(u.fx==="rebirth"&&!u.rb){u.rb=1;u.loc=0;u.dmg=0;u.tmp=0;u.fz=0;fx(S,{k:"reb",id:u.id,c:u.c});return;}
-  S.units=S.units.filter(x=>x!==u);const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();}
+  S.units=S.units.filter(x=>x!==u);const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);}
 function removeUnit(S,u){S.units=S.units.filter(x=>x!==u);}
-function discard(S,p){const h=S.hand[p];if(!h.length)return;const i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
+/* the graveyard you can look at: everything that left play, newest last. Display only; the rules keep using S.gy (units) */
+function yd(S,k,ci){(S.yd||(S.yd=[[],[]]))[k].push(ci);}
+function ydOut(S,k,ci){const y=S.yd&&S.yd[k];if(!y)return;const i=y.lastIndexOf(ci);if(i>=0)y.splice(i,1);}
+function discard(S,p){const h=S.hand[p];if(!h.length)return;const i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];yd(S,p,c);say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
 function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
   S.units.push(u);if(S.uid>250)S.uid=1;return u;}
 function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
@@ -184,8 +187,8 @@ function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
     case "shieldAt":at(S,t,k).forEach(x=>x.sh=true);break;case "freeze":case "chill":if(u)u.fz=2;break;case "freezeAt":at(S,t,1-k).forEach(x=>x.fz=2);break;
     case "freezeAll":S.units.filter(x=>x.o!==k).forEach(x=>x.fz=2);break;case "dmg1fz":if(u){damage(S,u,1);if(S.units.includes(u))u.fz=2;}break;
     case "shatter":if(u&&u.fz)die(S,u);break;case "buffAt2":at(S,t,k).forEach(x=>x.tmp+=2);break;case "protect":if(u)u.pr=true;break;
-    case "revive":{const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u"){const ci=g.splice(i,1)[0];newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});break;}break;}
-    case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)];S.hand[k].push(g.splice(i,1)[0]);}break;}}}
+    case "revive":{const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u"){const ci=g.splice(i,1)[0];ydOut(S,k,ci);newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});break;}break;}
+    case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)],ci=g.splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}break;}}}
 // a battle waits for reactions: the defender, then the attacker, may cast spells; when both pass, it's fought
 function spellOk(S,k,i){const c=C[IDS[S.hand[k][i]]];if(c[3]!=="s"||c[4]>S.energy[k]+S.extra[k])return false;const need=TARGET[c[7]];if(!need||need==="field")return true;
   if(targetOk(S,k,c[7],0))return true;return S.units.some(u=>targetOk(S,k,c[7],u.id));}
@@ -198,7 +201,7 @@ function btResolve(S){const {d,att}=S.bt;S.bt=null;const mine=at(S,d,att),foes=a
 function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(S.bt){if(t===6){say(S,`${nm} passes`);S.bt.passes++;if(S.bt.passes>=2)btResolve(S);else btNext(S);return;}
     const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);say(S,`${nm} reacts with ${c[1]}`);
-    const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
+    const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
   if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
@@ -209,7 +212,7 @@ function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);
     if(c[3]==="u"){const u=newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:u.id});
       say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
-    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
+    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
     return;}
   if(t===3){const ch=CHAMP[S.dom[k]];spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
     say(S,`${nm} uses ${ch.ab}${un?" on "+un:""}`);effect(S,k,ch.eff,a[1]);fx(S,{k:"spl",c:CI(CHAMPU[S.dom[k]]),o:k,tc:u?u.c:-1,tid:u?u.id:-1,kill:!!(u&&!S.units.includes(u)),fd:0,ab:1});return;}
@@ -468,8 +471,10 @@ function kwText(c){const k=[];if(c[6].includes("swift"))k.push("Swift");if(c[6].
 function cardText(c){let t=c[8]||"";t=t.replace(/^Champion\. (Swift|Guard|Elusive|Shield)\.?\s*/,"Champion. ").replace(/^(Swift|Elusive|Shield)\. /,"");
   if(c[3]==="u"&&!t){t=c[6].includes("elusive")?"Enemy spells can't target it.":c[6].includes("shield")?"Blocks the first damage it would take.":c[6].includes("guard")?"Takes hits first in a battle.":c[6].includes("swift")?"Can move the turn you play it.":"";}return t;}
 /* v: 0 normal, 1 holo, 2 full art, 3 gold (only cards from your own collection; ready-made decks are always plain) */
-function cardHtml(ci,cls,extra,v){v=v||0;const c=C[IDS[ci]],a=artOf(ci,v),kw=kwText(c),r=rarOf(IDS[ci]),alt=v>=2&&ALT.includes(IDS[ci]),tx=cardText(c);
-  return `<button class="sd-c rf ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${c[3]==="s"?" sp":""}" ${extra||""} style="--dc:${dc(c[0])}"><span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span><span class="fr"></span>${v>=2?`<span class="fa"></span>`:""}<span class="pl"></span><span class="co"><i>${c[4]}</i></span>${c[3]==="u"?`<span class="mt">${c[5]}</span>`:""}<span class="nm" style="--nf:${Math.min(8.6,78/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b></span><span class="ty">${c[3]==="s"?"Spell":"Unit"}${kw?" · "+kw:""}</span><span class="dm">${DOM[c[0]][2]}</span><span class="tx${tx.length>62?" lt":""}">${X.esc(tx)}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span>${v?`<span class="sh"></span>`:""}<span class="gl"></span>${alt?`<span class="altb">ALT ART</span>`:""}</button>`;}
+function cardHtml(ci,cls,extra,v){v=v||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
+  /* a classic card face: black border, art window, cost circle, might box, type line, name banner in the colour of its domain, light rules box, small print at the bottom */
+  const tags=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
+  return `<button class="sd-c rf2 ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}"><span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>${v>=2?`<span class="fa"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${X.esc(tx)}</span><span class="ft"><span>SHD · ${String(ci+1).padStart(3,"0")}/${IDS.length}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const put=e=>{const r=st.r,x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),cl=v=>Math.max(-28,Math.min(28,v));
@@ -904,6 +909,103 @@ const THEME=`
 @keyframes lrflare{50%{opacity:.55;transform:scaleY(1.4)}}
 .sh.lor .sd-bf.clash{box-shadow:inset 0 0 0 2px #23262f,inset 0 0 0 4px var(--fl),inset 0 0 26px rgba(0,0,0,.45),0 0 22px var(--fl)}
 .sh.lor .sd-base{background:linear-gradient(rgba(10,12,24,.45),rgba(10,12,24,.55)),url(sh/bf_base.webp) center/cover}
+/* graveyard button, graveyard grid, and the opponent's hand as card backs */
+.lr-gy{display:inline-flex;align-items:center;gap:3px;border:0;border-radius:8px;padding:2px 7px;margin-bottom:1px;font:800 12px system-ui;color:#e6dcc4;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(201,164,92,.45);cursor:pointer}
+.lr-gy svg{font-size:13px}
+.sh-gyg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin-top:8px}
+.sh-gyg>div{cursor:pointer}
+.sh.lor .lr-ohand{height:26px;display:flex;justify-content:center;overflow:hidden;margin:-2px 0 -4px;pointer-events:none}
+.sh.lor .lr-ohand i{flex:none;width:30px;height:42px;margin-left:-14px;border-radius:4px;background:#0e1020 url(sh/x_back.webp) center/cover;box-shadow:0 0 0 1px rgba(201,164,92,.6),0 3px 6px rgba(0,0,0,.6);transform:translateY(calc(-18px + var(--y))) rotate(var(--r));transform-origin:50% 0}
+.sh.lor .lr-ohand i:first-child{margin-left:0}
+/* ---- card face (1.53): classic layout. Sizes in cqw so the hand, the grid and the big view are one design ---- */
+.sd-c.rf2.rf2{container-type:inline-size;background:#121215;border-radius:4.6%/3.3%;isolation:isolate;overflow:hidden;font-family:"Inter",system-ui,sans-serif;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 2px 6px rgba(0,0,0,.35)}
+.sd-c.rf2.rf2 .art{position:absolute;left:3.6cqw;right:3.6cqw;top:3.6cqw;bottom:auto;height:76cqw;border-radius:2.4cqw 2.4cqw 0 0;overflow:hidden;z-index:0;display:block;background:radial-gradient(circle at 50% 35%,var(--dc),#121215 80%);box-shadow:none}
+.sd-c.rf2.rf2 .art::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 .5cqw color-mix(in srgb,var(--dc) 55%,#d8c9a0);border-radius:inherit;pointer-events:none}
+.sd-c.rf2.rf2 .art img{width:100%;height:100%;object-fit:cover;object-position:50% clamp(0%,calc((var(--fy,.3)*175 - 38)*1%),100%)}
+.sd-c.rf2.rf2 .art .ai{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:34cqw;font-style:normal}
+.sd-c.rf2.rf2 .co{position:absolute;left:1.6cqw;top:1.6cqw;right:auto;width:18cqw;height:18cqw;z-index:4;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f7f3ea;color:#18171c;font:900 11cqw/1 "Inter",system-ui;box-shadow:0 0 0 1.4cqw #121215,0 .8cqw 2cqw rgba(0,0,0,.45);text-shadow:none;transform:none}
+.sd-c.rf2.rf2 .co i{font-style:normal;transform:none}
+.sd-c.rf2.rf2 .mt{position:absolute;right:1.6cqw;top:1.6cqw;left:auto;bottom:auto;width:auto;min-width:0;height:15cqw;padding:0 2.6cqw 0 1.8cqw;z-index:4;display:flex;align-items:center;gap:1.6cqw;border-radius:0 0 0 2.4cqw;background:#121215;color:#fff;clip-path:none;filter:none;box-shadow:none;font:900 11cqw/1 "Inter",system-ui;text-shadow:none}
+.sd-c.rf2.rf2 .mt svg{font-size:7.5cqw;color:#e8dcc0;padding-right:1.6cqw;border-right:.4cqw solid rgba(255,255,255,.3)}
+.sd-c.rf2.rf2 .ty{position:absolute;left:3.6cqw;right:3.6cqw;top:auto;bottom:auto;top:71.6cqw;z-index:3;display:flex;align-items:center;gap:1cqw;padding:0;background:none;white-space:nowrap;overflow:hidden;opacity:1}
+.sd-c.rf2.rf2 .ty .dmi{flex:none;width:8cqw;height:8cqw;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#121215;font-size:5cqw;font-style:normal;margin-right:.4cqw}
+.sd-c.rf2.rf2 .ty em{font:italic 900 4.3cqw/1 "Inter",system-ui;letter-spacing:.02em;text-transform:uppercase;color:#fff;background:#121215;padding:1.5cqw 2cqw;border-radius:.8cqw}
+.sd-c.rf2.rf2 .ty em.kd{background:var(--dc)}
+.sd-c.rf2.rf2 .nm{position:absolute;left:3.6cqw;right:3.6cqw;top:79.6cqw;bottom:auto;height:12.6cqw;z-index:3;display:flex;align-items:center;justify-content:flex-start;padding:0 3cqw;overflow:hidden;white-space:nowrap;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 80%,#000),color-mix(in srgb,var(--dc) 62%,#000) 55%,color-mix(in srgb,var(--dc) 45%,#000));box-shadow:inset 0 .5cqw 0 rgba(255,255,255,.22),inset 0 -.5cqw 0 rgba(0,0,0,.3)}
+.sd-c.rf2.rf2 .nm b{position:relative;z-index:1;max-width:100%;overflow:hidden;font:900 var(--nf,8cqw)/1.1 "Inter",system-ui;letter-spacing:-.01em;color:#fff;text-shadow:0 .3cqw .2cqw rgba(0,0,0,.55),0 0 1.2cqw rgba(0,0,0,.4);background:none;padding:0;box-shadow:none}
+.sd-c.rf2.rf2 .nm .wm{position:absolute;right:2cqw;top:50%;transform:translateY(-50%);font-size:12cqw;opacity:.22;font-style:normal;line-height:0}
+.sd-c.rf2.rf2 .nm .wm svg{stroke:#fff}
+.sd-c.rf2.rf2 .tx{position:absolute;left:3.6cqw;right:3.6cqw;top:92.2cqw;bottom:9.4cqw;height:auto;z-index:2;display:block;padding:3cqw 3.6cqw;box-sizing:border-box;background:#f5f1e8;color:#1d1c22;font:500 6.4cqw/1.3 "Inter",system-ui;border-radius:0 0 2.4cqw 2.4cqw;overflow:hidden;opacity:1}
+.sd-c.rf2.rf2 .tx.lt{font-size:5.6cqw;line-height:1.26}.sd-c.rf2.rf2 .tx.xl{font-size:5cqw}
+.sd-c.rf2.rf2 .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:1.6cqw;height:6.6cqw;z-index:3;display:flex;align-items:center;justify-content:space-between;font:700 3.6cqw/1 "Inter",system-ui;letter-spacing:.03em;color:#cfc9bb;white-space:nowrap}
+.sd-c.rf2.rf2 .ft>span:last-child{text-transform:uppercase}
+.sd-c.rf2.rf2 .rr{position:static;transform:none;font:900 4.6cqw/1 system-ui;padding:0;background:none;text-shadow:none}
+.sd-c.rf2.rf2 .sh,.sd-c.rf2.rf2 .gl,.sd-c.rf2.rf2 .fa{z-index:5}
+/* full art: the picture runs down behind the name; the banner goes see-through */
+.sd-c.rf2.rf2:is(.v2,.v3) .art{height:88.8cqw;border-radius:2.4cqw 2.4cqw 0 0}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 85%,transparent),color-mix(in srgb,var(--dc) 35%,transparent))}
+/* gold: a gold border instead of black */
+.sd-c.rf2.rf2.v3{background:linear-gradient(135deg,#fff3b8,#d8a93a 30%,#8a5f12 55%,#f2cf6a 80%,#a77418)}
+.sd-c.rf2.rf2.v3 .co{box-shadow:0 0 0 1.4cqw #b58622,0 .8cqw 2cqw rgba(0,0,0,.45)}
+.sd-c.rf2.rf2.v3 .mt{background:#2a1c03}
+.sd-c.rf2.rf2.v3 .ft{color:#2a1c03}
+.sd-c.rf2.rf2.v3 .tx{background:#fbf3dc}
+/* thick black border on normal cards; full art (and gold) goes edge to edge with no border */
+.sd-c.rf2.rf2 .art{left:6.2cqw;right:6.2cqw;top:6.2cqw;height:72cqw;border-radius:1.6cqw 1.6cqw 0 0}
+.sd-c.rf2.rf2 .co{left:2.4cqw;top:2.4cqw;box-shadow:0 0 0 1.6cqw #121215,0 .8cqw 2cqw rgba(0,0,0,.45)}
+.sd-c.rf2.rf2 .mt{right:2.4cqw;top:2.4cqw;border-radius:0 0 0 2cqw}
+.sd-c.rf2.rf2 .ty{left:6.2cqw;right:6.2cqw;top:69.4cqw}
+.sd-c.rf2.rf2 .nm{left:6.2cqw;right:6.2cqw;top:78.2cqw}
+.sd-c.rf2.rf2 .tx{left:6.2cqw;right:6.2cqw;top:90.8cqw;bottom:10.4cqw;border-radius:0 0 1.6cqw 1.6cqw}
+.sd-c.rf2.rf2 .ft{left:6.2cqw;right:6.2cqw;bottom:2.2cqw}
+.sd-c.rf2.rf2:is(.v2,.v3){background:#121215}
+.sd-c.rf2.rf2:is(.v2,.v3) .art{inset:0;left:0;right:0;top:0;height:100%;border-radius:0}
+.sd-c.rf2.rf2:is(.v2,.v3) .art::after{box-shadow:none;background:linear-gradient(to top,rgba(10,10,14,.55),transparent 45%)}
+.sd-c.rf2.rf2:is(.v2,.v3) .co{left:3cqw;top:3cqw;box-shadow:0 0 0 1.2cqw rgba(18,18,21,.85),0 .8cqw 2cqw rgba(0,0,0,.45)}
+.sd-c.rf2.rf2:is(.v2,.v3) .mt{right:3cqw;top:3cqw;border-radius:2cqw;background:rgba(18,18,21,.85)}
+.sd-c.rf2.rf2:is(.v2,.v3) .ty{left:4cqw;right:4cqw;top:69.4cqw}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm{left:0;right:0;top:78.2cqw;padding-left:4cqw;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 70%,rgba(0,0,0,.6)),color-mix(in srgb,var(--dc) 25%,transparent) 80%,transparent);box-shadow:none}
+.sd-c.rf2.rf2:is(.v2,.v3) .tx{left:4cqw;right:4cqw;top:92.4cqw;bottom:10cqw;border-radius:2cqw;background:rgba(246,242,233,.84);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.sd-c.rf2.rf2:is(.v2,.v3) .ft{left:4cqw;right:4cqw;bottom:2.4cqw;color:#fff;text-shadow:0 .3cqw .8cqw rgba(0,0,0,.8)}
+.sd-c.rf2.rf2.v3 .nm b{color:#ffe9a0}
+.sd-c.rf2.rf2.v3 .tx{background:rgba(251,243,220,.86)}
+.sd-c.rf2.rf2.v3 .ft{color:#ffe9a0}
+/* clear what the old frame left on full-art cards (a dark band at the top and a blurred box behind the type line) */
+.sd-c.rf2.rf2:is(.v2,.v3) .art::after{top:0;height:100%;bottom:0}
+.sd-c.rf2.rf2 .ty{backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0}
+/* battle: keep every row its full height; the opponent's hand shows more of each card back */
+.sh.lor .lr-ohand,.sh.lor .lr-hero,.sh.lor .sd-base,.sh.lor .sd-coach,.sh.lor .sd-acts,.sh.lor .sd-hand,.sh.lor .sd-tools{flex-shrink:0}
+.sh.lor .sd-base{min-height:68px}
+.sh.lor .sd-bfs{flex:1 1 auto;min-height:190px}
+.sh.lor .lr-ohand{height:34px;margin:-2px 0 -2px}
+.sh.lor .lr-ohand i{width:30px;height:42px;transform:translateY(calc(-10px + var(--y))) rotate(var(--r))}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 45%,rgba(0,0,0,.82)),color-mix(in srgb,var(--dc) 30%,rgba(0,0,0,.55)) 70%,rgba(0,0,0,0))}
+/* energy cost: a blue crystal (the same blue as the energy gems on the board) instead of a white circle */
+.sd-c.rf2.rf2 .co,.sd-c.rf2.rf2:is(.v2,.v3) .co,.sd-c.rf2.rf2.v3 .co{left:1.8cqw;top:1.6cqw;width:18cqw;height:21cqw;border-radius:0;background:none;box-shadow:none;color:#fff;filter:drop-shadow(0 .8cqw 1.2cqw rgba(0,0,0,.5))}
+.sd-c.rf2.rf2 .co::before,.sd-c.rf2.rf2 .co::after{content:"";position:absolute;clip-path:polygon(50% 0,100% 24%,100% 76%,50% 100%,0 76%,0 24%)}
+.sd-c.rf2.rf2 .co::before{inset:0;background:#121215}
+.sd-c.rf2.rf2 .co::after{inset:1.5cqw 1.4cqw;background:linear-gradient(165deg,rgba(255,255,255,.75) 0%,rgba(255,255,255,0) 38%),linear-gradient(90deg,#5db7f7 50%,#2c78d6 50%),#2c78d6;box-shadow:none}
+.sd-c.rf2.rf2.v3 .co::after{background:linear-gradient(165deg,rgba(255,255,255,.8) 0%,rgba(255,255,255,0) 38%),linear-gradient(90deg,#ffd76a 50%,#d9a12c 50%)}
+.sd-c.rf2.rf2 .co i{position:relative;z-index:1;font:900 11cqw/1 "Inter",system-ui;color:#fff;text-shadow:0 .3cqw 0 rgba(10,30,80,.75),0 0 1.4cqw rgba(10,30,80,.6)}
+.sd-c.rf2.rf2.v3 .co i{text-shadow:0 .3cqw 0 rgba(90,55,0,.8),0 0 1.4cqw rgba(90,55,0,.6)}
+/* full art / gold, like a showcase print: thin gold line frame over the art, short angled name banner, dark see-through rules panel */
+.sd-c.rf2.rf2:is(.v2,.v3) .fa{position:absolute;inset:2.4cqw;z-index:4;pointer-events:none;background:none;border:.55cqw solid #e2bd67;border-radius:3cqw;box-shadow:0 0 1.2cqw rgba(0,0,0,.35),inset 0 0 1.2cqw rgba(0,0,0,.25)}
+.sd-c.rf2.rf2:is(.v2,.v3) .fa::after{content:"";position:absolute;inset:1.3cqw;border:.25cqw solid rgba(226,189,103,.75);border-radius:2cqw}
+.sd-c.rf2.rf2:is(.v2,.v3) .co{left:4.6cqw;top:4.4cqw}
+.sd-c.rf2.rf2:is(.v2,.v3) .mt{right:5cqw;top:5.4cqw;height:13cqw;border-radius:1.4cqw;background:rgba(10,10,16,.45);box-shadow:inset 0 0 0 .5cqw #e2bd67;color:#ffe9a8}
+.sd-c.rf2.rf2:is(.v2,.v3) .mt svg{color:#e2bd67;border-right-color:rgba(226,189,103,.6)}
+.sd-c.rf2.rf2:is(.v2,.v3) .ty{left:6cqw;right:6cqw;top:70cqw}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm{left:6cqw;right:auto;max-width:82cqw;top:78.4cqw;height:11.6cqw;padding:0 11cqw 0 3cqw;background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 72%,#000),color-mix(in srgb,var(--dc) 58%,#000));clip-path:polygon(0 0,100% 0,calc(100% - 6cqw) 100%,0 100%);box-shadow:none}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm .wm{display:none}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm b{color:#fff}
+.sd-c.rf2.rf2:is(.v2,.v3) .tx{left:6cqw;right:6cqw;top:91.6cqw;bottom:11.4cqw;border-radius:1.2cqw;background:rgba(12,14,24,.66);color:#f3efe6;box-shadow:inset 0 .4cqw 0 rgba(226,189,103,.8);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
+.sd-c.rf2.rf2:is(.v2,.v3) .ft{left:7cqw;right:7cqw;bottom:4cqw;color:#f6eedb}
+.sd-c.rf2.rf2.v3 .fa{border-color:#ffd96b;box-shadow:0 0 2cqw rgba(255,214,90,.55),inset 0 0 1.6cqw rgba(255,214,90,.35)}
+.sd-c.rf2.rf2.v3 .nm{background:linear-gradient(90deg,#8a5f12,#c99227)}
+.sd-c.rf2.rf2.v3 .nm b{color:#fff5d0}
+.sd-c.rf2.rf2.v3 .tx{background:rgba(40,28,4,.62);color:#fff5dc}
+.sd-c.rf2.rf2.v3 .ft{color:#ffe9a0}
+.sd-c.rf2.rf2:is(.v2,.v3) .nm{max-width:88cqw;padding-right:9cqw}.sd-c.rf2.rf2:is(.v2,.v3) .nm b{font-size:calc(var(--nf,8cqw)*.86)}
 `;
 const sxPref=()=>{try{return localStorage.getItem("pt-sh-theme")||"auto";}catch(e){return "auto";}};
 function sxTheme(){const g=document.querySelector(".gx");if(!g)return;const t=sxPref();g.classList.toggle("sxd",t==="dark");g.classList.toggle("sxl",t==="light");}
@@ -932,10 +1034,12 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(sel&&sel.kind==="unit"){const u=U(S,sel.id);if(u)[0,1,2].forEach(d=>{if(legal(S,me,[2,u.id,d]))tgtF.add(d);});}
   const pts=k=>`<span class="sd-pts" style="--c:${dc(S.dom[k])}">${Array.from({length:WIN},(_,i)=>`<i class="${i<S.pts[k]?"on":""}"></i>`).join("")}<em>${S.pts[k]}/${WIN}</em></span>`;
   /* a player's corner: round champion portrait with the score as a ring around it, name, score gems, energy gems */
+  /* their hand: card backs you can count, peeking down from the top edge */
+  const backs=n=>`<div class="lr-ohand" aria-label="${n} cards in their hand">${Array.from({length:n},(_,i)=>{const o=i-(n-1)/2;return `<i style="--r:${(-o*Math.min(6,30/Math.max(n,1))).toFixed(1)}deg;--y:${(-o*o*1.2).toFixed(1)}px;z-index:${i+1}"></i>`;}).join("")}</div>`;
   const hero=(k,nm,en,extra,cls)=>{const d=S.dom[k],pc=Math.round(S.pts[k]/WIN*100);
     return `<div class="lr-hero ${cls}"><button class="lr-por" data-ch="${k}" aria-label="Champion of ${nm}" style="--dc:${dc(d)};--pc:${pc}%"><span class="ring"></span><img src="sh/a_${d.toLowerCase()}5.webp" alt=""><span class="sc">${S.pts[k]}</span></button>
       <div class="lr-info"><b>${nm}<i>${DOM[d][2]}${S.dom2[k]?DOM[S.dom2[k]][2]:""}</i></b>${pts(k)}</div>
-      <div class="lr-mana"><span class="gems">${Array.from({length:Math.min(en,10)},()=>`<i></i>`).join("")||`<i class="off"></i>`}</span><span class="n">${en}${ic("zap")}</span><small>${extra}</small></div></div>`;};
+      <div class="lr-mana"><button class="lr-gy" data-gy="${k}" aria-label="Graveyard of ${nm}">${ic("grave")}<b>${(S.yd&&S.yd[k]||[]).length}</b></button><span class="gems">${Array.from({length:Math.min(en,10)},()=>`<i></i>`).join("")||`<i class="off"></i>`}</span><span class="n">${en}${ic("zap")}</span><small>${extra}</small></div></div>`;};
   const ucls=u=>(sel&&sel.id===u.id?"sel ":"")+(tgtU.has(u.id)?"tgt ":"")+(u.o===me&&mine?(canMove(u)?"ready ":"tired "):"");
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
@@ -954,7 +1058,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   else{const st=[];if(playable)st.push(`play a card (<b>${playable}</b> glow${playable>1?"":"s"} green)`);if(movable)st.push(`move a ready unit (<b>${movable}</b> pulse${movable>1?"":"s"}) to a battlefield`);if(abOk)st.push(`use <b>${ch.ab}</b> (${ch.at.replace(/\.$/,"").toLowerCase()})`);
     coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
   EL.innerHTML=`<div class="sh lor">${tools}
-    ${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length}`,"them")}
+    ${backs(S.hand[op].length)}${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length} in hand`,"them")}
     <div class="sd-base" style="min-height:44px;opacity:.9">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
     <div class="sd-base ${tgtF.has(0)?"tgt":""}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
@@ -1006,6 +1110,9 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     if(mine)S.units.filter(u=>u.o===me&&canMove(u)).forEach(u=>{const b=uEl(u.id);if(!b)return;X.dragPlay(b,{targets:()=>[0,1,2].filter(d=>d!==u.loc&&legal(S,me,[2,u.id,d])&&fEl(d)).map(d=>[fEl(d),d]),drop:d=>go([2,u.id,d])});});}
   const ab=EL.querySelector("#shAb");if(ab)ab.onclick=()=>{X.tapv();if(!ch.tg){go([3,0]);return;}reselect(sel&&sel.kind==="ab"?null:{kind:"ab"});};
   const ps=EL.querySelector("#shPass");if(ps)ps.onclick=()=>{X.tapv();go([6]);};
+  EL.querySelectorAll("[data-gy]").forEach(b=>b.onclick=e=>{e.stopPropagation();X.tapv();const k=+b.dataset.gy,y=((S.yd&&S.yd[k])||[]).slice().reverse();
+    overlay(`<h3>${ic("grave")} ${k===me?"Your graveyard":X.esc(S.names[k])+"'s graveyard"}</h3><p class="sv-note">${y.length?`${y.length} card${y.length>1?"s":""}, newest first: units that were destroyed, spells that were cast and cards that were discarded. Tap one to read it.`:"Nothing here yet."}</p><div class="sh-gyg">${y.map((ci,i)=>`<div data-gc="${ci}">${cardHtml(ci,"mini","",0)}</div>`).join("")}</div>`);
+    document.querySelectorAll("[data-gc]").forEach(g=>g.onclick=()=>{X.tapv();inspectUnit(S,+g.dataset.gc,null,me);});});
   const ui=EL.querySelector("#shUInfo");if(ui)ui.onclick=e=>{e.stopPropagation();X.tapv();const u=sel&&U(S,sel.id);if(u)inspectUnit(S,u.c,u,me);};
   /* End turn with moves left: the button asks once more on the spot (tap again), no pop-up in the way */
   const en=EL.querySelector("#shEnd");if(en)en.onclick=()=>{X.tapv();if((playable||movable)&&!(view.arm&&Date.now()-view.arm<5000)){view.arm=Date.now();view(R);setTimeout(()=>{if(view.arm&&Date.now()-view.arm>=5000&&view.R===R){view.arm=0;view(R);}},5100);return;}view.arm=0;go([4]);};
