@@ -118,7 +118,7 @@ const TARGET={dmg1:"enemy",dmg2:"unit",dmg3:"unit",toBase:"enemyField",bounce2:"
 /* what a card does to its target, for the computer player and the effects */
 const HARM=/^(dmg|drain|kill|freeze|chill|shatter|toBase|bounce|weak|spark)/;
 const rngf=window.__rng,shuffle=window.__shuffle;
-const WIN=10,BFN=["Duskstone Court","Crystal Glade"];
+const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
 const DEF={min:2,max:2,aiDelay:750,sync:true,
@@ -888,6 +888,22 @@ const THEME=`
 .sh.lor .sd-bf[data-f="2"] .mid::after{top:0;width:54px;height:4px;transform:translateX(-50%);background:linear-gradient(#f7e2a0,#c0922f 55%,#6e4f13);box-shadow:0 0 6px rgba(255,210,110,.6)}
 .sh.lor .sd-bf.clash[data-f="2"] .mid::after{background:linear-gradient(#d8f2ff,#4aa8ff 55%,#1b4fa8);box-shadow:0 0 10px rgba(90,184,255,.9)}
 .sh.lor .sd-bf .sd-row{position:relative;z-index:1}
+/* ---- battlefields from the Shards art (1.51): the picture's own glowing line is the front line between their units and yours ---- */
+.gx.shx.lorb{background:linear-gradient(rgba(8,8,22,.35),rgba(8,8,22,.62) 60%,rgba(8,8,22,.85)),url(sh/bg_sky.webp) center top/cover no-repeat!important}
+.sh.lor .sd-bf{display:grid;grid-template-rows:1fr 0 1fr;padding:0 4px;gap:0;background:url(sh/bf_1.webp) center 51%/cover}
+.sh.lor .sd-bf[data-f="2"]{background-image:url(sh/bf_2.webp)}
+.sh.lor .sd-bf h4{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;margin:0}
+.sh.lor .sd-bf .who{position:absolute;top:25px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;margin:0}
+.sh.lor .sd-bf .sd-row.them{align-self:end;align-content:flex-end;padding:44px 0 10px;min-height:0}
+.sh.lor .sd-bf .sd-row:not(.them){align-self:start;align-content:flex-start;padding:10px 0 8px;min-height:0}
+.sh.lor .sd-bf .mid,.sh.lor .sd-bf.clash .mid{height:0;margin:0;border:0;background:none;box-shadow:none;animation:none;position:relative;z-index:0}
+.sh.lor .sd-bf .mid::after,.sh.lor .sd-bf[data-f="2"] .mid::after,.sh.lor .sd-bf[data-f="2"] .mid::before{content:none;display:none}
+/* when a battle starts there, the line flares up */
+.sh.lor .sd-bf.clash .mid::before,.sh.lor .sd-bf.clash[data-f="2"] .mid::before{content:"";display:block;position:absolute;left:-4px;right:-4px;top:-14px;height:28px;pointer-events:none;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(255,255,255,.75),var(--fl) 35%,transparent 72%);mix-blend-mode:screen;animation:lrflare 1s ease-in-out infinite}
+.sh.lor .sd-bf[data-f="1"]{--fl:rgba(255,120,40,.6)}.sh.lor .sd-bf[data-f="2"]{--fl:rgba(80,180,255,.6)}
+@keyframes lrflare{50%{opacity:.55;transform:scaleY(1.4)}}
+.sh.lor .sd-bf.clash{box-shadow:inset 0 0 0 2px #23262f,inset 0 0 0 4px var(--fl),inset 0 0 26px rgba(0,0,0,.45),0 0 22px var(--fl)}
+.sh.lor .sd-base{background:linear-gradient(rgba(10,12,24,.45),rgba(10,12,24,.55)),url(sh/bf_base.webp) center/cover}
 `;
 const sxPref=()=>{try{return localStorage.getItem("pt-sh-theme")||"auto";}catch(e){return "auto";}};
 function sxTheme(){const g=document.querySelector(".gx");if(!g)return;const t=sxPref();g.classList.toggle("sxd",t==="dark");g.classList.toggle("sxl",t==="light");}
@@ -922,7 +938,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
       <div class="lr-mana"><span class="gems">${Array.from({length:Math.min(en,10)},()=>`<i></i>`).join("")||`<i class="off"></i>`}</span><span class="n">${en}${ic("zap")}</span><small>${extra}</small></div></div>`;};
   const ucls=u=>(sel&&sel.id===u.id?"sel ":"")+(tgtU.has(u.id)?"tgt ":"")+(u.o===me&&mine?(canMove(u)?"ready ":"tired "):"");
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
-  const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#c8a6ff":"#7cf2d8"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
+  const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
       <div class="sd-row them">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
   const ch=CHAMP[S.dom[me]];
