@@ -118,7 +118,7 @@ const TARGET={dmg1:"enemy",dmg2:"unit",dmg3:"unit",toBase:"enemyField",bounce2:"
 /* what a card does to its target, for the computer player and the effects */
 const HARM=/^(dmg|drain|kill|freeze|chill|shatter|toBase|bounce|weak|spark)/;
 const rngf=window.__rng,shuffle=window.__shuffle;
-const WIN=10,BFN=["The Shattered Bridge","Crystal Grove"];
+const WIN=10,BFN=["Duskstone Court","Crystal Glade"];
 
 /* ---------------- the rules ---------------- */
 const DEF={min:2,max:2,aiDelay:750,sync:true,
@@ -394,7 +394,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-mapw{position:relative;height:270px;border-radius:16px;overflow:hidden;margin:6px 0 10px;background:#ddd8cc;box-shadow:0 2px 10px rgba(0,0,0,.15)}#shMap,#shBMap{position:absolute;inset:0}
 .sh-mapw.big{position:fixed;inset:0;z-index:60;border-radius:0;height:auto;margin:0}.sh-mbig,.sh-mme{position:absolute;right:10px;z-index:2;width:42px;height:42px;border-radius:50%;border:0;background:#fff;color:#222;font:700 20px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3)}.sh-mbig{top:10px}.sh-mme{top:60px}
 .sh-mapw.big .sh-mbig{top:calc(10px + env(safe-area-inset-top))}.sh-mapw.big .sh-mme{top:calc(60px + env(safe-area-inset-top))}
-.sh-pin{cursor:pointer}.sh-pin span{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;border:2px solid #7a5cf0;box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:18px}
+.sh-pin{cursor:pointer;width:34px;height:39px}.sh-pin span{box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);background:#fff;border:2px solid #7a5cf0;box-shadow:0 2px 6px rgba(0,0,0,.35);font-size:18px}
 .sh-pin span{font-style:normal}.sh-pin span::first-letter{}.sh-pin.done{opacity:.45;filter:grayscale(1)}.sh-pin span>*{transform:rotate(45deg)}
 .sh-me{width:16px;height:16px;border-radius:50%;background:#2f7cf6;border:3px solid #fff;box-shadow:0 0 0 0 rgba(47,124,246,.5);animation:shme 2s infinite}@keyframes shme{70%{box-shadow:0 0 0 14px rgba(47,124,246,0)}}
 .sh-shelf{position:relative;margin:-4px -12px 6px;padding:16px 0 18px;overflow:hidden;color:#fff;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--dc,#7a5cf0) 55%,#1a1030),#0d0a1c 72%);border-radius:0 0 26px 26px;contain:paint}
@@ -426,9 +426,9 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-mtx{flex:1}.sh-mtx b{display:block;font:800 15px system-ui}.sh-mtx small{font:600 12px system-ui;opacity:.8;font-variant-numeric:tabular-nums}
 .sh-bonus{text-align:center;padding-left:10px;border-left:1px solid rgba(255,255,255,.15)}.sh-bonus b{font:900 17px system-ui}.sh-bonus small{display:block;font:600 10px system-ui;opacity:.75}
 .sh-rates{display:block;margin:2px auto 0;border:0;background:none;color:#fff;opacity:.75;font:700 12px system-ui;position:relative;text-decoration:underline}.sh-rt{width:100%;border-collapse:collapse;font:600 12px system-ui;margin:6px 0}.sh-rt th,.sh-rt td{padding:5px 3px;text-align:center;border-bottom:1px solid rgba(128,128,128,.25)}.sh-rt td:first-child,.sh-rt th:first-child{text-align:left}
-.sh-bpin{position:relative;width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#fff;border:3px solid #7a5cf0;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}.sh-bpin img{width:34px;height:34px;transform:rotate(45deg);margin:3px;border-radius:50%;object-fit:cover}
+.sh-bpw{width:46px;height:53px;cursor:pointer}.sh-bpin{position:relative;box-sizing:border-box;width:46px;height:46px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:#fff;border:3px solid #7a5cf0;box-shadow:0 3px 8px rgba(0,0,0,.4);cursor:pointer}.sh-bpin img{display:block;width:34px;height:34px;transform:rotate(45deg);margin:3px;border-radius:50%;object-fit:cover}
 .sh-bpin b{position:absolute;right:-8px;top:-6px;transform:rotate(45deg);min-width:20px;height:20px;border-radius:10px;background:#ffd65a;color:#2a1600;font:900 11px/20px system-ui;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.4)}
-.sh-bpin.elite{border-color:#d4a017}.sh-bpin.elite b{background:#d4a017;color:#fff}.sh-bpin.done{filter:grayscale(1);opacity:.55}.sh-bpin.done b{background:#5fe39a}.sh-bpin.lock{opacity:.6}
+.sh-bpin.elite{border-color:#d4a017}.sh-bpin.elite b{background:#d4a017;color:#fff}.sh-bpin.done{filter:grayscale(1);opacity:.55}.sh-bpin.done b{background:#5fe39a}.sh-bpin.blk{opacity:.6}
 .sh-bpin.pop{animation:shpop .6s ease}@keyframes shpop{40%{transform:rotate(-45deg) scale(1.5)}}.sh-boss.hl{animation:shhl 1.2s ease}@keyframes shhl{30%{box-shadow:0 0 0 3px #ffd65a}}
 .sh-boss .sd-mini.ghost{min-width:40px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
 .lowpower .sh-rays2,.lowpower .sh-dust{display:none}.lowpower .sh-slot.on .pf-foil{animation:none}
@@ -469,7 +469,7 @@ function cardText(c){let t=c[8]||"";t=t.replace(/^Champion\. (Swift|Guard|Elusiv
   if(c[3]==="u"&&!t){t=c[6].includes("elusive")?"Enemy spells can't target it.":c[6].includes("shield")?"Blocks the first damage it would take.":c[6].includes("guard")?"Takes hits first in a battle.":c[6].includes("swift")?"Can move the turn you play it.":"";}return t;}
 /* v: 0 normal, 1 holo, 2 full art, 3 gold (only cards from your own collection; ready-made decks are always plain) */
 function cardHtml(ci,cls,extra,v){v=v||0;const c=C[IDS[ci]],a=artOf(ci,v),kw=kwText(c),r=rarOf(IDS[ci]),alt=v>=2&&ALT.includes(IDS[ci]),tx=cardText(c);
-  return `<button class="sd-c rf ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${c[3]==="s"?" sp":""}" ${extra||""} style="--dc:${dc(c[0])}"><span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span><span class="fr"></span>${v>=2?`<span class="fa"></span>`:""}<span class="pl"></span><span class="co"><i>${c[4]}</i></span>${c[3]==="u"?`<span class="mt">${c[5]}</span>`:""}<span class="nm"><b>${X.esc(c[1])}</b></span><span class="ty">${c[3]==="s"?"Spell":"Unit"}${kw?" · "+kw:""}</span><span class="dm">${DOM[c[0]][2]}</span><span class="tx${tx.length>62?" lt":""}">${X.esc(tx)}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span>${v?`<span class="sh"></span>`:""}<span class="gl"></span>${alt?`<span class="altb">ALT ART</span>`:""}</button>`;}
+  return `<button class="sd-c rf ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${c[3]==="s"?" sp":""}" ${extra||""} style="--dc:${dc(c[0])}"><span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span><span class="fr"></span>${v>=2?`<span class="fa"></span>`:""}<span class="pl"></span><span class="co"><i>${c[4]}</i></span>${c[3]==="u"?`<span class="mt">${c[5]}</span>`:""}<span class="nm" style="--nf:${Math.min(8.6,78/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b></span><span class="ty">${c[3]==="s"?"Spell":"Unit"}${kw?" · "+kw:""}</span><span class="dm">${DOM[c[0]][2]}</span><span class="tx${tx.length>62?" lt":""}">${X.esc(tx)}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span>${v?`<span class="sh"></span>`:""}<span class="gl"></span>${alt?`<span class="altb">ALT ART</span>`:""}</button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const put=e=>{const r=st.r,x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),cl=v=>Math.max(-28,Math.min(28,v));
@@ -485,6 +485,7 @@ function unitHtml(u,cls){const c=C[IDS[u.c]],m=mightOf(u),a=artOf(u.c);
   return `<button class="sd-u ${cls||""}${u.fz?" fz":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
 const HELP=`<h3>How to play Shards</h3>
+  <p class="sv-note">Tip: press and hold any unit on the board (yours too) to read its card.</p>
   <p><b>Goal:</b> be the first to <b>${WIN} points</b>. You score by taking the two battlefields in the middle and keeping them.</p>
   <h4>Your turn, step by step</h4><ol>
   <li><b>Energy ${ic("zap")}</b> refills at the start of your turn: 2 on your first turn, then one more each turn (up to 8).</li>
@@ -509,7 +510,7 @@ const HELP=`<h3>How to play Shards</h3>
   <h4>Words on cards</h4><ul><li>${KW.swift}</li><li>${KW.guard}</li><li>${KW.gank}</li><li>${KW.elusive} ◌</li><li>${KW.shield} ${ic("gem")}</li><li>${KW.frozen}</li><li><b>Might</b> is both how hard a unit hits and how much damage it can take.</li></ul>
   <h4>Animations</h4><p>Short effects show what happened on the board: new units pop in, battlefields shake in a fight, destroyed units shatter. Switch them off with <b>Animations</b>. Tap any unit on the board to read its card.</p>`;
 function overlay(html,wire){const o=document.createElement("div");o.className="sd-ov";o.innerHTML=`<div class="sd-sheet">${html}<div class="gm-row2" style="margin-top:10px"><button class="tl-act ghost" data-x>Close</button></div></div>`;
-  (document.querySelector(".gx")||document.body).appendChild(o);o.querySelectorAll(".sd-big .sd-c,.sd-c.sh-xl").forEach(showcase);const close=()=>o.remove();o.onclick=e=>{if(e.target===o)close();};o.querySelector("[data-x]").onclick=close;if(wire)wire(o,close);return close;}
+  (document.querySelector(".gx")||document.body).appendChild(o);o.querySelectorAll(".sd-big .sd-c,.sd-c.sh-xl").forEach(showcase);const close=()=>o.remove(),t0=Date.now();o.onclick=e=>{if(e.target===o&&Date.now()-t0>500)close();};   /* the finger lifting after a long press must not close it again */o.querySelector("[data-x]").onclick=close;if(wire)wire(o,close);return close;}
 function closeOverlays(){document.querySelectorAll(".sd-ov").forEach(o=>o.remove());}
 /* ---------- animations: short and right on the board, nothing waits for them ---------- */
 const FXCSS=`.sdfx{position:fixed;pointer-events:none;z-index:250;line-height:1}
@@ -744,8 +745,8 @@ const THEME=`
 .sd-c.rf.rf .pl{position:absolute;left:3.2cqw;right:3.2cqw;bottom:3.2cqw;height:45cqw;z-index:1;border-radius:1.6cqw 1.6cqw 3.4cqw 3.4cqw;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 22%,rgba(14,12,24,.92)),rgba(10,9,18,.95));box-shadow:inset 0 .55cqw 0 color-mix(in srgb,var(--dc) 80%,#fff),inset 0 0 0 .35cqw rgba(255,255,255,.08)}
 .sd-c.rf.rf .co{position:absolute;left:4.2cqw;top:4.2cqw;right:auto;width:17cqw;height:17cqw;z-index:4;border-radius:50%;display:flex;align-items:center;justify-content:center;font:900 10.5cqw/1 "Inter",system-ui;color:#fff;text-shadow:0 .5cqw 1.2cqw rgba(0,0,0,.7);background:radial-gradient(circle at 34% 28%,color-mix(in srgb,var(--dc) 35%,#fff) 0,var(--dc) 42%,color-mix(in srgb,var(--dc) 45%,#000) 100%);box-shadow:0 0 0 .9cqw #0b0a12,0 0 0 1.6cqw rgba(255,236,190,.75),0 1cqw 3cqw rgba(0,0,0,.55)}
 .sd-c.rf.rf .mt{position:absolute;right:4.2cqw;top:3.6cqw;bottom:auto;left:auto;width:16cqw;min-width:0;height:19cqw;z-index:4;border-radius:0;display:flex;align-items:center;justify-content:center;padding-bottom:2.4cqw;box-sizing:border-box;font:900 10cqw/1 "Inter",system-ui;color:#1d1a24;background:linear-gradient(160deg,#fbf6e8,#cfc5ad 55%,#8f866f);clip-path:polygon(50% 100%,0 74%,0 0,100% 0,100% 74%);filter:drop-shadow(0 .8cqw 1.4cqw rgba(0,0,0,.6));box-shadow:none;text-shadow:none}
-.sd-c.rf.rf .nm{position:absolute;left:0;right:0;top:auto;bottom:45.5cqw;z-index:2;display:flex;justify-content:center;padding:0 7cqw;white-space:nowrap;overflow:visible;text-overflow:clip}
-.sd-c.rf.rf .nm b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font:700 7.4cqw/1.25 Georgia,"Times New Roman",serif;letter-spacing:.01em;color:#fff;padding:1.3cqw 5cqw;border-radius:1.4cqw;background:linear-gradient(90deg,rgba(10,9,18,0),rgba(10,9,18,.9) 14%,rgba(10,9,18,.9) 86%,rgba(10,9,18,0));text-shadow:0 .4cqw 1.2cqw #000}
+.sd-c.rf.rf .nm{position:absolute;left:0;right:0;top:auto;bottom:45.5cqw;z-index:6;display:flex;justify-content:center;padding:0 7cqw;white-space:nowrap;overflow:visible;text-overflow:clip}
+.sd-c.rf.rf .nm b{max-width:100%;overflow:hidden;white-space:nowrap;font:700 var(--nf,7.4cqw)/1.25 Georgia,"Times New Roman",serif;letter-spacing:0;color:#fff;padding:1.4cqw 6cqw;border-radius:1.4cqw;background:linear-gradient(90deg,rgba(8,7,15,0),rgba(8,7,15,.96) 12%,rgba(8,7,15,.96) 88%,rgba(8,7,15,0));box-shadow:0 .5cqw 0 -.1cqw color-mix(in srgb,var(--dc) 70%,transparent);text-shadow:0 .3cqw .8cqw #000,0 0 .3cqw #000}
 .sd-c.rf.rf .ty{position:absolute;left:6.5cqw;right:15cqw;top:auto;bottom:37.4cqw;z-index:2;font:800 4.9cqw/1 "Inter",system-ui;letter-spacing:.07em;text-transform:uppercase;opacity:1;color:color-mix(in srgb,var(--dc) 45%,#fff);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:none;padding:0;border-radius:0}
 .sd-c.rf.rf .dm{position:absolute;right:6.5cqw;bottom:36.6cqw;z-index:2;font-size:6.4cqw;line-height:0}
 .sd-c.rf.rf .tx{position:absolute;left:6.5cqw;right:6.5cqw;top:auto;bottom:7.5cqw;height:28cqw;z-index:2;font:500 6.9cqw/1.28 "Inter",system-ui;color:#eeeaf6;opacity:1;overflow:hidden;background:none;border-radius:0;padding:0;display:flex;align-items:flex-start}
@@ -769,12 +770,130 @@ const THEME=`
 .sh-vstage{display:flex;justify-content:center;padding:8px 0 12px;touch-action:pan-y;perspective:900px}
 .sh-varr{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 0 6px}.sh-varr button{width:42px;height:42px;border-radius:50%;border:0;background:var(--chip,#eef2f7);color:var(--ink,#17223a);font-size:22px;display:flex;align-items:center;justify-content:center;touch-action:manipulation}.sh-varr span{font:700 13px system-ui;color:var(--muted,#6b7891);min-width:44px;text-align:center}
 .sh-hb{width:58px;height:58px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle at 35% 30%,#ffe9a0,#f2b233 55%,#a5700a);box-shadow:0 0 0 3px rgba(255,255,255,.6),0 4px 10px rgba(0,0,0,.35)}
+.sh-bps{position:relative;width:46px;height:53px;transform:scale(var(--pz,1));transform-origin:50% 100%;transition:transform .15s}.sh-bpl{display:none;position:absolute;left:44px;top:6px;white-space:nowrap;font:800 12px/1 system-ui;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.94);color:#17223a;box-shadow:0 1px 5px rgba(0,0,0,.3);pointer-events:none}.lbl .sh-bpl{display:block}
+/* ---- battle (1.50): a dark, gold-trimmed board in the spirit of Legends of Runeterra. Look only; the rules didn't change ---- */
+.gx.shx.lorb{--bg:#0a0d16!important;--card:#151a28!important;--card2:#1a2031!important;--ink:#efe8d6!important;--muted:#a8a294!important;--chip:rgba(255,255,255,.07)!important;--line:rgba(201,164,92,.28)!important;--tc:#f0c867!important;
+  background:radial-gradient(ellipse 120% 70% at 50% 42%,#1c2338 0%,#0e1220 55%,#06080e 100%)!important;color:var(--ink)}
+.sh.lor{gap:5px}
+.sh.lor .sd-tools button{background:rgba(255,255,255,.06);color:#d9cfb5;box-shadow:inset 0 0 0 1px rgba(201,164,92,.35);border-radius:10px;font-size:11px;padding:4px 9px}
+.sh.lor .sd-tools button.on{background:linear-gradient(#3b2f63,#2a2148);color:#f0d79a}
+.lr-hero{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:4px 10px 4px 5px;border-radius:40px 14px 14px 40px;background:linear-gradient(90deg,rgba(24,29,46,.96),rgba(18,22,36,.6));box-shadow:inset 0 0 0 1px rgba(201,164,92,.38),0 4px 12px rgba(0,0,0,.35)}
+.lr-por{position:relative;width:54px;height:54px;border:0;padding:0;border-radius:50%;background:none;flex:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lr-por .ring{position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(var(--dc) var(--pc),rgba(255,255,255,.12) 0);box-shadow:0 0 12px color-mix(in srgb,var(--dc) 55%,transparent)}
+.lr-por img{position:absolute;inset:1px;width:calc(100% - 2px);height:calc(100% - 2px);border-radius:50%;object-fit:cover;object-position:50% 16%;box-shadow:0 0 0 2px #0b0d16,0 0 0 3.5px #c9a45c}
+.lr-por .sc{position:absolute;right:-7px;bottom:-5px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:linear-gradient(#f6dd9a,#c9a45c);color:#2a1d05;font:900 12px/22px system-ui;box-shadow:0 0 0 2px #0b0d16,0 2px 5px rgba(0,0,0,.6);text-align:center}
+.lr-info{min-width:0}
+.lr-info b{display:flex;gap:6px;align-items:center;font:700 15px/1.15 Georgia,"Times New Roman",serif;color:#f3ead2;white-space:nowrap;overflow:hidden}
+.lr-info b i{font-style:normal;display:inline-flex;gap:2px;font-size:13px}
+.lr-info .sd-pts{margin-top:5px}
+.sh.lor .sd-pts{gap:4px}
+.sh.lor .sd-pts i{width:8px;height:8px;border-radius:1.5px;transform:rotate(45deg);background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(201,164,92,.4)}
+.sh.lor .sd-pts i.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.sh.lor .sd-pts em{display:none}
+.lr-mana{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.lr-mana .gems{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end;max-width:96px}
+.lr-mana .gems i{width:9px;height:13px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:linear-gradient(160deg,#d6f1ff,#3d9bf0 55%,#1b4fa8)}
+.lr-mana .gems i.off{background:rgba(255,255,255,.14)}
+.lr-mana .n{font:900 15px/1 system-ui;color:#9fd4ff;display:flex;align-items:center;gap:2px;text-shadow:0 0 8px rgba(80,160,255,.6)}
+.lr-mana small{font:600 11px system-ui;color:#a8a294;display:flex;gap:3px;align-items:center;white-space:nowrap}
+/* battlefields: dark slate with a double gold frame */
+.sh.lor .sd-bf[data-f="1"]{--lc:#6a52b0}.sh.lor .sd-bf[data-f="2"]{--lc:#2f8a80}
+.sh.lor .sd-bf{border-radius:14px;background:radial-gradient(ellipse 90% 70% at 50% 0%,color-mix(in srgb,var(--lc) 42%,#141a2a),#0c101b 78%);box-shadow:inset 0 0 0 1px rgba(201,164,92,.6),inset 0 0 0 4px rgba(0,0,0,.45),inset 0 0 0 5px rgba(201,164,92,.22),0 6px 18px rgba(0,0,0,.5)}
+.sh.lor .sd-bf.held{box-shadow:inset 0 0 0 2px var(--hc),inset 0 0 0 5px rgba(201,164,92,.22),0 0 20px -2px var(--hc),0 6px 18px rgba(0,0,0,.5)}
+.sh.lor .sd-bf.tgt,.sh.lor .sd-base.tgt{box-shadow:inset 0 0 0 3px #f0c867,0 0 16px rgba(240,200,103,.45)}
+.sh.lor .sd-bf.clash{box-shadow:inset 0 0 0 3px #ff4d6d,0 0 20px rgba(255,77,109,.6)}
+.sh.lor .sd-bf h4{font:700 11.5px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.09em;text-transform:uppercase;color:#f0d79a;opacity:1;margin-top:2px}
+.sh.lor .sd-bf .who{color:#cfc6ad}
+.sh.lor .sd-bf .mid{border-top:1px solid rgba(201,164,92,.3);position:relative}
+.sh.lor .sd-bf .mid::after{content:"";position:absolute;left:50%;top:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);background:#0c101b;box-shadow:inset 0 0 0 1px rgba(201,164,92,.7)}
+.sh.lor .sd-base{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(201,164,92,.24);border-radius:12px}
+.sh.lor .sd-base small{color:#8f8a7c}
+/* units on the board: framed portraits, might in a gold coin */
+.sh.lor .sd-u{width:52px;height:68px;border-radius:9px;box-shadow:0 0 0 1.5px #c9a45c,0 0 0 3px #0b0d16,0 4px 9px rgba(0,0,0,.6)}
+.sh.lor .sd-u b{left:50%;right:auto;bottom:1px;transform:translateX(-50%);min-width:22px;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a43a 55%,#8a5a12);color:#2a1600;font:900 12px/22px system-ui;box-shadow:0 0 0 1.5px #0b0d16}
+.sh.lor .sd-u .k{top:2px;right:3px;left:auto;bottom:auto}
+.sh.lor .sd-u.sh{box-shadow:0 0 0 2px #8fe3ff,0 0 10px #8fe3ff}
+/* the story line and the last move */
+.sh.lor .sd-coach{background:linear-gradient(90deg,rgba(201,164,92,0),rgba(201,164,92,.13) 14%,rgba(201,164,92,.13) 86%,rgba(201,164,92,0));color:#e9e1cb;border-radius:0;text-align:center;padding:6px 16px;font-size:12.5px}
+.sh.lor .sd-coach b{color:#f0d79a}
+.sh.lor .sd-log{color:#8f8a7c;font-style:italic}
+/* your hand, fanned like cards held in a hand */
+.sh.lor .sd-hand.lr-fan{display:flex;overflow:visible;justify-content:center;gap:0;padding:14px 0 6px;align-items:flex-end;min-height:128px}
+.lr-hc{position:relative;flex:none;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 130%;transition:transform .2s;margin-left:calc(-1 * var(--ov,0px))}
+.lr-hc:first-child{margin-left:0}
+.lr-hc .sd-c{width:84px;height:117px}
+.lr-hc .sd-c.sel{transform:none}
+.lr-hc:has(.sel){transform:translateY(-16px) rotate(0) scale(1.06);z-index:60!important}
+/* buttons: a glowing gem-cut End turn, a dark ability button */
+.sh.lor .sd-acts{gap:8px;align-items:stretch}
+.sh.lor .sd-acts .tl-act{border:0;border-radius:12px}
+.sh.lor #shEnd,.sh.lor #shPass,.sh.lor #shAgain{flex:1.25;background:linear-gradient(180deg,#3d93e4,#1c4c98);color:#fff;font:700 15px/1.15 Georgia,"Times New Roman",serif;letter-spacing:.06em;text-transform:uppercase;box-shadow:inset 0 0 0 1.5px #f0d79a,inset 0 0 0 4px rgba(0,0,0,.22),0 0 16px rgba(70,150,255,.4);clip-path:polygon(12px 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,12px 100%,0 50%)}
+.sh.lor #shEnd small{text-transform:none;letter-spacing:0;font-family:system-ui}
+.sh.lor #shEnd.arm{background:linear-gradient(180deg,#e8763c,#9c2d1d)}
+.sh.lor #shAb{flex:1;background:linear-gradient(180deg,#2a2440,#18142a);color:#f0d79a;box-shadow:inset 0 0 0 1px rgba(201,164,92,.6)}
+.sh.lor #shAb:disabled{opacity:.45}
+.sh.lor .sv-note{color:#a8a294}
+/* ---- arena (1.50): stone-and-grass battlefields, wide framed units with a stat tag, a gold rail through the middle ---- */
+.gx.shx.lorb{background:linear-gradient(rgba(7,9,15,.8),rgba(7,9,15,.9)),url(sh/bf_base.webp) center top/640px auto repeat!important}
+.sh.lor .sd-bfs{gap:8px}
+.sh.lor .sd-bf{background:url(sh/bf_1.webp) center/cover;border-radius:10px;padding:5px 5px 6px;box-shadow:inset 0 0 0 2px #23262f,inset 0 0 0 4px #a9aeb9,inset 0 0 0 5px #4a4f5c,inset 0 0 26px rgba(0,0,0,.65),0 6px 18px rgba(0,0,0,.55)}
+.sh.lor .sd-bf[data-f="2"]{background-image:url(sh/bf_2.webp)}
+.sh.lor .sd-bf.held{box-shadow:inset 0 0 0 2px #23262f,inset 0 0 0 4px var(--hc),inset 0 0 0 5px #4a4f5c,inset 0 0 26px rgba(0,0,0,.6),0 0 22px -2px var(--hc),0 6px 18px rgba(0,0,0,.55)}
+.sh.lor .sd-bf.tgt{box-shadow:inset 0 0 0 4px #f0c867,inset 0 0 26px rgba(0,0,0,.5),0 0 18px rgba(240,200,103,.55)}
+.sh.lor .sd-bf.clash{box-shadow:inset 0 0 0 4px #5ab8ff,inset 0 0 26px rgba(0,0,0,.5),0 0 22px rgba(90,184,255,.7)}
+.sh.lor .sd-bf .amb::before{opacity:.05}
+.sh.lor .sd-bf h4{align-self:center;padding:3px 10px 2px;border-radius:6px;background:rgba(12,14,22,.82);box-shadow:inset 0 0 0 1px rgba(201,164,92,.6);font-size:10.5px;margin:1px 0 0}
+.sh.lor .sd-bf .who{align-self:center;padding:1px 8px;border-radius:5px;background:rgba(12,14,22,.6);font-size:10px;margin-top:1px}
+.sh.lor .sd-bf .mid{height:4px;border:0;margin:3px -5px;background:linear-gradient(#f7e2a0,#c0922f 55%,#6e4f13);box-shadow:0 0 6px rgba(255,210,110,.55),0 1px 2px rgba(0,0,0,.7)}
+.sh.lor .sd-bf .mid::after{top:-5px;width:10px;height:10px;background:linear-gradient(135deg,#fff0c0,#c0922f 60%,#6e4f13);box-shadow:0 0 0 1.5px #2a1d05,0 0 8px rgba(255,210,110,.7)}
+.sh.lor .sd-bf.clash .mid{background:linear-gradient(#d8f2ff,#4aa8ff 55%,#1b4fa8);box-shadow:0 0 12px 3px rgba(90,184,255,.85);animation:lrwisp 1.1s ease-in-out infinite}
+@keyframes lrwisp{50%{box-shadow:0 0 20px 6px rgba(90,184,255,.95)}}
+.sh.lor .sd-row{gap:7px;min-height:62px;padding:2px 0}
+.sh.lor .sd-base{background:url(sh/bf_base.webp) center/cover;box-shadow:inset 0 0 0 2px #23262f,inset 0 0 0 3.5px #8d929d,inset 0 0 20px rgba(0,0,0,.6);border-radius:10px;padding:8px 6px 10px;gap:8px}
+.sh.lor .sd-base small{padding:2px 10px;border-radius:6px;background:rgba(12,14,22,.75);color:#cfc6ad}
+/* units: a wide framed picture, might on an orange tag, keywords on a dark plate underneath */
+.sh.lor .sd-u{width:76px;height:54px;border-radius:5px;overflow:visible;background-clip:padding-box;box-shadow:0 0 0 2px #cfd3da,0 0 0 3.5px #3c414d,0 5px 10px rgba(0,0,0,.65)}
+.sh.lor .sd-u img{border-radius:5px;object-position:50% clamp(0%,calc((var(--fy,.3)*190 - 45)*1%),100%)}
+.sh.lor .sd-u::before{content:"";position:absolute;left:0;right:0;bottom:0;height:13px;border-radius:0 0 5px 5px;background:linear-gradient(rgba(20,22,30,0),rgba(20,22,30,.85));pointer-events:none}
+.sh.lor .sd-u b{left:3px;right:auto;bottom:-7px;transform:none;width:auto;min-width:20px;height:18px;padding:0 5px;border-radius:0;box-sizing:border-box;background:linear-gradient(#ffc061,#e66a17);color:#fff;font:900 12px/18px system-ui;text-shadow:0 1px 1px rgba(0,0,0,.6);clip-path:polygon(4px 0,100% 0,100% 100%,0 100%,0 4px);box-shadow:none;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+.sh.lor .sd-u .k{top:auto;bottom:-8px;left:auto;right:4px;min-width:16px;height:16px;padding:0 4px;display:flex;gap:2px;align-items:center;justify-content:center;font-size:10px;color:#9fdcff;background:#1b1e27;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%);text-shadow:none}
+.sh.lor .sd-u .k:empty{display:none}
+.sh.lor .sd-u .d{top:-6px;left:-4px;z-index:2}
+.sh.lor .sd-u.sel{outline:none;box-shadow:0 0 0 2.5px #f0c867,0 0 14px rgba(240,200,103,.8);transform:translateY(-3px)}
+.sh.lor .sd-u.tgt{outline:2px dashed #f0c867;outline-offset:3px}
+.sh.lor .sd-u.sh{box-shadow:0 0 0 2px #8fe3ff,0 0 12px #8fe3ff}
+/* fit the whole board on a phone without anything getting cut off */
+.sh.lor{gap:4px}
+.sh.lor .sd-tools button{font-size:10.5px;padding:3px 8px}
+.sh.lor .lr-hero{padding:3px 10px 3px 4px;gap:9px}
+.sh.lor .lr-por{width:44px;height:44px}
+.sh.lor .lr-por .sc{min-width:19px;height:19px;font-size:11px;line-height:19px;right:-6px;bottom:-4px}
+.sh.lor .lr-info b{font-size:14px}
+.sh.lor .lr-mana .n{font-size:14px}
+.sh.lor .sd-bfs{flex:1 0 auto;min-height:196px}
+.sh.lor .sd-bf{gap:2px}
+.sh.lor .sd-bf h4{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 8px);font-size:9.5px;letter-spacing:.06em;padding:2px 8px 1px}
+.sh.lor .sd-bf .who{font-size:9.5px;padding:0 7px}
+.sh.lor .sd-row{min-height:60px}
+.sh.lor .sd-base{min-height:0;padding:5px 6px 9px}
+.sh.lor .sd-base[data-f="0"],.sh.lor .sd-base{min-height:44px}
+.sh.lor .sd-coach{padding:4px 14px;font-size:12px;line-height:1.3}
+.sh.lor .sd-log{font-size:11px;min-height:0}
+.sh.lor .sd-hand.lr-fan{padding:10px 0 4px;min-height:121px}
+.sh.lor .sd-acts .tl-act{min-height:44px;padding:6px 8px}
+.lr-det{display:inline-flex;align-items:center;gap:4px;margin-left:4px;border:0;border-radius:8px;padding:3px 9px;font:800 11.5px system-ui;background:rgba(240,200,103,.18);color:#f0d79a;box-shadow:inset 0 0 0 1px rgba(240,200,103,.55);vertical-align:middle}
+.sh.lor .sd-u{-webkit-touch-callout:none;user-select:none}
+/* Crystal Glade: the gold line runs across a glowing crystal instead of a diamond */
+.sh.lor .sd-bf[data-f="2"] .mid::before{content:"";position:absolute;left:50%;top:-34px;width:44px;height:47px;transform:translateX(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 64'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%237fe0ff' stop-opacity='.75'/%3E%3Cstop offset='1' stop-color='%237fe0ff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cellipse cx='30' cy='40' rx='30' ry='22' fill='url%28%23g%29'/%3E%3Cg stroke='%23ffffff' stroke-opacity='.5' stroke-width='.6'%3E%3Cpolygon points='30,2 36,22 33,52 27,52 24,22' fill='%23bff1ff'/%3E%3Cpolygon points='30,2 36,22 33,52 30,50' fill='%235fb8f0'/%3E%3Cpolygon points='16,18 22,30 21,54 15,54 12,30' fill='%23d9c6ff'/%3E%3Cpolygon points='16,18 22,30 21,54 17,52' fill='%239a74ea'/%3E%3Cpolygon points='44,14 49,28 46,54 40,54 39,28' fill='%23c4fff0'/%3E%3Cpolygon points='44,14 49,28 46,54 43,52' fill='%234fcfaa'/%3E%3C/g%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 2px 3px rgba(0,0,0,.55));pointer-events:none}
+.sh.lor .sd-bf[data-f="2"] .mid::after{top:0;width:54px;height:4px;transform:translateX(-50%);background:linear-gradient(#f7e2a0,#c0922f 55%,#6e4f13);box-shadow:0 0 6px rgba(255,210,110,.6)}
+.sh.lor .sd-bf.clash[data-f="2"] .mid::after{background:linear-gradient(#d8f2ff,#4aa8ff 55%,#1b4fa8);box-shadow:0 0 10px rgba(90,184,255,.9)}
+.sh.lor .sd-bf .sd-row{position:relative;z-index:1}
 `;
 const sxPref=()=>{try{return localStorage.getItem("pt-sh-theme")||"auto";}catch(e){return "auto";}};
 function sxTheme(){const g=document.querySelector(".gx");if(!g)return;const t=sxPref();g.classList.toggle("sxd",t==="dark");g.classList.toggle("sxl",t==="light");}
 function css(){sxTheme();if(!document.getElementById("shCss")){const st=document.createElement("style");st.id="shCss";st.textContent=CSS+THEME;document.head.appendChild(st);}}
 function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();css();
-  X.shell("Shards",R.status(),true);
+  X.shell("Shards",R.status(),true);{const G=document.querySelector(".gx");if(G)G.classList.toggle("lorb",R.S.phase!=="pick");}
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
@@ -796,6 +915,11 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(sel&&sel.kind==="ab"){S.units.forEach(u=>{if(legal(S,me,[3,u.id]))tgtU.add(u.id);});}
   if(sel&&sel.kind==="unit"){const u=U(S,sel.id);if(u)[0,1,2].forEach(d=>{if(legal(S,me,[2,u.id,d]))tgtF.add(d);});}
   const pts=k=>`<span class="sd-pts" style="--c:${dc(S.dom[k])}">${Array.from({length:WIN},(_,i)=>`<i class="${i<S.pts[k]?"on":""}"></i>`).join("")}<em>${S.pts[k]}/${WIN}</em></span>`;
+  /* a player's corner: round champion portrait with the score as a ring around it, name, score gems, energy gems */
+  const hero=(k,nm,en,extra,cls)=>{const d=S.dom[k],pc=Math.round(S.pts[k]/WIN*100);
+    return `<div class="lr-hero ${cls}"><button class="lr-por" data-ch="${k}" aria-label="Champion of ${nm}" style="--dc:${dc(d)};--pc:${pc}%"><span class="ring"></span><img src="sh/a_${d.toLowerCase()}5.webp" alt=""><span class="sc">${S.pts[k]}</span></button>
+      <div class="lr-info"><b>${nm}<i>${DOM[d][2]}${S.dom2[k]?DOM[S.dom2[k]][2]:""}</i></b>${pts(k)}</div>
+      <div class="lr-mana"><span class="gems">${Array.from({length:Math.min(en,10)},()=>`<i></i>`).join("")||`<i class="off"></i>`}</span><span class="n">${en}${ic("zap")}</span><small>${extra}</small></div></div>`;};
   const ucls=u=>(sel&&sel.id===u.id?"sel ":"")+(tgtU.has(u.id)?"tgt ":"")+(u.o===me&&mine?(canMove(u)?"ready ":"tired "):"");
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#c8a6ff":"#7cf2d8"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
@@ -807,21 +931,21 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const bt=S.bt,btTxt=bt?(()=>{const a=at(S,bt.d,bt.att),f=at(S,bt.d,1-bt.att),sm=l=>l.reduce((x,u)=>x+mightOf(u),0);return `${ic("swords")} <b>Battle at ${BFN[bt.d-1]}</b>: ${bt.att===me?"you attack":X.esc(S.names[bt.att])+" attacks"} with ${sm(a)} might against ${sm(f)}.`;})():"";
   if(bt&&S.win<0)coach=react?`${btTxt} <b>Respond</b> with a spell (the green ones) or <b>Pass</b>. When you both pass, they fight.`:`${btTxt} Waiting for <b>${X.esc(S.names[bt.pr])}</b> to respond…`;
   else if(S.win>=0)coach=S.win===me?ic("trophy")+" You win! Play again from the button below.":`${X.esc(S.names[S.win])} wins this one.`;
-  else if(!mine)coach=R.pending?"Sending your move…":`<b>${X.esc(S.names[S.turn])}</b> is playing. Watch the battlefields; tap any unit to see it up close.`;
+  else if(!mine)coach=R.pending?"Sending your move…":`<b>${X.esc(S.names[S.turn])}</b> is playing. Watch the battlefields; press and hold any unit to read its card.`;
   else if(sel&&sel.kind==="card"){const c=C[IDS[S.hand[me][sel.i]]];coach=TARGET[c[7]]==="field"?`<b>${X.esc(c[1])}</b>: tap a battlefield.`:`<b>${X.esc(c[1])}</b>: tap a unit with a dashed outline. Tap the card again to cancel.`;}
-  else if(sel&&sel.kind==="unit")coach="Tap a battlefield to move there (or your base to pull back). Tap the unit again to cancel.";
+  else if(sel&&sel.kind==="unit")coach=`Tap a battlefield to move there (or your base to pull back). Tap the unit again to cancel. <button class="lr-det" id="shUInfo">${ic("eye")} Details</button>`;
   else if(sel&&sel.kind==="ab")coach=`<b>${ch.ab}</b>: ${ch.at} Tap a unit with a dashed outline.`;
   else{const st=[];if(playable)st.push(`play a card (<b>${playable}</b> glow${playable>1?"":"s"} green)`);if(movable)st.push(`move a ready unit (<b>${movable}</b> pulse${movable>1?"":"s"}) to a battlefield`);if(abOk)st.push(`use <b>${ch.ab}</b> (${ch.at.replace(/\.$/,"").toLowerCase()})`);
     coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
-  EL.innerHTML=`<div class="sh">${tools}
-    <div class="sd-top"><button class="sd-champ" data-ch="${op}">${DOM[S.dom[op]][2]}${S.dom2[op]?DOM[S.dom2[op]][2]:""} <b>${X.esc(S.names[op])}</b> ⓘ</button> ${pts(op)}<span class="sd-en">${ic("cards")} ${S.hand[op].length} · ${ic("zap")}${S.energy[op]}</span></div>
+  EL.innerHTML=`<div class="sh lor">${tools}
+    ${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length}`,"them")}
     <div class="sd-base" style="min-height:44px;opacity:.9">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
     <div class="sd-base ${tgtF.has(0)?"tgt":""}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
-    <div class="sd-me"><button class="sd-champ" data-ch="${me}">${DOM[S.dom[me]][2]}${S.dom2[me]?DOM[S.dom2[me]][2]:""} <b>You</b> ⓘ</button> ${pts(me)}<span class="sd-en">${ic("zap")} ${E} energy · ${ic("cards")} ${S.deck[me].length} in deck</span></div>
+    ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand">${S.hand[me].map((ci,i)=>{const ok=canPlay(i);return cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0);}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${Math.max(0,(S.hand[me].length*84-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0)}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:""):react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
   wireTools();
   if(S.flash)view.fl=R.log.length;
@@ -843,7 +967,12 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
-  EL.querySelectorAll("[data-u]").forEach(b=>b.onclick=e=>{e.stopPropagation();const id=+b.dataset.u;X.tapv();const u=U(S,id);if(!u)return;
+  /* press and hold any unit to read its card, also your own ready ones (a tap on those picks them up to move) */
+  EL.querySelectorAll("[data-u]").forEach(b=>{let t=0,p0=null;const stop=()=>{clearTimeout(t);t=0;};
+    b.addEventListener("pointerdown",e=>{p0=[e.clientX,e.clientY];stop();t=setTimeout(()=>{t=0;const u=U(S,+b.dataset.u);if(!u)return;b._lp=Date.now();X.tapv();try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}inspectUnit(S,u.c,u,me);},450);});
+    b.addEventListener("pointermove",e=>{if(t&&p0&&Math.hypot(e.clientX-p0[0],e.clientY-p0[1])>8)stop();});
+    ["pointerup","pointercancel","pointerleave"].forEach(k=>b.addEventListener(k,stop));b.oncontextmenu=e=>e.preventDefault();});
+  EL.querySelectorAll("[data-u]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(b._lp&&Date.now()-b._lp<900){b._lp=0;return;}const id=+b.dataset.u;X.tapv();const u=U(S,id);if(!u)return;
     if(act&&sel&&sel.kind==="card"&&tgtU.has(id)){go([1,sel.i,id]);return;}if(mine&&sel&&sel.kind==="ab"&&tgtU.has(id)){go([3,id]);return;}
     if(u.o===me&&canMove(u)&&!(sel&&sel.id===id)){reselect({kind:"unit",id});return;}
     if(sel&&sel.id===id){reselect(null);return;}
@@ -861,11 +990,12 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     if(mine)S.units.filter(u=>u.o===me&&canMove(u)).forEach(u=>{const b=uEl(u.id);if(!b)return;X.dragPlay(b,{targets:()=>[0,1,2].filter(d=>d!==u.loc&&legal(S,me,[2,u.id,d])&&fEl(d)).map(d=>[fEl(d),d]),drop:d=>go([2,u.id,d])});});}
   const ab=EL.querySelector("#shAb");if(ab)ab.onclick=()=>{X.tapv();if(!ch.tg){go([3,0]);return;}reselect(sel&&sel.kind==="ab"?null:{kind:"ab"});};
   const ps=EL.querySelector("#shPass");if(ps)ps.onclick=()=>{X.tapv();go([6]);};
+  const ui=EL.querySelector("#shUInfo");if(ui)ui.onclick=e=>{e.stopPropagation();X.tapv();const u=sel&&U(S,sel.id);if(u)inspectUnit(S,u.c,u,me);};
   /* End turn with moves left: the button asks once more on the spot (tap again), no pop-up in the way */
   const en=EL.querySelector("#shEnd");if(en)en.onclick=()=>{X.tapv();if((playable||movable)&&!(view.arm&&Date.now()-view.arm<5000)){view.arm=Date.now();view(R);setTimeout(()=>{if(view.arm&&Date.now()-view.arm>=5000&&view.R===R){view.arm=0;view(R);}},5100);return;}view.arm=0;go([4]);};
   const ag=EL.querySelector("#shAgain");if(ag)ag.onclick=()=>{X.tapv();if(S.mode){X.leave();home(S.mode===2?"boss":"rank");return;}R.restart([]);};}
 // leaving Shards: the 3D, camera and sensors switch off and the styles go
-function stop(){closeOverlays();fxStop();view.R=null;view.fxR=null;const s=document.getElementById("shCss");if(s)s.remove();}
+function stop(){closeOverlays();fxStop();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}view.R=null;view.fxR=null;const s=document.getElementById("shCss");if(s)s.remove();}
 /* ================= Your collection: packs, pack spots, bosses and ranked ================= */
 const COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5;
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
@@ -911,7 +1041,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
+function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
   if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["boss","Bosses"],["rank","Ranked"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
@@ -1224,19 +1354,23 @@ function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-
     const ctr=all.reduce((a,x)=>[a[0]+x.ll[0]/12,a[1]+x.ll[1]/12],[0,0]);
     try{BM=await makeGameMap(box,ctr,9);}catch(e){const w=document.getElementById("shBMapW");if(w)w.style.display="none";return;}
     if(!document.getElementById("shBMap")){stopBossMap();return;}BMPROV=cur.id;
-    try{BM.setPitch(0);BM.setMinZoom(6);const bb=new maplibregl.LngLatBounds();all.forEach(x=>bb.extend([x.ll[1],x.ll[0]]));if(p&&kmTo([p.lat,p.lon],ctr)<80)bb.extend([p.lon,p.lat]);BM.fitBounds(bb,{padding:40,duration:0,maxZoom:13});}catch(e){}
+    try{BM.setPitch(0);BM.setMinZoom(6);const bb=new maplibregl.LngLatBounds();all.forEach(x=>bb.extend([x.ll[1],x.ll[0]]));if(p&&kmTo([p.lat,p.lon],ctr)<80)bb.extend([p.lon,p.lat]);BM.fitBounds(bb,{padding:{top:72,bottom:24,left:34,right:34},duration:0,maxZoom:13});
+      /* pins shrink when you zoom out so they don't hide the towns; names show up once you zoom in */
+      const pz=()=>{const z=BM.getZoom();box.style.setProperty("--pz",Math.max(.5,Math.min(1,.5+(z-8.5)*.17)).toFixed(2));box.classList.toggle("lbl",z>=10.5);};BM.on("zoom",pz);pz();}catch(e){}
     drawBossPins(all,st,p);
     document.getElementById("shBMapBig").onclick=()=>{X.tapv();const w=document.getElementById("shBMapW");w.classList.toggle("big");setTimeout(()=>{try{BM.resize();}catch(e){}},50);};
     document.getElementById("shBMapMe").onclick=()=>{X.tapv();const q=posNow();if(q&&BM)BM.easeTo({center:[q.lon,q.lat],zoom:Math.max(BM.getZoom(),12)});};})();
   schedB();
   function schedB(){clearTimeout(homeBoss.t);homeBoss.t=setTimeout(()=>{const H=document.getElementById("shHome");if(HOMEV!=="boss"||!H){stopBossMap();return;}if(document.querySelector(".sd-ov")){schedB();return;}homeBoss(H,col());},8000);}}
-function drawBossPins(all,st,p){if(!BM)return;
+function drawBossPins(all,st,p){if(!BM)return;const nextE=all.filter(x=>x.i>=8).find(x=>!st(x).done)||all[all.length-1];
   if(p){if(!BMME){const e=document.createElement("div");e.className="sh-me";BMME=new maplibregl.Marker({element:e}).setLngLat([p.lon,p.lat]).addTo(BM);}else BMME.setLngLat([p.lon,p.lat]);}
   for(const x of all){const s2=st(x);let m=BMK[x.i];
-    if(!m){const e=document.createElement("div");e.className="sh-bpin"+(x.i>=8?" elite":"");e.innerHTML=`<img src="sh/b_${x.av}.webp" alt=""><b>${x.i>=8?"E"+(x.i-7):x.lv}</b>`;
+    if(!m){const e=document.createElement("div");e.className="sh-bpw";e.innerHTML=`<div class="sh-bps"><div class="sh-bpin${x.i>=8?" elite":""}"><img src="sh/b_${x.av}.webp" alt=""><b>${x.i>=8?"E"+(x.i-7):x.lv}</b></div><span class="sh-bpl">${x.i>=8?"Elite 4 · ":""}${X.esc(x.town)}</span></div>`;
       e.onclick=ev=>{ev.stopPropagation();const q=posNow(),d=q?kmTo([q.lat,q.lon],x.ll):null;X.toast(`${x.n}${d!=null?" · "+(d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"):""}`);const r=document.querySelector(`[data-brow="${x.i}"]`);if(r){r.classList.remove("hl");void r.offsetWidth;r.classList.add("hl");}};
       m=BMK[x.i]=new maplibregl.Marker({element:e,anchor:"bottom"}).setLngLat([x.ll[1],x.ll[0]]).addTo(BM);}
-    const e=m.getElement();e.classList.toggle("done",s2.done);e.classList.toggle("lock",!s2.open&&!s2.done);}}
+    const e=m.getElement().querySelector(".sh-bpin");e.classList.toggle("done",s2.done);e.classList.toggle("blk",!s2.open&&!s2.done);
+    /* the Elite 4 share one spot: only the one you fight next is on the map */
+    m.getElement().style.display=x.i<8||x===nextE?"":"none";}}
 function inRing(x,y,r){let ins=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const xi=r[i][0],yi=r[i][1],xj=r[j][0],yj=r[j][1];if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins;}return ins;}
 let CAMP=null;
 function startBoss(bo){CAMP=bo;X.soloRoom("tcg",bo.n,[2,DL.indexOf(bo.c),DL.indexOf(bo.d),bo.lv]);}
