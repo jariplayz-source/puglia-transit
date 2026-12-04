@@ -1558,10 +1558,11 @@ const HOME=()=>MYP.find(p=>p.home);
 function saveMYP(){try{localStorage.setItem("pt-myplaces",JSON.stringify(MYP));}catch(e){}
   if(typeof renderMyBox==="function"){renderMyBox();refreshPickerTowns();drawMap();if(typeof mlReady!=="undefined"&&mlReady)ml.getSource("mine").setData(mineGeo());renderTrips();}}
 /* Railway stations (approx.) shown as pins too */
-const STATIONS={"Brindisi station":[40.63428,17.939304],"Lecce station":[40.346742,18.166197],"Ostuni station":[40.752201,17.580779],
- "Bari Centrale station":[41.117702,16.870172],"Taranto station":[40.483486,17.224311],"Matera Centrale (FAL)":[40.6665,16.6045],
- "Polignano a Mare station":[40.991044,17.218837],"Monopoli station":[40.952148,17.292611],"Alberobello station":[40.786632,17.24209],
- "Otranto station":[40.1495,18.4816],"Gallipoli station":[40.057475,17.98836]};
+/* Railway stations: coordinates checked one by one against Wikipedia / Wikivoyage (Dec 2026). Fixed: never "corrected" online. */
+const STATIONS={"Brindisi station":[40.63444,17.93889],"Lecce station":[40.34556,18.16611],"Ostuni station":[40.75222,17.58083],
+ "Bari Centrale station":[41.11806,16.87],"Taranto station":[40.48306,17.22389],"Matera Centrale (FAL)":[40.66651,16.6013],
+ "Polignano a Mare station":[40.99083,17.21861],"Monopoli station":[40.9525,17.29194],"Alberobello station":[40.78667,17.24222],
+ "Otranto station":[40.14944,18.48028],"Gallipoli station":[40.0575,17.98806]};
 const shortName=t=>t.split(/[:(]/)[0].replace(/^Take the little harbour ferry across to the /,"").trim();
 
 /* Day trips: rough plans, times are estimates */
@@ -1865,9 +1866,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.51";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.52";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.52","Station pins fixed. Brindisi station is back at Piazza Crispi, and Matera, Lecce and Otranto are corrected too. All 11 stations are now checked against Wikipedia and no longer moved by the online position check."],
  ["1.51","Shards: new battlefields made from the Shards art. Ember Rift (molten cracks) and Crystal Sanctum (a glowing crystal line), with a starry crystal valley behind the board. The glowing line is the front line, and it flares up when a battle starts."],
  ["1.50","Shards: a new battle look (dark gold-trimmed board, champion portraits with a score ring, energy gems, a fanned hand). Boss pins now point exactly at the town centre and shrink when you zoom out. Card names always fit. The battlefields are now Duskstone Court and the new Crystal Glade. Press and hold any unit on the board, yours too, to read its card."],
  ["1.49","Shards: new card fronts (full art, cost gem, might shield, name banner, rules plate). Swipe on a card to flip through your versions, or tap the version tabs. Tapping a pack now rips it open cleanly."],
@@ -2080,7 +2082,7 @@ let lastMe=null;try{lastMe=JSON.parse(localStorage.getItem("pt-lastme"));}catch(
 const ST_TOWN={"Brindisi station":"Brindisi","Lecce station":"Lecce","Ostuni station":"Ostuni","Bari Centrale station":"Bari","Taranto station":"Taranto",
   "Matera Centrale (FAL)":"Matera","Polignano a Mare station":"Polignano a Mare","Monopoli station":"Monopoli","Alberobello station":"Alberobello","Otranto station":"Otranto","Gallipoli station":"Gallipoli"};
 let POSFIX={items:{},at:null,missing:[]};try{POSFIX=JSON.parse(localStorage.getItem("pt-fix"))||POSFIX;}catch(e){}
-function applyFixes(){for(const k in POSFIX.items){const v=POSFIX.items[k];
+function applyFixes(){for(const k in POSFIX.items){if(k.startsWith("st:")){delete POSFIX.items[k];continue;}const v=POSFIX.items[k];
   if(k.startsWith("poi:"))COORD[k.slice(4)]=[v[0],v[1]];else if(k.startsWith("st:"))STATIONS[k.slice(3)]=[v[0],v[1]];else if(k.startsWith("town:")&&PT[k.slice(5)])PT[k.slice(5)]=[v[0],v[1]];}}
 applyFixes();
 const POIS=[], POIMAP={};
@@ -3407,7 +3409,7 @@ function fixJobs(){
   for(const t of towns)jobs.push({key:"town:"+t,q:t==="Santa Maria di Leuca"?"Santa Maria di Leuca":t,town:t,tags:["place:city","place:town","place:village","place:hamlet","place:suburb"],max:12,anchor:()=>PT[t]});
   jobs.push({key:"town:Brindisi Airport",q:"Aeroporto di Brindisi",town:"Brindisi",tags:["aeroway:aerodrome"],max:15,anchor:()=>PT["Brindisi"]});
   jobs.push({key:"town:Bari Airport",q:"Aeroporto di Bari",town:"Bari",tags:["aeroway:aerodrome"],max:20,anchor:()=>PT["Bari"]});
-  for(const s in STATIONS){const t=ST_TOWN[s]||"Brindisi";jobs.push({key:"st:"+s,q:STQ[s]||s,town:t,tags:["railway:station","railway:halt","public_transport:station"],max:6,anchor:()=>PT[t],station:true});}
+  /* stations are not looked up online any more: the search grabbed whatever was tagged "station" near the town centre */
   for(const town in PLACES)for(const q of [...PLACES[town].see,...PLACES[town].gems]){if(!q||!COORD[q])continue;
     const main=q.split(",")[0],old=COORD[q],a=PT[town]||PT["Brindisi"],far=hav(old,a);
     if(/^Centro storico/i.test(main)){const tn=town.replace(" LE","");jobs.push({key:"poi:"+q,q:tn,town:tn,tags:["place:city","place:town","place:village"],max:6,anchor:()=>PT[town]||PT["Brindisi"]});continue;}
