@@ -824,6 +824,8 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
         s.setUserAgentString(s.getUserAgentString() + " PugliaTransitApp");
+        s.setMinimumFontSize(1);          // the default (8px) blows up the small print on game cards
+        s.setMinimumLogicalFontSize(1);
         s.setMediaPlaybackRequiresUserGesture(false);   // voice notes from your group play by themselves
         web.addJavascriptInterface(new Bridge(), "AndroidGPS");
         web.addJavascriptInterface(new Live(), "AndroidLive");

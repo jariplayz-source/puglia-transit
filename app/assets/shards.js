@@ -937,7 +937,7 @@ const THEME=`
 .sd-c.rf2.rf2 .nm .wm svg{stroke:#fff}
 .sd-c.rf2.rf2 .tx{position:absolute;left:3.6cqw;right:3.6cqw;top:92.2cqw;bottom:9.4cqw;height:auto;z-index:2;display:block;padding:3cqw 3.6cqw;box-sizing:border-box;background:#f5f1e8;color:#1d1c22;font:500 6.4cqw/1.3 "Inter",system-ui;border-radius:0 0 2.4cqw 2.4cqw;overflow:hidden;opacity:1}
 .sd-c.rf2.rf2 .tx.lt{font-size:5.6cqw;line-height:1.26}.sd-c.rf2.rf2 .tx.xl{font-size:5cqw}
-.sd-c.rf2.rf2 .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:1.6cqw;height:6.6cqw;z-index:3;display:flex;align-items:center;justify-content:space-between;font:700 3.6cqw/1 "Inter",system-ui;letter-spacing:.03em;color:#cfc9bb;white-space:nowrap}
+.sd-c.rf2.rf2 .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:1.6cqw;height:6.6cqw;z-index:3;display:flex;align-items:center;justify-content:space-between;font:700 2.6cqw/1 "Inter",system-ui;letter-spacing:.03em;color:#cfc9bb;white-space:nowrap}
 .sd-c.rf2.rf2 .ft>span:last-child{text-transform:uppercase}
 .sd-c.rf2.rf2 .rr{position:static;transform:none;font:900 4.6cqw/1 system-ui;padding:0;background:none;text-shadow:none}
 .sd-c.rf2.rf2 .sh,.sd-c.rf2.rf2 .gl,.sd-c.rf2.rf2 .fa{z-index:5}
@@ -977,6 +977,16 @@ const THEME=`
 .sh.lor .lr-ohand,.sh.lor .lr-hero,.sh.lor .sd-base,.sh.lor .sd-coach,.sh.lor .sd-acts,.sh.lor .sd-hand,.sh.lor .sd-tools{flex-shrink:0}
 .sh.lor .sd-base{min-height:68px}
 .sh.lor .sd-bfs{flex:1 1 auto;min-height:190px}
+/* short screens or big system text: the battlefields give up height first, and their units shrink with them, so the hand and End turn stay on screen */
+.sh.lor .sd-bfs{flex:1 1 0;min-height:150px}
+.sh.lor .sd-bf{container-type:size;--uh:clamp(30px,calc((100cqh - 74px)/2),54px)}
+.sh.lor .sd-bf .sd-u{height:var(--uh);width:calc(var(--uh)*1.41)}
+.sh.lor .sd-bf .sd-row.them{padding-top:clamp(24px,calc(100cqh*.22),44px)}
+.sh.lor .sd-bf{--uh:clamp(40px,calc((100cqh - 74px)/2),54px)}
+.sh.lor .sd-base{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;scrollbar-width:none}
+.sh.lor .sd-base .sd-u{flex:none}
+.sh.lor .sd-acts{position:sticky;bottom:0;z-index:30;padding:6px 0 2px;background:linear-gradient(rgba(8,8,22,0),rgba(8,8,22,.92) 35%)}
+@media (max-height:760px){.sh.lor .lr-hc .sd-c{width:70px;height:98px}.sh.lor .sd-hand.lr-fan{min-height:102px;padding-top:8px}}
 .sh.lor .lr-ohand{height:34px;margin:-2px 0 -2px}
 .sh.lor .lr-ohand i{width:30px;height:42px;transform:translateY(calc(-10px + var(--y))) rotate(var(--r))}
 .sd-c.rf2.rf2:is(.v2,.v3) .nm{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 45%,rgba(0,0,0,.82)),color-mix(in srgb,var(--dc) 30%,rgba(0,0,0,.55)) 70%,rgba(0,0,0,0))}
@@ -1065,7 +1075,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand lr-fan" style="--ov:${Math.max(0,(S.hand[me].length*84-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0)}</div>`;}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0)}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:""):react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
   wireTools();
   if(S.flash)view.fl=R.log.length;
