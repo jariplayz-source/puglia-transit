@@ -979,6 +979,45 @@ const THEME=`
 .sh.lor .sd-bfs{flex:1 1 auto;min-height:190px}
 /* short screens or big system text: the battlefields give up height first, and their units shrink with them, so the hand and End turn stay on screen */
 .sh.lor .sd-bfs{flex:1 1 0;min-height:150px}
+/* packs screen: big packs in the middle, everything else behind one button */
+.sh-shelf{--pw:min(64vw,270px);min-height:calc(100dvh - 160px);display:flex;flex-direction:column;justify-content:center}
+.sh-car{padding:18px calc(50% - var(--pw)/2) 8px}
+.sh-slot{flex:0 0 var(--pw);height:calc(var(--pw)*1.53)}
+.sh-pf{container-type:inline-size}
+.sh-pf .pf-in{inset:8.4cqw 0;padding:4cqw 4cqw 5cqw}
+.sh-pf .pf-name{font-size:8.4cqw}
+.sh-pf .pf-sub{font-size:4.5cqw}
+.sh-pkname{min-height:0;margin-top:10px}.sh-pkname b{font-size:21px}.sh-pkname small{display:none}
+.sh-moreb{display:flex;align-items:center;gap:6px;margin:16px auto 0;padding:8px 12px 8px 14px;border:0;border-radius:99px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.15));color:inherit;font:600 13px system-ui}
+.sh-moreb .sxi{width:16px;height:16px;opacity:.85}.sh-moreb i{width:1px;height:14px;background:currentColor;opacity:.25;margin:0 2px}
+.sh-moreb b{display:flex;margin-left:2px;transition:transform .2s}.sh-moreb b .sxi{transform:rotate(90deg)}.sh-moreb.on b{transform:rotate(180deg)}
+.sh-more{padding:4px 0 10px}.sh-more .sh-meter{margin:8px 0 0}.sh-pkdesc{text-align:center;margin:4px 8px 0}
+.sh-shop{margin:10px 0 0}
+/* big upright packs like a shop shelf: the middle one up front, its neighbours peeking in from the edges, all standing on a glossy floor */
+.sh-shelf{--pw:min(58vw,300px)}
+.sh-slot{height:calc(var(--pw)*1.72);margin:0 calc(var(--pw)*-.1);contain:layout}
+.sh-slot:first-child{margin-left:0}.sh-slot:last-child{margin-right:0}
+.sh-car{padding:10px calc(50% - var(--pw)/2) calc(var(--pw)*.34)}
+.sh-slot>.sh-pf{-webkit-box-reflect:below 8px linear-gradient(transparent 74%,rgba(255,255,255,.22))}
+.sh-slot.on .sh-pf{animation:none;box-shadow:0 22px 40px rgba(0,0,0,.5),0 0 44px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.4)}
+.sh-slot.on .sh-pf::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 48%,transparent 60%) -200% 0/250% 100% no-repeat;animation:pksheen 3.6s ease-in-out 1s infinite}
+@keyframes pksheen{0%,55%{background-position:-200% 0}100%{background-position:250% 0}}
+.sh-shelf::after{content:"";position:absolute;left:50%;top:44%;width:calc(var(--pw)*1.6);height:calc(var(--pw)*1.6);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7a5cf0) 40%,transparent),transparent 65%);pointer-events:none;z-index:0}
+.sh-car{position:relative;z-index:1}
+.sh-tap{text-align:center;margin:0;font:600 14px system-ui;opacity:.55;letter-spacing:.02em;position:relative;z-index:1}
+.sh-pkname{margin-top:-6px;position:relative;z-index:1}.sh-pkname b{font-size:22px}
+.sh-shelf .sh-rates,.sh-shelf .sh-dots,.sh-shelf .sh-openbtn,.sh-shelf .sh-moreb{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.sh-slot.on .sh-pf::after{animation:none;opacity:0}}
+/* a long flat seal on top of every pack, with the wordmark and a light double stripe where the bag starts */
+.sh-pf .crimp:not(.b){height:14cqw;box-shadow:0 .8cqw 1.6cqw rgba(0,0,0,.35);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 1.5px,rgba(0,0,0,.25) 1.5px 3.5px) top/100% 1.6cqw no-repeat,
+    linear-gradient(rgba(255,255,255,.95),rgba(255,255,255,.95)) bottom 0 left 0/100% .9cqw no-repeat,
+    linear-gradient(color-mix(in srgb,var(--dc) 40%,#fff),color-mix(in srgb,var(--dc) 40%,#fff)) bottom 1.5cqw left 0/100% .6cqw no-repeat,
+    linear-gradient(90deg,rgba(255,255,255,.06),rgba(255,255,255,.16) 50%,rgba(255,255,255,.06)),
+    repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3cqw),
+    color-mix(in srgb,var(--dc) 92%,#0b0818)}
+.sh-pf .crimp:not(.b)::after{content:"";position:absolute;left:0;right:0;top:1.6cqw;bottom:2.4cqw;background:url(sh/x_mark.webp) center/auto 72% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.sh-pf .pf-in{inset:14cqw 0 calc(16px + 4cqw);padding-bottom:2cqw}
 .sh-shop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .sh-shop .sh-coins{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 .sh-shop .sh-coins b{font-size:18px;color:var(--ink)}
@@ -1231,27 +1270,30 @@ let PKT=null,PKLOAD=false;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
-      <div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
+      <p class="sh-tap">Tap a pack to open it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${packFace(p.id)}</div>`).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
-      <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?"Open":"No packs ready"}</button>
+      <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
+      <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("coin")}<span>${c.coins}</span><i></i>${sxi("pin")}<span>${c.spots.length}/${spotMax()}</span><b>${sxi("chev")}</b></button>
+    </div>
+    <div class="sh-more" id="shMore" hidden>
+      <p class="sv-note sh-pkdesc" id="shPkDesc"></p>
       <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>${sxi("time")}</span></div>
         <div class="sh-mtx"><b id="shReady"></b><small id="shNext"></small></div>
         <div class="sh-bonus" title="Packs from pack spots">${sxi("pin")} <b>${c.sp||0}</b><small>${c.spots.length}/${spotMax()} spots today</small></div></div>
       <div class="sh-shop"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b> coins</span><button class="tl-act ${c.coins>=PRICE?"":"ghost"}" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button></div>
       <p class="sv-note sh-earn">Win matches for coins: ${PAY.cpu[0]} vs the computer, ${PAY.friend[0]} vs a friend (${PAY.cpu[1]} paid wins a day each), ${PAY.ranked[0]} in ranked.</p>
-    </div>
-    <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div>`;
+    <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div></div>`;
   const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
   // the shelf turns as you swipe: the middle pack is big and lit, the others lean away
   let geo=null;const measure=()=>{geo={cw:car.clientWidth,c:slots.map(el=>[el.offsetLeft+el.offsetWidth/2,el.offsetWidth])};};
   const lay=()=>{if(!geo)measure();const mid=car.scrollLeft+geo.cw/2;let best=0,bd=1e9;
     slots.forEach((el,i)=>{const [cx,w]=geo.c[i],o=(cx-mid)/w;if(Math.abs(o)<bd){bd=Math.abs(o);best=i;}
       if(Math.abs(o)>2.2&&el._far){return;}el._far=Math.abs(o)>2.2;   // far off-screen: leave it alone
-      const a=Math.max(-1.6,Math.min(1.6,o));el.style.transform=`perspective(900px) rotateY(${(-a*28).toFixed(1)}deg) scale(${(1-Math.min(1,Math.abs(a))*0.22).toFixed(3)})`;el.style.opacity=(1-Math.min(1,Math.abs(a))*0.45).toFixed(2);
+      const a=Math.max(-1.6,Math.min(1.6,o)),m=Math.min(1,Math.abs(a));el.style.transform=`perspective(1100px) rotateY(${(-a*20).toFixed(1)}deg) scale(${(1-m*0.13).toFixed(3)})`;el.style.opacity=(1-m*0.12).toFixed(2);el.style.zIndex=String(20-Math.round(Math.abs(a)*8));
       const on=Math.abs(o)<0.5;if(on!==!!el._on){el._on=on;el.classList.toggle("on",on);}});
     if(best!==cur){cur=best;try{localStorage.setItem("pt-sh-lastpk",PACKS[cur].id);}catch(e){}buzzS(5);}
-    const pk=PACKS[cur];if(lay.cur!==cur)nm.innerHTML=`<b>${pk.n}</b><small>${pk.id==="X"?"Cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+" · "+DOM[pk.id][3]}</small>`;
+    const pk=PACKS[cur];if(lay.cur!==cur){nm.innerHTML=`<b>${pk.n}</b>`;const pd=P.querySelector("#shPkDesc");if(pd)pd.textContent=`${pk.n}: ${pk.id==="X"?"cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+". "+DOM[pk.id][3]}`;}
     if(lay.cur!==cur){lay.cur=cur;dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?"#7a5cf0":dc(pk.id));}};
   let raf=0;car.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;lay();});},{passive:true});addEventListener("resize",()=>{geo=null;},{passive:true});
   const go=i=>{if(!geo)measure();car.scrollTo({left:geo.c[i][0]-geo.cw/2,behavior:"smooth"});};
@@ -1272,6 +1314,8 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     const dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight*0.45-(r.top+r.height/2);
     fly.animate([{transform:"none",filter:"brightness(1)"},{transform:`translate(${dx*0.3}px,${dy*0.3-30}px) scale(1.08) rotate(-3deg)`,filter:"brightness(1.4)",offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,filter:"brightness(2.2)"}],{duration:650,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).onfinish=()=>{openPack(id,cards,()=>home("packs"));setTimeout(()=>fly.remove(),250);};};
   P.querySelector("#shOpen").onclick=open;
+  {const mb=P.querySelector("#shMoreB"),mo=P.querySelector("#shMore"),set=v=>{mo.hidden=!v;mb.setAttribute("aria-expanded",String(v));mb.classList.toggle("on",v);try{localStorage.setItem("pt-sh-pkmore",v?"1":"");}catch(e){}if(v)setTimeout(()=>dispatchEvent(new Event("resize")),30);};
+   set(localStorage.getItem("pt-sh-pkmore")==="1");mb.onclick=()=>{X.tapv();set(mo.hidden);if(!mo.hidden)setTimeout(()=>mo.scrollIntoView({behavior:"smooth",block:"start"}),60);};}
   const buy=P.querySelector("#shBuy");if(buy)buy.onclick=()=>{const c2=col();if(c2.coins<PRICE)return;X.tapv();c2.coins-=PRICE;c2.sp=(c2.sp||0)+1;saveCol(c2);X.toast(`Bought a pack: ${c2.coins} coins left`);stopPkTimer();home("packs");};
   P.querySelector("#shRates").onclick=()=>{X.tapv();const p=x=>(x*100<1?(x*100).toFixed(2):(x*100).toFixed(1).replace(/\.0$/,""))+"%",one=x=>`about 1 in ${Math.round(1/x)} packs`;
     const s4={U:.85,R:.15},s5={L:.08,R:.62,U:.30},V={C:[.02,0,0],U:[.06,0,0],R:[.12,.034,.006],L:[.12,.034,.006]};
