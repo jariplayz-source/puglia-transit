@@ -662,7 +662,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
-const SXI={play:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
+const SXI={coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 5-3 5-3-5z"/>',play:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
   packs:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 6h12M6 18h12M12 9.2l2.3 2.8-2.3 2.8-2.3-2.8z"/>',
   col:'<rect x="3.5" y="6" width="11" height="15" rx="1.8"/><path d="M8 3h10.5A2 2 0 0 1 20.5 5v12.5"/>',
   boss:'<path d="M3.5 8.5 8 12l4-6.5 4 6.5 4.5-3.5-1.8 10.5H5.3z"/><path d="M6 21.5h12"/>',
@@ -979,6 +979,12 @@ const THEME=`
 .sh.lor .sd-bfs{flex:1 1 auto;min-height:190px}
 /* short screens or big system text: the battlefields give up height first, and their units shrink with them, so the hand and End turn stay on screen */
 .sh.lor .sd-bfs{flex:1 1 0;min-height:150px}
+.sh-shop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.sh-shop .sh-coins{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
+.sh-shop .sh-coins b{font-size:18px;color:var(--ink)}
+.sh-shop .sh-coins .sxi{width:20px;height:20px;color:#e0b552}
+.sh-shop .tl-act{flex:none;width:auto;min-height:38px;padding:6px 14px}
+.sh-earn{margin-top:6px;text-align:center}
 .sh.lor .sd-bf{container-type:size;--uh:clamp(30px,calc((100cqh - 74px)/2),54px)}
 .sh.lor .sd-bf .sd-u{height:var(--uh);width:calc(var(--uh)*1.41)}
 .sh.lor .sd-bf .sd-row.them{padding-top:clamp(24px,calc(100cqh*.22),44px)}
@@ -1032,7 +1038,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};};
   if(S.phase==="pick"){pickView(R,S,me,EL,tools,wireTools);playFx(R,S,me,EL,{});return;}
   const myCol=S.mine&&S.mine[me]?col():null;   // your own deck: your shiny versions show in your hand
-  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);}
+  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);}
   const act=S.win<0&&!R.pending&&DEF.turn(S)===me,mine=act&&!S.bt,react=act&&!!S.bt,E=S.energy[me]+S.extra[me];let sel=view.sel&&view.R===R?view.sel:null;
   const canMove=u=>mine&&u.o===me&&u.moved<u.moves&&(!u.fresh||u.swift);
   // a card can be played if you can pay for it and it has something to aim at
@@ -1130,10 +1136,25 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
 // leaving Shards: the 3D, camera and sensors switch off and the styles go
 function stop(){closeOverlays();fxStop();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}view.R=null;view.fxR=null;const s=document.getElementById("shCss");if(s)s.remove();}
 /* ================= Your collection: packs, pack spots, bosses and ranked ================= */
-const COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5;
+const COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5,WKND=5,WKSPOT=2,PRICE=100;
+/* weekends (Saturday and Sunday): 5 free packs every day and 2 pack spots instead of the hourglass and 3 spots */
+const isWknd=()=>{const d=new Date().getDay();return d===0||d===6;};
+const spotMax=()=>isWknd()?WKSPOT:SPOTMAX;
+const month=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}`;};
+/* coins for wins; the daily caps stop endless farming. Ranked has no cap. */
+const PAY={cpu:[15,5],friend:[30,5],ranked:[50,0]};
+const SEASON=[["Stone",1,50],["Bronze",2,100],["Silver",3,150],["Gold",4,200],["Diamond",6,300]];
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}catch(e){}if(!c||c.v!==1)c={v:1,c:{},day:"",opened:0,spots:[],badges:{},elite:{},rk:{r:1000,w:0,l:0},n:0,pity:0,starter:null};
-  if(c.day!==today()){c.day=today();c.opened=0;c.spots=[];}return charge(c);}
+  if(c.day!==today()){c.day=today();c.opened=0;c.spots=[];}
+  if(c.wfd!==today()){c.wfd=today();c.wf=isWknd()?WKND:0;c.cw={};}
+  if(c.coins==null)c.coins=0;
+  if(!c.ssn)c.ssn=month();
+  else if(c.ssn!==month()){const r=c.rk,n=r.w+r.l;
+    if(n>0){const t=r.r>=1500?4:r.r>=1300?3:r.r>=1150?2:r.r>=1000?1:0,[nm,pk,co]=SEASON[t];c.sp=(c.sp||0)+pk;c.coins+=co;
+      c.ssnMsg={nm,pk,co,r:r.r,w:r.w,l:r.l};}
+    c.rk={r:Math.round(1000+(r.r-1000)/2),w:0,l:0};c.ssn=month();saveCol(c);}
+  return charge(c);}
 /* Free packs charge like an hourglass: one every 12 hours, you can hold 2. The clock starts when you open one while full.
    Pack spots give bonus packs on top (3 spots a day); bonus packs don't run out. */
 function charge(c){const now=Date.now();
@@ -1142,9 +1163,9 @@ function charge(c){const now=Date.now();
   if(c.fp>=FREE){c.ft=now;return c;}
   const n=Math.floor((now-c.ft)/REGEN);if(n>0){c.fp=Math.min(FREE,c.fp+n);c.ft=c.fp>=FREE?now:c.ft+n*REGEN;}return c;}
 const nextIn=c=>c.fp>=FREE?0:Math.max(0,c.ft+REGEN-Date.now());
-function usePack(c){if(c.fp>0){if(c.fp>=FREE)c.ft=Date.now();c.fp--;}else if(c.sp>0)c.sp--;else return false;c.opened++;return true;}
+function usePack(c){if(isWknd()&&c.wf>0)c.wf--;else if(!isWknd()&&c.fp>0){if(c.fp>=FREE)c.ft=Date.now();c.fp--;}else if(c.sp>0)c.sp--;else return false;c.opened++;return true;}
 function saveCol(c){try{localStorage.setItem(COLK,JSON.stringify(c));}catch(e){}}
-const packsLeft=c=>(c.fp||0)+(c.sp||0);
+const packsLeft=c=>(isWknd()?(c.wf||0):(c.fp||0))+(c.sp||0);
 const owned=(c,id)=>(c.c[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
 const bestVar=(c,id)=>{const a=c.c[id];if(!a)return 0;for(let v=3;v>0;v--)if(a[v])return v;return 0;};
 function addCard(c,id,v){(c.c[id]=c.c[id]||[0,0,0,0])[v]++;}
@@ -1174,7 +1195,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);X.onBack(()=>{stopSpots();X.hub();});
+function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();X.hub();});
   if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["boss","Bosses"],["rank","Ranked"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
@@ -1216,7 +1237,9 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?"Open":"No packs ready"}</button>
       <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>${sxi("time")}</span></div>
         <div class="sh-mtx"><b id="shReady"></b><small id="shNext"></small></div>
-        <div class="sh-bonus" title="Packs from pack spots">${sxi("pin")} <b>${c.sp||0}</b><small>${c.spots.length}/${SPOTMAX} spots today</small></div></div>
+        <div class="sh-bonus" title="Packs from pack spots">${sxi("pin")} <b>${c.sp||0}</b><small>${c.spots.length}/${spotMax()} spots today</small></div></div>
+      <div class="sh-shop"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b> coins</span><button class="tl-act ${c.coins>=PRICE?"":"ghost"}" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button></div>
+      <p class="sv-note sh-earn">Win matches for coins: ${PAY.cpu[0]} vs the computer, ${PAY.friend[0]} vs a friend (${PAY.cpu[1]} paid wins a day each), ${PAY.ranked[0]} in ranked.</p>
     </div>
     <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div>`;
   const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
@@ -1249,6 +1272,7 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     const dx=innerWidth/2-(r.left+r.width/2),dy=innerHeight*0.45-(r.top+r.height/2);
     fly.animate([{transform:"none",filter:"brightness(1)"},{transform:`translate(${dx*0.3}px,${dy*0.3-30}px) scale(1.08) rotate(-3deg)`,filter:"brightness(1.4)",offset:.45},{transform:`translate(${dx}px,${dy}px) scale(1.12)`,filter:"brightness(2.2)"}],{duration:650,easing:"cubic-bezier(.3,.7,.3,1)",fill:"forwards"}).onfinish=()=>{openPack(id,cards,()=>home("packs"));setTimeout(()=>fly.remove(),250);};};
   P.querySelector("#shOpen").onclick=open;
+  const buy=P.querySelector("#shBuy");if(buy)buy.onclick=()=>{const c2=col();if(c2.coins<PRICE)return;X.tapv();c2.coins-=PRICE;c2.sp=(c2.sp||0)+1;saveCol(c2);X.toast(`Bought a pack: ${c2.coins} coins left`);stopPkTimer();home("packs");};
   P.querySelector("#shRates").onclick=()=>{X.tapv();const p=x=>(x*100<1?(x*100).toFixed(2):(x*100).toFixed(1).replace(/\.0$/,""))+"%",one=x=>`about 1 in ${Math.round(1/x)} packs`;
     const s4={U:.85,R:.15},s5={L:.08,R:.62,U:.30},V={C:[.02,0,0],U:[.06,0,0],R:[.12,.034,.006],L:[.12,.034,.006]};
     const slotP=(sl,f)=>Object.entries(sl).reduce((a,[r,w])=>a+w*f(r),0),noAny=r=>1-V[r][0],noFull=r=>1-V[r][1],noGold=r=>1-V[r][2];
@@ -1264,8 +1288,9 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
   const tickT=()=>{const c2=col(),ready=packsLeft(c2),ms=nextIn(c2),ring=document.getElementById("shRing");if(!ring){stopPkTimer();return;}
     const b=document.getElementById("shReady"),n=document.getElementById("shNext");
     b.textContent=ready?`${ready} pack${ready>1?"s":""} ready`:"No packs ready";
-    n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;
-    ring.style.strokeDashoffset=String(119.4*(c2.fp>=FREE?0:ms/REGEN));
+    if(isWknd()){n.textContent=`Weekend: ${c2.wf||0} of ${WKND} free packs left today`;ring.style.strokeDashoffset=String(119.4*(1-(c2.wf||0)/WKND));}
+    else{n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;
+    ring.style.strokeDashoffset=String(119.4*(c2.fp>=FREE?0:ms/REGEN));}
     if(ready!==left){stopPkTimer();home("packs");}};
   stopPkTimer();PKT=setInterval(tickT,1000);tickT();
   startSpots();}
@@ -1414,14 +1439,14 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
        and never two spots close together. GPS wobble at home doesn't add up: a step only counts once you're 25 m from the last counted point. */
     const wk=walkLog();if(!wk.a)wk.a=[p.lat,p.lon];if((p.acc||99)<=30){const st=kmTo(wk.a,[p.lat,p.lon]);if(st>=0.025&&st<0.5){wk.m+=st*1000;wk.a=[p.lat,p.lon];}else if(st>=0.5)wk.a=[p.lat,p.lon];saveWalk(wk);}
     const atHome=hm=>hm&&kmTo([p.lat,p.lon],hm)<0.4,home0=homeLL();
-    for(const {s,d} of rows){const r=Math.max(s.r||0,0.05);if(d>r||c.spots.includes(s.id)||c.spots.length>=SPOTMAX)continue;
+    for(const {s,d} of rows){const r=Math.max(s.r||0,0.05);if(d>r||c.spots.includes(s.id)||c.spots.length>=spotMax())continue;
       if((p.acc||99)>30){spotWhy=`Getting a sharper GPS fix (now ±${Math.round(p.acc||99)} m)…`;continue;}
       if(atHome(home0)||(home0&&kmTo(home0,[s.lat,s.lon])<0.4)){spotWhy="Spots near your home don't give packs: go out and explore!";continue;}
       if(wk.m<300){spotWhy=`Walk ${Math.ceil((300-wk.m)/10)*10} m more to unlock the next spot.`;continue;}
       if((c.spotAt||[]).some(q=>kmTo(q,[s.lat,s.lon])<0.3)){spotWhy="You already got a pack close to here today: try a spot further away.";continue;}
       c.spots.push(s.id);c.sp=(c.sp||0)+1;(c.spotAt=c.spotAt||[]).push([s.lat,s.lon]);saveCol(c);wk.m=0;saveWalk(wk);spotWhy="";X.confetti();X.toast(`${s.n}: +1 pack!`);home("packs");return;}
     el.innerHTML=rows.length?`<div class="sh-spots">${rows.map(({s,d})=>`<div class="sh-spot ${c.spots.includes(s.id)?"done":""}"><span>${SPOTE[s.k]||ic("pin")}</span><div><b>${X.esc(s.n)}</b><small>${c.spots.includes(s.id)?"✓ visited today":d<1?Math.round(d*1000)+" m":d.toFixed(1)+" km"}</small></div></div>`).join("")}</div>${busy?`<p class="sv-note">Looking for more spots…</p>`:""}
-      ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 50 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=SPOTMAX?" You've visited "+SPOTMAX+" spots today: new spots tomorrow.":` ${SPOTMAX-c.spots.length} spot pack${SPOTMAX-c.spots.length>1?"s":""} left today.`}</p>`:"";};
+      ${spotWhy?`<p class="sv-note" style="font-weight:700">${X.esc(spotWhy)}</p>`:""}<p class="sv-note">Walk to within 50 m of a spot with the app open to get a pack (away from home, 300 m of walking between spots).${c.spots.length>=spotMax()?" You've visited "+spotMax()+" spots today: new spots tomorrow.":` ${spotMax()-c.spots.length} spot pack${spotMax()-c.spots.length>1?"s":""} left today.`}</p>`:"";};
   stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
 let CF="all";
@@ -1524,6 +1549,7 @@ function homeRank(P,c){const ok=myDecks().some(d=>deckOk(d.c,d.d2,d.ids)&&deckOw
     ${SEEK?`<div class="gm-big">Looking for an opponent…</div><p class="sv-note" style="text-align:center">${SEEK.msg||""}</p><div class="gm-row2"><button class="tl-act ghost" id="rkStop">Stop looking</button></div>`
       :`<div class="gm-row2"><button class="tl-act" id="rkGo" ${ok?"":"disabled"}>${sxi("play")}Find a ranked match</button></div>${ok?"":`<p class="sv-note">You need a deck of ${DECK} cards that you own: build one under Cards → My decks.</p>`}`}
     <div class="sd-sec">Ladder (active in the last 3 days)</div><div id="rkLad" class="sv-note">Loading…</div>
+    <p class="sv-note">A ranked win pays ${PAY.ranked[0]} coins. Seasons last a month: on the 1st your rating moves halfway back to 1000 and you get a reward for the rank you reached (${SEASON.map(([n,p,co])=>`${n} ${p} pack${p>1?"s":""} + ${co} coins`).join(", ")}).</p>
     <p class="sv-note">Ranked uses decks from your own collection only. Everyone with the app can be your opponent; you need internet.</p>`;
   const g=P.querySelector("#rkGo");if(g)g.onclick=()=>{X.tapv();seekStart();};const st=P.querySelector("#rkStop");if(st)st.onclick=()=>{X.tapv();seekStop();home("rank");};
   ladder().then(L=>{const el=document.getElementById("rkLad");if(!el)return;el.innerHTML=L.length?`<ol class="sh-lad">${L.slice(0,30).map(x=>`<li class="${x.id===rid()?"me":""}"><b>${X.esc(x.name)}</b><span>${x.r}</span></li>`).join("")}</ol>`:"Nobody on the ladder yet: be the first.";}).catch(()=>{const el=document.getElementById("rkLad");if(el)el.textContent="The ladder needs internet (and your relay).";});}
@@ -1543,6 +1569,11 @@ function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ran
           gPublishTo({ty:"match",to:e.id,sid:R.sid,topic:RG.topic,key:RG.key,pool:IDS.length},null,G,LOBBY,false).catch(()=>{});X.toast("Opponent found!");return;}}}
     catch(e){if(SEEK)SEEK.msg="Can't reach your relay right now. Still trying…";}finally{if(SEEK)SEEK.busy=false;}};
   SEEK.t=setInterval(step,2000);step();}
+/* coins for a win, once per match (the match's seed is remembered) */
+function payWin(S,me,R){if(S.win!==me)return;const c=col(),id=String(S.seed);c.paid=c.paid||[];if(c.paid.includes(id))return;c.paid.push(id);if(c.paid.length>40)c.paid.shift();
+  const k=S.mode===1?"ranked":R.mode==="solo"?"cpu":"friend",[amt,cap]=PAY[k];c.cw=c.cw||{};
+  if(cap&&(c.cw[k]||0)>=cap){saveCol(c);X.toast("You won! No more coins for this kind of match today");return;}
+  c.cw[k]=(c.cw[k]||0)+1;c.coins=(c.coins||0)+amt;saveCol(c);setTimeout(()=>X.toast(`+${amt} coins (${c.coins} total)`),S.mode===1?1800:300);}
 /* after a ranked game: both phones work out the same new ratings */
 function rankDone(S,me){if(S.mode!==1||rankDone.n===S.seed||S.win<0)return;rankDone.n=S.seed;const c=col(),mine=S.rr[me],theirs=S.rr[1-me],ex=1/(1+Math.pow(10,(theirs-mine)/400)),won=S.win===me;
   const nr=Math.max(100,Math.round(mine+32*((won?1:0)-ex)));c.rk.r=nr;if(won)c.rk.w++;else c.rk.l++;saveCol(c);X.toast(`Rating ${mine} → ${nr}`);
