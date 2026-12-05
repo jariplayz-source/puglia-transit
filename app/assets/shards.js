@@ -468,13 +468,19 @@ const FY=Object.fromEntries("a_e5:20,a_f5:25,a_g5:32,a_h5:22,a_i5:25,a_s5:22,a_t
 const fyOf=a=>FY[a.slice(3,-5)]??.3;
 const artOf=(ci,v)=>IDS[ci]?(v>=2&&ALT.includes(IDS[ci])?`sh/a_${IDS[ci]}.webp`:`sh/c_${IDS[ci]}.webp`):null;
 function kwText(c){const k=[];if(c[6].includes("swift"))k.push("Swift");if(c[6].includes("gank"))k.push("Ganking");if(c[6].includes("guard"))k.push("Guard");if(c[6].includes("elusive"))k.push("Elusive");if(c[6].includes("shield"))k.push("Shield");return k.join(" · ");}
-function cardText(c){let t=c[8]||"";t=t.replace(/^Champion\. (Swift|Guard|Elusive|Shield)\.?\s*/,"Champion. ").replace(/^(Swift|Elusive|Shield)\. /,"");
-  if(c[3]==="u"&&!t){t=c[6].includes("elusive")?"Enemy spells can't target it.":c[6].includes("shield")?"Blocks the first damage it would take.":c[6].includes("guard")?"Takes hits first in a battle.":c[6].includes("swift")?"Can move the turn you play it.":"";}return t;}
+/* what the rules box says: the card's own effect; for champions also the ability they give you as leader; keyword-only units explain every keyword */
+const KWS={swift:"Can move the turn you play it.",gank:"Can move from one battlefield straight to the other.",guard:"Takes hits first in a battle.",elusive:"Enemy spells can't target it.",shield:"Blocks the first damage it would take."};
+const FLAVOR={e4:"It doesn't knock. It goes through.",g1:"Small today. A forest tomorrow.",g2:"Covered in moss and in a bad mood.",g4:"The grove's oldest guard naps with one eye open.",f9:"Its footprints are the only map of the high passes.",u1:"First to rise, last to fall asleep.",n1:"Every road leads somewhere. It walks them all.",n2:"A living sliver of the first crystal.",n4:"Shaped from rubble where the rift tore open.",e11:"Its heart still flows like the day it was born.",g13:"When it charges, the ground answers.",s15:"Lightning finds it, and it doesn't mind.",h12:"Its oath outlived its flesh.",h15:"Always hungry, never in a hurry.",u13:"Its stripes catch the morning light."};
+function cardText(c){let t=c[8]||"";const champ=/^Champion\./.test(t);
+  t=t.replace(/^Champion\.\s*/,"").replace(/^(Swift|Guard|Elusive|Shield)\.\s*/,"");
+  if(champ){const ch=Object.values(CHAMP).find(x=>x.n===c[1]);return `Champion.${t?" "+t:""}${ch?` As your leader: ${ch.ab} (${ch.ac} energy): ${ch.at}`:""}`;}
+  if(c[3]==="u"&&!t)t=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KWS[w]).join(" ");return t;}
+const flavorOf=(id,c)=>c[3]==="u"&&!c[8]&&!c[6].trim()?FLAVOR[id]||"":"";
 /* v: 0 normal, 1 holo, 2 full art, 3 gold (only cards from your own collection; ready-made decks are always plain) */
-function cardHtml(ci,cls,extra,v){v=v||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
+function cardHtml(ci,cls,extra,v,t){v=v||0;t=t||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
   /* a classic card face: black border, art window, cost circle, might box, type line, name banner in the colour of its domain, light rules box, small print at the bottom */
   const tags=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
-  return `<button class="sd-c rf2 ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}"><span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>${v>=2?`<span class="fa"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${X.esc(tx)}</span><span class="ft"><span>SHD · ${String(ci+1).padStart(3,"0")}/${IDS.length}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
+  return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?"v"+v:""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>${v>=2?`<span class="fa"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?X.esc(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>SHD · ${String(ci+1).padStart(3,"0")}/${IDS.length}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const put=e=>{const r=st.r,x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),cl=v=>Math.max(-28,Math.min(28,v));
@@ -641,7 +647,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
     <div class="sd-sec">Champion</div><div class="sd-dms">${DL.split("").map(d=>`<button class="sd-dm ${P.c===d?"on":""}" data-ec="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>
     <div class="sd-sec">Second colour</div><div class="sd-dms">${DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-ed="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>
     <div class="sd-dms" style="margin-top:6px">${["all",P.c,P.d2,"N"].map(f=>`<button class="sd-dm ${P.f===f?"on":""}" data-ef="${f}">${f==="all"?"All":DOM[f][2]+" "+DOM[f][0]}</button>`).join("")}</div>
-    <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
+    <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k),tierOf(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <div class="sd-edbar"><input id="edN" maxlength="24" placeholder="${dname(P.c,P.d2).replace(/[^\w +]/g,"").trim()}" value="${X.esc(P.n||"")}">
       <div class="gm-row2"><button class="tl-act ghost" id="edBack">Back</button><button class="tl-act ghost" id="edFill" ${n>=DECK?"disabled":""}>Fill up</button><button class="tl-act ghost" id="edSave">Save</button><button class="tl-act" id="edPlay" ${ok?"":"disabled"}>Play</button></div>
       ${P.idx>=0?`<button class="sd-mini" id="edDel" style="margin:0 auto;display:block">${ic("trash")} Delete this deck</button>`:""}</div></div>`;
@@ -994,7 +1000,7 @@ const THEME=`
 .sh-more{padding:4px 0 10px}.sh-more .sh-meter{margin:8px 0 0}.sh-pkdesc{text-align:center;margin:4px 8px 0}
 .sh-shop{margin:10px 0 0}
 /* big upright packs like a shop shelf: the middle one up front, its neighbours peeking in from the edges, all standing on a glossy floor */
-.sh-shelf{--pw:min(58vw,300px)}
+.sh-shelf{--pw:min(58vw,300px,calc((100dvh - 410px)/2.06))}
 .sh-slot{height:calc(var(--pw)*1.72);margin:0 calc(var(--pw)*-.1);contain:layout}
 .sh-slot:first-child{margin-left:0}.sh-slot:last-child{margin-right:0}
 .sh-car{padding:10px calc(50% - var(--pw)/2) calc(var(--pw)*.34)}
@@ -1019,8 +1025,26 @@ const THEME=`
 .sh-pf .crimp:not(.b)::after{content:"";position:absolute;left:0;right:0;top:1.6cqw;bottom:2.4cqw;background:url(sh/x_mark.webp) center/auto 72% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .sh-pf .pf-in{inset:14cqw 0 calc(16px + 4cqw);padding-bottom:2cqw}
 /* the pack you open is as big as the one on the shelf */
-.sh-pk{--pw:min(58vw,300px);width:var(--pw);height:calc(var(--pw)*1.72)}
-.sh-pk .tearline{top:calc(var(--pw)*.14)}.sh-pk .leak{top:calc(var(--pw)*.14 - 1px)}
+.sh-pk{--pw:min(58vw,300px,calc((100dvh - 410px)/2.06));width:var(--pw);height:calc(var(--pw)*1.72)}
+.sh-pk .tearline{top:calc(var(--pw)*.14)}
+/* buying sits right under Open */
+.sd-c.rf2 .tx .fl{font-style:italic;opacity:.75}
+.sh-buyrow{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;margin:12px auto 0}
+.sh-buyrow .sh-coins{display:flex;align-items:center;gap:5px;font:800 17px system-ui}.sh-buyrow .sh-coins .sxi{width:20px;height:20px;color:#e0b552}
+.sh-buy{border:0;border-radius:99px;padding:9px 16px;font:800 14px system-ui;color:#2a1a00;background:linear-gradient(180deg,#ffe28a,#e0a92e);box-shadow:0 3px 0 #9a6a10,0 6px 14px rgba(224,169,46,.35)}
+.sh-buy:disabled{color:inherit;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.2));opacity:.7}
+.sh-buyrow+.sh-moreb{margin-top:10px}
+/* upgraded borders for cards you have many copies of: a metal rim on the outer edge */
+.sd-c.rf2 .tbr{position:absolute;inset:0;z-index:30;pointer-events:none;border-radius:inherit;padding:2.2cqw;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.sd-c.tb1 .tbr{background:linear-gradient(135deg,#f6c79a,#b06a32 30%,#6b3a17 50%,#d89a62 72%,#8a4c22)}
+.sd-c.tb2 .tbr{background:linear-gradient(135deg,#ffffff,#b9c2cc 28%,#6e7781 50%,#e7ecf1 72%,#8a939d)}
+.sd-c.tb3 .tbr{background:linear-gradient(135deg,#ff6b9a,#ffd36b,#7dffb0,#6bc8ff,#b57bff,#ff6b9a) 0 0/300% 300%;animation:tbprism 6s linear infinite}
+.sd-c.tb3{box-shadow:0 0 0 .5px rgba(255,255,255,.2),0 0 10px rgba(180,140,255,.45)}
+@keyframes tbprism{to{background-position:300% 300%}}
+@media (prefers-reduced-motion:reduce){.sd-c.tb3 .tbr{animation:none}}
+.sh-up{font-weight:800}.sh-up.t1{color:#e6a870}.sh-up.t2{color:#dfe6ee}.sh-up.t3{background:linear-gradient(90deg,#ff8fb1,#ffd36b,#7dffb0,#6bc8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh-gc .nw.up{top:auto;bottom:-6px;background:#b57bff}.sh-pk .leak{top:calc(var(--pw)*.14 - 1px)}
 .sh-shop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .sh-shop .sh-coins{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 .sh-shop .sh-coins b{font-size:18px;color:var(--ink)}
@@ -1123,7 +1147,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0)}</div>`;}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0,tierOf(myCol,IDS[ci]))}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:""):react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
   wireTools();
   if(S.flash)view.fl=R.log.length;
@@ -1209,6 +1233,9 @@ function usePack(c){if(isWknd()&&c.wf>0)c.wf--;else if(!isWknd()&&c.fp>0){if(c.f
 function saveCol(c){try{localStorage.setItem(COLK,JSON.stringify(c));}catch(e){}}
 const packsLeft=c=>(isWknd()?(c.wf||0):(c.fp||0))+(c.sp||0);
 const owned=(c,id)=>(c.c[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
+/* collect copies of one card to upgrade its border: 10 bronze, 50 silver, 100 prismatic */
+const TIERS=[[10,"Bronze"],[50,"Silver"],[100,"Prismatic"]];
+const tierOf=(c,id)=>{const n=c?owned(c,id):0;return n>=100?3:n>=50?2:n>=10?1:0;};
 const bestVar=(c,id)=>{const a=c.c[id];if(!a)return 0;for(let v=3;v>0;v--)if(a[v])return v;return 0;};
 function addCard(c,id,v){(c.c[id]=c.c[id]||[0,0,0,0])[v]++;}
 function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0)+1;return Object.keys(n).every(k=>owned(c,k)>=n[k]);}
@@ -1219,7 +1246,7 @@ function pullOne(r,dom){let L=IDS.filter(k=>rarOf(k)===r);if(dom&&Math.random()<
 function variant(r){const x=Math.random();if(r==="R"||r==="L"){if(x<0.006)return 3;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
 function rollPack(c,dom){const rs=["C","C","C",Math.random()<0.15?"R":"U"];const x=Math.random();let r5=x<0.08?"L":x<0.7?"R":"U";if((c.pity||0)>=11)r5="L";
   rs.push(r5);c.pity=r5==="L"?0:(c.pity||0)+1;const out=rs.map(r=>{const id=pullOne(r,dom);return [id,variant(r)];});
-  for(const [id,v] of out){out.find(o=>o[0]===id&&o[1]===v).isNew=!owned(c,id);addCard(c,id,v);}c.n=(c.n||0)+1;return out;}
+  for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id);o.isNew=!owned(c,id);addCard(c,id,v);const t1=tierOf(c,id);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
 /* ---------- the Shards title screen: the logo while the card pictures load (once per session, about a second) ---------- */
@@ -1277,14 +1304,14 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
       <div class="sh-pkname" id="shPkName"></div><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
-      <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("coin")}<span>${c.coins}</span><i></i>${sxi("pin")}<span>${c.spots.length}/${spotMax()}</span><b>${sxi("chev")}</b></button>
+      <div class="sh-buyrow"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b></span><button class="sh-buy" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button></div>
+      <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("pin")}<span>${c.spots.length}/${spotMax()}</span><b>${sxi("chev")}</b></button>
     </div>
     <div class="sh-more" id="shMore" hidden>
       <p class="sv-note sh-pkdesc" id="shPkDesc"></p>
       <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>${sxi("time")}</span></div>
         <div class="sh-mtx"><b id="shReady"></b><small id="shNext"></small></div>
         <div class="sh-bonus" title="Packs from pack spots">${sxi("pin")} <b>${c.sp||0}</b><small>${c.spots.length}/${spotMax()} spots today</small></div></div>
-      <div class="sh-shop"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b> coins</span><button class="tl-act ${c.coins>=PRICE?"":"ghost"}" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button></div>
       <p class="sv-note sh-earn">Win matches for coins: ${PAY.cpu[0]} vs the computer, ${PAY.friend[0]} vs a friend (${PAY.cpu[1]} paid wins a day each), ${PAY.ranked[0]} in ranked.</p>
     <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div></div>`;
   const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
@@ -1385,17 +1412,17 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
     st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
     const flip=()=>{busy=true;phase="";const ci=order[k],[id,v]=cards[ci],r=rarOf(id),c=C[id],big=r==="L"||v>=2;k++;
       const wait=big?650:r==="R"?260:0;const t=st.querySelector(".sh-back.top");if(t&&wait){t.classList.add("charge");buzz(big?[15,40,15,40,15]:[15,30,15]);}
-      setTimeout(()=>{snd("flip");buzz(12);st.innerHTML=`<div class="sh-flip ${big?"big":""}">${cardHtml(CI(id),"sh-xl","",v)}</div>`;const f=st.firstChild,cd=f.firstChild;
+      setTimeout(()=>{snd("flip");buzz(12);st.innerHTML=`<div class="sh-flip ${big?"big":""}">${cardHtml(CI(id),"sh-xl","",v,cards[ci].t)}</div>`;const f=st.firstChild,cd=f.firstChild;
         f.animate([{transform:"rotateY(180deg) scale(.85)"},{transform:"rotateY(0) scale(1.06)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:big?700:380,easing:"cubic-bezier(.2,.8,.3,1)"});
         setTimeout(()=>snd(v===3?"L":r),big?320:140);
         if(r!=="C"||v){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",v===3?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?dc(c[0]):RGLOW[r]);if(!big)g.style.opacity=".3";st.prepend(g);}
         if(big){X.confetti(1);buzz([40,40,80]);const sp=document.createElement("div");sp.className="sh-sparks";st.appendChild(sp);for(let i=0;i<18;i++){const e=document.createElement("i");const a=i/18*Math.PI*2,d=120+Math.random()*80;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.animationDelay=Math.random()*0.15+"s";sp.appendChild(e);}}
         showcase(cd);
-        const lab=document.createElement("div");lab.className="sh-lab";lab.innerHTML=`${RAR[r][1]} ${RAR[r][0]}${v?` · <span class="sh-var v${v}">${["","Holo","Full art","Gold"][v]}</span>`:""}${cards[ci].isNew?` · <span class="sh-new">NEW</span>`:""}`;st.appendChild(lab);
+        const lab=document.createElement("div");lab.className="sh-lab";lab.innerHTML=`${RAR[r][1]} ${RAR[r][0]}${v?` · <span class="sh-var v${v}">${["","Holo","Full art","Gold"][v]}</span>`:""}${cards[ci].isNew?` · <span class="sh-new">NEW</span>`:""}${cards[ci].up?` · <span class="sh-up t${cards[ci].up}">${TIERS[cards[ci].up-1][1]} border!</span>`:""}`;st.appendChild(lab);
         const next=document.createElement("div");next.className="sh-hint";next.textContent=k<cards.length?`${cards.length-k} more`:"Tap to see them all";st.appendChild(next);
         setTimeout(()=>{busy=false;phase="face";},big?500:220);},wait);};
     o.querySelector(".sh-skip").onclick=e=>{e.stopPropagation();summary();};backs();};
-  const summary=()=>{const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
+  const summary=()=>{const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v,cards[ci].t)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}${cards[ci].up?`<span class="nw up">${TIERS[cards[ci].up-1][1]}</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
     snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();done&&done();};};}
 /* ---------- pack spots: sights, viewpoints, museums and parks near you (from OpenStreetMap), and town centres ---------- */
 let SPT=null;
@@ -1500,15 +1527,15 @@ let CF="all";
 function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
   P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]).length} shiny · ${c.n||0} packs opened</small></div>
     <div class="sd-dms" style="margin:6px 0">${["all","own",...DL.split(""),"N"].map(f=>`<button class="sd-dm ${CF===f?"on":""}" data-cf="${f}" ${f.length===1?`style="--dc:${dc(f)}"`:""}>${f==="all"?"All":f==="own"?"Mine":`<i class="dd"></i>${DOM[f][0]}`}</button>`).join("")}</div>
-    <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
+    <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k),tierOf(c,k))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">${sxi("deck")}My decks</button></div>`;
   P.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{X.tapv();CF=b.dataset.cf;home("col");});
   P.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{const k=b.dataset.cv,a=c.c[k]||[0,0,0,0];
     const vs=[0,1,2,3].filter(v=>a[v]),VN=["Normal","Holo","Full art","Gold"],many=vs.length>1;let vi=0;
-    overlay(`${many?`<div class="sh-vtabs">${vs.map((v,i)=>`<button class="sh-vt ${i?"":"on"}" data-vt="${i}">${VN[v]} <small>×${a[v]}</small></button>`).join("")}</div>`:""}<div class="sh-vstage" id="shVw">${vs.length?cardHtml(CI(k),"sh-xl","",vs[0]):cardHtml(CI(k),"sh-xl no","",0)}</div>${many?`<div class="sh-varr"><button data-va="-1" aria-label="Previous version">${ic("chevL")}</button><span id="shVi">1 / ${vs.length}</span><button data-va="1" aria-label="Next version">${ic("chevR")}</button></div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${many?" · swipe left or right for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}</p>`);
+    overlay(`${many?`<div class="sh-vtabs">${vs.map((v,i)=>`<button class="sh-vt ${i?"":"on"}" data-vt="${i}">${VN[v]} <small>×${a[v]}</small></button>`).join("")}</div>`:""}<div class="sh-vstage" id="shVw">${vs.length?cardHtml(CI(k),"sh-xl","",vs[0],tierOf(c,k)):cardHtml(CI(k),"sh-xl no","",0)}</div>${many?`<div class="sh-varr"><button data-va="-1" aria-label="Previous version">${ic("chevL")}</button><span id="shVi">1 / ${vs.length}</span><button data-va="1" aria-label="Next version">${ic("chevR")}</button></div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${many?" · swipe left or right for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}${(t=>`<br>${t?TIERS[t-1][1]+" border":"Plain border"}${t<3?` · ${TIERS[t][1].toLowerCase()} at ${TIERS[t][0]} copies`:""}`)(tierOf(c,k))}</p>`);
     const vw=document.getElementById("shVw");if(!vw||!many)return;
     const go=(i,dir)=>{i=(i+vs.length)%vs.length;if(i===vi)return;vi=i;X.tapv();if(X.sfx)X.sfx("flip");
-      vw.innerHTML=cardHtml(CI(k),"sh-xl","",vs[vi]);const cd=vw.firstElementChild;showcase(cd);
+      vw.innerHTML=cardHtml(CI(k),"sh-xl","",vs[vi],tierOf(col(),k));const cd=vw.firstElementChild;showcase(cd);
       cd.animate([{transform:`translateX(${dir*70}px) rotateY(${dir*-25}deg) scale(.92)`,opacity:.2},{transform:"none",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.9,.3,1)"});
       document.querySelectorAll(".sh-vt").forEach((t,j)=>t.classList.toggle("on",j===vi));const n=document.getElementById("shVi");if(n)n.textContent=`${vi+1} / ${vs.length}`;};
     document.querySelectorAll(".sh-vt").forEach(t=>t.onclick=()=>{const j=+t.dataset.vt;go(j,j>vi?1:-1);});
