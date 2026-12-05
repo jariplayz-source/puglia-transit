@@ -1018,6 +1018,9 @@ const THEME=`
     color-mix(in srgb,var(--dc) 92%,#0b0818)}
 .sh-pf .crimp:not(.b)::after{content:"";position:absolute;left:0;right:0;top:1.6cqw;bottom:2.4cqw;background:url(sh/x_mark.webp) center/auto 72% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .sh-pf .pf-in{inset:14cqw 0 calc(16px + 4cqw);padding-bottom:2cqw}
+/* the pack you open is as big as the one on the shelf */
+.sh-pk{--pw:min(58vw,300px);width:var(--pw);height:calc(var(--pw)*1.72)}
+.sh-pk .tearline{top:calc(var(--pw)*.14)}.sh-pk .leak{top:calc(var(--pw)*.14 - 1px)}
 .sh-shop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 0;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
 .sh-shop .sh-coins{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted)}
 .sh-shop .sh-coins b{font-size:18px;color:var(--ink)}
@@ -1352,7 +1355,7 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
   o.innerHTML=`<div class="sh-pk" style="--dc:${col0}">${packFace(pid)}<div class="tearline"></div><div class="tear"></div><div class="leak"></div></div><div class="sh-hint">Drag along the top to tear it open · or tap the pack</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);const pkEl=o.querySelector(".sh-pk"),strip=o.querySelector(".tear"),leak=o.querySelector(".leak");
   // tilt the pack with your finger
-  let sx=null,prog=0,opened=false,lastBuzz=0;const W=210;
+  let sx=null,prog=0,opened=false,lastBuzz=0;const W=pkEl.offsetWidth||210;
   const tilt=e=>{const r=pkEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pkEl.style.transform=`perspective(700px) rotateY(${x*18}deg) rotateX(${-y*14}deg)`;};
   pkEl.addEventListener("pointerdown",e=>{sx=e.clientX;try{pkEl.setPointerCapture(e.pointerId);}catch(x){}});
   pkEl.addEventListener("pointermove",e=>{tilt(e);if(sx==null||opened||auto)return;prog=Math.max(0,Math.min(1,Math.abs(e.clientX-sx)/(W*0.75)));
