@@ -445,7 +445,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 /* booster boxes on the pack shelf: a real 3D box, seen from above at an angle (100cqw = the width of a slot) */
 .bx{position:relative;width:100%;height:100%;container-type:inline-size;perspective:760px;perspective-origin:50% 20%;--W:80cqw;--H:46cqw;--D:56cqw}
 .bx-sh{position:absolute;left:4cqw;right:4cqw;bottom:13cqw;height:24cqw;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);pointer-events:none}
-.bx-c{position:absolute;left:50%;top:66%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-27deg) rotateY(-33deg)}
+.bx-c{position:absolute;left:50%;top:74%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-27deg) rotateY(-33deg)}
 .bx-c .f,.bx-c .p,.bx-c .lid,.bx-out{position:absolute;left:0;top:0}
 .bx .f{overflow:hidden}
 .bx .fr{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:translateZ(calc(var(--D)/2));background:var(--dc);box-shadow:inset 0 0 0 .7cqw rgba(255,255,255,.25)}
@@ -456,38 +456,35 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .bo{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:rotateY(180deg) translateZ(calc(var(--D)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .lo{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(-90deg) translateZ(calc(var(--W)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .fl{width:var(--W);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--W)/-2);transform:translateY(calc(var(--H)/2)) rotateX(90deg);background:#b9ae98}
-/* the printed cardboard: dark, tinted with the colour, with small shard marks all over */
-.bx .pat{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 9l3.6 11L20 31l-3.6-11z' fill='none' stroke='white' stroke-opacity='.22' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/9cqw 9cqw,radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--dc) 55%,#1a1430),color-mix(in srgb,var(--dc) 22%,#07060d))}
-.bx .rt.pat::after,.bx .lo.pat::after,.bx .bo.pat::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(0,0,0,.2)}
-.bx .chl,.bx .chr{position:absolute;top:0;bottom:0;background-repeat:no-repeat}
-.bx .fr .chl{left:0;width:34%;background-image:var(--l);background-size:cover;background-position:50% 14%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
-/* the right character is one picture over the front's right edge and the side */
-.bx .fr .chr{right:0;width:30cqw;background-image:var(--r);background-size:86cqw auto;background-position:0 12%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
-.bx .rt .chr{left:0;width:100%;background-image:var(--r);background-size:86cqw auto;background-position:-30cqw 12%}
+/* printed cardboard: one plain colour, darker on the sides */
+.bx .base{background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
+.bx .rt.base::after,.bx .lo.base::after,.bx .bo.base::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(0,0,0,.22)}
+/* framed character panels */
+.bx .pnl{position:absolute;top:0;bottom:0;background-size:cover;background-position:50% 14%;background-color:var(--dc);box-shadow:inset 0 0 0 .45cqw #d9b56a,inset 0 0 0 .9cqw rgba(0,0,0,.35)}
+.bx .fr .pnl.l{left:3cqw;width:22cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
+.bx .fr .pnl.r{right:3cqw;width:22cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
+.bx .rt .pnl.s{left:3cqw;width:20cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
 .bx .lk{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;z-index:1}
-.bx .fr .lk{top:25%;width:34cqw}.bx .fr .lk::before{content:"";position:absolute;left:-30%;right:-30%;top:-20%;bottom:-25%;z-index:-1;background:radial-gradient(closest-side,rgba(8,6,16,.7),transparent)}
-.bx .lk img{width:100%;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.85))}
-.bx .lk .tcg{white-space:nowrap;font:800 2.1cqw system-ui;letter-spacing:.22em;margin-top:-.6cqw;opacity:.92;text-shadow:0 .3cqw 1cqw #000}
-.bx .lk .set{margin-top:.8cqw;padding:.3cqw 3.6cqw .5cqw;white-space:nowrap;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6cqw;letter-spacing:.06em;line-height:1.1;color:#fff;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc) 55%,color-mix(in srgb,var(--dc) 55%,#000));border-radius:1cqw;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.6),inset 0 0 0 .35cqw rgba(255,255,255,.55);text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
-.bx .lk.sm{top:50%;transform:translate(-50%,-50%);width:24cqw}.bx .lk.sm .set{font-size:4.4cqw}.bx .lk.sm .tcg{font-size:1.6cqw}
-.bx .cnt{position:absolute;left:0;right:0;bottom:2.4cqw;text-align:center;font:800 2.2cqw system-ui;letter-spacing:.2em;color:#fff;opacity:.85;text-shadow:0 .3cqw 1cqw #000}
-/* top: three characters in panels; the front part is the tear-off flap with the logo on it */
-.bx .tp{position:absolute;inset:0;background-repeat:no-repeat;background-size:46cqw auto}
-.bx .tp.a{background-image:var(--t0);background-position:-4cqw 8%;clip-path:polygon(0 0,35% 0,31% 100%,0 100%)}
-.bx .tp.b{background-image:var(--t1);background-position:50% 8%;clip-path:polygon(36% 0,66% 0,70% 100%,32% 100%)}
-.bx .tp.c{background-image:var(--t2);background-position:calc(100% + 4cqw) 8%;clip-path:polygon(67% 0,100% 0,100% 100%,71% 100%)}
-.bx .flap{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(8,6,16,.15),rgba(8,6,16,.75))}
-.bx .perf{position:absolute;left:4%;right:4%;top:66%;border-top:.45cqw dashed rgba(255,255,255,.6)}
-.bx .lk.top{bottom:3%;width:30cqw}.bx .lk.top .tcg{display:none}.bx .lk.top .set{font-size:4.6cqw}
+.bx .lk img{width:100%;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
+.bx .lk .tcg{white-space:nowrap;font:800 1.9cqw system-ui;letter-spacing:.2em;margin-top:-.4cqw;color:#e9cf8e;text-shadow:0 .3cqw .8cqw #000}
+.bx .lk .set{margin-top:.6cqw;white-space:nowrap;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.2cqw;letter-spacing:.06em;line-height:1.05;
+  background:linear-gradient(180deg,#fff4c9,#f0c95f 45%,#b98a2c);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 .4cqw .6cqw rgba(0,0,0,.8))}
+.bx .fr .lk{top:30%;width:26cqw}
+.bx .lk.sm{top:50%;transform:translate(-50%,-50%);width:24cqw}.bx .lk.sm .set{font-size:4.6cqw}.bx .lk.sm .tcg{font-size:1.5cqw}
+.bx .lk.sd{left:auto;right:4cqw;transform:none;top:28%;width:24cqw}.bx .lk.sd .set{font-size:4.4cqw}.bx .lk.sd .tcg{font-size:1.5cqw}
+.bx .cnt{position:absolute;right:30cqw;top:3cqw;font:800 2.2cqw system-ui;color:#fff;opacity:.9;letter-spacing:.08em}
+.bx .perf{position:absolute;left:4%;right:4%;top:66%;border-top:.45cqw dashed rgba(255,255,255,.45)}
+.bx .lk.top{top:50%;transform:translate(-50%,-50%) rotate(0);width:30cqw}.bx .lk.top .set{font-size:5cqw}
 .bx .lid{width:var(--W);height:var(--D);margin-left:calc(var(--W)/-2);transform-origin:50% 0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(90deg);transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
-.bx.open .lid{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(197deg)}
+.bx.open .lid{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(188deg)}
 .bx .lid>div{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-/* the display flap when the box is open: the champion, big */
-.bx .lid .i{transform:rotateX(180deg);background:var(--dc);border-radius:40% 40% 0 0/26% 26% 0 0}
-.bx .dd{position:absolute;inset:0;background-size:cover;background-position:50% 16%}
-.bx .dq{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}.bx .dq i{background-size:cover;background-position:50% 18%}
-.bx .lk.dsp{top:auto;bottom:3%;transform:translateX(-50%);width:22cqw}.bx .lk.dsp .tcg{display:none}
+/* the display flap when the box is open: three framed panels, the champion in the middle, a shaped top */
+.bx .lid .i{bottom:-34%!important;transform:rotateX(180deg);background:none}
+.bx .dsp{position:absolute;inset:0;clip-path:polygon(0 30%,2% 25%,6% 22%,30% 22%,32% 8%,35% 2%,40% 0,60% 0,65% 2%,68% 8%,70% 22%,94% 22%,98% 25%,100% 30%,100% 100%,0 100%);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
+.bx .dsp .pnl{top:0;bottom:22%}.bx .dsp .pnl.a{left:2%;width:31%;top:22%}.bx .dsp .pnl.c{left:33%;width:34%}.bx .dsp .pnl.b{right:2%;width:31%;top:22%}
+.bx .dsp .fade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--dc) 18%,#0c0f1c) 55%)}
+.bx .dsp.flat{clip-path:none}.bx .dsp.flat .pnl.a,.bx .dsp.flat .pnl.b{top:0}.bx .dsp.flat .lk.dl{bottom:5%}.bx .lk.dl{top:auto;bottom:22%;transform:translateX(-50%);width:28cqw}.bx .lk.dl .set{font-size:5cqw}
 .bx .wr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.34) 20%,rgba(255,255,255,.08) 24%,transparent 30%,transparent 58%,rgba(255,255,255,.22) 63%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3);z-index:2}
 .bx.open .fr{clip-path:polygon(0 0,26% 0,31% 24%,69% 24%,74% 0,100% 0,100% 100%,0 100%)}
 .bx .p{width:calc(var(--W)/2 - 3cqw);height:calc(var(--D) - 5cqw);margin:calc((var(--D) - 5cqw)/-2) 0 0 calc((var(--W)/2 - 3cqw)/-2);border-radius:1cqw;
@@ -502,7 +499,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-car.enter .sh-slot:nth-child(2)>.bx{animation-delay:.05s}.sh-car.enter .sh-slot:nth-child(3)>.bx{animation-delay:.1s}.sh-car.enter .sh-slot:nth-child(4)>.bx{animation-delay:.15s}.sh-car.enter .sh-slot:nth-child(n+5)>.bx{animation-delay:.2s}
 .bxv,.bxv *,.sh-open,.sh-open *,.sh-shelf,.sh-shelf *,.sh-fly,.sh-fly *,body>.sh-pf,body>.sh-pf *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .bxv{align-items:center;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,40,120,.85),rgba(8,6,18,.95));touch-action:none}
-.bxv-stage{width:min(76vw,330px);height:min(108vw,470px);touch-action:none;cursor:grab}.bxv-stage .bx{height:100%}.bxv-stage .bx-c{top:63%}.bxv.pk .bxv-info{opacity:0;transition:opacity .3s}.bxv-stage .bx-sh{bottom:8cqw}
+.bxv-stage{width:min(70vw,300px);height:min(112vw,480px);touch-action:none;cursor:grab}.bxv-stage .bx{height:100%}.bxv-stage .bx-c{top:66%}.bxv.pk .bxv-info{opacity:0;transition:opacity .3s}.bxv-stage .bx-sh{bottom:8cqw}
 .bxv-info{text-align:center;color:#fff;max-width:420px;width:100%;padding:0 14px}.bxv-info>b{display:block;font:800 19px system-ui}.bxv-info>small{display:block;opacity:.8;font:600 13px system-ui;margin-top:2px}
 .bxv-tip{font:600 12.5px system-ui;opacity:.65;margin:10px 0 8px;color:#fff;text-align:center}
 .pkv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none}
@@ -1510,19 +1507,22 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
    three on the top, one on the left of the front, one that wraps from the front around the corner onto the side, the champion on the display flap */
 const BOXART={E:{t:["e3","e11","e12"],l:"e2",r:"e4",d:"a_e5"},T:{t:["t13","t10","t12"],l:"t3",r:"t11",d:"a_t5"},G:{t:["g4","g13","g11"],l:"g3",r:"g12",d:"a_g5"},
   S:{t:["s3","s14","s11"],l:"s2",r:"s15",d:"a_s5"},H:{t:["h12","h11","h15"],l:"h2",r:"h4",d:"a_h5"},I:{t:["i3","i12","i9"],l:"i2",r:"i10",d:"a_i5"},
-  F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:["a_e5","a_t5","a_s5","a_h5"]}};
+  F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:"n12"}};
 const boxImg=k=>`url(${k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`})`;
 /* the logo block on a box: the Shards emblem big, then the set name on a coloured plate */
 const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?"MIXED":DOM[pid][0].toUpperCase()}</b></div>`;
+/* layout after real booster boxes: a plain printed box with framed character panels left and right, the logo big in the middle;
+   the display flap has three framed panels with the champion in the middle and a shaped top */
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
   const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
   const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join("");
-  const disp=Array.isArray(A.d)?`<div class="dq">${A.d.map(k=>`<i style="background-image:${boxImg(k)}"></i>`).join("")}</div>`:`<div class="dd" style="background-image:${boxImg(A.d)}"></div>`;
-  return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url});--l:${boxImg(A.l)};--r:${boxImg(A.r)};--t0:${boxImg(A.t[0])};--t1:${boxImg(A.t[1])};--t2:${boxImg(A.t[2])}"><div class="bx-sh"></div><div class="bx-c">
-    <div class="f bk"></div><div class="f lf"></div><div class="f bo pat">${boxLogo(pid,"sm")}</div><div class="f lo pat">${boxLogo(pid,"sm")}</div><div class="f fl"></div>${pk}
-    <div class="f fr pat"><i class="chl"></i><i class="chr"></i>${boxLogo(pid)}<small class="cnt">${BOX} BOOSTER PACKS</small><i class="wr"></i></div>
-    <div class="f rt pat"><i class="chr"></i><i class="wr"></i></div>
-    <div class="lid"><div class="o pat"><i class="tp a"></i><i class="tp b"></i><i class="tp c"></i><i class="flap"></i><i class="perf"></i>${boxLogo(pid,"top")}<i class="wr"></i></div><div class="i">${disp}${boxLogo(pid,"sm dsp")}</div></div>
+  const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
+  return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
+    <div class="f bk"></div><div class="f lf"></div><div class="f bo base">${boxLogo(pid,"sm")}</div><div class="f lo base">${boxLogo(pid,"sm")}</div><div class="f fl"></div>${pk}
+    <div class="f fr base"><i class="pnl l" style="background-image:${boxImg(A.l)}"></i><i class="pnl r" style="background-image:${boxImg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
+    <div class="f rt base"><i class="pnl s" style="background-image:${boxImg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"></i></div>
+    <div class="lid"><div class="o">${dsp("flat")}<i class="perf"></i><i class="wr"></i></div>
+      <div class="i">${dsp("")}</div></div>
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const art=`<img class="pf-bg" src="${x?"sh/c_n2.webp":packArt(pid)}" alt="">`;
