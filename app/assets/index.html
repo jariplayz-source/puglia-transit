@@ -497,7 +497,7 @@ html[data-country="nl"] .badge{background:#ff7a1a;color:#fff}
 html[data-country="xx"] .appbar h1::after{display:none}
 /* ---------- home mode ---------- */
 body.mode-home #alertTop,body.mode-home #hereBox,body.mode-home #backBox,body.mode-home #depBox,body.mode-home #v-dest .home-h,body.mode-home #q,body.mode-home #chips,
-body.mode-home #v-dest .sortbar,body.mode-home #dest,body.mode-home #v-dest>p.small,body.mode-home #lastBanner,body.mode-home #tSeg{display:none!important}
+body.mode-home #v-dest .sortbar,body.mode-home #dest,body.mode-home #v-dest>p.small,body.mode-home #lastBanner,body.mode-home #tSeg [data-tseg="explore"],body.mode-home #tSeg [data-tseg="days"]{display:none!important}
 body:not(.mode-home) #nlHome{display:none}
 .rain{margin-top:8px;font-size:14px}.rbars{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:6px}.rbars span{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
 .rlab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
@@ -852,6 +852,20 @@ details.alert{border-radius:14px;margin:8px 0}
 .ska-t{display:block;font-size:21px;font-weight:700}.ska-p{margin:4px 0 8px;color:var(--muted);font-size:14.5px}
 @keyframes skaF{from{opacity:0}}@keyframes skaU{from{transform:translateY(40px);opacity:0}}
 .tl-why{display:flex;flex-direction:column;gap:8px;margin:-2px 0 10px;padding:12px 14px;border-radius:14px;background:var(--warn-bg,#fff4d6);color:var(--ink);font-size:14px;line-height:1.35}.tl-why.ok{background:var(--chip)}.tl-why .tl-act{align-self:flex-start;min-height:38px;padding:0 16px}
+/* sidequest generator */
+.sq-l{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin:12px 0 5px}
+.sq-seg{flex-wrap:wrap;margin:0}.sq-seg button.on{background:var(--accent);color:var(--accent-ink)}
+.sq-th{flex-wrap:wrap;gap:6px}.sq-th .chip.on{background:var(--accent);color:var(--accent-ink)}
+.sq-h b{display:block;font-size:18px}.sq-h small{opacity:.75}
+.sq-t0{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.sq-t0 input{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.sq-list{list-style:none;margin:6px 0 0;padding:0}
+.sq-go{font-size:13px;opacity:.75;padding:6px 0 6px 13px;margin-left:12px;border-left:2px dashed var(--line)}
+.sq-stop{display:flex;gap:10px;align-items:flex-start}
+.sq-ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--accent);background:none;color:var(--accent-ink);font-weight:900;margin-top:2px;cursor:pointer}
+li.done .sq-ck{background:var(--accent)}li.done .sq-b b{text-decoration:line-through;opacity:.6}
+.sq-b{flex:1;min-width:0}.sq-b b{display:block;font-size:16px}.sq-b small{opacity:.75}.sq-b p{margin:4px 0}
+.sq-dare{font-size:14px}.sq-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.sq-acts .mini{text-decoration:none;display:inline-block;margin:0}
+.sq-win{font-size:18px;font-weight:800;text-align:center;margin:10px 0 0}
 /* Puglia-only / NL-only parts */
 html:not([data-country="it"]) .pug-only{display:none!important}
 html:not([data-country="nl"]) .nl-only{display:none!important}
@@ -1224,8 +1238,9 @@ html:not([data-theme="dark"]) .pv[data-pv="float"]{--pv-bg:hsl(var(--pvh,150) 12
 
   <!-- DAY TRIPS -->
   <section class="view" id="v-trips">
-    <div class="seg" id="tSeg" style="margin:10px 0 4px"><button data-tseg="explore" class="on">Explore</button><button data-tseg="days">Plan a day</button><button data-tseg="flights">Flights</button></div>
+    <div class="seg" id="tSeg" style="margin:10px 0 4px"><button data-tseg="explore" class="on">Explore</button><button data-tseg="days">Plan a day</button><button data-tseg="quest">Sidequest</button><button data-tseg="flights">Flights</button></div>
     <div data-tp="flights" hidden><div id="flBox"></div></div>
+    <div data-tp="quest" hidden><div id="questBox"></div></div>
     <div data-tp="explore">
     <div class="home-h"><h2>Where to next?</h2></div>
     <input class="search" id="q" type="search" placeholder="Where to? (e.g. Otranto, Matera)" autocomplete="off">
@@ -1866,9 +1881,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.64";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.65";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.65","Sidequests: in Trips, roll a day out (or a shorter trip) from real places near you or in any town you type. Pick how long, how you travel and what you like (nature, culture, food, hidden gems); you get a route with times, a small challenge at every stop, and can swap stops or tick them off. Shards: the Packs screen is much smoother."],
  ["1.64","Shards: Out & Back now sees the Shards app once it's installed, so you can open it and bring your collection along."],
  ["1.63","Shards has its own app now. The Shards tile in Games gets it for you, opens it, and moves your collection, decks, coins and ranked rating over once. You can still play here for now."],
  ["1.62","Online games: phones on different app versions can build different games from the same moves and get stuck, so the lobby now says when your versions differ and waits until both are updated. During a game the top bar warns when the other player's phone has gone quiet. Shards: up to 4 units per side fit on a battlefield in one row, and My decks in the Cards tab opens your decks to build and edit them. Pack spots are gone: your first 2 battles each day give a pack each, and your first battle against a person gives 1 more. Packs look like real foil bags now, and opening one is livelier: the pack spins in, light and sparks pour out when you tear it, and the cards rise out of it."],
@@ -2331,7 +2347,7 @@ document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest
   document.querySelectorAll("#nSeg button").forEach(x=>x.classList.toggle("on",x===s));
   document.querySelectorAll("#v-shops [data-npane]").forEach(p=>p.hidden=p.dataset.npane!==s.dataset.nseg);window.scrollTo(0,0);});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#hdrInfo,#gmSet"))showTab("tips");if(e.target.closest&&e.target.closest("#infoBack"))showTab(prevTab||"dest");});
-function showTab(v){if(v==="trips"&&typeof appMode==="function"&&appMode()==="home"){setTimeout(()=>{const f=document.querySelector('[data-tseg="flights"]');if(f)f.click();},0);}if(v==="food"){showTab("shops");const b=document.querySelector('[data-nseg="food"]');if(b)b.click();return;}if(v!=="tips"&&v!=="surv")prevTab=v;if(v==="shops")setTimeout(renderShops,0);if(v==="group"){setTimeout(()=>{renderGroup();renderJourney();},0);if(GRP)gPoll();}if(v!=="map"&&journeyOn){journeyOn=false;document.body.classList.remove("journey");}[...document.body.classList].forEach(c=>{if(c.startsWith("tab-")&&c!=="tab-"+v)document.body.classList.remove(c);});document.body.classList.add("tab-"+v);
+function showTab(v){if(v==="trips"&&typeof appMode==="function"&&appMode()==="home"){setTimeout(()=>{const on=document.querySelector('#tSeg .on'),k=on&&/quest|flights/.test(on.dataset.tseg)?on.dataset.tseg:"quest",f=document.querySelector(`[data-tseg="${k}"]`);if(f)f.click();},0);}if(v==="food"){showTab("shops");const b=document.querySelector('[data-nseg="food"]');if(b)b.click();return;}if(v!=="tips"&&v!=="surv")prevTab=v;if(v==="shops")setTimeout(renderShops,0);if(v==="group"){setTimeout(()=>{renderGroup();renderJourney();},0);if(GRP)gPoll();}if(v!=="map"&&journeyOn){journeyOn=false;document.body.classList.remove("journey");}[...document.body.classList].forEach(c=>{if(c.startsWith("tab-")&&c!=="tab-"+v)document.body.classList.remove(c);});document.body.classList.add("tab-"+v);
   document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.v===v));
   document.querySelectorAll(".view").forEach(x=>x.classList.toggle("on",x.id==="v-"+v));
   window.scrollTo(0,0);setTimeout(headSync,0);if(v==="tips")setTimeout(()=>{try{renderStorage();renderDiag();}catch(e){}},0); if(v==="map"){drawMap();if(mode==="street"&&ml)setTimeout(()=>ml.resize(),50);}
@@ -4159,7 +4175,7 @@ function applyCountry(){
   if(me&&SET_COUNTRY==="auto"&&c!==LAST_C){LAST_C=c;try{localStorage.setItem("pt-lastc",c);}catch(e){}}
   document.documentElement.dataset.country=c;
   document.body.classList.toggle("mode-home",m==="home");document.body.classList.toggle("mode-travel",m!=="home");
-  {const tb=document.querySelector('nav [data-v="trips"]');if(tb){const tn=[...tb.childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent=m==="home"?"Flights":"Trips";}}
+  {const tb=document.querySelector('nav [data-v="trips"]');if(tb){const tn=[...tb.childNodes].find(n=>n.nodeType===3);if(tn)tn.textContent="Trips";}}
   applyPane();try{applyPaper();}catch(e){}
   if(mode!=="street"&&HAS_MAPS())setTimeout(()=>setMode("street"),0);
   if(ml&&ml.__lang&&ml.__lang!==mapLang())rebuildMap();
@@ -4607,7 +4623,8 @@ function planFlightNotifs(){if(!canNotify())return;try{window.AndroidNotify.canc
     S("ci",t-24*3600e3,`✅ Check-in is usually open now: ${code}`,`Flight to ${to} tomorrow at ${f.dep}. Check in with ${AIRLINES[f.carrier]?AIRLINES[f.carrier][0]:"the airline"}.`);
     S("go",t-3*3600e3,`✈️ ${code} to ${to} at ${f.dep}`,`Time to head to the airport (about 3 hours before). Open the app for the route.`);}}
 document.addEventListener("click",e=>{const s=e.target.closest&&e.target.closest("[data-tseg]");if(!s)return;document.querySelectorAll("[data-tseg]").forEach(x=>x.classList.toggle("on",x===s));
-  document.querySelectorAll("#v-trips [data-tp]").forEach(p=>p.hidden=p.dataset.tp!==s.dataset.tseg);if(s.dataset.tseg==="flights")renderFlights();window.scrollTo(0,0);});
+  document.querySelectorAll("#v-trips [data-tp]").forEach(p=>p.hidden=p.dataset.tp!==s.dataset.tseg);if(s.dataset.tseg==="flights")renderFlights();if(s.dataset.tseg==="quest")openQuest();window.scrollTo(0,0);});
+function openQuest(){const b=document.getElementById("questBox");if(!b)return;(window.renderQuest?Promise.resolve():loadScript("sidequest.js")).then(()=>window.renderQuest(b)).catch(e=>{b.innerHTML=`<div class="card">Couldn't load the sidequest generator: ${escH(e.message)}</div>`;});}
 function tripsPane(k){const s=document.querySelector(`[data-tseg="${k}"]`);if(s)s.click();}
 setTimeout(planFlightNotifs,3000);
 /* sky events (eclipses, special moons, meteor showers): plan their notifications once a day, a little after start-up */
