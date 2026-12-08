@@ -1442,9 +1442,17 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
       phase=st.querySelector(".sh-back.top")?"back":"";
       if(!backs.done&&!calm){backs.done=1;[...st.querySelectorAll(".sh-back")].forEach((b,j)=>b.animate([{transform:"translateY(260px) scale(.6) rotate(8deg)",opacity:0},{opacity:1,offset:.3},{transform:b.style.transform,opacity:1}],{duration:560,delay:j*90,easing:"cubic-bezier(.2,1.1,.35,1)",fill:"backwards"}));}};
     /* one handler for the whole area: a tap or a swipe anywhere (also over the card's text) turns the card or goes on */
-    let phase="",down=null,busy=false;
-    st.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];if(e.target.closest&&e.target.closest(".sd-c"))return;try{st.setPointerCapture(e.pointerId);}catch(x){}});
-        const up=e=>{if(!down)return;down=null;if(busy)return;const cm=st.querySelector(".sd-c");if(cm&&cm.__moved){cm.__moved=false;return;}if(phase==="back")flip();else if(phase==="face"){phase="";if(k>=cards.length){summary();return;}backs();}};
+    let phase="",down=null,busy=false,sw=0;
+    const next=()=>{phase="";if(k>=cards.length){summary();return;}backs();};
+    st.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];sw=0;if(e.target.closest&&e.target.closest(".sd-c"))return;try{st.setPointerCapture(e.pointerId);}catch(x){}});
+    /* a turned card can be swiped away: it follows your finger and flies off the screen */
+    st.addEventListener("pointermove",e=>{if(!down||busy||phase!=="face")return;const dx=e.clientX-down[0],dy=e.clientY-down[1];
+      if(!sw&&Math.abs(dx)>14&&Math.abs(dx)>Math.abs(dy)*1.2)sw=1;if(!sw)return;const f=st.querySelector(".sh-flip");if(f)f.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;});
+        const up=e=>{if(!down)return;const dx=e.clientX-down[0];down=null;if(busy)return;const cm=st.querySelector(".sd-c");
+      if(sw){sw=0;if(cm)cm.__moved=false;const f=st.querySelector(".sh-flip");if(!f)return;
+        if(Math.abs(dx)>70&&e.type==="pointerup"){busy=true;const dir=Math.sign(dx);X.tapv();f.animate([{transform:f.style.transform},{transform:`translateX(${dir*innerWidth}px) rotate(${dir*28}deg)`,opacity:0}],{duration:230,easing:"ease-in",fill:"forwards"}).onfinish=()=>{busy=false;next();};}
+        else f.animate([{transform:f.style.transform},{transform:"none"}],{duration:180,easing:"ease-out"}).onfinish=()=>{f.style.transform="";};return;}
+      if(cm&&cm.__moved){cm.__moved=false;return;}if(phase==="back")flip();else if(phase==="face")next();};
     st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
     const flip=()=>{busy=true;phase="";const ci=order[k],[id,v]=cards[ci],r=rarOf(id),c=C[id],big=r==="L"||v>=2;k++;
       const wait=big?650:r==="R"?260:0;const t=st.querySelector(".sh-back.top");if(t&&wait){t.classList.add("charge");buzz(big?[15,40,15,40,15]:[15,30,15]);}
