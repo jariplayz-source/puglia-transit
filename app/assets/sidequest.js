@@ -79,17 +79,29 @@ async function carTimes(start,stops){try{const pts=[start,...stops].map(p=>`${p.
   const j=JSON.parse(await netGet(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=false`,15000));
   if(j.code!=="Ok")return false;j.routes[0].legs.forEach((l,i)=>{stops[i].go=Math.max(1,Math.round(l.duration/60));stops[i].km=Math.round(l.distance/100)/10;stops[i].real=true;});return true;}catch(e){return false;}}
 
-async function roll(){if(busy)return;busy=true;err="";draw();
+/* progress while rolling: steps with a weight each; inside a step the bar creeps on towards the end of the step, slower as it takes longer */
+let PR=null,PRT=null;
+function prog(k){if(!PR)return;const i=PR.steps.findIndex(x=>x.k===k);if(i>=0){PR.i=i;PR.ts=Date.now();}tick();}
+function tick(){if(!PR)return;const bar=document.getElementById("sqBar"),pt=document.getElementById("sqPt");if(!bar||!pt)return;
+  const tot=PR.steps.reduce((a,x)=>a+x.w,0),st=PR.steps[PR.i],before=PR.steps.slice(0,PR.i).reduce((a,x)=>a+x.w,0),dt=(Date.now()-PR.ts)/1000;
+  const f=Math.min(.95,1-Math.exp(-dt/st.exp)),pc=Math.round((before+st.w*f)/tot*100),el=Math.round((Date.now()-PR.t0)/1000);
+  let lab=st.n;if(st.k==="places"&&typeof overpassGet!=="undefined"&&overpassGet.n>2)lab=`Map server busy, trying another (${Math.ceil(overpassGet.n/2)}/${(typeof OVERPASS!=="undefined"?OVERPASS.length:4)})`;
+  bar.style.width=pc+"%";pt.innerHTML=`<span>${escH(lab)}… ${pc}%</span><span>${el} s${st.k==="places"&&el<45?" · usually 5–30 s":""}</span>`;}
+async function roll(){if(busy)return;busy=true;err="";
+  {const S=[];if(SET.from==="town")S.push({k:"where",n:"Finding the town",w:6,exp:3});S.push({k:"places",n:"Searching OpenStreetMap for places",w:60,exp:14},{k:"route",n:"Picking the stops",w:6,exp:1});
+   if(SET.th.includes("food")&&SET.len!=="short")S.push({k:"lunch",n:"Finding a place for lunch",w:18,exp:8});if(SET.how==="car")S.push({k:"times",n:"Working out driving times",w:10,exp:4});
+   PR={steps:S,i:0,t0:Date.now(),ts:Date.now()};}
+  draw();clearInterval(PRT);PRT=setInterval(tick,250);tick();
   try{if(typeof isOffline==="function"&&isOffline())throw new Error("Rolling a sidequest needs internet. A saved one still works offline.");
     const start=await where(),how=SET.how,len=SET.len,th=SET.th.length?SET.th:Object.keys(TH),R=HOW[how].r[len]*1000;
     const A=`(around:${Math.round(R)},${start.lat},${start.lon})`,mainTh=th.filter(x=>x!=="food");
-    const j=await overpassGet(`[out:json][timeout:40];(${themesQL(mainTh.length?mainTh:["nature","culture","odd"],A,how)});out center tags 500;`);
+    prog("places");const j=await overpassGet(`[out:json][timeout:40];(${themesQL(mainTh.length?mainTh:["nature","culture","odd"],A,how)});out center tags 500;`);
     let P=(j.elements||[]).map(toPlace).filter(Boolean);
     if(!P.length)throw new Error("Found nothing for these choices around here. Try a bigger trip, another way to travel or more themes.");
-    const stops=build(P,start,len,how,th);if(!stops)throw new Error("Couldn't make a route from what's around. Try a longer trip or the car.");
-    if(th.includes("food")&&len!=="short"){try{const l=await lunch(stops,how);if(l)stops.splice(l.after+1,0,Object.assign({},l.p,{lunch:true}));}catch(e){}}
+    prog("route");const stops=build(P,start,len,how,th);if(!stops)throw new Error("Couldn't make a route from what's around. Try a longer trip or the car.");
+    if(th.includes("food")&&len!=="short"){prog("lunch");try{const l=await lunch(stops,how);if(l)stops.splice(l.after+1,0,Object.assign({},l.p,{lunch:true}));}catch(e){}}
     let prev=start;stops.forEach(s=>{s.go=hopMin(prev,s,how);s.km=Math.round(hav([prev.lat,prev.lon],[s.lat,s.lon])*1.3*10)/10;prev=s;});
-    if(how==="car")await carTimes(start,stops);
+    if(how==="car"){prog("times");await carTimes(start,stops);}
     stops.forEach(s=>{const d=DARE[s.kind]||["Take a photo here"];s.dare=d[Math.floor(Math.random()*d.length)];});
     // start in a quarter of an hour; if that would run past 21:00, plan it for tomorrow at 10:00
     const now=new Date(),t0=new Date(now.getTime()+15*60000);t0.setMinutes(Math.ceil(t0.getMinutes()/15)*15,0,0);
@@ -97,7 +109,7 @@ async function roll(){if(busy)return;busy=true;err="";draw();
     if(t0.getDate()!==now.getDate()||m0+total>21*60){m0=10*60;tmr=true;}
     Q={made:Date.now(),start,how,len,th,t0:m0,tmr,stops,done:[],pool:P.slice(0,300)};saveQ();
   }catch(e){err=e.message||"Something went wrong";}
-  busy=false;draw();}
+  busy=false;clearInterval(PRT);PR=null;draw();}
 /* swap one stop for another place close to the stops around it */
 function swap(i){if(!Q||!Q.pool)return;const s=Q.stops[i],prev=i?Q.stops[i-1]:Q.start,next=Q.stops[i+1],H=HOW[Q.how];
   const C=Q.pool.filter(p=>p.th!=="food"&&!Q.stops.some(x=>x.id===p.id)&&hav([prev.lat,prev.lon],[p.lat,p.lon])<=H.hop*1.2&&(!next||hav([next.lat,next.lon],[p.lat,p.lon])<=H.hop*1.4));
@@ -118,6 +130,7 @@ function draw(){const B=BOX;if(!B)return;const sel=(k,v)=>SET[k]===v?"on":"";
     <div class="sq-l">Travel by</div><div class="seg sq-seg">${Object.entries(HOW).map(([k,v])=>`<button data-sh="${k}" class="${sel("how",k)}">${v.ic} ${v.n}</button>`).join("")}</div>
     <div class="sq-l">Themes</div><div class="chips sq-th">${Object.entries(TH).map(([k,v])=>`<button class="chip ${SET.th.includes(k)?"on":""}" data-st="${k}">${v.ic} ${v.n}</button>`).join("")}</div>
     <button class="btn primary" id="sqGo" style="width:100%;margin-top:12px" ${busy?"disabled":""}>${busy?"Rolling… looking up places":Q?"🎲 Roll a new sidequest":"🎲 Roll a sidequest"}</button>
+    ${busy?`<div class="sq-prog"><div class="sq-pbar"><i id="sqBar"></i></div><div class="sq-pt" id="sqPt"></div></div>`:""}
     ${err?`<p class="small live-err" style="margin:8px 0 0">${escH(err)}</p>`:""}</div>`;
   let q="";if(Q){let t=Q.t0;const done=new Set(Q.done);
     q=`<div class="card sq-q"><div class="sq-h"><b>${escH(title())}</b><small>${LEN[Q.len].n} · ${HOW[Q.how].ic} ${HOW[Q.how].n} · from ${escH(Q.start.name)}</small></div>

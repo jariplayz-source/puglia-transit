@@ -855,7 +855,9 @@ details.alert{border-radius:14px;margin:8px 0}
 /* sidequest generator */
 .sq-l{font:700 12px system-ui;text-transform:uppercase;letter-spacing:.06em;opacity:.65;margin:12px 0 5px}
 .sq-seg{flex-wrap:wrap;margin:0}.sq-seg button.on{background:var(--accent);color:var(--accent-ink)}
-.sq-th{flex-wrap:wrap;gap:6px}.sq-th .chip.on{background:var(--accent);color:var(--accent-ink)}
+.sq-th{flex-wrap:wrap;gap:6px}
+.sq-prog{margin-top:12px}.sq-pbar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}.sq-pbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,var(--accent,#4f8cff),#7ec8ff);transition:width .35s linear}
+.sq-pt{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font:600 13px system-ui;opacity:.85}.sq-pt span:last-child{opacity:.7;white-space:nowrap}.sq-th .chip.on{background:var(--accent);color:var(--accent-ink)}
 .sq-h b{display:block;font-size:18px}.sq-h small{opacity:.75}
 .sq-t0{display:flex;align-items:center;gap:8px;margin:8px 0 4px}.sq-t0 input{font:inherit;padding:4px 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .sq-list{list-style:none;margin:6px 0 0;padding:0}
@@ -1881,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.69";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.70";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.70","Sidequest: while it rolls you see a progress bar with what it is doing (searching places, lunch, driving times), how many seconds it has taken, and when a map server is busy and it tries another."],
  ["1.69","Shards: the crystal-pattern wrap goes all the way round sealed boxes, back and sides too."],
  ["1.68","Shards: the display box opens like a real one (the lid tucks into the back and the art pops out in 3D), and sealed boxes have a crystal pattern in the wrap."],
  ["1.67","Shards: music in the menus, on the Packs screen and in battle, more sound effects (Play > Sound to turn them on or off), new cards fly into your card dex after a pack with a big moment for Legendaries and Gold or Full art versions, the packs in a box are the real packs, and the second colour buttons no longer stay empty."],
@@ -3243,9 +3246,9 @@ async function nominatimShops(town){
     await nap(1100);}
   if(!els.length)throw new Error("no shops found");return {elements:els};
 }
-async function overpassGet(ql){let why="";
+async function overpassGet(ql){let why="";overpassGet.n=0;
   for(const srv of OVERPASS){for(const how of ["post","get"]){
-    try{const txt=how==="post"?await netPost(srv,"data="+encodeURIComponent(ql),60000):await netGet(srv+"?data="+encodeURIComponent(ql),40000);
+    overpassGet.n++;try{const txt=how==="post"?await netPost(srv,"data="+encodeURIComponent(ql),60000):await netGet(srv+"?data="+encodeURIComponent(ql),40000);
       if(!/^\s*\{/.test(txt))throw new Error("busy server");const j=JSON.parse(txt);if(j.remark&&/timed out|runtime error|rate_limited/i.test(j.remark)&&!(j.elements||[]).length)throw new Error("server busy");return j;}
     catch(e){why=e.message;if(/internet|offline/i.test(why))throw e;if(how==="post"&&/post not available/.test(why))continue;}}}
   throw new Error(why||"no answer");}
