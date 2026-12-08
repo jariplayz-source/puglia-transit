@@ -490,7 +490,19 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx.open .wr{display:none}
 .sh-car.enter .sh-slot>.bx{animation:pkin .6s cubic-bezier(.2,1.3,.35,1) backwards}
 .sh-car.enter .sh-slot:nth-child(2)>.bx{animation-delay:.05s}.sh-car.enter .sh-slot:nth-child(3)>.bx{animation-delay:.1s}.sh-car.enter .sh-slot:nth-child(4)>.bx{animation-delay:.15s}.sh-car.enter .sh-slot:nth-child(n+5)>.bx{animation-delay:.2s}
-.sh-open,.sh-open *,.sh-shelf,.sh-shelf *,.sh-fly,.sh-fly *,body>.sh-pf,body>.sh-pf *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bxv,.bxv *,.sh-open,.sh-open *,.sh-shelf,.sh-shelf *,.sh-fly,.sh-fly *,body>.sh-pf,body>.sh-pf *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.bxv{align-items:center;flex-direction:column;justify-content:center;background:radial-gradient(ellipse at 50% 40%,rgba(60,40,120,.85),rgba(8,6,18,.95));touch-action:none}
+.bxv-stage{width:min(76vw,330px);height:min(108vw,470px);touch-action:none;cursor:grab}.bxv-stage .bx{height:100%}.bxv-stage .bx-c{top:63%}.bxv.pk .bxv-info{opacity:0;transition:opacity .3s}.bxv-stage .bx-sh{bottom:8cqw}
+.bxv-info{text-align:center;color:#fff;max-width:420px;width:100%;padding:0 14px}.bxv-info>b{display:block;font:800 19px system-ui}.bxv-info>small{display:block;opacity:.8;font:600 13px system-ui;margin-top:2px}
+.bxv-tip{font:600 12.5px system-ui;opacity:.65;margin:10px 0 8px;color:#fff;text-align:center}
+.pkv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none}
+.pkv-in{position:relative;width:min(62vw,250px);aspect-ratio:1/1.53;transform-style:preserve-3d;touch-action:none;cursor:grab}
+.pkv-f,.pkv-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-f .sh-pf{width:100%;height:100%;animation:none!important}.pkv-b{transform:rotateY(180deg)}
+.pkb{position:absolute;inset:0;container-type:inline-size;border-radius:3cqw;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;padding:12cqw 9cqw;text-align:center;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 42%,transparent 54%),linear-gradient(170deg,color-mix(in srgb,var(--dc) 70%,#fff),var(--dc) 30%,color-mix(in srgb,var(--dc) 30%,#0b0818));box-shadow:inset 0 0 0 1.4cqw rgba(255,255,255,.18)}
+.pkb img{width:44cqw;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}.pkb b{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.4cqw;line-height:1.15}
+.pkb ul{list-style:none;margin:2cqw 0 0;padding:4cqw 6cqw;border-radius:3cqw;background:rgba(0,0,0,.35);font:700 5cqw/1.5 system-ui}.pkb small{font:600 4cqw/1.35 system-ui;opacity:.8}
+.pkb .cr{position:absolute;left:0;right:0;height:6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1cqw,rgba(0,0,0,.25) 1cqw 2.4cqw)}.pkb .cr.t{top:0}.pkb .cr.b{bottom:0}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
 .sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
@@ -1446,6 +1458,47 @@ const packArt=d=>`sh/c_${PKART[d]||"n2"}.webp`;
 const BOXART={E:["e2","e11","e4","a_e5"],T:["t3","t2","t11","a_t5"],G:["g3","g12","g4","a_g5"],S:["s2","s14","s11","a_s5"],H:["h2","h4","h11","a_h5"],
   I:["i2","i10","i14","a_i5"],F:["f3","f9","f11","a_f5"],U:["u3","u13","u9","u5"],X:["n1","n4","n7","n5"]};
 const boxImg=k=>k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`;
+/* the back of a pack: what's in it */
+function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid);
+  return `<div class="pkb" style="--dc:${col0}"><i class="cr t"></i><img src="sh/x_mark.webp" alt="Shards"><b>${x?"MIXED":DOM[pid][0].toUpperCase()} BOOSTER PACK</b>
+    <ul><li>5 cards</li><li>3 Common</li><li>1 Uncommon or Rare</li><li>1 Uncommon, Rare or Legendary</li></ul><small>Holo, Full art and Gold versions can turn up in any slot.</small><i class="cr b"></i></div>`;}
+/* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
+function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMedia("(prefers-reduced-motion:reduce)").matches,open=!!(b&&!b.s&&b.k.length);
+  const o=document.createElement("div");o.className="sd-ov bxv";
+  const nL=open?b.k.filter(x=>x).length:BOXL;
+  o.innerHTML=`<div class="bxv-stage">${boxFace(pid,b)}</div>
+    <div class="bxv-info"><b>${name}</b><small>${open?`Box ${b.n} · ${b.k.length} of ${BOX} packs left · ${nL} Legendar${nL===1?"y":"ies"} still inside`:`Sealed box · ${BOX} packs · ${BOXL} Legendaries inside`}</small>
+      <p class="bxv-tip">${open?"Drag to turn the box · tap the packs to take one out":"Drag to turn the box · open a pack to unwrap it"}</p>
+      <div class="gm-row2"><button class="tl-act ghost" data-x>Close</button><button class="tl-act" data-op>Open a pack</button></div></div>`;
+  (document.querySelector(".gx")||document.body).appendChild(o);
+  const cube=o.querySelector(".bx-c"),stage=o.querySelector(".bxv-stage");let rx=-24,ry=-33,vx=0,vy=0,raf=0,down=null,moved=0,pkv=null;
+  const set=()=>{cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;};set();
+  if(!calm){cube.animate([{transform:"rotateX(-14deg) rotateY(-120deg) scale(.7)"},{transform:`rotateX(${rx}deg) rotateY(${ry}deg)`}],{duration:700,easing:"cubic-bezier(.2,.9,.3,1)"});stage.animate([{opacity:0},{opacity:1}],{duration:350});}
+  const spin=()=>{if(down||(Math.abs(vx)<.02&&Math.abs(vy)<.02)){raf=0;return;}ry+=vx;rx=Math.max(-75,Math.min(-4,rx+vy));vx*=.93;vy*=.93;set();raf=requestAnimationFrame(spin);};
+  stage.addEventListener("pointerdown",e=>{if(pkv)return;down=[e.clientX,e.clientY,e.clientX,e.clientY,performance.now()];moved=0;vx=vy=0;try{stage.setPointerCapture(e.pointerId);}catch(x){}});
+  stage.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down[2],dy=e.clientY-down[3];down[2]=e.clientX;down[3]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
+    ry+=dx*.45;rx=Math.max(-75,Math.min(-4,rx-dy*.35));vx=dx*.45;vy=-dy*.35;set();});
+  const up=e=>{if(!down)return;const tap=moved<10;down=null;if(tap){const t=document.elementsFromPoint(e.clientX,e.clientY).find(x=>x.classList&&x.classList.contains("p")&&o.contains(x));
+      if(t)pick(t);else if(!open)X.toast("Open a pack to unwrap the box");return;}if(!raf)raf=requestAnimationFrame(spin);};
+  stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",()=>{down=null;});
+  /* take a pack out and look at it; put it back */
+  const pick=()=>{const ps=[...cube.querySelectorAll(".p")];if(!ps.length)return;const t=ps[ps.length-1],r=t.getBoundingClientRect();buzzS(8);X.tapv();
+    pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in"><div class="pkv-f">${packFace(pid)}</div><div class="pkv-b">${packBack(pid)}</div></div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
+    o.appendChild(pkv);o.classList.add("pk");t.style.visibility="hidden";const pin=pkv.querySelector(".pkv-in"),q=pin.getBoundingClientRect();let py=0,px=0,pd=null,pv=0,pr=0;
+    const pset=()=>{pin.style.transform=`rotateX(${px}deg) rotateY(${py}deg)`;};
+    const from=`translate(${(r.left+r.width/2)-(q.left+q.width/2)}px,${(r.top+r.height/2)-(q.top+q.height/2)}px) scale(${Math.max(r.width,r.height)/q.height}) rotateX(70deg)`;
+    pin.animate([{transform:from},{transform:"translateY(-40px) scale(1.04) rotateX(-8deg)",offset:.6},{transform:"none"}],{duration:calm?1:620,easing:"cubic-bezier(.25,.8,.3,1)"});
+    pkv.animate([{backgroundColor:"rgba(10,8,20,0)"},{backgroundColor:"rgba(10,8,20,.7)"}],{duration:calm?1:400,fill:"forwards"});
+    const pspin=()=>{if(pd||Math.abs(pv)<.05){pr=0;return;}py+=pv;pv*=.94;pset();pr=requestAnimationFrame(pspin);};
+    pin.addEventListener("pointerdown",e=>{pd=[e.clientX,e.clientY];pv=0;try{pin.setPointerCapture(e.pointerId);}catch(x){}});
+    pin.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd[0],dy=e.clientY-pd[1];pd=[e.clientX,e.clientY];py+=dx*.6;px=Math.max(-30,Math.min(30,px-dy*.3));pv=dx*.6;pset();});
+    pin.addEventListener("pointerup",()=>{pd=null;if(!pr)pr=requestAnimationFrame(pspin);});pin.addEventListener("pointercancel",()=>{pd=null;});
+    pkv.querySelector("[data-back]").onclick=()=>{X.tapv();cancelAnimationFrame(pr);const r2=t.getBoundingClientRect(),q2=pin.getBoundingClientRect();
+      pin.animate([{transform:pin.style.transform||"none"},{transform:`translate(${(r2.left+r2.width/2)-(q2.left+q2.width/2)}px,${(r2.top+r2.height/2)-(q2.top+q2.height/2)}px) scale(${Math.max(r2.width,r2.height)/q2.height}) rotateX(70deg)`}],{duration:calm?1:480,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"}).onfinish=()=>{t.style.visibility="";pkv.remove();pkv=null;o.classList.remove("pk");buzzS(6);};
+      pkv.animate([{backgroundColor:"rgba(10,8,20,.7)"},{backgroundColor:"rgba(10,8,20,0)"}],{duration:calm?1:400,fill:"forwards"});};};
+  const close=()=>{cancelAnimationFrame(raf);o.remove();X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});};
+  X.onBack(()=>{if(pkv){pkv.querySelector("[data-back]").click();return;}close();});
+  o.querySelector("[data-x]").onclick=()=>{X.tapv();close();};o.querySelector("[data-op]").onclick=()=>{close();onOpen();};}
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0],open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
   const url=x?"sh/x_logo.webp":packArt(pid),n=Math.ceil(left/2);
   const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join("");
@@ -1464,7 +1517,7 @@ let PKT=null,PKLOAD=false;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
-      <p class="sh-tap">Tap a box to take out a pack</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${boxFace(p.id,(c.bx||{})[p.id])}</div>`).join("")}</div>
+      <p class="sh-tap">Tap a box to look at it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${PACKS.map((p,i)=>`<div class="sh-slot" data-i="${i}">${boxFace(p.id,(c.bx||{})[p.id])}</div>`).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
@@ -1499,7 +1552,7 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
       ld.classList.add("out");car.classList.remove("wait");car.classList.add("enter");buzzS(8);setTimeout(()=>ld.remove(),500);setTimeout(()=>car.classList.remove("enter"),1100);});}
   else setTimeout(()=>car.classList.remove("enter"),1100);
   dots.forEach((d,i)=>d.onclick=()=>go(i));
-  slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}open();});
+  slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}X.tapv();boxViewer(PACKS[cur].id,PACKS[cur].n,open);});
   let opening=false;const open=()=>{if(opening)return;const c2=col();if(!packsLeft(c2)){X.toast(`Next free pack in ${hms(nextIn(c2))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
     opening=true;X.tapv();buzzS([10,30,20]);const id=PACKS[cur].id;usePack(c2);const wasSealed=boxOf(c2,id).s,cards=rollPack(c2,id==="X"?null:id,id);saveCol(c2);stopPkTimer();
     const bx=slots[cur].querySelector(".bx"),cube=bx.querySelector(".bx-c"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
