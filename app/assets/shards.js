@@ -1319,7 +1319,7 @@ const sxPref=()=>{try{return localStorage.getItem("pt-sh-theme")||"auto";}catch(
 function sxTheme(){const g=document.querySelector(".gx");if(!g)return;const t=sxPref();g.classList.toggle("sxd",t==="dark");g.classList.toggle("sxl",t==="light");}
 function css(){sxTheme();if(!document.getElementById("shCss")){const st=document.createElement("style");st.id="shCss";st.textContent=CSS+THEME;document.head.appendChild(st);}}
 function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();css();
-  X.shell("Shards",R.status(),true);clearInterval(view.stT);if(R.mode==="net")view.stT=setInterval(()=>{if(!document.querySelector(".sh.lor, .sh"))return clearInterval(view.stT);const x=document.getElementById("gxSt");if(x)x.textContent=R.status();},2000);{const G=document.querySelector(".gx");if(G)G.classList.toggle("lorb",R.S.phase!=="pick");}
+  X.shell("Shards",R.status(),R.S.phase!=="pick");clearInterval(view.stT);if(R.mode==="net")view.stT=setInterval(()=>{if(!document.querySelector(".sh.lor, .sh"))return clearInterval(view.stT);const x=document.getElementById("gxSt");if(x)x.textContent=R.status();},2000);{const G=document.querySelector(".gx");if(G)G.classList.toggle("lorb",R.S.phase!=="pick");}
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;

@@ -70,15 +70,59 @@ function build(P,start,len,how,th){const L=LEN[len],H=HOW[how],out=[];let at=sta
     const go=hopMin(at,p,how);if(i>0&&used+go+p.stay>L.min+30)break;
     out.push(Object.assign({},p,{go}));taken.add(p.id);used+=go+p.stay;at=p;}
   return out.length?out:null;}
-async function lunch(stops,how){if(stops.length<2)return null;const mid=stops[Math.floor(stops.length/2)-1]||stops[0],r=how==="walk"?700:how==="bike"?1500:3000;
-  const A=`(around:${r},${mid.lat},${mid.lon})`;
-  const j=await overpassGet(`[out:json][timeout:25];(nwr["amenity"~"^(restaurant|cafe|pub|biergarten)$"]["name"]${A};);out center tags 80;`);
-  const P=(j.elements||[]).map(toPlace).filter(Boolean);if(!P.length)return null;
+async function lunch(stops,how,FOOD,start){if(stops.length<2)return null;const mid=stops[Math.floor(stops.length/2)-1]||stops[0],r=how==="walk"?700:how==="bike"?1500:3000;
+  let P=(FOOD||[]).filter(p=>hav([mid.lat,mid.lon],[p.lat,p.lon])*1000<=r);
+  if(!P.length){const A=`(around:${r},${mid.lat},${mid.lon})`;
+    const j=await overpassGet(`[out:json][timeout:20];(nwr["amenity"~"^(restaurant|cafe|pub|biergarten)$"]["name"]${A};);out center tags 80;`);
+    P=(j.elements||[]).map(toPlace).filter(Boolean);
+    const n=POOL.near[POOL.near.length-1];if(n&&start&&n.lat===start.lat&&n.lon===start.lon){n.f=(n.f||[]).concat(capped(P.slice(),60));savePool();}}
+  if(!P.length)return null;
   const p=pick(P,x=>1+x.score+(x.kind==="Restaurant"?2:0));return {p,after:stops.indexOf(mid)};}
 async function carTimes(start,stops){try{const pts=[start,...stops].map(p=>`${p.lon.toFixed(5)},${p.lat.toFixed(5)}`).join(";");
   const j=JSON.parse(await netGet(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=false`,15000));
   if(j.code!=="Ok")return false;j.routes[0].legs.forEach((l,i)=>{stops[i].go=Math.max(1,Math.round(l.duration/60));stops[i].km=Math.round(l.distance/100)/10;stops[i].real=true;});return true;}catch(e){return false;}}
 
+/* ---- ready-made place lists ----
+   Drenthe and Puglia are fetched once in the background (one region tile at a time, then kept for 45 days), so a
+   sidequest there needs no map server at all. Every place list fetched live is also kept for 30 days for its spot,
+   so rolling again in the same area is instant. */
+const PK="pt-quest-pool",DAY=864e5;
+const REG={drenthe:{n:"Drenthe",t:[[52.60,6.10,52.90,7.10],[52.90,6.10,53.22,7.10]]},
+  puglia:{n:"Puglia",t:[[40.95,14.95,42.00,16.30],[40.60,15.80,41.40,17.20],[40.30,16.80,41.00,18.10],[39.75,17.60,40.60,18.60]]}};
+let POOL={tiles:{},near:[]};try{Object.assign(POOL,JSON.parse(localStorage.getItem(PK))||{});}catch(e){}
+const savePool=()=>{for(let k=0;k<3;k++){try{localStorage.setItem(PK,JSON.stringify(POOL));return true;}catch(e){POOL.near=POOL.near.slice(-2);if(k===1)for(const t of Object.values(POOL.tiles))t.f=(t.f||[]).slice(0,150);}}return false;};
+const slim=p=>{const o={id:p.id,name:p.name,lat:Math.round(p.lat*1e5)/1e5,lon:Math.round(p.lon*1e5)/1e5,th:p.th,kind:p.kind,stay:p.stay,named:p.named,score:p.score};
+  if(p.hours)o.hours=p.hours;if(p.web)o.web=p.web;if(p.wiki)o.wiki=p.wiki;if(p.fee)o.fee=p.fee;return o;};
+const capped=(arr,n)=>arr.sort((a,b)=>b.score-a.score+(Math.random()-.5)).slice(0,n).map(slim);
+const inB=(b,p,m)=>p.lat>=b[0]-m&&p.lat<=b[2]+m&&p.lon>=b[1]-m&&p.lon<=b[3]+m;
+const tileKey=(r,i)=>r+i;
+function regionReady(r){return REG[r].t.every((b,i)=>{const t=POOL.tiles[tileKey(r,i)];return t&&Date.now()-t.at<45*DAY;});}
+/* places within R metres of the start from the ready-made tiles and the kept live lists */
+function fromCache(start,R,th,how){const out=new Map(),food=new Map(),km=R/1000;
+  for(const [k,t] of Object.entries(POOL.tiles)){if(Date.now()-t.at>45*DAY)continue;
+    const b=t.b;if(!(start.lat+km/111>=b[0]&&start.lat-km/111<=b[2]&&start.lon+km/70>=b[1]&&start.lon-km/70<=b[3]))continue;
+    for(const p of t.p)if(hav([start.lat,start.lon],[p.lat,p.lon])<=km)out.set(p.id,p);for(const p of (t.f||[]))food.set(p.id,p);}
+  const whole=Object.entries(POOL.tiles).some(([k,t])=>Date.now()-t.at<45*DAY&&inB(t.b,start,-km/111*0));
+  for(const n of POOL.near){if(Date.now()-n.at>30*DAY)continue;if(hav([start.lat,start.lon],[n.lat,n.lon])*1000+R>n.R*1.05)continue;if(!th.every(x=>x==="food"||n.th.includes(x)))continue;
+    for(const p of n.p)if(hav([start.lat,start.lon],[p.lat,p.lon])<=km)out.set(p.id,p);for(const p of (n.f||[]))food.set(p.id,p);return {P:[...out.values()].filter(p=>th.includes(p.th)&&(p.kind!=="Park"||how==="walk"||how==="bike")),F:[...food.values()],sure:true};}
+  return {P:[...out.values()].filter(p=>th.includes(p.th)&&(p.kind!=="Park"||how==="walk"||how==="bike")),F:[...food.values()],sure:whole};}
+let PF=null;   // background fetch of the regions: {i,n,label}
+async function prefetch(){if(PF||busy)return;if(typeof isOffline==="function"&&isOffline())return;
+  const todo=[];for(const r of Object.keys(REG))REG[r].t.forEach((b,i)=>{const t=POOL.tiles[tileKey(r,i)];if(!t||Date.now()-t.at>45*DAY)todo.push([r,i,b]);});
+  if(!todo.length)return;PF={i:0,n:todo.length};drawPF();
+  for(const [r,i,b] of todo){if(busy)break;PF.i++;PF.label=REG[r].n;drawPF();
+    try{const bb=`[bbox:${b.join(",")}]`,all=["nature","culture","odd"];
+      const j=await overpassGet(`[out:json][timeout:90]${bb};(${themesQL(all,"","walk")});out center tags;`);
+      const P=(j.elements||[]).map(toPlace).filter(Boolean);let F=[];
+      try{const k=await overpassGet(`[out:json][timeout:60]${bb};(nwr["amenity"~"^(restaurant|cafe|pub|biergarten)$"]["name"];);out center tags;`);F=(k.elements||[]).map(toPlace).filter(Boolean);}catch(e){}
+      if(P.length){POOL.tiles[tileKey(r,i)]={at:Date.now(),b,p:capped(P,900),f:capped(F,450)};savePool();}}
+    catch(e){if(/internet|offline/i.test(e.message||""))break;}
+    await new Promise(z=>setTimeout(z,3000));}
+  PF=null;drawPF();}
+function pfText(){const ready=Object.keys(REG).filter(regionReady).map(r=>REG[r].n);
+  if(PF)return `Getting ${PF.label||"regions"} ready so sidequests there are instant… (${PF.i}/${PF.n})`;
+  return ready.length?`⚡ Instant in ${ready.join(" and ")}: those places are already on your phone.`:"";}
+function drawPF(){const e=BOX&&BOX.querySelector("#sqPF");if(e)e.textContent=pfText();}
 /* progress while rolling: steps with a weight each; inside a step the bar creeps on towards the end of the step, slower as it takes longer */
 let PR=null,PRT=null;
 function prog(k){if(!PR)return;const i=PR.steps.findIndex(x=>x.k===k);if(i>=0){PR.i=i;PR.ts=Date.now();}tick();}
@@ -95,11 +139,14 @@ async function roll(){if(busy)return;busy=true;err="";
   try{if(typeof isOffline==="function"&&isOffline())throw new Error("Rolling a sidequest needs internet. A saved one still works offline.");
     const start=await where(),how=SET.how,len=SET.len,th=SET.th.length?SET.th:Object.keys(TH),R=HOW[how].r[len]*1000;
     const A=`(around:${Math.round(R)},${start.lat},${start.lon})`,mainTh=th.filter(x=>x!=="food");
-    prog("places");const j=await overpassGet(`[out:json][timeout:40];(${themesQL(mainTh.length?mainTh:["nature","culture","odd"],A,how)});out center tags 500;`);
-    let P=(j.elements||[]).map(toPlace).filter(Boolean);
+    prog("places");const mt=mainTh.length?mainTh:["nature","culture","odd"],C=fromCache(start,R,mt,how);let P,FOOD=C.F;
+    if(C.P.length>=LEN[len].stops*3||(C.sure&&C.P.length>=LEN[len].stops)){P=C.P;}
+    else{const j=await overpassGet(`[out:json][timeout:30];(${themesQL(mt,A,how)});out center tags 400;`);
+      P=(j.elements||[]).map(toPlace).filter(Boolean);
+      if(P.length){POOL.near=POOL.near.filter(n=>Date.now()-n.at<30*DAY).slice(-5);POOL.near.push({at:Date.now(),lat:start.lat,lon:start.lon,R,th:mt,p:capped(P.slice(),400)});savePool();}}
     if(!P.length)throw new Error("Found nothing for these choices around here. Try a bigger trip, another way to travel or more themes.");
     prog("route");const stops=build(P,start,len,how,th);if(!stops)throw new Error("Couldn't make a route from what's around. Try a longer trip or the car.");
-    if(th.includes("food")&&len!=="short"){prog("lunch");try{const l=await lunch(stops,how);if(l)stops.splice(l.after+1,0,Object.assign({},l.p,{lunch:true}));}catch(e){}}
+    if(th.includes("food")&&len!=="short"){prog("lunch");try{const l=await lunch(stops,how,FOOD,start);if(l)stops.splice(l.after+1,0,Object.assign({},l.p,{lunch:true}));}catch(e){}}
     let prev=start;stops.forEach(s=>{s.go=hopMin(prev,s,how);s.km=Math.round(hav([prev.lat,prev.lon],[s.lat,s.lon])*1.3*10)/10;prev=s;});
     if(how==="car"){prog("times");await carTimes(start,stops);}
     stops.forEach(s=>{const d=DARE[s.kind]||["Take a photo here"];s.dare=d[Math.floor(Math.random()*d.length)];});
@@ -130,6 +177,7 @@ function draw(){const B=BOX;if(!B)return;const sel=(k,v)=>SET[k]===v?"on":"";
     <div class="sq-l">Travel by</div><div class="seg sq-seg">${Object.entries(HOW).map(([k,v])=>`<button data-sh="${k}" class="${sel("how",k)}">${v.ic} ${v.n}</button>`).join("")}</div>
     <div class="sq-l">Themes</div><div class="chips sq-th">${Object.entries(TH).map(([k,v])=>`<button class="chip ${SET.th.includes(k)?"on":""}" data-st="${k}">${v.ic} ${v.n}</button>`).join("")}</div>
     <button class="btn primary" id="sqGo" style="width:100%;margin-top:12px" ${busy?"disabled":""}>${busy?"Rolling… looking up places":Q?"🎲 Roll a new sidequest":"🎲 Roll a sidequest"}</button>
+    <p class="small" id="sqPF" style="margin:8px 0 0;opacity:.8">${escH(pfText())}</p>
     ${busy?`<div class="sq-prog"><div class="sq-pbar"><i id="sqBar"></i></div><div class="sq-pt" id="sqPt"></div></div>`:""}
     ${err?`<p class="small live-err" style="margin:8px 0 0">${escH(err)}</p>`:""}</div>`;
   let q="";if(Q){let t=Q.t0;const done=new Set(Q.done);
@@ -152,5 +200,5 @@ function draw(){const B=BOX;if(!B)return;const sel=(k,v)=>SET[k]===v?"on":"";
   const t0=B.querySelector("#sqT0");if(t0)t0.onchange=()=>{const [h,m]=t0.value.split(":").map(Number);if(!isNaN(h)){Q.t0=h*60+(m||0);saveQ();draw();}};
   B.querySelectorAll("[data-ck]").forEach(b=>b.onclick=()=>{const s=Q.stops[+b.dataset.ck],i=Q.done.indexOf(s.id);if(i>=0)Q.done.splice(i,1);else{Q.done.push(s.id);if(Q.done.length===Q.stops.length)toast("🏆 Sidequest complete!");}saveQ();draw();});
   B.querySelectorAll("[data-sw]").forEach(b=>b.onclick=()=>swap(+b.dataset.sw));}
-window.renderQuest=function(box){BOX=box;draw();};
+window.renderQuest=function(box){BOX=box;draw();setTimeout(prefetch,1500);};
 })();
