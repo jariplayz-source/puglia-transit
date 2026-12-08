@@ -55,7 +55,7 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.0",APP_TEST=false;
+const APP_VERSION="1.1",APP_TEST=false;
 window.SHARDS_APP={};
 const escH=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600);}
@@ -209,11 +209,14 @@ function takeImport(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImpor
 const UPD_API="https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
 let UPD=null,updBusy=false,updReady=false,updErr="",updPct=-1,updWaitPerm=false;
 async function checkUpdate(){if(!window.AndroidUpdate||!window.AndroidNet||isOffline())return;
-  try{const r=JSON.parse(await netGet(UPD_API,15000));UPD=JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\s/g,"")))));}catch(e){return;}updBanner();}
+  try{const r=JSON.parse(await netGet(UPD_API,15000));UPD=JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\s/g,"")))));}catch(e){return;}
+  /* a newer Shards: download it straight away; Android then asks you to confirm the install (an app can't skip that) */
+  let have=0;try{have=window.AndroidUpdate.versionCode();}catch(e){}
+  if(UPD.code>have&&!updBusy&&!updReady)updDownload();else updBanner();}
 function updBanner(){const b=document.getElementById("updBanner");let have=0;try{have=window.AndroidUpdate.versionCode();}catch(e){}
-  const show=UPD&&UPD.code>have&&localStorage.getItem("pt-updskip")!==String(UPD.code);
+  const show=UPD&&UPD.code>have;
   if(!show){b.innerHTML="";return;}
-  b.innerHTML=updBusy?`<button class="upd-ban">Downloading Shards ${escH(UPD.version)}… ${updPct>=0?updPct+"%":""}</button>`:updErr?`<button class="upd-ban" id="updGo">Update failed: ${escH(updErr)} · Try again</button>`:updReady?`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} downloaded · Install</button>`:`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} is ready · Update</button><button id="updX" aria-label="Later">✕</button>`;
+  b.innerHTML=updBusy?`<button class="upd-ban">Downloading Shards ${escH(UPD.version)}… ${updPct>=0?updPct+"%":""}</button>`:updErr?`<button class="upd-ban" id="updGo">Update failed: ${escH(updErr)} · Try again</button>`:updReady?`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} downloaded · Install</button>`:`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} is ready · Update</button>`;
   const g=b.querySelector("#updGo");if(g)g.onclick=()=>{if(updReady)updInstall();else updDownload();};
   const x=b.querySelector("#updX");if(x)x.onclick=()=>{localStorage.setItem("pt-updskip",String(UPD.code));updBanner();};}
 function updDownload(){if(!UPD||updBusy)return;updBusy=true;updPct=0;updErr="";updBanner();
@@ -223,7 +226,7 @@ function updDownload(){if(!UPD||updBusy)return;updBusy=true;updPct=0;updErr="";u
 function updInstall(){let r="";try{r=window.AndroidUpdate.install();}catch(e){r=e.message;}
   if(r==="permission"){toast("Allow “Install unknown apps” for Shards, then come back");updWaitPerm=true;}else if(r!=="ok"){updErr=r;updReady=false;}updBanner();}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&updReady&&updWaitPerm){updWaitPerm=false;setTimeout(updInstall,400);}});
-setTimeout(checkUpdate,5000);
+setTimeout(checkUpdate,1500);
 
 /* ---------- Android's back button: go back inside the game; on the Shards home screen it closes the app ---------- */
 history.pushState({s:1},"");
