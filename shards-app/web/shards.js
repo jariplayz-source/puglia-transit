@@ -458,7 +458,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .fl{width:var(--W);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--W)/-2);transform:translateY(calc(var(--H)/2)) rotateX(90deg);background:#b9ae98}
 /* the printed cardboard: dark, tinted with the colour, with small shard marks all over */
 .bx .pat{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 9l3.6 11L20 31l-3.6-11z' fill='none' stroke='white' stroke-opacity='.22' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/9cqw 9cqw,radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--dc) 55%,#1a1430),color-mix(in srgb,var(--dc) 22%,#07060d))}
-.bx .rt.pat,.bx .lo.pat,.bx .bo.pat{filter:brightness(.8)}
+.bx .rt.pat::after,.bx .lo.pat::after,.bx .bo.pat::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(0,0,0,.2)}
 .bx .chl,.bx .chr{position:absolute;top:0;bottom:0;background-repeat:no-repeat}
 .bx .fr .chl{left:0;width:34%;background-image:var(--l);background-size:cover;background-position:50% 14%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
 /* the right character is one picture over the front's right edge and the side */
@@ -467,10 +467,10 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .lk{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;z-index:1}
 .bx .fr .lk{top:25%;width:34cqw}.bx .fr .lk::before{content:"";position:absolute;left:-30%;right:-30%;top:-20%;bottom:-25%;z-index:-1;background:radial-gradient(closest-side,rgba(8,6,16,.7),transparent)}
 .bx .lk img{width:100%;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.85))}
-.bx .lk .tcg{font:800 2.1cqw system-ui;letter-spacing:.22em;margin-top:-.6cqw;opacity:.92;text-shadow:0 .3cqw 1cqw #000}
+.bx .lk .tcg{white-space:nowrap;font:800 2.1cqw system-ui;letter-spacing:.22em;margin-top:-.6cqw;opacity:.92;text-shadow:0 .3cqw 1cqw #000}
 .bx .lk .set{margin-top:.8cqw;padding:.3cqw 3.6cqw .5cqw;white-space:nowrap;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6cqw;letter-spacing:.06em;line-height:1.1;color:#fff;
   background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc) 55%,color-mix(in srgb,var(--dc) 55%,#000));border-radius:1cqw;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.6),inset 0 0 0 .35cqw rgba(255,255,255,.55);text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
-.bx .lk.sm{top:50%;transform:translate(-50%,-50%);width:24cqw}.bx .lk.sm .set{font-size:4.4cqw}
+.bx .lk.sm{top:50%;transform:translate(-50%,-50%);width:24cqw}.bx .lk.sm .set{font-size:4.4cqw}.bx .lk.sm .tcg{font-size:1.6cqw}
 .bx .cnt{position:absolute;left:0;right:0;bottom:2.4cqw;text-align:center;font:800 2.2cqw system-ui;letter-spacing:.2em;color:#fff;opacity:.85;text-shadow:0 .3cqw 1cqw #000}
 /* top: three characters in panels; the front part is the tear-off flap with the logo on it */
 .bx .tp{position:absolute;inset:0;background-repeat:no-repeat;background-size:46cqw auto}
