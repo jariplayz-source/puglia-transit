@@ -399,7 +399,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-hero b{display:block;font:800 15px system-ui}.sh-hero small{font:500 12px/1.35 system-ui;opacity:.85}
 .sh-packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.sh-pack{border:0;border-radius:14px;padding:12px 6px;color:#fff;background:linear-gradient(160deg,var(--dc),#14112a 90%);display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 4px 10px rgba(0,0,0,.3);touch-action:manipulation}
 .sh-pack .e{font-size:28px}.sh-pack b{font:800 12.5px system-ui}.sh-pack small{font:500 10px system-ui;opacity:.8}
-.sh-open{position:fixed;inset:0;z-index:320;background:radial-gradient(circle at 50% 40%,rgba(60,40,120,.92),rgba(6,4,16,.96));display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;touch-action:none}
+.sh-open{position:fixed;inset:0;z-index:320;background:radial-gradient(circle at 50% 40%,rgba(52,36,104,.97),rgba(6,4,16,.99));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;touch-action:none}
 .sh-pk{position:relative;width:210px;height:300px;border-radius:18px;background:linear-gradient(160deg,var(--dc),#100c22 85%);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;overflow:hidden;animation:shbob 2.4s ease-in-out infinite}
 @keyframes shbob{50%{transform:translateY(-8px) rotate(-1deg)}}.sh-pk>img{width:110px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.6))}.sh-pk b{font:900 18px system-ui}.sh-pk small{font:600 12px system-ui;opacity:.8}
 .sh-pk .tear{position:absolute;left:0;right:0;top:0;height:34px;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,rgba(255,255,255,.1) 6px 12px);border-bottom:2px dashed rgba(255,255,255,.6)}
@@ -1627,7 +1627,7 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
           bg.style.cssText=`position:absolute;inset:0;z-index:-1;pointer-events:none;background:${B}`;o.style.background="none";o.prepend(bg);out.style.visibility="hidden";
           bg.animate([{opacity:0},{opacity:1}],{duration:calm?1:800,easing:"ease-in-out"});[...o.children].filter(e=>e!==bg&&e!==pkEl).forEach(e=>e.animate([{opacity:0},{opacity:0,offset:.6},{opacity:1}],{duration:calm?1:1100}));
           const sc=r.height/t.height,dx=(r.left+r.width/2)-(t.left+t.width/2),dy=(r.top+r.height/2)-(t.top+t.height/2);
-          pkEl.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`},{transform:`translate(${dx*0.6}px,${dy*0.6-70}px) scale(${sc+(1-sc)*0.4}) rotate(-7deg)`,offset:.4,easing:"ease-in-out"},{transform:"rotate(2deg)",offset:.85,easing:"ease-out"},{transform:"none"}],{duration:calm?1:1050,easing:"linear"}).onfinish=()=>buzzS(8);});};};
+          pkEl.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`},{transform:`translate(${dx*0.6}px,${dy*0.6-70}px) scale(${sc+(1-sc)*0.4}) rotate(-7deg)`,offset:.4,easing:"ease-in-out"},{transform:"rotate(2deg)",offset:.85,easing:"ease-out"},{transform:"none"}],{duration:calm?1:1050,easing:"linear"}).onfinish=()=>{o.style.background="";bg.remove();buzzS(8);};});};};
     if(wasSealed){// the plastic peels off, then the top flap swings up into a display
       buzzS([15,40,15]);cube.querySelectorAll(".wr").forEach((w,k)=>w.animate([{clipPath:"inset(0 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 100%)",opacity:.2}],{duration:calm?1:480,delay:calm?0:k*90,easing:"ease-in",fill:"forwards"}));
       setTimeout(()=>{bx.classList.remove("sealed");bx.classList.add("open");buzzS(10);setTimeout(takeOut,calm?50:820);},calm?20:620);}
@@ -1701,7 +1701,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
   // the cards, face down; best one last
   const order=cards.map((c,i)=>i).sort((a,b)=>"CURL".indexOf(rarOf(cards[a][0]))+cards[a][1]*0.5-("CURL".indexOf(rarOf(cards[b][0]))+cards[b][1]*0.5));
   let k=0;
-  const stack=()=>{o.innerHTML=`<div class="sh-stack"></div><div class="sh-hint">Tap or swipe to turn over · <button class="sh-skip">Show all</button></div>`;const st=o.querySelector(".sh-stack");
+  const stack=()=>{o.style.background="";o.innerHTML=`<div class="sh-stack"></div><div class="sh-hint">Tap or swipe to turn over · <button class="sh-skip">Show all</button></div>`;const st=o.querySelector(".sh-stack");
     const backHtml=(from,glow)=>order.slice(from).reverse().map((ci,j,a)=>{const [id,v]=cards[ci],r=rarOf(id),top=j===a.length-1;
         return `<div class="sh-back ${top?"top":""} ${top&&(r==="R"||r==="L"||v>=2)?"hot":""} ${top&&(r==="L"||v>=2)?"shake":""}" style="--g:${v===3?"#ffd65a":v===2?"#ff7ae0":RGLOW[r]};transform:translate(${(a.length-1-j)*-3}px,${(a.length-1-j)*-4}px) rotate(${(a.length-1-j)*-2}deg)"><div class="bk"></div></div>`;}).join("");
     const backs=()=>{st.innerHTML=`<div class="sh-pile"><div class="sh-under">${backHtml(k)}</div></div><div class="sh-lab">&nbsp;</div><div class="sh-hint">&nbsp;</div>`;
@@ -1735,7 +1735,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
         const next=document.createElement("div");next.className="sh-hint";next.textContent=k<cards.length?`${cards.length-k} more`:"Tap to see them all";st.appendChild(next);
         setTimeout(()=>{busy=false;phase="face";},big?500:220);},wait);};
     o.querySelector(".sh-skip").onclick=e=>{e.stopPropagation();summary();};backs();};
-  const summary=()=>{const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v,cards[ci].t)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}${cards[ci].up?`<span class="nw up">${TIERS[cards[ci].up-1][1]}</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
+  const summary=()=>{o.style.background="";const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v,cards[ci].t)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}${cards[ci].up?`<span class="nw up">${TIERS[cards[ci].up-1][1]}</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
     snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();done&&done();};};}
 /* ---------- pack spots: sights, viewpoints, museums and parks near you (from OpenStreetMap), and town centres ---------- */
 let SPT=null;

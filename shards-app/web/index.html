@@ -55,9 +55,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.12.4",APP_TEST=false;
+const APP_VERSION="1.12.5",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.12.5","Bringing your collection over from Out & Back adds it to the cards you already pulled here instead of replacing them, and the same collection can't be added twice. While you open a pack, the screen behind it is blurred and darkened."],
  ["1.12.4","The striped line across the back of a pack is gone."],
  ["1.12.3","The back of a pack has the same foil bag shape and seals as the front."],
  ["1.12.2","The backs of packs and booster boxes look like real ones: what's inside, a short story about the colour in a gold frame, a barcode and how to learn the game."],
@@ -219,14 +220,34 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"just now":m<6
 /* ---------- your collection from Out & Back (sent along once when you move to this app) ---------- */
 function takeImport(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImport?String(AndroidTools.takeImport()||""):"";}catch(e){}if(!d)return;
   let o=null;try{o=JSON.parse(d);}catch(e){}if(!o||!o.ls||typeof o.ls!=="object")return;
-  const have=!!localStorage.getItem("pt-sh-col");
-  const ov=document.createElement("div");ov.className="imp";ov.innerHTML=`<div><h3>Move your collection here?</h3><p class="sv-note" style="font-size:14px">Out &amp; Back sent your Shards collection: your cards, decks, coins, packs and ranked rating.${have?" <b>It replaces what's in this app now.</b>":""}</p><div class="fr-btns"><button class="tl-act ghost" id="impNo">Not now</button><button class="tl-act" id="impGo">Move it</button></div></div>`;
+  const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};
+  const mine=J("pt-sh-col"),theirs=(()=>{try{return JSON.parse(o.ls["pt-sh-col"]||"null");}catch(e){return null;}})();
+  // the same collection must never be added twice: remember what came in already
+  const hash=str=>{let h=0;for(let i=0;i<str.length;i++)h=(h*31+str.charCodeAt(i))|0;return "h"+(h>>>0).toString(36);};
+  const xid=o.id||hash(o.ls["pt-sh-col"]||""),done=J("pt-sh-merged")||[];
+  if(done.includes(xid)){toast("That collection is already in this app");return;}
+  const fresh=!mine||!mine.starter||!Object.keys(mine.c||{}).length;
+  const count=c=>c&&c.c?Object.values(c.c).reduce((a,v)=>a+v.reduce((x,y)=>x+y,0),0):0;
+  const ov=document.createElement("div");ov.className="imp";ov.innerHTML=`<div><h3>Bring your collection here?</h3><p class="sv-note" style="font-size:14px">Out &amp; Back sent your Shards collection: ${count(theirs)} cards, plus your decks, coins and packs.${fresh?"":` <b>It's added to the ${count(mine)} cards already in this app: nothing here is lost.</b>`}</p><div class="fr-btns"><button class="tl-act ghost" id="impNo">Not now</button><button class="tl-act" id="impGo">${fresh?"Move it":"Add it"}</button></div></div>`;
   document.body.appendChild(ov);
   ov.querySelector("#impNo").onclick=()=>ov.remove();
-  ov.querySelector("#impGo").onclick=()=>{try{Object.keys(localStorage).filter(k=>/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends").forEach(k=>localStorage.removeItem(k));
-      for(const [k,v] of Object.entries(o.ls))if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends")localStorage.setItem(k,v);
+  ov.querySelector("#impGo").onclick=()=>{try{
+      if(fresh){Object.keys(localStorage).filter(k=>/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends"&&k!=="pt-sh-merged").forEach(k=>localStorage.removeItem(k));
+        for(const [k,v] of Object.entries(o.ls))if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends"&&k!=="pt-sh-merged")localStorage.setItem(k,v);}
+      else if(theirs){const c=mine;
+        // cards: every copy of every version (normal, holo, full art, gold) adds up
+        for(const [id,v] of Object.entries(theirs.c||{})){const a=c.c[id]=c.c[id]||[0,0,0,0];v.forEach((n,i)=>a[i]=(a[i]||0)+(n||0));}
+        c.coins=(c.coins||0)+(theirs.coins||0);c.sp=(c.sp||0)+(theirs.sp||0);
+        c.badges=Object.assign({},theirs.badges||{},c.badges||{});c.elite=Object.assign({},theirs.elite||{},c.elite||{});
+        const g=r=>r?(r.w||0)+(r.l||0):0;if(theirs.rk&&g(theirs.rk)>g(c.rk))c.rk=theirs.rk;
+        localStorage.setItem("pt-sh-col",JSON.stringify(c));
+        // decks: keep yours, add the ones that aren't here yet
+        let a=J("pt-sh-decks")||[],b=[];try{b=JSON.parse(o.ls["pt-sh-decks"]||"[]");}catch(e){}
+        const key=x=>JSON.stringify([x.c,x.d2,(x.ids||[]).slice().sort()]);for(const x of b)if(!a.some(y=>key(y)===key(x)))a.push(x);
+        localStorage.setItem("pt-sh-decks",JSON.stringify(a.slice(0,12)));}
+      done.push(xid);localStorage.setItem("pt-sh-merged",JSON.stringify(done));
       if(o.name&&!myName())setMyName(o.name);}catch(e){toast("⚠ "+e.message);return;}
-    ov.remove();toast("Your collection is here");setTimeout(()=>location.reload(),600);};}
+    ov.remove();toast(fresh?"Your collection is here":"Your cards are added");setTimeout(()=>location.reload(),600);};}
 
 /* ---------- updates: Shards has its own release file ---------- */
 const UPD_API="https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
