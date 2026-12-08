@@ -624,7 +624,7 @@ function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R=
   const twos=P.c?DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-pd="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join(""):"";
   const md=myDecks(),cc=col(),okD=d=>deckOk(d.c,d.d2,d.ids)&&deckOwned(d.ids,cc),casual=!S.mode;
   EL.innerHTML=`${tools}<div class="gm-big">Choose your deck</div>${casual?"":`<p class="sv-note" style="text-align:center">${S.mode===1?"Ranked":"Boss duel"}: only decks made of cards you own.</p>`}
-    ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${X.esc(d.n||dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
+    ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
       <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${deckOk(d.c,d.d2,d.ids)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
     ${casual?`<div class="sd-sec">Or a ready-made deck · 1 · Champion: decides your first colour and your ability</div>`:`<div class="sd-sec">Build a deck from your cards · champion</div>`}<div class="sd-chs">${champs}</div>
     ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms">${twos}</div>`:""}
@@ -649,7 +649,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
     <div class="sd-dms" style="margin-top:6px">${["all",P.c,P.d2,"N"].map(f=>`<button class="sd-dm ${P.f===f?"on":""}" data-ef="${f}">${f==="all"?"All":DOM[f][2]+" "+DOM[f][0]}</button>`).join("")}</div>
     <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k),tierOf(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <div class="sd-edbar"><input id="edN" maxlength="24" placeholder="${dname(P.c,P.d2).replace(/[^\w +]/g,"").trim()}" value="${X.esc(P.n||"")}">
-      <div class="gm-row2"><button class="tl-act ghost" id="edBack">Back</button><button class="tl-act ghost" id="edFill" ${n>=DECK?"disabled":""}>Fill up</button><button class="tl-act ghost" id="edSave">Save</button><button class="tl-act" id="edPlay" ${ok?"":"disabled"}>Play</button></div>
+      <div class="gm-row2"><button class="tl-act ghost" id="edBack">Back</button><button class="tl-act ghost" id="edFill" ${n>=DECK?"disabled":""}>Fill up</button><button class="tl-act ghost" id="edSave">Save</button><button class="tl-act" id="edPlay" ${ok||P.solo?"":"disabled"}>${P.solo?"Done":"Play"}</button></div>
       ${P.idx>=0?`<button class="sd-mini" id="edDel" style="margin:0 auto;display:block">${ic("trash")} Delete this deck</button>`:""}</div></div>`;
   const keep=()=>{P.n=EL.querySelector("#edN").value.trim();},sc=EL.querySelector(".sd-pool"),top=sc?sc.scrollTop:0,lift=()=>{keep();const y=EL.scrollTop;re();EL.scrollTop=y;};void top;
   const setDom=(c,d2)=>{P.c=c;P.d2=d2;P.ids=P.ids.filter(k=>[c,d2,"N"].includes(C[k][0]));};
@@ -664,7 +664,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   EL.querySelector("#edFill").onclick=()=>{X.tapv();const c2={};P.ids.forEach(k=>c2[k]=(c2[k]||0)+1);
     for(const k of starterIds(P.c,P.d2).concat(IDS.filter(k=>[P.c,P.d2,"N"].includes(C[k][0])))){if(P.ids.length>=DECK)break;if((c2[k]||0)<max(k)){P.ids.push(k);c2[k]=(c2[k]||0)+1;}}lift();};
   EL.querySelector("#edSave").onclick=()=>{X.tapv();save();X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);lift();};
-  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";sendDeck(R,P.c,P.d2,P.ids.slice());re();};
+  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice());re();};
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
@@ -1004,7 +1004,7 @@ const THEME=`
 .sh-slot{height:calc(var(--pw)*1.72);margin:0 calc(var(--pw)*-.1);contain:layout}
 .sh-slot:first-child{margin-left:0}.sh-slot:last-child{margin-right:0}
 .sh-car{padding:10px calc(50% - var(--pw)/2) calc(var(--pw)*.34)}
-.sh-slot>.sh-pf{-webkit-box-reflect:below 8px linear-gradient(transparent 74%,rgba(255,255,255,.22))}
+.sh-slot{-webkit-box-reflect:below 8px linear-gradient(transparent 74%,rgba(255,255,255,.22))}
 .sh-slot.on .sh-pf{animation:none;box-shadow:0 22px 40px rgba(0,0,0,.5),0 0 44px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.4)}
 .sh-slot.on .sh-pf::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 48%,transparent 60%) -200% 0/250% 100% no-repeat;animation:pksheen 3.6s ease-in-out 1s infinite}
 @keyframes pksheen{0%,55%{background-position:-200% 0}100%{background-position:250% 0}}
@@ -1023,7 +1023,20 @@ const THEME=`
     repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3cqw),repeating-linear-gradient(-45deg,rgba(255,255,255,.14) 0 1px,transparent 1px 3cqw),
     color-mix(in srgb,var(--dc) 92%,#0b0818)}
 .sh-pf .crimp:not(.b)::after{content:"";position:absolute;left:0;right:0;top:1.6cqw;bottom:2.4cqw;background:url(sh/x_mark.webp) center/auto 72% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
-.sh-pf .pf-in{inset:14cqw 0 calc(16px + 4cqw);padding-bottom:2cqw}
+.sh-pf .pf-in{inset:19cqw 0 calc(10cqw + 3cqw);padding-bottom:2cqw}
+/* the foil bag (a photo of an empty silver bag): its creases and shine are laid over the art, and its outline, serrated seals included, cuts the pack's shape */
+.sh-pf{-webkit-mask:url(sh/x_foilm.webp) center/100% 100% no-repeat;mask:url(sh/x_foilm.webp) center/100% 100% no-repeat;border-radius:0;box-shadow:none!important}
+.sh-pf .pf-in{z-index:7}
+/* pack names in Cinzel Decorative, the small line in Cinzel (both SIL Open Font License, bundled in sh/) */
+@font-face{font-family:"Cinzel Decorative";font-weight:900;font-display:swap;src:url(sh/cinzel-decorative-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(sh/cinzel-latin-700-normal.woff2) format("woff2")}
+.sh-pf .pf-name{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;letter-spacing:.04em}
+.sh-pf .pf-sub{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.12em}
+.sh-pf .pf-bag{position:absolute;inset:0;z-index:6;pointer-events:none;background:url(sh/x_foil.webp) center/100% 100% no-repeat;mix-blend-mode:soft-light;opacity:.85}
+.sh-pf .crimp:not(.b){height:19cqw}
+.sh-pf .crimp.b{height:10cqw;background:color-mix(in srgb,var(--dc) 92%,#0b0818);box-shadow:none}
+.sh-slot,.sh-pk{filter:drop-shadow(0 16px 20px rgba(0,0,0,.5))}
+.sh-slot.on{filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)) drop-shadow(0 0 20px color-mix(in srgb,var(--dc,#7a5cf0) 55%,transparent))}
 /* the pack you open is as big as the one on the shelf */
 .sh-pk{--pw:min(58vw,300px,calc((100dvh - 410px)/2.06));width:var(--pw);height:calc(var(--pw)*1.72)}
 .sh-pk .tearline{top:calc(var(--pw)*.14)}
@@ -1054,6 +1067,9 @@ const THEME=`
 .sh.lor .sd-bf{container-type:size;--uh:clamp(30px,calc((100cqh - 74px)/2),54px)}
 .sh.lor .sd-bf .sd-u{height:var(--uh);width:calc(var(--uh)*1.41)}
 .sh.lor .sd-bf .sd-row.them{padding-top:clamp(24px,calc(100cqh*.22),44px)}
+/* up to 4 units per side on a battlefield: they stay in one row and get narrower instead of wrapping out of sight */
+.sh.lor .sd-bf .sd-row{flex-wrap:nowrap;gap:4px}
+.sh.lor .sd-bf .sd-u{flex:none;width:min(calc(var(--uh)*1.41),calc((100cqw - 10px - (var(--n,2) - 1)*4px)/var(--n,2)))}
 .sh.lor .sd-bf{--uh:clamp(40px,calc((100cqh - 74px)/2),54px)}
 .sh.lor .sd-base{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;scrollbar-width:none}
 .sh.lor .sd-base .sd-u{flex:none}
@@ -1093,7 +1109,7 @@ const sxPref=()=>{try{return localStorage.getItem("pt-sh-theme")||"auto";}catch(
 function sxTheme(){const g=document.querySelector(".gx");if(!g)return;const t=sxPref();g.classList.toggle("sxd",t==="dark");g.classList.toggle("sxl",t==="light");}
 function css(){sxTheme();if(!document.getElementById("shCss")){const st=document.createElement("style");st.id="shCss";st.textContent=CSS+THEME;document.head.appendChild(st);}}
 function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();css();
-  X.shell("Shards",R.status(),true);{const G=document.querySelector(".gx");if(G)G.classList.toggle("lorb",R.S.phase!=="pick");}
+  X.shell("Shards",R.status(),true);clearInterval(view.stT);if(R.mode==="net")view.stT=setInterval(()=>{if(!document.querySelector(".sh.lor, .sh"))return clearInterval(view.stT);const x=document.getElementById("gxSt");if(x)x.textContent=R.status();},2000);{const G=document.querySelector(".gx");if(G)G.classList.toggle("lorb",R.S.phase!=="pick");}
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
@@ -1104,7 +1120,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};};
   if(S.phase==="pick"){pickView(R,S,me,EL,tools,wireTools);playFx(R,S,me,EL,{});return;}
   const myCol=S.mine&&S.mine[me]?col():null;   // your own deck: your shiny versions show in your hand
-  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);}
+  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);battleDone(S,me,R);}
   const act=S.win<0&&!R.pending&&DEF.turn(S)===me,mine=act&&!S.bt,react=act&&!!S.bt,E=S.energy[me]+S.extra[me];let sel=view.sel&&view.R===R?view.sel:null;
   const canMove=u=>mine&&u.o===me&&u.moved<u.moves&&(!u.fresh||u.swift);
   // a card can be played if you can pay for it and it has something to aim at
@@ -1126,7 +1142,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
-      <div class="sd-row them">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
+      <div class="sd-row them" style="--n:${Math.max(2,at(S,d,op).length)}">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row" style="--n:${Math.max(2,at(S,d,me).length)}">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
   const ch=CHAMP[S.dom[me]];
   const playable=S.hand[me].filter((ci,i)=>canPlay(i)).length,movable=S.units.filter(canMove).length,abOk=!S.abUsed&&ch.ac<=E&&(ch.tg==null||S.units.some(u=>legal(S,me,[3,u.id])));
   let coach="";
@@ -1271,7 +1287,7 @@ function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
   const P=EL.querySelector("#shHome");({play:homePlay,packs:homePacks,col:homeCol,boss:homeBoss,rank:homeRank})[HOMEV](P,c);}
 function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
-  P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or find a pack spot`}</small></div>
+  P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
     <div class="sx-h">Battle</div>
     <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with your circle. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>
     <button data-p="boss"><i class="mi">${sxi("boss")}</i><span><b>Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></span>${sxi("chev","ch")}</button>
@@ -1294,7 +1310,7 @@ const PKART={E:"e14",T:"t4",G:"g9",S:"s4",H:"h3",I:"i4",F:"f4",U:"u4",N:"n2"};  
 const packArt=d=>`sh/c_${PKART[d]||"n2"}.webp`;
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const art=x?`<div class="pf-logo"><img src="sh/x_logo.webp" alt="Shards"></div>`:`<img class="pf-bg" src="${packArt(pid)}" alt="">`;
-  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in">${x?"":`<img class="pf-mark" src="sh/x_mark.webp" alt="Shards">`}<i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div></div>`;}
+  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in">${x?"":`<img class="pf-mark" src="sh/x_mark.webp" alt="Shards">`}<i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null,PKLOAD=false;
 function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findIndex(p=>p.id===(localStorage.getItem("pt-sh-lastpk")||"X")));
@@ -1305,15 +1321,15 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
       <div class="sh-dots">${PACKS.map((p,i)=>`<i data-i="${i}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
       <div class="sh-buyrow"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b></span><button class="sh-buy" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button></div>
-      <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("pin")}<span>${c.spots.length}/${spotMax()}</span><b>${sxi("chev")}</b></button>
+      <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("play")}<span>${bpToday(c).n}/${BP_DAY}</span><b>${sxi("chev")}</b></button>
     </div>
     <div class="sh-more" id="shMore" hidden>
       <p class="sv-note sh-pkdesc" id="shPkDesc"></p>
       <div class="sh-meter"><div class="sh-hg" id="shHg"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="shRing"/></svg><span>${sxi("time")}</span></div>
         <div class="sh-mtx"><b id="shReady"></b><small id="shNext"></small></div>
-        <div class="sh-bonus" title="Packs from pack spots">${sxi("pin")} <b>${c.sp||0}</b><small>${c.spots.length}/${spotMax()} spots today</small></div></div>
+        <div class="sh-bonus" title="Bonus packs">${sxi("play")} <b>${c.sp||0}</b><small>${bpToday(c).n}/${BP_DAY} battle packs${bpToday(c).pvp?" · +1 vs a person":""}</small></div></div>
       <p class="sv-note sh-earn">Win matches for coins: ${PAY.cpu[0]} vs the computer, ${PAY.friend[0]} vs a friend (${PAY.cpu[1]} paid wins a day each), ${PAY.ranked[0]} in ranked.</p>
-    <div class="sd-sec">Pack spots near you</div><div class="sh-mapw" id="shMapW"><div id="shMap"></div><button class="sh-mbig" id="shMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shMapMe" aria-label="Back to me">◎</button></div><div id="shSpots" class="sv-note">Looking for your position…</div></div>`;
+    <p class="sv-note sh-earn">Battle packs: your first ${BP_DAY} battles each day give you a pack each, win or lose. Your first battle against a person each day (friend or ranked) gives 1 more.</p></div>`;
   const car=P.querySelector("#shCar"),slots=[...car.children],dots=[...P.querySelectorAll(".sh-dots i")],nm=P.querySelector("#shPkName");
   // the shelf turns as you swipe: the middle pack is big and lit, the others lean away
   let geo=null;const measure=()=>{geo={cw:car.clientWidth,c:slots.map(el=>[el.offsetLeft+el.offsetWidth/2,el.offsetWidth])};};
@@ -1366,8 +1382,7 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     else{n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;
     ring.style.strokeDashoffset=String(119.4*(c2.fp>=FREE?0:ms/REGEN));}
     if(ready!==left){stopPkTimer();home("packs");}};
-  stopPkTimer();PKT=setInterval(tickT,1000);tickT();
-  startSpots();}
+  stopPkTimer();PKT=setInterval(tickT,1000);tickT();}
 function stopPkTimer(){if(PKT){clearInterval(PKT);PKT=null;}}
 const buzzS=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 /* ---------- the pack opening: made to feel good ----------
@@ -1381,6 +1396,14 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
   const o=document.createElement("div");o.className="sh-open";
   o.innerHTML=`<div class="sh-pk" style="--dc:${col0}">${packFace(pid)}<div class="tearline"></div><div class="tear"></div><div class="leak"></div></div><div class="sh-hint">Drag along the top to tear it open · or tap the pack</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);const pkEl=o.querySelector(".sh-pk"),strip=o.querySelector(".tear"),leak=o.querySelector(".leak");
+  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.classList.contains("lowpower");
+  /* little bursts of light: n sparks flying out from (x,y) inside el, in colour col, upwards if up */
+  const sparks=(el,n,col,x,y,up)=>{if(calm)return;const sp=document.createElement("div");sp.className="sh-sparks";sp.style.left=x+"px";sp.style.top=y+"px";el.appendChild(sp);
+    for(let i=0;i<n;i++){const e=document.createElement("i"),a=up?-Math.PI/2+(Math.random()-.5)*2.2:Math.random()*Math.PI*2,d=70+Math.random()*130;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");
+      e.style.background="#fff";e.style.boxShadow=`0 0 10px 3px ${col}`;e.style.width=e.style.height=(4+Math.random()*6)+"px";e.style.animationDelay=Math.random()*0.18+"s";sp.appendChild(e);}
+    setTimeout(()=>sp.remove(),1400);};
+  /* the pack spins in */
+  if(!calm)pkEl.animate([{transform:"translateY(60px) scale(.55) rotateY(-200deg)",opacity:0},{transform:"translateY(-8px) scale(1.04) rotateY(10deg)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:720,easing:"cubic-bezier(.2,.9,.3,1)"});
   // tilt the pack with your finger
   let sx=null,prog=0,opened=false,lastBuzz=0;const W=pkEl.offsetWidth||210;
   const tilt=e=>{const r=pkEl.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;pkEl.style.transform=`perspective(700px) rotateY(${x*18}deg) rotateX(${-y*14}deg)`;};
@@ -1397,14 +1420,19 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
     strip.animate([{transform:"none"},{transform:"translate(160px,-200px) rotate(40deg)",opacity:0}],{duration:520,easing:"cubic-bezier(.3,.6,.4,1)",fill:"forwards"});
     leak.animate([{opacity:1,width:"100%",filter:"blur(2px)"},{opacity:1,width:"100%",height:"100%",top:"0"}],{duration:420,fill:"forwards"});
     const fl=document.createElement("div");fl.className="sh-burst";o.appendChild(fl);fl.animate([{opacity:0,transform:"scale(.3)"},{opacity:1,transform:"scale(1)",offset:.4},{opacity:0,transform:"scale(1.6)"}],{duration:700,fill:"forwards"}).onfinish=()=>fl.remove();
-    pkEl.animate([{transform:"none"},{transform:"translateY(-10px) rotate(-3deg)"},{transform:"translateY(-4px) rotate(2deg)"},{transform:"translateY(140px) scale(.85)",opacity:0}],{duration:760,easing:"ease-in",fill:"forwards"}).onfinish=()=>stack();};
+    /* light pours out of the opening: rays behind the pack, sparks from the top, then the pack shakes and drops away */
+    {const r=pkEl.getBoundingClientRect(),ro=o.getBoundingClientRect(),cx=r.left-ro.left+r.width/2,top=r.top-ro.top+r.height*.08,col=getComputedStyle(pkEl.querySelector(".sh-pf")||pkEl).getPropertyValue("--dc")||"#ffd65a";
+      if(!calm){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",col);g.style.top=(top+r.height*.3)+"px";o.prepend(g);g.animate([{opacity:0,transform:"scale(.4) rotate(0)"},{opacity:.9,transform:"scale(1) rotate(40deg)",offset:.5},{opacity:0,transform:"scale(1.3) rotate(80deg)"}],{duration:1300,fill:"forwards"}).onfinish=()=>g.remove();}
+      sparks(o,22,col,cx,top,true);setTimeout(()=>sparks(o,14,"#ffd65a",cx,top,true),220);}
+    pkEl.animate([{transform:"none"},{transform:"translate(-6px,-12px) rotate(-4deg) scale(1.04)"},{transform:"translate(6px,-10px) rotate(4deg) scale(1.05)"},{transform:"translate(-5px,-12px) rotate(-3deg) scale(1.05)"},{transform:"translate(4px,-8px) rotate(2deg) scale(1.03)"},{transform:"translateY(-14px) scale(1.06)",offset:.62},{transform:"translateY(170px) scale(.8) rotate(6deg)",opacity:0}],{duration:calm?300:1050,easing:"ease-in",fill:"forwards"}).onfinish=()=>stack();};
   // the cards, face down; best one last
   const order=cards.map((c,i)=>i).sort((a,b)=>"CURL".indexOf(rarOf(cards[a][0]))+cards[a][1]*0.5-("CURL".indexOf(rarOf(cards[b][0]))+cards[b][1]*0.5));
   let k=0;
   const stack=()=>{o.innerHTML=`<div class="sh-stack"></div><div class="sh-hint">Tap or swipe to turn over · <button class="sh-skip">Show all</button></div>`;const st=o.querySelector(".sh-stack");
     const backs=()=>{st.innerHTML=order.slice(k).reverse().map((ci,j,a)=>{const [id,v]=cards[ci],r=rarOf(id),top=j===a.length-1;
         return `<div class="sh-back ${top?"top":""} ${top&&(r==="R"||r==="L"||v>=2)?"hot":""} ${top&&(r==="L"||v>=2)?"shake":""}" style="--g:${v===3?"#ffd65a":v===2?"#ff7ae0":RGLOW[r]};transform:translate(${(a.length-1-j)*-3}px,${(a.length-1-j)*-4}px) rotate(${(a.length-1-j)*-2}deg)"><div class="bk"></div></div>`;}).join("");
-      phase=st.querySelector(".sh-back.top")?"back":"";};
+      phase=st.querySelector(".sh-back.top")?"back":"";
+      if(!backs.done&&!calm){backs.done=1;[...st.querySelectorAll(".sh-back")].forEach((b,j)=>b.animate([{transform:"translateY(260px) scale(.6) rotate(8deg)",opacity:0},{opacity:1,offset:.3},{transform:b.style.transform,opacity:1}],{duration:560,delay:j*90,easing:"cubic-bezier(.2,1.1,.35,1)",fill:"backwards"}));}};
     /* one handler for the whole area: a tap or a swipe anywhere (also over the card's text) turns the card or goes on */
     let phase="",down=null,busy=false;
     st.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY];if(e.target.closest&&e.target.closest(".sd-c"))return;try{st.setPointerCapture(e.pointerId);}catch(x){}});
@@ -1416,6 +1444,8 @@ function openPack(pid,cards,done){css();const pk=PACKS.find(p=>p.id===pid)||PACK
         f.animate([{transform:"rotateY(180deg) scale(.85)"},{transform:"rotateY(0) scale(1.06)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:big?700:380,easing:"cubic-bezier(.2,.8,.3,1)"});
         setTimeout(()=>snd(v===3?"L":r),big?320:140);
         if(r!=="C"||v){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",v===3?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?dc(c[0]):RGLOW[r]);if(!big)g.style.opacity=".3";st.prepend(g);}
+        if(r==="R"&&!big){const b=st.getBoundingClientRect();sparks(st,12,RGLOW[r]||"#7ad7ff",b.width/2,b.height*.42,false);}
+        if(big&&!calm)o.animate([{transform:"none"},{transform:"translate(-6px,3px)"},{transform:"translate(5px,-4px)"},{transform:"translate(-3px,2px)"},{transform:"none"}],{duration:380,delay:300});
         if(big){X.confetti(1);buzz([40,40,80]);const sp=document.createElement("div");sp.className="sh-sparks";st.appendChild(sp);for(let i=0;i<18;i++){const e=document.createElement("i");const a=i/18*Math.PI*2,d=120+Math.random()*80;e.style.setProperty("--x",Math.cos(a)*d+"px");e.style.setProperty("--y",Math.sin(a)*d+"px");e.style.animationDelay=Math.random()*0.15+"s";sp.appendChild(e);}}
         showcase(cd);
         const lab=document.createElement("div");lab.className="sh-lab";lab.innerHTML=`${RAR[r][1]} ${RAR[r][0]}${v?` · <span class="sh-var v${v}">${["","Holo","Full art","Gold"][v]}</span>`:""}${cards[ci].isNew?` · <span class="sh-new">NEW</span>`:""}${cards[ci].up?` · <span class="sh-up t${cards[ci].up}">${TIERS[cards[ci].up-1][1]} border!</span>`:""}`;st.appendChild(lab);
@@ -1544,7 +1574,19 @@ function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]==
     let sw=null;vw.addEventListener("pointerdown",e=>{sw=[e.clientX,e.clientY];},true);
     const up=e=>{if(!sw)return;const dx=e.clientX-sw[0],dy=e.clientY-sw[1];sw=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.2)go(vi+(dx<0?1:-1),dx<0?1:-1);};
     vw.addEventListener("pointerup",up,true);vw.addEventListener("pointercancel",()=>{sw=null;},true);});
-  P.querySelector("#shDecks").onclick=()=>{X.tapv();X.roomMenu("tcg");};}
+  P.querySelector("#shDecks").onclick=()=>{X.tapv();decksHome(P);};}
+/* ---------- My decks, from the Cards tab: build and edit decks without starting a game ---------- */
+function decksHome(EL){const P=decksHome.P=decksHome.P||{mode:"list",solo:true},fakeR={S:null,mySlot:()=>0},re=()=>decksHome(EL);
+  if(P.mode==="edit"){deckEditor(fakeR,P,EL,re);EL.scrollTop=EL.scrollTop;return;}
+  const md=myDecks(),cc=col();
+  EL.innerHTML=`<div class="sh-dkh"><div class="gm-row2"><button class="tl-act ghost" id="dkBack">‹ Cards</button><button class="tl-act" id="dkNew">＋ New deck</button></div>
+    ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
+      :`<p class="sv-note" style="text-align:center;margin-top:18px">No decks yet. Tap New deck, pick a champion and a second colour, and add cards from your collection.</p>`}
+    <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion each. Your decks show up when you choose a deck before a match.</p></div>`;
+  EL.querySelector("#dkBack").onclick=()=>{X.tapv();decksHome.P=null;home("col");};
+  EL.querySelector("#dkNew").onclick=()=>{X.tapv();Object.assign(P,{mode:"edit",c:"E",d2:"T",ids:[],n:"",idx:-1,f:"all"});re();};
+  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),n:d.n||"",idx:+b.dataset.de,f:"all"});re();});
+  EL.scrollTop=0;}
 /* ---------- bosses: 8 in every province and an Elite 4, you have to go there ---------- */
 function loadProv(){if(window.PT_PROV||loadProv.ld)return;loadProv.ld=1;const sc=document.createElement("script");sc.src="provinces.js";sc.onload=()=>{if(HOMEV==="boss"&&document.getElementById("shHome"))home("boss");};document.head.appendChild(sc);}
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
@@ -1643,6 +1685,13 @@ function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ran
           gPublishTo({ty:"match",to:e.id,sid:R.sid,topic:RG.topic,key:RG.key,pool:IDS.length},null,G,LOBBY,false).catch(()=>{});X.toast("Opponent found!");return;}}}
     catch(e){if(SEEK)SEEK.msg="Can't reach your relay right now. Still trying…";}finally{if(SEEK)SEEK.busy=false;}};
   SEEK.t=setInterval(step,2000);step();}
+/* battle packs: the first 2 finished battles of the day give a pack each; the first battle against a person gives one more */
+const BP_DAY=2,bpToday=c=>{const b=c.bp||{};return b.day===today()?b:{day:today(),n:0,pvp:false};};
+function battleDone(S,me,R){if(S.win<0)return;const c=col(),id="b"+S.seed;c.paid=c.paid||[];if(c.paid.includes(id))return;c.paid.push(id);if(c.paid.length>40)c.paid.shift();
+  const b=bpToday(c),person=S.mode===1||R.mode!=="solo";let got=0;
+  if(b.n<BP_DAY){b.n++;got++;}if(person&&!b.pvp){b.pvp=true;got++;}c.bp=b;
+  if(got){c.sp=(c.sp||0)+got;saveCol(c);setTimeout(()=>X.toast(`+${got} pack${got>1?"s":""} for playing (${b.n}/${BP_DAY} battle packs today${b.pvp?", +1 vs a person":""})`),S.mode===1?3400:1900);}
+  else saveCol(c);}
 /* coins for a win, once per match (the match's seed is remembered) */
 function payWin(S,me,R){if(S.win!==me)return;const c=col(),id=String(S.seed);c.paid=c.paid||[];if(c.paid.includes(id))return;c.paid.push(id);if(c.paid.length>40)c.paid.shift();
   const k=S.mode===1?"ranked":R.mode==="solo"?"cpu":"friend",[amt,cap]=PAY[k];c.cw=c.cw||{};

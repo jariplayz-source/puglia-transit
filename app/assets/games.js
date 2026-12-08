@@ -276,7 +276,7 @@ function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell(
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
     <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>Ashes of Valecrest: a long campaign with real fifth-edition rules. 12 classes, 9 peoples, spells and tactics. The phone is the game master and your progress is saved. Alone (with computer companions) or 2 to 4 heroes, each on their own phone.</small></div></button></div>
-    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span><img src="sh/x_icon.webp" alt="" style="width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle"></span><div><b>Shards</b><br><small>Collect cards: open packs every day, find pack spots, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
+    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span><img src="sh/x_icon.webp" alt="" style="width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle"></span><div><b>Shards</b><br><small>Collect cards: open packs every day, earn packs by playing, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
     <div class="tl-sec">Party games</div>
     <div class="gm-grid"><button class="gm-card" data-g="wolves"><span>🐺</span><b>Werewolves</b><small>Secret roles, a night and a day. 5–8 players</small></button><button class="gm-card" data-g="faker"><span>🤫</span><b>Faker</b><small>Everyone gets a task, except one. Who's faking? 3–8 players</small></button></div>
     <div class="tl-sec">Card games</div>
@@ -735,12 +735,13 @@ function lobbyView(R,key){const g=RG[key];shell(g.title,R.status(),false);onBack
     <div class="tl-sec">Players (${n}/${g.def.max})</div><div class="gm-lobby">${R.players.map((p,k)=>`<div class="gm-pl">${avatar(p.name,k)}<b>${esc(p.name)}</b>${k===0?"<small>host</small>":p.id===R.me?"<small>you</small>":""}</div>`).join("")}</div>
     ${R.host?`${g.ai&&g.def.max>2?`<div class="gm-row2"><button class="tl-act ghost" id="gmAddAi" ${n>=g.def.max?"disabled":""}>+ Computer player</button><button class="tl-act ghost" id="gmDropAi" ${R.players.some(p=>p.ai)?"":"disabled"}>− Computer</button></div>`:""}
       ${R.mode==="net"&&R.tr.to&&R.tr.to.some(id=>R.slotOf(id)<0)?`<div class="gm-row2"><button class="tl-act ghost" id="gmReInv">Invite again</button></div>`:""}
-      <div class="gm-row2"><button class="tl-act" id="gmStart" ${n>=g.def.min?"":"disabled"}>Start with ${n} player${n===1?"":"s"}</button></div>`:""}`;
+      ${R.clash()?`<p class="sv-note" style="text-align:center">${esc(R.clash().name)} has app ${esc(R.clash().v)} and you have ${esc(R.clash().mine)}. Update both phones to the same version first, or the game can get stuck.</p>`:""}
+      <div class="gm-row2"><button class="tl-act" id="gmStart" ${n>=g.def.min&&!R.clash()?"":"disabled"}>Start with ${n} player${n===1?"":"s"}</button></div>`:""}`;
   const ri=EL.querySelector("#gmReInv");if(ri)ri.onclick=()=>{tapv();R.tr.reinvite();toastG("Invite sent again");};
   const a=EL.querySelector("#gmAddAi");if(a)a.onclick=()=>{tapv();ROOMS.addAi(R,AI_NAMES[R.players.filter(p=>p.ai).length%AI_NAMES.length]);};
   const d=EL.querySelector("#gmDropAi");if(d)d.onclick=()=>{tapv();ROOMS.dropAi(R);};
   const st=EL.querySelector("#gmStart");if(st)st.onclick=()=>{tapv();R.restart(g.opts());};
-  clearInterval(lobbyView.t);lobbyView.t=setInterval(()=>{if(R!==ROOMR||R.started){clearInterval(lobbyView.t);return;}setStatus(R.status());},1000);}
+  clearInterval(lobbyView.t);lobbyView.t=setInterval(()=>{if(R!==ROOMR||R.started){clearInterval(lobbyView.t);return;}setStatus(R.status());const st=EL.querySelector("#gmStart");if(st&&R.clash()&&!st.disabled)lobbyView(R,key);},1000);}
 
 /* ---------------- the Pesten table ---------------- */
 let PV={};   // what was on screen last time, for the animations

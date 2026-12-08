@@ -61,6 +61,7 @@ Room.prototype._got=function(i,e){this.lastHeard=Date.now();
   if(i!==this.log.length)return i>this.log.length;   // true = there's a gap
   this.log.push(e);this._apply(e);if(this.pending&&e[0]===this.mySlot())this.pending=null;this._after();return false;};
 Room.prototype.status=function(){return this.tr?this.tr.status():"";};
+Room.prototype.clash=function(){return this.tr&&this.tr.clash?this.tr.clash():null;};
 Room.prototype.leave=function(){if(this.closed)return;this.closed=true;clearTimeout(this.aiT);try{this.tr.close();}catch(e){}};
 // host: someone left: their seat becomes a computer player so the game can go on
 Room.prototype._left=function(id){const s=this.slotOf(id);if(s<0)return;const p=this.players[s];if(p.ai)return;
@@ -121,7 +122,7 @@ BTTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.tx)
 /* ---------------- online: through your circle's encrypted messages ---------------- */
 function NetTr(room,G,sid){this.room=room;this.G=G;this.sid=sid;this.timer=0;this.q=[];this.sentAt=0;this.peers={};this.lastNeed=0;}
 /* moves go over the game's own channel (fast, through your own relay); invitations go through the circle so they're seen there */
-NetTr.prototype.pub=function(m){this.lastAct=Date.now();const env=Object.assign({ty:"game",sid:this.sid},m);if(this.room.host)env.L=this.room.log.length;
+NetTr.prototype.pub=function(m){this.lastAct=Date.now();const env=Object.assign({ty:"game",sid:this.sid,v:typeof APP_VERSION!=="undefined"?APP_VERSION:""},m);if(this.room.host)env.L=this.room.log.length;
   const send=()=>m.k==="inv"||typeof gPublishGame!=="function"?gPublish(env,null,this.G):gPublishGame(env,this.G).catch(()=>gPublish(env,null,this.G));
   return send().catch(()=>{setTimeout(()=>send().catch(()=>{}),2000);});};
 NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),2000);setTimeout(()=>this.tick(),1200);this.ft=setInterval(()=>this.fast(),700);return "ok";};
@@ -145,6 +146,8 @@ NetTr.prototype.tick=function(){if(document.hidden)return;const R=this.room;this
     if(R.mySlot()>=0&&!R.over&&Date.now()-R.lastHeard>wait&&Date.now()-this.lastNeed>wait){this.lastNeed=Date.now();this.needs=(this.needs||0)+1;this.pub({k:"need",have:R.have()});}}};
 NetTr.prototype.reinvite=function(){const R=this.room,inn=new Set(R.players.map(p=>p.id));this.pub({k:"inv",g:R.game,to:(this.to||[]).filter(id=>!inn.has(id)),host:R.myName});};
 NetTr.prototype.got=function(env){const R=this.room;if(env.sid!==this.sid||R.closed)return;const from=env.from;
+  /* which app version each phone runs, and when we last heard from it: phones on different versions can build different games from the same moves */
+  this.ver=this.ver||{};this.heard=this.heard||{};if(env.v)this.ver[from]=env.v;this.heard[from]=Date.now();
   if(R.host){
     if(env.k==="join"){if(R.slotOf(from)<0&&!R.started&&R.players.length<R.def.max){R.players.push({id:from,name:env.name||"Player"});R.onRoster(R);}this.roster();return;}
     if(R.slotOf(from)<0)return;
@@ -167,7 +170,13 @@ NetTr.prototype.published=function(i){const R=this.room,e=R.log[i],by=e[0]===255
   this.pub({k:"log",i:i0,e:R.log.slice(i0,i+1),by,q:by?this.peers[by]:undefined,h:R.hash()});};   /* the last few moves ride along, so one lost message doesn't stall anyone */
 NetTr.prototype.propose=function(p){this.pub({k:"prop",q:p.q,a:p.a});};
 NetTr.prototype.roster=function(){this.pub({k:"roster",pl:this.room.players.map(p=>[p.id,p.name,p.ai?1:0])});};
-NetTr.prototype.status=function(){const R=this.room;const way=(this.fails||0)>=3?" · backup line (slower)":"";return R.host?`🌐 Online${way}`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":`🌐 Online${way}`;};
+NetTr.prototype.clash=function(){const R=this.room,mine=typeof APP_VERSION!=="undefined"?APP_VERSION:"";if(!mine||!this.ver)return null;
+  for(const p of R.players){if(!p||p.ai||p.id===R.me)continue;const v=this.ver[p.id];if(v&&v.replace(/-test$/,"")!==mine.replace(/-test$/,""))return {name:p.name,v,mine};}return null;};
+/* host: the player whose turn it is hasn't sent anything for a while (app closed, in the background or offline) */
+NetTr.prototype.silent=function(){const R=this.room;if(!R.host||!R.started||R.over||!R.S||!R.def.turn)return null;const t=R.def.turn(R.S);const p=R.players[t];
+  if(!p||p.ai||p.id===R.me)return null;const h=(this.heard||{})[p.id]||this.startAt||(this.startAt=Date.now());return Date.now()-h>45000?p.name:null;};
+NetTr.prototype.status=function(){const R=this.room;const c=this.clash();if(c)return `⚠ ${c.name} has ${c.v}, you ${c.mine}`;
+  const sl=this.silent();if(sl)return `⚠ No word from ${sl}`;const way=(this.fails||0)>=3?" · backup line (slower)":"";return R.host?`🌐 Online${way}`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":`🌐 Online${way}`;};
 NetTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.ft);this.pub({k:"bye"});};
 
 /* ---------------- on one phone only (against the computer) ---------------- */
