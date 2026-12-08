@@ -262,4 +262,25 @@ public class ToolsBridge {
         return "{\"compass\":" + (sm.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR) != null) + ",\"pressure\":" + (sm.getDefaultSensor(Sensor.TYPE_PRESSURE) != null)
             + ",\"steps\":" + (sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null) + ",\"torch\":" + hasTorch() + "}";
     }
+
+    /* ---- Out & Back and the stand-alone Shards app talk to each other ---- */
+    @JavascriptInterface public boolean appInstalled(String pkg) {
+        try { a.getPackageManager().getPackageInfo(pkg, 0); return true; } catch (Exception e) { return false; }
+    }
+    /** open another app of ours; data (optional) rides along, e.g. your Shards collection when you move it to the Shards app */
+    @JavascriptInterface public String openApp(String pkg, String data) {
+        try {
+            Intent i = a.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return "missing";
+            if (data != null && data.length() > 0) i.putExtra("pt_import", data);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i); return "ok";
+        } catch (Exception e) { return "error"; }
+    }
+    /** what another app of ours sent along when it opened this one (read once) */
+    @JavascriptInterface public String takeImport() {
+        try { Intent i = a.getIntent(); if (i == null) return ""; String d = i.getStringExtra("pt_import"); i.removeExtra("pt_import"); return d == null ? "" : d; }
+        catch (Exception e) { return ""; }
+    }
+    @JavascriptInterface public void closeApp() { a.runOnUiThread(new Runnable() { public void run() { a.moveTaskToBack(true); } }); }
 }

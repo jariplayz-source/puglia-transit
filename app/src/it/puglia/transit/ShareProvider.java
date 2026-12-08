@@ -12,7 +12,7 @@ import java.io.FileNotFoundException;
 
 /** Lets other apps (WhatsApp, mail…) read a file you chose to share, e.g. your trip summary. Only files in the app's share folder. */
 public class ShareProvider extends ContentProvider {
-    static final String AUTH = "it.puglia.transit.share";
+    /* authority = package name + ".share" (it.puglia.transit.share, or it.puglia.shards.share in the Shards app) */
     File dir() { return new File(getContext().getCacheDir(), "share"); }
     @Override public boolean onCreate() { return true; }
     File file(Uri u) throws FileNotFoundException {

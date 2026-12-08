@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Shards</title>
+<style>
+/* the stand-alone Shards app: only the frame around the game. The game itself (games.js, room.js, shards.js) is the same code as in Out & Back. */
+:root{--bg:#0b111d;--card:#131b2b;--card2:#192336;--ink:#e6ecf6;--muted:#97a5bd;--line:#232f46;--chip:#1d273b;--tc:#2a9fd8;--accent:#79a6ff;--accent-ink:#0a1530;--tip:#192336}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+button{font:inherit;color:inherit}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#app>*{flex:1;min-height:0}
+.tl-act{flex:1;border:0;border-radius:16px;padding:15px 14px;background:var(--tc);color:#fff;font:600 16px system-ui,sans-serif;text-align:center;text-decoration:none;box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 8px 18px -10px var(--tc)}
+.tl-act.ghost{background:var(--card);color:inherit;box-shadow:inset 0 0 0 1px var(--line)}
+.tl-act[disabled]{opacity:.45}
+.tl-sec{font-size:13px;font-weight:600;color:var(--muted);margin:18px 4px 8px}
+.sv-note{font-size:12px;color:var(--muted);line-height:1.45;margin:14px 2px 4px}
+.tl-add{display:flex;gap:8px}.tl-add input{flex:1;min-width:0;border:0;border-radius:14px;padding:13px 14px;background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:15px system-ui}
+.tl-add button{border:0;border-radius:14px;padding:0 16px;background:var(--tc);color:#fff;font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:14px;background:#1d2638;color:#fff;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.4);z-index:3000;opacity:0;pointer-events:none;transition:opacity .2s;text-align:center}
+#toast.on{opacity:1}
+/* an invite from a friend */
+#invSheet{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:500;padding:14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#3a1d7a,#16123a);box-shadow:0 14px 40px rgba(20,10,60,.55),0 0 0 2px rgba(255,255,255,.12)}
+.inv-card{display:flex;gap:12px;align-items:center}.inv-ic{width:52px;height:52px;flex:none;border-radius:16px;background:rgba(255,255,255,.12) url(sh/x_icon.webp) center/80% no-repeat}
+.inv-tx{display:flex;flex-direction:column}.inv-tx small{opacity:.75}
+.inv-btns{display:flex;gap:10px;margin-top:12px}.inv-btns button{flex:1;border:0;border-radius:14px;padding:12px;font-weight:800}
+.inv-no{background:rgba(255,255,255,.12);color:#fff}.inv-go{flex:1.6!important;background:linear-gradient(180deg,#fff3b0,#ffc83a 55%,#e89a00);color:#2a1600;box-shadow:0 4px 0 #a86400}
+/* update banner */
+#updBanner{position:fixed;left:10px;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:600;display:flex;gap:6px}
+#updBanner:empty{display:none}
+#updBanner button{border:0;border-radius:14px;padding:10px 14px;background:#ffc83a;color:#2a1600;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#updBanner .upd-ban{flex:1;text-align:left}
+/* friends */
+.fr-me{display:flex;gap:8px;align-items:center}
+.fr-list{display:flex;flex-direction:column;gap:8px}
+.fr-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.fr-av{width:40px;height:40px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}
+.fr-tx{flex:1;min-width:0;display:flex;flex-direction:column}.fr-tx small{color:var(--muted)}
+.fr-row button{border:0;border-radius:12px;padding:8px 12px;background:var(--chip);color:var(--ink);font-weight:700}
+.fr-row button.go{background:var(--tc);color:#fff}
+.fr-code{font:800 15px ui-monospace,monospace;word-break:break-all;padding:12px;border-radius:14px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);user-select:all}
+.fr-btns{display:flex;gap:8px;margin-top:10px}
+/* on the Shards home screen the back arrow would close the app: Android's own back button does that */
+.gx:has(#shHome) #gxBack{visibility:hidden}
+.imp{position:fixed;inset:0;z-index:2500;background:rgba(5,8,16,.8);display:flex;align-items:center;justify-content:center;padding:20px}
+.imp>div{max-width:400px;padding:20px;border-radius:22px;background:var(--card);box-shadow:0 20px 50px rgba(0,0,0,.6),inset 0 0 0 1px var(--line)}
+.imp h3{margin:0 0 8px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="toast"></div>
+<div id="updBanner"></div>
+<script>
+/* ===== Shards, the stand-alone app ===== */
+const APP_VERSION="1.0",APP_TEST=false;
+window.SHARDS_APP={};
+const escH=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600);}
+function isOffline(){try{if(window.AndroidGroup&&window.AndroidGroup.offline)return window.AndroidGroup.offline();}catch(e){}return navigator.onLine===false;}
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error("couldn't load "+src));document.head.appendChild(s);});}
+const DK=()=>true,mapLang=()=>"en";
+var NAV_KMH=0,NLHOME=null,me=null;
+
+/* ---------- internet, through the app (the WebView itself can't reach other sites) ---------- */
+const netCbs={};let netSeq=0;
+window.onNetResult=(id,ok,text)=>{const cb=netCbs[id];if(cb){delete netCbs[id];cb(ok,text);}};
+function netCall(kind,url,timeout){return new Promise((res,rej)=>{
+  if(!window.AndroidNet)return rej(new Error("this needs the Android app"));
+  if(isOffline())return rej(new Error("No internet right now"));
+  const id="n"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer (are you online?)"));},timeout||15000);
+  netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};window.AndroidNet[kind](id,url);});}
+const netGet=(u,t)=>netCall("get",u,t);
+
+/* ---------- where you are (bosses are at real places) ---------- */
+let gpsOn=false;
+window.onNativeLocation=(lat,lon,acc)=>{me={lat,lon,acc};};
+function gameGps(){if(gpsOn)return;gpsOn=true;gameGps.mine=true;
+  if(window.AndroidGPS){try{window.AndroidGPS.start();}catch(e){}}
+  else if(navigator.geolocation)gameGps.w=navigator.geolocation.watchPosition(p=>window.onNativeLocation(p.coords.latitude,p.coords.longitude,p.coords.accuracy),()=>{},{enableHighAccuracy:true,maximumAge:5000});}
+function gameGpsOff(){if(!gpsOn)return;gpsOn=false;try{if(window.AndroidGPS&&window.AndroidGPS.stop)window.AndroidGPS.stop();else if(gameGps.w!=null)navigator.geolocation.clearWatch(gameGps.w);}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.hidden)gameGpsOff();});
+
+/* ---------- the map for the bosses (same map files and tiles as Out & Back) ---------- */
+async function makeGameMap(container,center,zoom){
+  if(!window.maplibregl||!window.PT_STYLE){if(!document.querySelector('link[href="map/maplibre-gl.css"]')){const l=document.createElement("link");l.rel="stylesheet";l.href="map/maplibre-gl.css";document.head.appendChild(l);}
+    if(!window.maplibregl)await loadScript("map/maplibre-gl.js");if(!window.PT_STYLE)await loadScript("map/style.js");if(!window.PT_STYLE_DARK)try{await loadScript("map/style-dark.js");}catch(e){}}
+  if(typeof PT_COAST==="undefined")try{await loadScript("map/coast.js");}catch(e){}
+  if(!maplibregl.__pt){maplibregl.__pt=true;maplibregl.addProtocol("pt",async(params,ac)=>{
+    const r=await fetch(params.url.replace("pt://","https://tiles.local/").replace(/\?r=\d+$/,""),{signal:ac.signal});const buf=await r.arrayBuffer();
+    if(params.type==="json")return {data:buf.byteLength?JSON.parse(new TextDecoder().decode(buf)):{}};return {data:buf};});}
+  const lang=mapLang(),style=JSON.parse(JSON.stringify(DK()&&window.PT_STYLE_DARK?PT_STYLE_DARK:PT_STYLE).split('"name:it"').join('"name:'+lang+'"'));
+  if(typeof PT_COAST!=="undefined"){style.sources.coast={type:"geojson",data:PT_COAST};style.layers.splice(1,0,{id:"coast-land",type:"fill",source:"coast",paint:{"fill-color":DK()?"#1f1f1f":"#f2efe9"}});}
+  style.layers=style.layers.filter(l=>!/^pois|poi/.test(l.id)||l.type!=="symbol");
+  style.layers.push({id:"gm-pois",type:"circle",source:"protomaps","source-layer":"pois",paint:{"circle-radius":1,"circle-opacity":0}});
+  return new maplibregl.Map({container,style,center:[center[1],center[0]],zoom:zoom||16.5,pitch:45,minZoom:12,maxZoom:19,attributionControl:{compact:true},dragRotate:true,touchPitch:false});}
+
+/* ---------- friends: each friend is a small encrypted channel shared by the two of you (the same relay as Out & Back circles) ---------- */
+const RELAY2="https://outandback-relay.jariplayz.workers.dev/";
+const AG=()=>window.AndroidGroup;
+let GROUPS=[];try{GROUPS=JSON.parse(localStorage.getItem("pt-sh-friends")||"[]")||[];}catch(e){GROUPS=[];}
+function saveGrp(){try{localStorage.setItem("pt-sh-friends",JSON.stringify(GROUPS));}catch(e){}}
+const myName=()=>{try{return (JSON.parse(localStorage.getItem("pt-card")||"{}").name||"").trim();}catch(e){return "";}};
+function setMyName(n){n=String(n||"").trim().slice(0,24);try{const c=JSON.parse(localStorage.getItem("pt-card")||"{}");c.name=n;localStorage.setItem("pt-card",JSON.stringify(c));}catch(e){}
+  GROUPS.forEach(g=>g.me.name=n||"Me");saveGrp();gCfg();}
+const gEnc=(o,G)=>AG().encrypt(G.key,JSON.stringify(o));
+function gDec(s,G){if(!s||!AG())return null;const t=AG().decrypt(G.key,s);if(!t)return null;try{return JSON.parse(t);}catch(e){return null;}}
+const gGameTopic=G=>"pt-"+G.topic.slice(19)+G.topic.slice(3,19);
+function gPublishTo(env,full,G,topic){return new Promise((res,rej)=>{
+  if(!AG())return rej(new Error("this needs the Android app"));
+  const id="g"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer from the relay"));},120000);
+  const rg=topic===G.topic&&(env.ty==="game"||env.ty==="hello")&&AG().ring;
+  netCbs[id]=(ok,txt)=>{clearTimeout(tm);if(ok&&rg)try{AG().ring(topic);}catch(x){}ok?res(txt):rej(new Error(txt||"failed"));};
+  const e={v:1,ver:APP_VERSION,r2:1,from:G.me.id,name:G.me.name,ts:Date.now(),...env};
+  try{const pub=(a,b)=>AG().publish2?AG().publish2(id,topic,a,b,false):AG().publish(id,topic,a,b);if(full)pub(gEnc({...e,...full},G),gEnc(e,G));else pub(gEnc(e,G),"");}catch(x){clearTimeout(tm);rej(x);}});}
+function gPublish(env,full,G){return gPublishTo(env,full,G,G.topic);}
+function gPublishGame(env,G){return gPublishTo(env,null,G,gGameTopic(G));}
+function gGroups(){return GROUPS;}
+function gActive(){return GROUPS.find(g=>Object.keys(g.members||{}).length)||GROUPS[0]||null;}
+/* background: Android looks for invites while the app is closed and shows a notification */
+function gCfg(){if(!AG()||!AG().config)return;try{AG().config(JSON.stringify({groups:GROUPS.map(g=>({topic:g.topic,key:g.key,me:g.me.id,name:g.me.name,gname:"Shards",share:false,push:{home:false,places:false,battery:false,drive:false},nudgeOff:true,since:g.lastIdR||"1h",dual:false,mids:Object.keys(g.members||{}),phones:{}})),notify:true,places:[],home:null,placeAlerts:false}));}catch(e){}}
+const rid=()=>Math.random().toString(36).slice(2,10);
+function friendCode(G){return "SHF1-"+btoa(JSON.stringify({k:G.key,t:G.topic,n:G.me.name})).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function readFriendCode(c){const m=/(?:SHF1|PTG1)-([A-Za-z0-9_-]+)/.exec(c||"");if(!m)return null;try{let b=m[1].replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const o=JSON.parse(decodeURIComponent(escape(atob(b))));return o.k&&o.t?o:null;}catch(e){return null;}}
+function newFriendCode(){if(!AG())return null;const G={id:"f"+rid(),name:"",key:AG().newKey(),topic:AG().newTopic(),me:{id:rid(),name:myName()||"Me"},members:{},since:Date.now(),made:Date.now()};GROUPS.push(G);saveGrp();gCfg();return G;}
+async function addFriend(code){const o=readFriendCode(code);if(!o){toast("That isn't a friend code");return false;}
+  if(GROUPS.some(g=>g.topic===o.t)){toast("You're already friends");return false;}
+  const G={id:"f"+rid(),name:o.n||"",key:o.k,topic:o.t,me:{id:rid(),name:myName()||"Me"},members:{},since:Date.now()};GROUPS.push(G);saveGrp();gCfg();
+  try{await gPublish({ty:"hello"},null,G);}catch(e){toast("⚠ "+e.message);}gPoll();return true;}
+function removeFriend(id){const G=GROUPS.find(g=>g.id===id);if(!G)return;try{gPublish({ty:"bye"},null,G).catch(()=>{});}catch(e){}GROUPS=GROUPS.filter(g=>g!==G);saveGrp();gCfg();}
+let gBusy=false;
+async function gPollG(G){let fresh=0;
+  const txt=await netGet(`${RELAY2}${G.topic}/json?poll=1&since=${G.lastIdR||"12h"}`,20000);
+  G.seenK=G.seenK||[];
+  for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;G.lastIdR=o.id;
+    const env=gDec(o.message,G);if(!env||env.from===G.me.id)continue;const sk=`${env.from}:${env.ts}:${env.ty}`;if(G.seenK.includes(sk))continue;G.seenK.push(sk);if(G.seenK.length>200)G.seenK.splice(0,G.seenK.length-200);
+    if(!G.members[env.from])fresh++;const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;
+    if(env.ty==="hello"){if(Date.now()-(env.ts||0)<864e5){toast(`${env.name} is now your friend`);gPublish({ty:"hi"},null,G).catch(()=>{});}fresh++;continue;}
+    if(env.ty==="bye"){delete G.members[env.from];continue;}
+    if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
+      if(forMe&&Date.now()-(env.ts||0)<15*60e3&&window.GAME_IN)try{GAME_IN(G,env);}catch(e){}continue;}}
+  return fresh;}
+async function gPoll(){if(gBusy||!AG()||isOffline()||!GROUPS.length)return;gBusy=true;let fresh=0;for(const G of GROUPS.slice())try{fresh+=await gPollG(G);}catch(e){}
+  gBusy=false;saveGrp();if(fresh){gCfg();if(SHARDS_APP.redraw)SHARDS_APP.redraw();}}
+async function gPollGame(G){if(gBusy||!G||isOffline())return;gBusy=true;try{await gPollG(G);}catch(e){}gBusy=false;saveGrp();}
+setInterval(()=>{if(!document.hidden)gPoll();},20000);setTimeout(gPoll,1500);document.addEventListener("visibilitychange",()=>{if(!document.hidden)gPoll();});
+
+/* invites: a sheet at the bottom */
+let INV_SKIP=new Set();
+function gInvites(){try{return (JSON.parse(localStorage.getItem("pt-ginv")||"[]")||[]).filter(x=>Date.now()-x.ts<15*60e3);}catch(e){return [];}}
+function inviteSheet(){const L=gInvites().filter(x=>!INV_SKIP.has(x.sid));let el=document.getElementById("invSheet");
+  if(!L.length){if(el)el.remove();return;}
+  const x=L[L.length-1],left=Math.max(0,15*60e3-(Date.now()-x.ts));
+  if(!el){el=document.createElement("div");el.id="invSheet";document.body.appendChild(el);try{navigator.vibrate&&navigator.vibrate([30,60,30]);}catch(e){}}
+  el.innerHTML=`<div class="inv-card"><div class="inv-ic"></div><div class="inv-tx"><b>${escH(x.name)} invites you to a match</b><small>${Math.ceil(left/60e3)} min to answer</small></div></div>
+    <div class="inv-btns"><button class="inv-no" id="invNo">Not now</button><button class="inv-go" id="invGo">Join</button></div>`;
+  el.querySelector("#invNo").onclick=()=>{INV_SKIP.add(x.sid);inviteSheet();};
+  el.querySelector("#invGo").onclick=()=>{INV_SKIP.add(x.sid);el.remove();if(window.GAMES&&GAMES.accept)GAMES.accept(x.sid);};}
+window.inviteSheet=inviteSheet;
+/* tapped an invite notification */
+function openFromNotif(){let id="";try{id=window.AndroidTools&&window.AndroidTools.takeNotif?String(window.AndroidTools.takeNotif()||""):"";}catch(e){}
+  if(!id.startsWith("ginv\t"))return;const [,topic,from,sid,game,name,ts]=id.split("\t");const G=GROUPS.find(g=>g.topic===topic);if(!G)return;
+  if(Date.now()-(+ts||0)>15*60e3){toast(`${name}'s invite has run out: ask them to invite you again`);return;}
+  try{const a=gInvites().filter(x=>x.sid!==sid);a.push({g:G.id,from,name,game,sid,ts:+ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
+  if(window.GAMES&&GAMES.accept)GAMES.accept(sid);}
+window.onAppOpened=()=>{openFromNotif();takeImport();};
+
+/* ---------- the Friends page (opened from Shards' Play tab) ---------- */
+const AVC=["#e0564a","#2a9fd8","#3dbb6f","#b57bff","#e0a13a","#e0569b","#4bb5b0","#7a8cff"];
+const avc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length];};
+SHARDS_APP.friends=function(EL,back){
+  const draw=()=>{const nm=myName(),pending=GROUPS.filter(g=>!Object.keys(g.members||{}).length),real=GROUPS.filter(g=>Object.keys(g.members||{}).length);
+    EL.innerHTML=`<div class="tl-sec">Your name</div><div class="tl-add"><input id="frName" maxlength="24" placeholder="How friends see you" value="${escH(nm)}"><button id="frNameOk">Save</button></div>
+      <div class="tl-sec">Friends</div>${real.length?`<div class="fr-list">${real.map(G=>{const [id,m]=Object.entries(G.members)[0];return `<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${G.id}">Play</button><button data-fx="${G.id}">✕</button></div>`;}).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
+      ${pending.length?`<div class="tl-sec">Waiting</div><div class="fr-list">${pending.map(G=>`<div class="fr-row"><div class="fr-tx"><small>${G.made?"Code made "+ago(G.made):"Code entered "+ago(G.since)+": waiting for their phone to answer"}</small></div>${G.made?`<button data-fs="${G.id}">Show</button>`:""}<button data-fx="${G.id}">✕</button></div>`).join("")}</div>`:""}
+      <div class="tl-sec">Add a friend</div>
+      <div class="fr-btns"><button class="tl-act" id="frNew">Show my code</button><button class="tl-act ghost" id="frEnter">Enter a code</button></div>
+      <div id="frBox"></div>
+      <p class="sv-note">A friend code works once, for one friend. Your matches and invites go through an encrypted channel that only the two of you have the key to.</p>`;
+    EL.querySelector("#frNameOk").onclick=()=>{setMyName(EL.querySelector("#frName").value);toast("Saved");};
+    EL.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{if(SHARDS_APP.playWith)SHARDS_APP.playWith(b.dataset.fi);});
+    EL.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){removeFriend(b.dataset.fx);draw();return;}b.dataset.sure=1;b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.textContent="✕";delete b.dataset.sure;}},3000);});
+    const show=G=>{const box=EL.querySelector("#frBox"),code=friendCode(G);box.innerHTML=`<p class="sv-note">Send this code to your friend. They enter it under Friends → Enter a code.</p><div class="fr-code">${escH(code)}</div><div class="fr-btns"><button class="tl-act ghost" id="frCopy">Copy</button><button class="tl-act" id="frShare">Share</button></div>`;
+      box.querySelector("#frCopy").onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast("Copied"));}catch(e){toast("Long-press the code to copy it");}};
+      box.querySelector("#frShare").onclick=()=>{try{if(AG()&&AG().shareText){AG().shareText("Add me as a friend in Shards: "+code);return;}}catch(e){}try{navigator.share({text:"Add me as a friend in Shards: "+code});}catch(e){navigator.clipboard&&navigator.clipboard.writeText(code);toast("Copied");}};};
+    EL.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>show(GROUPS.find(g=>g.id===b.dataset.fs)));
+    EL.querySelector("#frNew").onclick=()=>{if(!myName()){toast("Fill in your name first");EL.querySelector("#frName").focus();return;}const G=newFriendCode();if(!G){toast("This needs the Android app");return;}draw();show(G);};
+    EL.querySelector("#frEnter").onclick=()=>{if(!myName()){toast("Fill in your name first");EL.querySelector("#frName").focus();return;}const box=EL.querySelector("#frBox");box.innerHTML=`<div class="tl-add" style="margin-top:12px"><input id="frCode" placeholder="SHF1-…"><button id="frGo">Add</button></div>`;
+      box.querySelector("#frGo").onclick=async()=>{if(await addFriend(box.querySelector("#frCode").value)){toast("Added: they'll show up here once their phone answers");draw();}};};};
+  SHARDS_APP.redraw=()=>{if(EL.isConnected&&!EL.querySelector("input:focus"))draw();};
+  draw();};
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" days ago";};
+
+/* ---------- your collection from Out & Back (sent along once when you move to this app) ---------- */
+function takeImport(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImport?String(AndroidTools.takeImport()||""):"";}catch(e){}if(!d)return;
+  let o=null;try{o=JSON.parse(d);}catch(e){}if(!o||!o.ls||typeof o.ls!=="object")return;
+  const have=!!localStorage.getItem("pt-sh-col");
+  const ov=document.createElement("div");ov.className="imp";ov.innerHTML=`<div><h3>Move your collection here?</h3><p class="sv-note" style="font-size:14px">Out &amp; Back sent your Shards collection: your cards, decks, coins, packs and ranked rating.${have?" <b>It replaces what's in this app now.</b>":""}</p><div class="fr-btns"><button class="tl-act ghost" id="impNo">Not now</button><button class="tl-act" id="impGo">Move it</button></div></div>`;
+  document.body.appendChild(ov);
+  ov.querySelector("#impNo").onclick=()=>ov.remove();
+  ov.querySelector("#impGo").onclick=()=>{try{Object.keys(localStorage).filter(k=>/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends").forEach(k=>localStorage.removeItem(k));
+      for(const [k,v] of Object.entries(o.ls))if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-friends")localStorage.setItem(k,v);
+      if(o.name&&!myName())setMyName(o.name);}catch(e){toast("⚠ "+e.message);return;}
+    ov.remove();toast("Your collection is here");setTimeout(()=>location.reload(),600);};}
+
+/* ---------- updates: Shards has its own release file ---------- */
+const UPD_API="https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
+let UPD=null,updBusy=false,updReady=false,updErr="",updPct=-1,updWaitPerm=false;
+async function checkUpdate(){if(!window.AndroidUpdate||!window.AndroidNet||isOffline())return;
+  try{const r=JSON.parse(await netGet(UPD_API,15000));UPD=JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\s/g,"")))));}catch(e){return;}updBanner();}
+function updBanner(){const b=document.getElementById("updBanner");let have=0;try{have=window.AndroidUpdate.versionCode();}catch(e){}
+  const show=UPD&&UPD.code>have&&localStorage.getItem("pt-updskip")!==String(UPD.code);
+  if(!show){b.innerHTML="";return;}
+  b.innerHTML=updBusy?`<button class="upd-ban">Downloading Shards ${escH(UPD.version)}… ${updPct>=0?updPct+"%":""}</button>`:updErr?`<button class="upd-ban" id="updGo">Update failed: ${escH(updErr)} · Try again</button>`:updReady?`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} downloaded · Install</button>`:`<button class="upd-ban" id="updGo">Shards ${escH(UPD.version)} is ready · Update</button><button id="updX" aria-label="Later">✕</button>`;
+  const g=b.querySelector("#updGo");if(g)g.onclick=()=>{if(updReady)updInstall();else updDownload();};
+  const x=b.querySelector("#updX");if(x)x.onclick=()=>{localStorage.setItem("pt-updskip",String(UPD.code));updBanner();};}
+function updDownload(){if(!UPD||updBusy)return;updBusy=true;updPct=0;updErr="";updBanner();
+  window.onUpdateProgress=(k,p)=>{updPct=p;updBanner();};
+  window.onUpdateDone=(k,ok,msg)=>{updBusy=false;if(ok){updReady=true;updInstall();}else updErr=msg;updBanner();};
+  try{window.AndroidUpdate.download(UPD.url+(UPD.url.includes("?")?"&":"?")+"v="+UPD.code,UPD.sha256||"","u1");}catch(e){updBusy=false;updErr=e.message;updBanner();}}
+function updInstall(){let r="";try{r=window.AndroidUpdate.install();}catch(e){r=e.message;}
+  if(r==="permission"){toast("Allow “Install unknown apps” for Shards, then come back");updWaitPerm=true;}else if(r!=="ok"){updErr=r;updReady=false;}updBanner();}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&updReady&&updWaitPerm){updWaitPerm=false;setTimeout(updInstall,400);}});
+setTimeout(checkUpdate,5000);
+
+/* ---------- Android's back button: go back inside the game; on the Shards home screen it closes the app ---------- */
+history.pushState({s:1},"");
+window.addEventListener("popstate",()=>{history.pushState({s:1},"");
+  const ov=[...document.querySelectorAll(".sd-ov,.imp,#invSheet")].pop();if(ov){const c=ov.querySelector("[data-x],.sd-x,#impNo,#invNo,button.ghost");if(c){c.click();return;}ov.remove();return;}
+  const b=document.getElementById("gxBack");if(b&&b.offsetParent!==null&&b.onclick){b.click();return;}
+  SHARDS_APP.exit();});
+SHARDS_APP.playWith=gid=>{if(window.GAMES&&GAMES.playWith)GAMES.playWith(gid);};
+SHARDS_APP.exit=()=>{try{if(window.AndroidTools&&AndroidTools.closeApp){AndroidTools.closeApp();return;}}catch(e){}};
+
+/* ---------- start ---------- */
+loadScript("games.js").then(()=>{GAMES.run(document.getElementById("app"),{stops:[]});setTimeout(()=>{takeImport();openFromNotif();inviteSheet();},700);})
+  .catch(e=>{document.getElementById("app").textContent="Shards couldn't start: "+e.message;});
+</script>
+</body>
+</html>

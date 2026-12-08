@@ -122,7 +122,7 @@ BTTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.tx)
 /* ---------------- online: through your circle's encrypted messages ---------------- */
 function NetTr(room,G,sid){this.room=room;this.G=G;this.sid=sid;this.timer=0;this.q=[];this.sentAt=0;this.peers={};this.lastNeed=0;}
 /* moves go over the game's own channel (fast, through your own relay); invitations go through the circle so they're seen there */
-NetTr.prototype.pub=function(m){this.lastAct=Date.now();const env=Object.assign({ty:"game",sid:this.sid,v:typeof APP_VERSION!=="undefined"?APP_VERSION:""},m);if(this.room.host)env.L=this.room.log.length;
+NetTr.prototype.pub=function(m){this.lastAct=Date.now();const env=Object.assign({ty:"game",sid:this.sid,v:gameVer(this.room)},m);if(this.room.host)env.L=this.room.log.length;
   const send=()=>m.k==="inv"||typeof gPublishGame!=="function"?gPublish(env,null,this.G):gPublishGame(env,this.G).catch(()=>gPublish(env,null,this.G));
   return send().catch(()=>{setTimeout(()=>send().catch(()=>{}),2000);});};
 NetTr.prototype.start=function(){this.timer=setInterval(()=>this.tick(),2000);setTimeout(()=>this.tick(),1200);this.ft=setInterval(()=>this.fast(),700);return "ok";};
@@ -170,12 +170,14 @@ NetTr.prototype.published=function(i){const R=this.room,e=R.log[i],by=e[0]===255
   this.pub({k:"log",i:i0,e:R.log.slice(i0,i+1),by,q:by?this.peers[by]:undefined,h:R.hash()});};   /* the last few moves ride along, so one lost message doesn't stall anyone */
 NetTr.prototype.propose=function(p){this.pub({k:"prop",q:p.q,a:p.a});};
 NetTr.prototype.roster=function(){this.pub({k:"roster",pl:this.room.players.map(p=>[p.id,p.name,p.ai?1:0])});};
-NetTr.prototype.clash=function(){const R=this.room,mine=typeof APP_VERSION!=="undefined"?APP_VERSION:"";if(!mine||!this.ver)return null;
+/* the version that matters: the game's own (Shards sets one, so Out & Back and the Shards app can play each other), else the app's */
+function gameVer(R){return String((R&&R.def&&R.def.ver)||(typeof APP_VERSION!=="undefined"?APP_VERSION:""));}
+NetTr.prototype.clash=function(){const R=this.room,mine=gameVer(R);if(!mine||!this.ver)return null;
   for(const p of R.players){if(!p||p.ai||p.id===R.me)continue;const v=this.ver[p.id];if(v&&v.replace(/-test$/,"")!==mine.replace(/-test$/,""))return {name:p.name,v,mine};}return null;};
 /* host: the player whose turn it is hasn't sent anything for a while (app closed, in the background or offline) */
 NetTr.prototype.silent=function(){const R=this.room;if(!R.host||!R.started||R.over||!R.S||!R.def.turn)return null;const t=R.def.turn(R.S);const p=R.players[t];
   if(!p||p.ai||p.id===R.me)return null;const h=(this.heard||{})[p.id]||this.startAt||(this.startAt=Date.now());return Date.now()-h>45000?p.name:null;};
-NetTr.prototype.status=function(){const R=this.room;const c=this.clash();if(c)return `⚠ ${c.name} has ${c.v}, you ${c.mine}`;
+NetTr.prototype.status=function(){const R=this.room;const c=this.clash();if(c)return `⚠ ${c.name} has another version`;
   const sl=this.silent();if(sl)return `⚠ No word from ${sl}`;const way=(this.fails||0)>=3?" · backup line (slower)":"";return R.host?`🌐 Online${way}`:Date.now()-R.lastHeard>40000?"⚠ Haven't heard from the host for a while":`🌐 Online${way}`;};
 NetTr.prototype.close=function(){clearInterval(this.timer);clearInterval(this.ft);this.pub({k:"bye"});};
 

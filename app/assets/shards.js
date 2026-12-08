@@ -121,7 +121,8 @@ const rngf=window.__rng,shuffle=window.__shuffle;
 const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
-const DEF={min:2,max:2,aiDelay:750,sync:true,
+/* ver: bump it whenever the rules or the cards change, so phones with different rules don't start a game together (Out & Back and the Shards app share it) */
+const DEF={ver:"s2",min:2,max:2,aiDelay:750,sync:true,
   /* opts: [mode] · mode 1 ranked: [1, rating of seat 0 (2 bytes), rating of seat 1 (2 bytes)] · mode 2 boss: [2, colour, second colour, level] */
   init(pl,seed,opts){const R=rngf(seed),o=opts||[],mode=o[0]||0;return {seed,mode,boss:mode===2?{c:DL[o[1]],d:DL[o[2]],lv:o[3]||1,k:1}:null,rr:mode===1?[(o[1]<<8)|o[2],(o[3]<<8)|o[4]]:null,names:pl.map(p=>p.name),n:2,R,phase:"pick",dom:[null,null],dom2:[null,null],dk:[[[],[],[]],[[],[],[]]],gy:[[],[]],deck:[[],[]],hand:[[],[]],units:[],uid:1,energy:[0,0],extra:[0,0],turnNo:[0,0],
     pts:[0,0],ctrl:[-1,-1],turn:Math.floor(R()*2),abUsed:false,win:-1,log:[],ev:[],conqThisTurn:[false,false],fx:[],fxn:0};},
@@ -668,7 +669,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
-const SXI={coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 5-3 5-3-5z"/>',play:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
+const SXI={friends:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M17 14.5c2.4 0 4.1 1.4 4.6 4"/>',coin:'<circle cx="12" cy="12" r="9"/><path d="M12 7l3 5-3 5-3-5z"/>',play:'<path d="M14.5 17.5 3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M9.5 17.5 21 6V3h-3L6.5 14.5M11 19l-6-6M8 16l-4 4M5 21l-2-2"/>',
   packs:'<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 6h12M6 18h12M12 9.2l2.3 2.8-2.3 2.8-2.3-2.8z"/>',
   col:'<rect x="3.5" y="6" width="11" height="15" rx="1.8"/><path d="M8 3h10.5A2 2 0 0 1 20.5 5v12.5"/>',
   boss:'<path d="M3.5 8.5 8 12l4-6.5 4 6.5 4.5-3.5-1.8 10.5H5.3z"/><path d="M6 21.5h12"/>',
@@ -1006,7 +1007,7 @@ const THEME=`
 .sh-car{padding:10px calc(50% - var(--pw)/2) calc(var(--pw)*.34)}
 .sh-slot{-webkit-box-reflect:below 8px linear-gradient(transparent 74%,rgba(255,255,255,.22))}
 .sh-slot.on .sh-pf{animation:none;box-shadow:0 22px 40px rgba(0,0,0,.5),0 0 44px -6px var(--dc),inset 0 0 0 2px rgba(255,255,255,.4)}
-.sh-slot.on .sh-pf::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 48%,transparent 60%) -200% 0/250% 100% no-repeat;animation:pksheen 3.6s ease-in-out 1s infinite}
+.sh-slot.on .sh-pf::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.18) 48%,transparent 58%) -200% 0/250% 100% no-repeat;animation:pksheen 3.6s ease-in-out 1s infinite}
 @keyframes pksheen{0%,55%{background-position:-200% 0}100%{background-position:250% 0}}
 .sh-shelf::after{content:"";position:absolute;left:50%;top:44%;width:calc(var(--pw)*1.6);height:calc(var(--pw)*1.6);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7a5cf0) 40%,transparent),transparent 65%);pointer-events:none;z-index:0}
 .sh-car{position:relative;z-index:1}
@@ -1025,18 +1026,20 @@ const THEME=`
 .sh-pf .crimp:not(.b)::after{content:"";position:absolute;left:0;right:0;top:1.6cqw;bottom:2.4cqw;background:url(sh/x_mark.webp) center/auto 72% no-repeat;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
 .sh-pf .pf-in{inset:19cqw 0 calc(10cqw + 3cqw);padding-bottom:2cqw}
 /* the foil bag (a photo of an empty silver bag): its creases and shine are laid over the art, and its outline, serrated seals included, cuts the pack's shape */
-.sh-pf{-webkit-mask:url(sh/x_foilm.webp) center/100% 100% no-repeat;mask:url(sh/x_foilm.webp) center/100% 100% no-repeat;border-radius:0;box-shadow:none!important}
+.sh-pf{clip-path:polygon(1.0% 1.9%,2.0% 1.5%,3.0% 0.9%,4.0% 0.8%,5.0% 1.3%,6.0% 1.3%,7.0% 0.8%,8.0% 0.6%,9.0% 1.1%,10.0% 1.3%,11.0% 1.1%,12.0% 1.7%,13.0% 1.1%,14.0% 0.6%,15.1% 0.9%,16.1% 1.1%,17.1% 0.9%,18.1% 1.3%,19.1% 1.3%,20.1% 0.9%,21.1% 1.1%,22.1% 1.5%,23.1% 1.5%,24.1% 0.8%,25.1% 1.1%,26.1% 1.7%,27.1% 1.1%,28.1% 1.1%,29.1% 1.5%,30.1% 0.9%,31.1% 0.9%,32.1% 1.7%,33.1% 1.3%,34.1% 1.3%,35.1% 1.7%,36.1% 1.3%,37.1% 1.1%,38.1% 1.7%,39.1% 1.9%,40.1% 1.1%,41.1% 0.8%,42.1% 1.1%,43.1% 1.5%,44.1% 1.1%,45.2% 1.7%,46.2% 1.3%,47.2% 0.9%,48.2% 1.3%,49.2% 1.7%,50.2% 1.7%,51.2% 1.3%,52.2% 1.5%,53.2% 1.9%,54.2% 1.5%,55.2% 1.7%,56.2% 1.9%,57.2% 1.3%,58.2% 1.7%,59.2% 1.9%,60.2% 1.3%,61.2% 1.5%,62.2% 1.7%,63.2% 1.3%,64.2% 1.5%,65.2% 1.5%,66.2% 0.9%,67.2% 1.3%,68.2% 1.7%,69.2% 1.3%,70.2% 1.3%,71.2% 1.7%,72.2% 0.8%,73.2% 0.8%,74.2% 0.8%,75.3% 1.5%,76.3% 0.9%,77.3% 1.3%,78.3% 1.3%,79.3% 0.9%,80.3% 0.9%,81.3% 1.1%,82.3% 1.5%,83.3% 1.9%,84.3% 1.3%,85.3% 1.1%,86.3% 1.3%,87.3% 1.1%,88.3% 0.6%,89.3% 0.9%,90.3% 0.8%,91.3% 0.4%,92.3% 0.4%,93.3% 0.8%,94.3% 0.9%,95.3% 0.4%,96.3% 0.0%,97.3% 0.0%,98.3% 0.4%,99.3% 0.8%,100.0% 1.1%,98.9% 7.9%,98.9% 11.8%,97.9% 15.8%,95.5% 19.7%,95.5% 23.6%,95.5% 27.6%,94.9% 31.5%,94.9% 35.5%,94.9% 39.4%,94.9% 43.3%,94.9% 47.3%,94.9% 51.2%,94.9% 55.2%,94.9% 59.1%,94.9% 63.0%,94.9% 67.0%,94.9% 70.9%,94.5% 74.9%,94.9% 78.8%,95.2% 82.7%,95.2% 86.7%,94.9% 90.6%,97.9% 94.6%,100.0% 99.2%,99.3% 99.4%,98.3% 99.6%,97.3% 99.4%,96.3% 100.0%,95.3% 99.6%,94.3% 99.2%,93.3% 99.4%,92.3% 99.8%,91.3% 99.2%,90.3% 99.1%,89.3% 99.4%,88.3% 99.2%,87.3% 98.9%,86.3% 99.1%,85.3% 99.4%,84.3% 99.2%,83.3% 99.1%,82.3% 99.4%,81.3% 98.9%,80.3% 99.4%,79.3% 99.6%,78.3% 99.1%,77.3% 98.9%,76.3% 99.2%,75.3% 99.2%,74.2% 98.9%,73.2% 99.2%,72.2% 99.4%,71.2% 99.1%,70.2% 98.9%,69.2% 99.1%,68.2% 99.6%,67.2% 99.4%,66.2% 98.9%,65.2% 98.9%,64.2% 99.2%,63.2% 98.9%,62.2% 99.2%,61.2% 98.9%,60.2% 99.1%,59.2% 99.6%,58.2% 99.4%,57.2% 99.2%,56.2% 99.6%,55.2% 99.2%,54.2% 98.7%,53.2% 98.9%,52.2% 99.2%,51.2% 99.1%,50.2% 98.7%,49.2% 98.9%,48.2% 99.2%,47.2% 99.2%,46.2% 98.9%,45.2% 98.9%,44.1% 99.2%,43.1% 99.4%,42.1% 99.1%,41.1% 99.1%,40.1% 99.4%,39.1% 99.2%,38.1% 99.1%,37.1% 99.6%,36.1% 99.6%,35.1% 99.1%,34.1% 99.1%,33.1% 99.2%,32.1% 99.4%,31.1% 99.1%,30.1% 99.1%,29.1% 99.2%,28.1% 99.4%,27.1% 99.2%,26.1% 99.1%,25.1% 99.4%,24.1% 99.6%,23.1% 99.4%,22.1% 99.2%,21.1% 99.4%,20.1% 99.6%,19.1% 99.8%,18.1% 99.2%,17.1% 99.2%,16.1% 99.6%,15.1% 99.8%,14.0% 99.4%,13.0% 99.1%,12.0% 99.4%,11.0% 100.0%,10.0% 99.8%,9.0% 99.4%,8.0% 99.6%,7.0% 100.0%,6.0% 99.4%,5.0% 99.6%,4.0% 100.0%,3.0% 99.6%,2.0% 98.9%,1.0% 99.1%,0.0% 99.8%,2.8% 94.6%,4.8% 90.6%,4.5% 86.7%,4.5% 82.7%,5.1% 78.8%,5.1% 74.9%,5.1% 70.9%,4.8% 67.0%,4.8% 63.0%,4.8% 59.1%,5.1% 55.2%,5.1% 51.2%,5.1% 47.3%,5.1% 43.3%,5.8% 39.4%,5.5% 35.5%,5.1% 31.5%,5.1% 27.6%,5.1% 23.6%,5.8% 19.7%,3.5% 15.8%,1.5% 11.8%,1.5% 7.9%);border-radius:0;box-shadow:none!important}
 .sh-pf .pf-in{z-index:7}
+/* no light seam at the edges: the art overfills by a pixel and what's behind it is dark */
+.sh-pf{background:#0b111d!important}.sh-pf .pf-bg{inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px)}
+.sh-pf .pf-foil{opacity:.35}
 /* pack names in Cinzel Decorative, the small line in Cinzel (both SIL Open Font License, bundled in sh/) */
 @font-face{font-family:"Cinzel Decorative";font-weight:900;font-display:swap;src:url(sh/cinzel-decorative-latin-900-normal.woff2) format("woff2")}
 @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(sh/cinzel-latin-700-normal.woff2) format("woff2")}
 .sh-pf .pf-name{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;letter-spacing:.04em}
 .sh-pf .pf-sub{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.12em}
-.sh-pf .pf-bag{position:absolute;inset:0;z-index:6;pointer-events:none;background:url(sh/x_foil.webp) center/100% 100% no-repeat;mix-blend-mode:soft-light;opacity:.85}
+.sh-pf .pf-bag{position:absolute;inset:0;z-index:6;pointer-events:none;background:url(sh/x_foil.webp) center/100% 100% no-repeat;mix-blend-mode:soft-light;opacity:.55}
 .sh-pf .crimp:not(.b){height:19cqw}
 .sh-pf .crimp.b{height:10cqw;background:color-mix(in srgb,var(--dc) 92%,#0b0818);box-shadow:none}
-.sh-slot,.sh-pk{filter:drop-shadow(0 16px 20px rgba(0,0,0,.5))}
-.sh-slot.on{filter:drop-shadow(0 18px 24px rgba(0,0,0,.5)) drop-shadow(0 0 20px color-mix(in srgb,var(--dc,#7a5cf0) 55%,transparent))}
+.sh-slot{position:relative}.sh-slot::before{content:"";position:absolute;left:8%;right:8%;bottom:-3%;height:8%;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(10px);z-index:-1}
 /* the pack you open is as big as the one on the shelf */
 .sh-pk{--pw:min(58vw,300px,calc((100dvh - 410px)/2.06));width:var(--pw);height:calc(var(--pw)*1.72)}
 .sh-pk .tearline{top:calc(var(--pw)*.14)}
@@ -1280,7 +1283,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();X.hub();});
+function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
   if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["boss","Bosses"],["rank","Ranked"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
@@ -1289,12 +1292,12 @@ function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G
 function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
     <div class="sx-h">Battle</div>
-    <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with your circle. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>
+    <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with ${window.SHARDS_APP?"a friend":"your circle"}. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>${window.SHARDS_APP?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends</b><small>Add friends with a code and challenge them to a match, wherever they are.</small></span>${sxi("chev","ch")}</button>`:""}
     <button data-p="boss"><i class="mi">${sxi("boss")}</i><span><b>Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></span>${sxi("chev","ch")}</button>
     <button data-p="rank"><i class="mi">${sxi("rank")}</i><span><b>Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>`;
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
-  P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else home(m);});}
+  P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));window.SHARDS_APP.friends(X.EL());}else home(m);});}
 function starterPick(){const EL=X.EL();let ch=null,d2=null;const draw=()=>{
   EL.innerHTML=`<div class="gm-big">Welcome to Shards</div><p class="sv-note">Pick your first champion and a second colour: you get that full deck to start your collection, plus ${FREE} packs every day.</p>
     <div class="sd-chs">${DL.split("").map(d=>`<button class="sd-ch ${ch===d?"on":""}" data-c="${d}" style="--dc:${dc(d)}"><img src="${artOf(CI(CHAMPU[d]))}" alt="" style="width:44px;height:44px;object-fit:contain"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("")}</div>

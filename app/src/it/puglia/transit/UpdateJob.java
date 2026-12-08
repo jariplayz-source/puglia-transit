@@ -18,6 +18,9 @@ import java.net.URL;
 public class UpdateJob extends JobService {
     static final int JOB = 4712;
     static final String URL_LATEST = "https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/latest.json?ref=main";
+    /* the same code also runs as the stand-alone Shards app: it has its own release file */
+    static final String URL_SHARDS = "https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
+    static boolean isShards(Context c) { return c.getPackageName().endsWith(".shards"); }
     static void schedule(Context c) {
         try {
             JobScheduler js = (JobScheduler) c.getSystemService(Context.JOB_SCHEDULER_SERVICE);
@@ -32,7 +35,7 @@ public class UpdateJob extends JobService {
         if (System.currentTimeMillis() - p.getLong("updChk", 0) < 10 * 3600000L) return;
         if (!OfflineLink.online(c)) return;
         try {
-            HttpURLConnection h = (HttpURLConnection) new URL(URL_LATEST).openConnection();
+            HttpURLConnection h = (HttpURLConnection) new URL(isShards(c) ? URL_SHARDS : URL_LATEST).openConnection();
             h.setConnectTimeout(10000); h.setReadTimeout(15000);
             h.setRequestProperty("User-Agent", "OutAndBack-update-check");
             h.setRequestProperty("Accept", "application/vnd.github.raw+json");
@@ -45,7 +48,7 @@ public class UpdateJob extends JobService {
             if (code <= have || p.getInt("updTold", 0) >= code) return;
             p.edit().putInt("updTold", code).apply();
             String notes = j.optString("notes", ""); if (notes.length() > 140) notes = notes.substring(0, 137) + "…";
-            AlarmReceiver.show(c, "upd", "⬆ Out & Back " + j.optString("version") + " is ready", "Tap to update" + (notes.isEmpty() ? "" : ": " + notes), true);
+            AlarmReceiver.show(c, "upd", (isShards(c) ? "⬆ Shards " : "⬆ Out & Back ") + j.optString("version") + " is ready", "Tap to update" + (notes.isEmpty() ? "" : ": " + notes), true);
         } catch (Exception e) { }
     }
     @Override public boolean onStartJob(final JobParameters p) {

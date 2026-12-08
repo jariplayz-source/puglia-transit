@@ -272,7 +272,33 @@ let AUTO=0;
 const backRow=(extra)=>{shell("Games","",false);if(extra){const d=document.createElement("div");d.innerHTML=extra;setStatus(d.textContent);}return "";};
 function wireBack(cb){onBack(()=>{if(cb)cb();stopAll();hub();});}
 const DRINK_NOTE=`<div class="gm-drink">🍺 Drinking games are for adults (18+). Sips can be water or anything else. Stop when you've had enough and make sure everyone gets home safely.</div>`;
-function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell("Games","",false);onBack(()=>{try{closeTool();}catch(e){}});HUB_REDRAW=()=>{if(EL&&EL.querySelector("#gmHub"))hub();};
+/* Shards has its own app: the tile in Out & Back opens it (or gets it), and moves your collection there once */
+const SH_PKG="it.puglia.shards",SH_LATEST="https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
+function shardsApp(){const T=window.AndroidTools;if(window.SHARDS_APP||!T||!T.openApp||!T.appInstalled)return withRoom(()=>SHARDS.home("play"));
+  shell("Shards","",false);onBack(hub);
+  const inst=!!T.appInstalled(SH_PKG),has=(()=>{try{return !!localStorage.getItem("pt-sh-col");}catch(e){return false;}})(),moved=localStorage.getItem("pt-sh-moved")==="1";
+  const pack=()=>{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-moved")ls[k]=localStorage.getItem(k);}let name="";try{name=(JSON.parse(localStorage.getItem("pt-card")||"{}").name||"").split(" ")[0];}catch(e){}return JSON.stringify({v:1,ls,name});};
+  EL.innerHTML=`<div style="text-align:center;margin:18px 0 6px"><img src="sh/x_logo.webp" alt="Shards" style="width:min(70%,280px)"></div>
+    <p class="sv-note" style="text-align:center;font-size:14px">Shards is its own app now: same game, with a friends list so you can play anyone, wherever they are.</p>
+    ${inst?`${has&&!moved?`<div class="gm-row2"><button class="tl-act" id="shMove">Open Shards and bring my collection</button></div><p class="sv-note" style="text-align:center">Your cards, decks, coins, packs and ranked rating move over. The Shards app asks before it replaces anything.</p>`:""}
+      <div class="gm-row2"><button class="tl-act ${has&&!moved?"ghost":""}" id="shOpen">Open Shards</button></div>`
+     :`<div class="gm-row2"><button class="tl-act" id="shGet">Get the Shards app</button></div><p class="sv-note" style="text-align:center" id="shGetMsg">It downloads here and installs next to Out &amp; Back. Then come back here to bring your collection along.</p>`}
+    <div class="gm-row2"><button class="tl-act ghost" id="shHere">Play here for now</button></div>`;
+  const q=id=>EL.querySelector(id);
+  q("#shHere").onclick=()=>{tapv();withRoom(()=>SHARDS.home("play"));};
+  if(q("#shOpen"))q("#shOpen").onclick=()=>{tapv();if(T.openApp(SH_PKG,"")!=="ok")toastG("Couldn't open Shards");};
+  if(q("#shMove"))q("#shMove").onclick=()=>{tapv();if(T.openApp(SH_PKG,pack())==="ok"){try{localStorage.setItem("pt-sh-moved","1");}catch(e){}setTimeout(shardsApp,1500);}else toastG("Couldn't open Shards");};
+  if(q("#shGet"))q("#shGet").onclick=async()=>{tapv();const U=window.AndroidUpdate,msg=t=>{const m=q("#shGetMsg");if(m)m.textContent=t;};
+    if(!U||!U.download){toastG("This needs the Android app");return;}if(typeof isOffline==="function"&&isOffline()){toastG("Downloading needs internet");return;}
+    msg("Looking for the newest Shards…");let j;try{const r=JSON.parse(await netGet(SH_LATEST,15000));j=JSON.parse(decodeURIComponent(escape(atob(r.content.replace(/\s/g,"")))));}catch(e){msg("Couldn't reach the download: "+e.message);return;}
+    const pp=window.onUpdateProgress,pd=window.onUpdateDone;
+    window.onUpdateProgress=(k,p)=>msg(`Downloading Shards ${j.version}… ${p}%`);
+    window.onUpdateDone=(k,ok,m)=>{window.onUpdateProgress=pp;window.onUpdateDone=pd;if(!ok){msg("Download failed: "+m);return;}msg("Installing… confirm on the screen that opens, then come back here.");
+      const r=U.install();if(r==="permission")msg("Allow “Install unknown apps” for Out & Back in the screen that opened, then tap Get the Shards app again.");else if(r!=="ok")msg("Couldn't install: "+r);};
+    try{U.download(j.url+(j.url.includes("?")?"&":"?")+"v="+j.code,j.sha256||"","sh");}catch(e){window.onUpdateProgress=pp;window.onUpdateDone=pd;msg("Couldn't download: "+e.message);}};
+  const vis=()=>{if(!document.hidden&&EL&&q("#shHere")){document.removeEventListener("visibilitychange",vis);setTimeout(shardsApp,300);}};document.addEventListener("visibilitychange",vis);}
+function hub(){if(window.SHARDS_APP){/* the stand-alone Shards app has no games list: "back to the games" means back to Shards */stopAll();HUB_REDRAW=null;if(SHELL)SHELL.classList.remove("ww-night","ww");return withRoom(()=>SHARDS.home("play"));}
+  stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell("Games","",false);onBack(()=>{try{closeTool();}catch(e){}});HUB_REDRAW=()=>{if(EL&&EL.querySelector("#gmHub"))hub();};
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
     <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>Ashes of Valecrest: a long campaign with real fifth-edition rules. 12 classes, 9 peoples, spells and tactics. The phone is the game master and your progress is saved. Alone (with computer companions) or 2 to 4 heroes, each on their own phone.</small></div></button></div>
@@ -287,7 +313,7 @@ function hub(){stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell(
       <button class="gm-card" data-g="hl"><span>↕️</span><b>Higher or lower</b><small>Drinking game: guess the next card</small></button>
       <button class="gm-card" data-g="bus"><span>🚌</span><b>The bus</b><small>Drinking game: 4 questions, the pyramid, then someone rides the bus</small></button>
     </div><p class="sv-note">Everything works without internet. Bluetooth reaches about 10 to 20 metres and needs no pairing: one phone shows a code, the other types it in.</p></div>`;
-  EL.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{tapv();const g=b.dataset.g;({pesten:pestenMenu,race:()=>roomMenu("race"),kings:()=>roomMenu("kings"),hl:()=>roomMenu("hl"),bus:()=>roomMenu("bus"),rpg:()=>withRoom(()=>roomMenu("rpg",`<p class="sv-note">The phone is the game master and tells the story. Each of you picks a hero, chooses what to do, and rolls a d20 to see if it works. Everyone on their own phone, or alone with computer heroes.</p>`)),tcg:()=>withRoom(()=>SHARDS.home("play")),wolves:()=>roomMenu("wolves",`<p class="sv-note">Everyone on their own phone, sitting together. The phone is the narrator: no game master needed.</p>`),faker:()=>roomMenu("faker",`<p class="sv-note">Everyone plays on their own phone. Sit together (or video call), because the tasks are done for real.</p>`)})[g]();});
+  EL.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{tapv();const g=b.dataset.g;({pesten:pestenMenu,race:()=>roomMenu("race"),kings:()=>roomMenu("kings"),hl:()=>roomMenu("hl"),bus:()=>roomMenu("bus"),rpg:()=>withRoom(()=>roomMenu("rpg",`<p class="sv-note">The phone is the game master and tells the story. Each of you picks a hero, chooses what to do, and rolls a d20 to see if it works. Everyone on their own phone, or alone with computer heroes.</p>`)),tcg:shardsApp,wolves:()=>roomMenu("wolves",`<p class="sv-note">Everyone on their own phone, sitting together. The phone is the narrator: no game master needed.</p>`),faker:()=>roomMenu("faker",`<p class="sv-note">Everyone plays on their own phone. Sit together (or video call), because the tasks are done for real.</p>`)})[g]();});
   EL.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{tapv();acceptInv(b.dataset.acc);});
   EL.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=INV().find(i=>i.sid===b.dataset.dec);save("pt-ginv",INV().filter(i=>i.sid!==b.dataset.dec));
     if(x){const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g);if(G)gPublish({ty:"game",k:"no",sid:x.sid,to:x.from},null,G).catch(()=>{});}hub();});}
@@ -669,7 +695,7 @@ function rankedHost(G,toId,opts){let R=null;withRoom(()=>{R=ROOMR=ROOMS.host(Obj
 function rankedJoin(G,sid,hostId){withRoom(()=>joinRoomNet("tcg",G,sid,hostId));}
 function myPos(){try{return typeof me!=="undefined"&&me&&me.lat!=null?{lat:me.lat,lon:me.lon,acc:me.acc||50}:null;}catch(e){return null;}}
 function withRoom(f){const H={EL:()=>EL,sfx,sfxOn,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti,dragPlay,hub,roomMenu:k=>roomMenu(k,k==="tcg"?`<p class="sv-note">Casual: play with a ready-made deck of any two colours, or one of your own decks. Against the phone, over Bluetooth, or online with your circle.</p>`:""),soloRoom,rankedHost,rankedJoin,pos:myPos,myName:MYNAME,leave:leaveRoom};
-  const rpg=()=>{if(window.RPG)return f();loadJs("rpg.js",()=>{RPG.init(H);f();});};
+  const rpg=()=>{if(window.RPG||window.SHARDS_APP)return f();loadJs("rpg.js",()=>{RPG.init(H);f();});};
   const go=()=>{if(window.SHARDS)return rpg();window.__rng=rng;window.__shuffle=shuffle;loadJs("shards.js",()=>{SHARDS.init(H);rpg();});};
   if(window.ROOMS)return go();loadJs("room.js",go);}
 function leaveRoom(){if(ROOMR){try{ROOMS.close(ROOMR);}catch(e){}ROOMR=null;}}
@@ -694,7 +720,7 @@ function roomMenu(key,extra){const g=RG[key];shell(g.title,"",false);onBack(()=>
     ${g.ai?`<button data-m="solo"><b>${g.soloLabel?g.soloLabel[0]:"🤖 Against the phone"}</b><small>${g.soloLabel?g.soloLabel[1]:(g.def.max-1<=1?"Against 1 computer player":`1 to ${g.def.max-1} computer players`)}</small></button>`:""}
     ${g.local?`<button data-m="local"><b>📱 One phone, pass it round</b><small>Everyone plays on this phone</small></button>`:""}
     <button data-m="bt"><b>📶 Host over Bluetooth</b><small>Friends next to you join with a code. No internet needed.</small></button>
-    <button data-m="net"><b>🌐 Host online with your circle</b><small>${g.def.max===2?"Invite someone":"Invite one or more people"} from your circles, wherever they are</small></button>
+    <button data-m="net"><b>🌐 Host online with ${window.SHARDS_APP?"a friend":"your circle"}</b><small>${g.def.max===2?"Invite someone":"Invite one or more people"} from your ${window.SHARDS_APP?"friends":"circles"}, wherever they are</small></button>
     <button data-m="join"><b>🔢 Join with a code</b><small>Someone nearby is hosting over Bluetooth</small></button></div>
     <p class="sv-note">${g.def.max===2?"A duel for 2 players.":`Up to ${g.def.max} players.`} Online invites pop up on their screen with a Join button.</p><div id="gmWhy"></div>`;
   if(key==="tcg")EL.querySelectorAll(".gm-how b").forEach(b=>{b.textContent=b.textContent.replace(/^[^A-Za-z]+/,"");});
@@ -717,7 +743,7 @@ function netInvite(key){const g=RG[key],GS=(typeof gGroups==="function"?gGroups(
   if(typeof isOffline==="function"&&isOffline()){toastG("📴 You're offline: online games need internet. Bluetooth works without.");return;}
   shell(g.title+": invite","",false);onBack(()=>roomMenu(key));
   const rows=GS.map(G=>({G,m:Object.entries(G.members||{}).filter(([id,m])=>id!==G.me.id&&m&&m.name)})).filter(x=>x.m.length);
-  if(!rows.length){EL.innerHTML=`<p class="sv-note">Nobody in your circles yet. Make or join a circle on the Group tab first.</p>`;return;}
+  if(!rows.length){EL.innerHTML=`<p class="sv-note">${window.SHARDS_APP?"No friends yet. Add one under Play → Friends: one of you shows a code, the other enters it.":"Nobody in your circles yet. Make or join a circle on the Group tab first."}</p>`;return;}
   EL.innerHTML=rows.map((r,gi)=>`<div class="tl-sec">${esc(r.G.name)}</div><div class="gm-sel">${r.m.map(([id,m])=>`<label><input type="checkbox" data-gi="${gi}" value="${esc(id)}" checked> ${esc(m.name)}</label>`).join("")}</div>`).join("")+
     `<p class="sv-note">Everyone you tick gets an invite. Pick people from one circle per game.</p><div class="gm-row2"><button class="tl-act" id="gmGo">Send invites</button></div>`;
   EL.querySelector("#gmGo").onclick=()=>{const ch=[...EL.querySelectorAll("input:checked")];if(!ch.length)return;const gi=+ch[0].dataset.gi,to=ch.filter(x=>+x.dataset.gi===gi).map(x=>x.value).slice(0,g.def.max-1);tapv();
@@ -735,7 +761,7 @@ function lobbyView(R,key){const g=RG[key];shell(g.title,R.status(),false);onBack
     <div class="tl-sec">Players (${n}/${g.def.max})</div><div class="gm-lobby">${R.players.map((p,k)=>`<div class="gm-pl">${avatar(p.name,k)}<b>${esc(p.name)}</b>${k===0?"<small>host</small>":p.id===R.me?"<small>you</small>":""}</div>`).join("")}</div>
     ${R.host?`${g.ai&&g.def.max>2?`<div class="gm-row2"><button class="tl-act ghost" id="gmAddAi" ${n>=g.def.max?"disabled":""}>+ Computer player</button><button class="tl-act ghost" id="gmDropAi" ${R.players.some(p=>p.ai)?"":"disabled"}>− Computer</button></div>`:""}
       ${R.mode==="net"&&R.tr.to&&R.tr.to.some(id=>R.slotOf(id)<0)?`<div class="gm-row2"><button class="tl-act ghost" id="gmReInv">Invite again</button></div>`:""}
-      ${R.clash()?`<p class="sv-note" style="text-align:center">${esc(R.clash().name)} has app ${esc(R.clash().v)} and you have ${esc(R.clash().mine)}. Update both phones to the same version first, or the game can get stuck.</p>`:""}
+      ${R.clash()?`<p class="sv-note" style="text-align:center">${esc(R.clash().name)} has a different version of the game than you. Update both phones first, or the game can get stuck.</p>`:""}
       <div class="gm-row2"><button class="tl-act" id="gmStart" ${n>=g.def.min&&!R.clash()?"":"disabled"}>Start with ${n} player${n===1?"":"s"}</button></div>`:""}`;
   const ri=EL.querySelector("#gmReInv");if(ri)ri.onclick=()=>{tapv();R.tr.reinvite();toastG("Invite sent again");};
   const a=EL.querySelector("#gmAddAi");if(a)a.onclick=()=>{tapv();ROOMS.addAi(R,AI_NAMES[R.players.filter(p=>p.ai).length%AI_NAMES.length]);};
@@ -975,5 +1001,9 @@ function busRun(P){rcCss();const R=rng(Date.now()&0xffffffff);let deck=shuffle([
 function openMon(){hub();}
 
 window.GAMES={run(el,tool){addCss();EL=makeShell(el);T=tool;try{const hd=document.querySelector("#tlOv .tl-head");if(hd)hd.hidden=true;}catch(e){}tool.stops.push(()=>{stopAll();HUB_REDRAW=null;});hub();},
-  open(sub){if(sub==="mon")hub();},EL:()=>EL,_room:()=>ROOMR,_pv:R=>pestenView(R),accept:sid=>acceptInv(sid)};
+  open(sub){if(sub==="mon")hub();},EL:()=>EL,
+  /* Shards app: start an online match with one friend straight away */
+  playWith(gid){const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===gid);if(!G)return;const to=Object.keys(G.members||{}).filter(id=>id!==G.me.id);if(!to.length)return;
+    if(typeof isOffline==="function"&&isOffline()){toastG("You're offline: online matches need internet. Bluetooth works without.");return;}
+    withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks("tcg"),{mode:"net",name:G.me.name||MYNAME(),G,to}));lobbyView(ROOMR,"tcg");});},_room:()=>ROOMR,_pv:R=>pestenView(R),accept:sid=>acceptInv(sid)};
 })();

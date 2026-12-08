@@ -477,7 +477,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                     return "permission";
                 }
                 final Intent i = new Intent(Intent.ACTION_VIEW);
-                i.setDataAndType(Uri.parse("content://" + ShareProvider.AUTH + "/update.apk"), "application/vnd.android.package-archive");
+                i.setDataAndType(Uri.parse("content://" + getPackageName() + ".share/update.apk"), "application/vnd.android.package-archive");
                 i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
                 runOnUiThread(new Runnable() { public void run() { try { startActivity(i); } catch (Exception e) { Toast.makeText(MainActivity.this, "Couldn't open the installer", Toast.LENGTH_LONG).show(); } } });
                 return "ok";
@@ -619,7 +619,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                     File d = new File(getCacheDir(), "share"); d.mkdirs();
                     File f = new File(d, name.replaceAll("[^A-Za-z0-9._-]", "_"));
                     java.io.FileOutputStream o = new java.io.FileOutputStream(f); o.write(content.getBytes("UTF-8")); o.close();
-                    Uri u = Uri.parse("content://" + ShareProvider.AUTH + "/" + f.getName());
+                    Uri u = Uri.parse("content://" + getPackageName() + ".share/" + f.getName());
                     Intent i = new Intent(Intent.ACTION_SEND); i.setType(mime); i.putExtra(Intent.EXTRA_STREAM, u); i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(i, "Share your trip"));
                 } catch (Exception e) { Toast.makeText(MainActivity.this, "Couldn't share: " + e.getMessage(), Toast.LENGTH_LONG).show(); }

@@ -1866,9 +1866,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.62";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.63";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.63","Shards has its own app now. The Shards tile in Games gets it for you, opens it, and moves your collection, decks, coins and ranked rating over once. You can still play here for now."],
  ["1.62","Online games: phones on different app versions can build different games from the same moves and get stuck, so the lobby now says when your versions differ and waits until both are updated. During a game the top bar warns when the other player's phone has gone quiet. Shards: up to 4 units per side fit on a battlefield in one row, and My decks in the Cards tab opens your decks to build and edit them. Pack spots are gone: your first 2 battles each day give a pack each, and your first battle against a person gives 1 more. Packs look like real foil bags now, and opening one is livelier: the pack spins in, light and sparks pour out when you tear it, and the cards rise out of it."],
  ["1.61","Shards: buying a pack sits right under Open. Collect copies of a card to upgrade its border: bronze at 10, silver at 50, prismatic at 100. Every card now says what it does: champions show the ability they give you as leader, units explain all their keywords, and plain units have a line of flavour."],
  ["1.60","Shards: the pack you open is as big as on the shelf."],
