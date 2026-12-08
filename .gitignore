@@ -3,6 +3,8 @@ build/
 !dist/OutAndBack.apk
 !dist/OutAndBack-*.apk
 !dist/rollback/OutAndBack-*.apk
+!dist/shards/Shards.apk
+!dist/shards/Shards-*.apk
 *.idsig
 *.jks
 *.keystore
