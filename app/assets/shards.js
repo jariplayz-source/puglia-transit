@@ -507,7 +507,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx.open .pp.wl{transform:translateZ(.4cqw) rotateY(-30deg)}.bx.open .pp.wr2{transform:translateZ(.4cqw) rotateY(30deg)}
 .bx.open .pp.st{transform:translateZ(6cqw)}.bx.open .pp.lg{transform:translateX(-50%) translateZ(7cqw)}
 .bx.sealed .lid .pp{visibility:hidden}
-.bx .slot{position:absolute;left:8%;right:8%;top:9%;height:.7cqw;border-radius:.4cqw;background:#0b0d14;box-shadow:0 .2cqw 0 rgba(255,255,255,.25);z-index:2}
+.bx.sealed .slot{display:none}.bx .slot{position:absolute;left:8%;right:8%;top:9%;height:.7cqw;border-radius:.4cqw;background:#0b0d14;box-shadow:0 .2cqw 0 rgba(255,255,255,.25);z-index:2}
 .bx .dsp{position:absolute;inset:0;clip-path:polygon(0 30%,2% 25%,6% 22%,30% 22%,32% 8%,35% 2%,40% 0,60% 0,65% 2%,68% 8%,70% 22%,94% 22%,98% 25%,100% 30%,100% 100%,0 100%);
   background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
 .bx .dsp .pnl{top:0;bottom:22%}.bx .dsp .pnl.a{left:2%;width:31%;top:22%}.bx .dsp .pnl.c{left:33%;width:34%}.bx .dsp .pnl.b{right:2%;width:31%;top:22%}
@@ -1618,7 +1618,7 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
     <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><i class="slot"></i><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
       <div class="bkr">${learn}<p>This display holds ${BOX} booster packs, each with 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Every box has exactly ${BOXL} packs with a Legendary in it. A deck is 30 cards from your champion's colour, one more colour if you like, and neutral cards.</p>
-      <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}</div><div class="f fl"></div>${pk}
+      <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div><i class="wr"></i></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}<i class="wr"></i></div><div class="f fl"></div>${pk}
     <div class="f fr base"><i class="pnl l" style="background-image:${boxImg(A.l)}"></i><i class="pnl r" style="background-image:${boxImg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
     <div class="f rt base"><i class="pnl s" style="background-image:${boxImg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"></i></div>
     <div class="lid"><div class="o"><div class="ol">${dsp("flat")}</div><i class="crease"></i><i class="wr"></i></div>
