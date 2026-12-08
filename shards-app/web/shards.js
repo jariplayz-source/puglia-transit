@@ -531,6 +531,24 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .bkr p{margin:0;font:500 1.35cqw/1.35 system-ui}.bx .bkr .fine{font-size:1.1cqw;opacity:.7}.bx .bkr .ln{flex:none;font-size:1.4cqw}.bx .bkr .ln img{width:6cqw}
 .bx .bkr .mk{width:14cqw;margin-top:auto;align-self:flex-end;opacity:.85}
 .sh-news h3{margin:0 0 8px;font:800 19px system-ui}.sh-news .nw{padding:8px 0;border-top:1px solid var(--line)}.sh-news .nw:first-of-type{border-top:0}.sh-news .nw b{font:800 14px system-ui;color:var(--tc)}.sh-news .nw p{margin:3px 0 0;font:500 14px/1.45 system-ui}
+.dx{position:fixed;inset:0;z-index:330;background:radial-gradient(circle at 50% 45%,rgba(40,30,90,.97),rgba(5,4,14,.99));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:#fff;display:flex;flex-direction:column;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 16px 20px;-webkit-user-select:none;user-select:none}
+.dx-top{width:min(100%,380px);display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px}.dx-top b{font:800 15px system-ui}.dx-n{font:800 14px system-ui;font-variant-numeric:tabular-nums}
+.dx-bar{height:12px;border-radius:99px;background:rgba(255,255,255,.14);overflow:hidden}.dx-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#7cc6ff,#c79bff,#ffd65a);transition:width .35s ease}
+.dx-stage{flex:1;width:100%;display:grid;place-items:center;position:relative}
+.dx-card{position:relative;display:grid;place-items:center}.dx-card .dx-c{position:relative;z-index:2;filter:drop-shadow(0 0 22px var(--g))}
+.dx-card .dx-c .sd-c{width:150px;height:210px}.dx-card.big .dx-c .sd-c{width:min(62vw,240px);height:auto;aspect-ratio:5/7}
+.dx-stamp{position:absolute;bottom:-46px;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 15px system-ui;letter-spacing:.12em;padding:6px 14px;border-radius:99px;background:var(--g);color:#160f2a;z-index:3;animation:dxst .5s .25s both cubic-bezier(.2,1.6,.4,1)}
+.dx-card.big .dx-stamp{bottom:-58px;font-size:17px;padding:8px 18px;box-shadow:0 0 30px var(--g)}
+@keyframes dxst{from{transform:translateX(-50%) scale(2.2);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+.dx-rays{position:absolute;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;z-index:0;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--g) 0 7deg,transparent 7deg 20deg);-webkit-mask-image:radial-gradient(closest-side,#000 18%,transparent 72%);mask-image:radial-gradient(closest-side,#000 18%,transparent 72%);opacity:.55;animation:dxspin 9s linear infinite}
+@keyframes dxspin{to{transform:rotate(360deg)}}
+.dx-ring{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px 0 0 -40px;border-radius:50%;border:4px solid var(--g);z-index:1;animation:dxring 1.1s .15s ease-out both}
+@keyframes dxring{from{transform:scale(.3);opacity:1}to{transform:scale(7);opacity:0}}
+.dx-sp{position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g);z-index:3}
+.dx-flash{position:fixed;inset:0;background:#fff;z-index:5;pointer-events:none}
+.dx-tip{font:600 13px system-ui;opacity:.6;margin:0;min-height:18px}
+.dx-end{text-align:center}.dx-end h3{font:800 22px system-ui;margin:0 0 6px}.dx-end p{opacity:.8;margin:0 0 16px}
+@media (prefers-reduced-motion:reduce){.dx-rays{animation:none}}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
 .sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
@@ -1434,7 +1452,7 @@ function boxOf(c,pid){c.bx=c.bx||{};let b=c.bx[pid];if(!b||!b.k.length){const k=
 function rollPack(c,dom,pid){const b=boxOf(c,pid||dom||"X");b.s=false;const leg=b.k.pop()===1;
   const rs=["C","C","C",Math.random()<0.15?"R":"U"];const r5=leg?"L":Math.random()<0.674?"R":"U";
   rs.push(r5);const out=rs.map(r=>{const id=pullOne(r,dom);return [id,variant(r)];});
-  for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id);o.isNew=!owned(c,id);addCard(c,id,v);const t1=tierOf(c,id);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
+  for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id);o.isNew=!owned(c,id);o.vNew=v>0&&!((c.c[id]||[0,0,0,0])[v]);addCard(c,id,v);const t1=tierOf(c,id);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
 /* ---------- the Shards title screen: the logo while the card pictures load (once per session, about a second) ---------- */
@@ -1736,7 +1754,39 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
         setTimeout(()=>{busy=false;phase="face";},big?500:220);},wait);};
     o.querySelector(".sh-skip").onclick=e=>{e.stopPropagation();summary();};backs();};
   const summary=()=>{o.style.background="";const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v,cards[ci].t)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}${cards[ci].up?`<span class="nw up">${TIERS[cards[ci].up-1][1]}</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
-    snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();done&&done();};};}
+    snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();const L=cards.filter(c=>c.isNew||c.vNew);if(L.length)dexUnlock(L,done);else done&&done();};};}
+/* ---------- new cards go into the card dex: each one flies into the dex bar and the count goes up.
+   Legendaries and first Full art / Gold versions get their own big moment first. ---------- */
+function dexUnlock(list,done){css();const total=IDS.length,c=col(),found=IDS.filter(k=>owned(c,k)>0).length,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const special=x=>rarOf(x[0])==="L"||x[1]>=2;const L=list.slice().sort((a,b)=>(special(a)?1:0)-(special(b)?1:0));
+  let n=found-list.filter(x=>x.isNew).length,i=0,fast=false;
+  const o=document.createElement("div");o.className="dx";o.innerHTML=`<div class="dx-top"><b>Card dex</b><div class="dx-bar"><i style="width:${n/total*100}%"></i></div><span class="dx-n">${n} / ${total}</span></div><div class="dx-stage"></div><p class="dx-tip">Tap to speed up</p>`;
+  document.body.appendChild(o);const st=o.querySelector(".dx-stage"),bar=o.querySelector(".dx-bar i"),num=o.querySelector(".dx-n"),top=o.querySelector(".dx-bar");
+  let wait=null;o.onclick=()=>{if(wait){const w=wait;wait=null;w();}else fast=true;};
+  const end=()=>{st.innerHTML=`<div class="dx-end"><h3>${list.filter(x=>x.isNew).length?`${list.filter(x=>x.isNew).length} new in your dex`:"New versions in your dex"}</h3><p>${n} of ${total} cards found</p><div class="gm-row2"><button class="tl-act ghost" id="dxDone">Done</button><button class="tl-act" id="dxOpen">Open the dex</button></div></div>`;
+    o.querySelector(".dx-tip").textContent="";o.onclick=null;
+    o.querySelector("#dxDone").onclick=()=>{X.tapv();o.remove();done&&done();};o.querySelector("#dxOpen").onclick=()=>{X.tapv();o.remove();if(typeof stopSpots==="function")stopSpots();home("col");};};
+  const flyIn=(el,x,cb)=>{const r=el.getBoundingClientRect(),q=top.getBoundingClientRect(),dx=(q.left+q.width*Math.min(.96,(n+1)/total))-(r.left+r.width/2),dy=(q.top+q.height/2)-(r.top+r.height/2);
+    el.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.4}px,${dy*.4-30}px) scale(.5) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.06)`,opacity:.2}],{duration:calm||fast?160:620,easing:"cubic-bezier(.5,0,.75,1)",fill:"forwards"}).onfinish=()=>{
+      if(x.isNew)n++;bar.style.width=`${n/total*100}%`;num.textContent=`${n} / ${total}`;top.animate([{boxShadow:"0 0 0 0 #fff0"},{boxShadow:"0 0 18px 4px #ffe58a"},{boxShadow:"0 0 0 0 #fff0"}],{duration:420});
+      num.animate([{transform:"scale(1.35)",color:"#ffe58a"},{transform:"none"}],{duration:420});buzzS(10);el.remove();cb();};};
+  const next=()=>{if(i>=L.length){end();return;}const x=L[i++],[id,v]=x,big=special(x),r=rarOf(id);
+    const lab=[r==="L"?"Legendary":"",v===3?"Gold":v===2?"Full art":v===1?"Holo":""].filter(Boolean).join(" · ")||"New card";
+    const col1=v===3?"#ffd65a":v===2?"#d68bff":r==="L"?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?"#cfd8ff":RGLOW[r];
+    const w=document.createElement("div");w.className="dx-card"+(big?" big":"");w.style.setProperty("--g",col1);
+    w.innerHTML=`${big?`<i class="dx-rays"></i><i class="dx-ring"></i>`:""}<div class="dx-c">${cardHtml(CI(id),big?"sh-xl":"","",v,x.t)}</div><span class="dx-stamp">${big?`${lab.toUpperCase()} UNLOCKED`:x.isNew?"UNLOCKED":lab.toUpperCase()}</span>`;
+    st.innerHTML="";st.appendChild(w);const cd=w.querySelector(".dx-c");
+    if(!big){cd.animate([{transform:"scale(.4) translateY(40px)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:fast||calm?120:380,easing:"ease-out"});snd("flip");
+      setTimeout(()=>flyIn(w,x,next),fast||calm?150:900);return;}
+    // the big moment: a flash, a burst of light and sparks, the card spins in large
+    const fl=document.createElement("i");fl.className="dx-flash";o.appendChild(fl);fl.animate([{opacity:.95},{opacity:0}],{duration:650,fill:"forwards"}).onfinish=()=>fl.remove();
+    for(let k=0;k<26;k++){const sp=document.createElement("i");sp.className="dx-sp";const a=Math.random()*Math.PI*2,d=120+Math.random()*190;w.appendChild(sp);
+      sp.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:900+Math.random()*700,delay:180,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"});}
+    if(!calm)cd.animate([{transform:"perspective(800px) rotateY(-540deg) scale(.2)",opacity:0},{transform:"perspective(800px) rotateY(-40deg) scale(1.12)",opacity:1,offset:.7},{transform:"perspective(800px) rotateY(0) scale(1)"}],{duration:1100,easing:"cubic-bezier(.2,.8,.3,1)"});
+    snd("L");buzz([30,60,30,60,120]);if(!calm)st.animate([{transform:"translate(0,0)"},{transform:"translate(-6px,4px)"},{transform:"translate(5px,-5px)"},{transform:"translate(-3px,3px)"},{transform:"none"}],{duration:360,delay:150});o.querySelector(".dx-tip").textContent="Tap to continue";
+    const go=()=>{o.querySelector(".dx-tip").textContent="Tap to speed up";flyIn(w,x,next);};
+    wait=go;setTimeout(()=>{if(wait===go){wait=null;go();}},fast?700:3200);};
+  setTimeout(next,calm?50:350);}
 /* ---------- pack spots: sights, viewpoints, museums and parks near you (from OpenStreetMap), and town centres ---------- */
 let SPT=null;
 function stopSpots(){stopMap();stopBossMap();stopPkTimer();SPOTS_TICK=null;if(SPT){clearInterval(SPT);SPT=null;if(typeof gameGpsOff==="function")gameGpsOff();}}
@@ -2010,5 +2060,5 @@ function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SF
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
-window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds}};
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock}};
 })();
