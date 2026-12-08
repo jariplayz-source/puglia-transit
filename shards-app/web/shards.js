@@ -65,7 +65,7 @@ const C={
  t4:["T","Deep Leviathan","","u",6,7,"guard","",""],t5:["T","Maelis, Deep Oracle","","u",5,5,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
  t6:["T","Undertow","","s",1,0,"","toBase","Send an enemy unit back to its base."],t7:["T","Foresight","","s",2,0,"","draw2","Draw 2 cards."],
  t8:["T","Riptide","","s",2,0,"","bounce","Return a unit to its owner's hand."],t9:["T","Mist Wall","","u",3,4,"guard","",""],
- g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your turn it gets +1 might for good, up to 5."],g2:["G","Moss Boar","","u",3,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
+ g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your turn it gets +1 might for good, up to 5."],g2:["G","Moss Boar","","u",4,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
  g4:["G","Old Grove Bear","","u",4,5,"","",""],g5:["G","Bramblemaw","","u",6,7,"guard","conqSeed","Champion. Guard. When it conquers: a Seedling sprouts at your base."],
  g6:["G","Overgrowth","","s",2,0,"","buff2","Give a unit +2 might for good."],g7:["G","Wild Growth","","s",1,0,"","energy2","Get 2 extra energy this turn."],
  g8:["G","Thorn Hedge","","u",2,3,"guard","root","When played: an enemy unit on a battlefield can't move until your next turn."],g9:["G","Ancient Stag","","u",6,5,"swift","",""],
@@ -123,7 +123,7 @@ const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
 /* ver: bump it whenever the rules or the cards change, so phones with different rules don't start a game together (Out & Back and the Shards app share it) */
-const DEF={ver:"s3",min:2,max:2,aiDelay:750,sync:true,
+const DEF={ver:"s4",min:2,max:2,aiDelay:750,sync:true,
   /* opts: [mode] · mode 1 ranked: [1, rating of seat 0 (2 bytes), rating of seat 1 (2 bytes)] · mode 2 boss: [2, colour, second colour, level] */
   init(pl,seed,opts){const R=rngf(seed),o=opts||[],mode=o[0]||0;return {seed,mode,boss:mode===2?{c:DL[o[1]],d:DL[o[2]],lv:o[3]||1,k:1}:null,rr:mode===1?[(o[1]<<8)|o[2],(o[3]<<8)|o[4]]:null,names:pl.map(p=>p.name),n:2,R,phase:"pick",dom:[null,null],dom2:[null,null],dk:[[[],[],[]],[[],[],[]]],gy:[[],[]],deck:[[],[]],hand:[[],[]],units:[],uid:1,energy:[0,0],extra:[0,0],turnNo:[0,0],
     pts:[0,0],ctrl:[-1,-1],turn:Math.floor(R()*2),abUsed:false,win:-1,log:[],ev:[],conqThisTurn:[false,false],fx:[],fxn:0};},
@@ -213,7 +213,7 @@ function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(t===4){endTurn(S);return;}
   if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);
     if(c[3]==="u"){const u=newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:u.id});
-      say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
+      say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise","seedling"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
     else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
     return;}
   if(t===3){const ch=CHAMP[S.dom[k]];spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
