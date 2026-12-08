@@ -509,11 +509,26 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .pkv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none}
 .pkv-in{position:relative;width:min(62vw,250px);aspect-ratio:1/1.53;transform-style:preserve-3d;touch-action:none;cursor:grab}
 .pkv-f,.pkv-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-f .sh-pf{width:100%;height:100%;animation:none!important}.pkv-b{transform:rotateY(180deg)}
-.pkb{position:absolute;inset:0;container-type:inline-size;border-radius:3cqw;overflow:hidden;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.5cqw;padding:12cqw 9cqw;text-align:center;
-  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 42%,transparent 54%),linear-gradient(170deg,color-mix(in srgb,var(--dc) 70%,#fff),var(--dc) 30%,color-mix(in srgb,var(--dc) 30%,#0b0818));box-shadow:inset 0 0 0 1.4cqw rgba(255,255,255,.18)}
-.pkb img{width:44cqw;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}.pkb b{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.4cqw;line-height:1.15}
-.pkb ul{list-style:none;margin:2cqw 0 0;padding:4cqw 6cqw;border-radius:3cqw;background:rgba(0,0,0,.35);font:700 5cqw/1.5 system-ui}.pkb small{font:600 4cqw/1.35 system-ui;opacity:.8}
-.pkb .cr{position:absolute;left:0;right:0;height:6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1cqw,rgba(0,0,0,.25) 1cqw 2.4cqw)}.pkb .cr.t{top:0}.pkb .cr.b{bottom:0}
+.pkb{position:absolute;inset:0;container-type:inline-size;border-radius:3cqw;overflow:hidden;color:#eef2f7;padding:8cqw 6cqw 8cqw;display:flex;flex-direction:column;gap:3cqw;
+  background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.12) 42%,transparent 54%),linear-gradient(175deg,color-mix(in srgb,var(--dc) 35%,#1a2236),color-mix(in srgb,var(--dc) 22%,#0d1322));box-shadow:inset 0 0 0 1.2cqw rgba(255,255,255,.1)}
+.pkb .cr{position:absolute;left:0;right:0;height:5cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 .8cqw,rgba(0,0,0,.25) .8cqw 2cqw)}.pkb .cr.t{top:0}.pkb .cr.b{bottom:0}
+.pkb .pk-top{flex:1;display:flex;flex-direction:column;justify-content:center}.pkb .pk-top p{margin:0 0 1.6cqw;font:500 3.1cqw/1.35 system-ui}.pkb .pk-top .fine{font-size:2.5cqw;opacity:.7}
+.pkb .seam{display:block;height:7cqw;margin:0 -6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 .6cqw,rgba(0,0,0,.2) .6cqw 1.6cqw);box-shadow:inset 0 1cqw 1.4cqw rgba(0,0,0,.35)}
+.pkb .frame,.bx .frame{position:relative;border:.5cqw solid #d9c35a;border-radius:.6cqw;padding:3cqw 3.4cqw 2cqw;text-align:center}
+.pkb .frame::before,.bx .frame::before{content:"";position:absolute;left:50%;top:-1.4cqw;width:2.2cqw;height:2.2cqw;background:#d9c35a;transform:translateX(-50%) rotate(45deg)}
+.pkb .frame{margin-top:1cqw}.pkb .frame p{margin:0;font:600 3.6cqw/1.38 system-ui}.pkb .frame .url{display:block;margin-top:2cqw;font:800 3.6cqw system-ui;color:#fff}
+.pkb .pk-bot{display:flex;gap:3cqw;align-items:stretch;margin-top:1cqw}
+.bc{flex:1.3;background:#f4efd9;color:#111;border:.5cqw solid #d9c35a;border-radius:.8cqw;padding:1.6cqw 2cqw;display:flex;flex-direction:column;gap:.8cqw}
+.bc .bcl{display:flex;justify-content:space-between;font:800 2.4cqw system-ui}.bc .bcl span{font-weight:500}
+.bc .bars{display:flex;gap:.6%;height:9cqw}.bc .bars i{background:#111;display:block}.bc .bcn{font:500 2.6cqw ui-monospace,monospace;letter-spacing:.15em;text-align:center}
+.ln{flex:1;display:flex;gap:1.6cqw;align-items:center;font:600 2.5cqw/1.3 system-ui}.ln img{width:10cqw;flex:none;background:#f4efd9;border-radius:.8cqw;padding:1cqw}
+/* back of the box */
+.bx .bkl{position:absolute;left:3cqw;top:3cqw;bottom:3cqw;width:40%;display:flex;flex-direction:column;align-items:center;gap:2cqw}
+.bx .bkl .lk.bl{position:relative;left:auto;transform:none;top:auto;width:20cqw}.bx .bkl .lk.bl .set{font-size:3.6cqw}
+.bx .bkl .frame{padding:1.6cqw 1.8cqw 1.2cqw;color:#fff}.bx .bkl .frame p{margin:0;font:600 1.5cqw/1.35 system-ui}.bx .bkl .frame .url{display:block;margin-top:1cqw;font:800 1.6cqw system-ui}
+.bx .bkr{position:absolute;right:3cqw;top:3.5cqw;bottom:3cqw;width:48%;color:#e8edf5;display:flex;flex-direction:column;gap:1.2cqw}
+.bx .bkr p{margin:0;font:500 1.35cqw/1.35 system-ui}.bx .bkr .fine{font-size:1.1cqw;opacity:.7}.bx .bkr .ln{flex:none;font-size:1.4cqw}.bx .bkr .ln img{width:6cqw}
+.bx .bkr .mk{width:14cqw;margin-top:auto;align-self:flex-end;opacity:.85}
 .sh-news h3{margin:0 0 8px;font:800 19px system-ui}.sh-news .nw{padding:8px 0;border-top:1px solid var(--line)}.sh-news .nw:first-of-type{border-top:0}.sh-news .nw b{font:800 14px system-ui;color:var(--tc)}.sh-news .nw p{margin:3px 0 0;font:500 14px/1.45 system-ui}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
@@ -1476,9 +1491,24 @@ const packArt=d=>`sh/c_${PKART[d]||"n2"}.webp`;
 /* a booster box, seen from the front and a little from above. Sealed: wrapped in plastic with the lid shut.
    Open: the lid stands up behind it and the packs that are left peek out over the front. */
 /* the back of a pack: what's in it */
-function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid);
-  return `<div class="pkb" style="--dc:${col0}"><i class="cr t"></i><img src="sh/x_mark.webp" alt="Shards"><b>${x?"MIXED":DOM[pid][0].toUpperCase()} BOOSTER PACK</b>
-    <ul><li>5 cards</li><li>3 Common</li><li>1 Uncommon or Rare</li><li>1 Uncommon, Rare or Legendary</li></ul><small>Holo, Full art and Gold versions can turn up in any slot.</small><i class="cr b"></i></div>`;}
+/* text printed on the backs of packs and boxes */
+const SETBLURB={E:"Ember is fire and fury: fast attackers and burning spells that clear the way.",T:"Tide flows around the fight: draw more cards, push enemies back and win the long game.",
+  G:"Grove grows from seedlings into giants, and holds enemies in place with thorns and vines.",S:"Storm strikes first: quick units, lightning, and battlefields taken before your rival can blink.",
+  H:"Shadow works in the dark: steal, weaken and take apart the strongest enemy.",I:"Iron builds walls and machines: shields, guards and armour that keep your units standing.",
+  F:"Frost freezes the fight: stop enemies in their tracks and shatter what's left.",U:"Sun heals and protects, and brings fallen units back to fight again.",
+  X:"Mixed packs hold cards from every colour, plus the neutral cards that fit any deck."};
+const setName=pid=>pid==="X"?"Mixed":DOM[pid][0];
+const SETCODE={E:"01",T:"02",G:"03",S:"04",H:"05",I:"06",F:"07",U:"08",X:"09"};
+const barcode=(code)=>{let h=7;const bars=[];for(let i=0;i<46;i++){h=(h*31+code.charCodeAt(i%code.length)+i)%997;bars.push(`<i style="width:${1+h%3*0.7}%"></i>`);}return `<div class="bc"><div class="bcl"><b>SH-${code}BP-EN</b><span>${(h*7919%90000+10000)}</span></div><div class="bars">${bars.join("")}</div><div class="bcn">8 ${String(4711000000+h*12345).slice(0,10)} ${h%10}</div></div>`;};
+const learn=`<div class="ln"><img src="sh/x_logo_box.webp" alt=""><span>New to Shards? In the app, open <b>Play</b> and tap <b>How to play</b>.</span></div>`;
+function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid);
+  return `<div class="pkb" style="--dc:${col0}"><i class="cr t"></i>
+    <div class="pk-top"><p>Each booster pack holds 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Holo, Full art and Gold versions can turn up in any slot.</p>
+      <p>A deck is 30 cards: your champion's colour, one more colour if you like, and neutral cards. Pull rates are under Packs &gt; Pull rates.</p>
+      <p class="fine">Shards is made for this app. Pictures on the pack may differ from the cards inside.</p></div>
+    <i class="seam"></i>
+    <div class="frame"><p><b>${nm}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this 5-card booster pack.</p><span class="url">Shards · ${nm} booster</span></div>
+    <div class="pk-bot">${barcode(SETCODE[pid]||"09")}${learn}</div><i class="cr b"></i></div>`;}
 /* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
 function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMedia("(prefers-reduced-motion:reduce)").matches,open=!!(b&&!b.s&&b.k.length);
   const o=document.createElement("div");o.className="sd-ov bxv";
@@ -1532,7 +1562,9 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
   const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join(""),M=BOXMORE[pid]||BOXMORE.X;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
-    <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><i class="pnl l" style="background-image:${boxImg(M[0])}"></i><i class="pnl r" style="background-image:${boxImg(M[1])}"></i>${boxLogo(pid,"bl")}<small class="cnt bkc">${BOX} BOOSTER PACKS · 5 CARDS EACH</small></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}</div><div class="f fl"></div>${pk}
+    <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
+      <div class="bkr">${learn}<p>This display holds ${BOX} booster packs, each with 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Every box has exactly ${BOXL} packs with a Legendary in it. A deck is 30 cards from your champion's colour, one more colour if you like, and neutral cards.</p>
+      <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}</div><div class="f fl"></div>${pk}
     <div class="f fr base"><i class="pnl l" style="background-image:${boxImg(A.l)}"></i><i class="pnl r" style="background-image:${boxImg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
     <div class="f rt base"><i class="pnl s" style="background-image:${boxImg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"></i></div>
     <div class="lid"><div class="o">${dsp("flat")}<i class="perf"></i><i class="wr"></i></div>
