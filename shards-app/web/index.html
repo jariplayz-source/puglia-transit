@@ -55,8 +55,27 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.11",APP_TEST=false;
-window.SHARDS_APP={};
+const APP_VERSION="1.12",APP_TEST=false;
+/* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
+const WHATS_NEW=[
+ ["1.12","Shards has an update log: after an update you see what changed, and Play > What's new shows every update. The back and both sides of every booster box have their own characters now, so each box shows nine different ones."],
+ ["1.11","New booster box design, like real display boxes: framed character panels on a plain box with a big logo in the middle. The top of a closed box shows three characters and unfolds into the display when you open it."],
+ ["1.10.1","Booster boxes show their front again on every phone (some phones drew the back in front)."],
+ ["1.10","Every booster box has its own characters on the front, side and top, with no character twice on one box, and a bigger logo."],
+ ["1.9","Tap a booster box to look at it up close and turn it around with your finger. In an open box, tap the packs to take one out, turn it over to read the back, and put it back."],
+ ["1.8","Booster boxes: every pack type comes from a box of 24 packs with exactly 2 Legendaries. Unwrap a new box, the lid folds up, and a pack comes out for you to tear open. The next card waits under the one you swipe away. The Mixed pack has a picture now."],
+ ["1.7.2","Units like Thorn Hedge, Tidecaller and Odo can be played when their effect has nothing to aim at. Thorn Hedge has 2 might."],
+ ["1.7.1","Herbalist and Moss Boar really make a Seedling now. Moss Boar costs 4."],
+ ["1.7","A Decks tab: build decks, get a rating with suggested swaps, and read a beginner's guide. One-colour decks are allowed. Grove gets Seedlings that grow and vines that hold enemies in place. A balance pass: every colour now wins about as often, and going first is no longer a big advantage."],
+ ["1.6","Packs have straight seals at the top and bottom."],
+ ["1.5","The bottom of the pack no longer sticks out."],
+ ["1.4","Packs use the new foil bag."],
+ ["1.3","Swipe opened cards away."],
+ ["1.2","Flatter foil packs."],
+ ["1.1","A smoother Packs screen, and Shards updates itself when you start it."],
+ ["1.0","Shards as its own app, with your own friends list and your collection moved over from Out & Back."],
+];
+window.SHARDS_APP={version:APP_VERSION,test:APP_TEST,news:WHATS_NEW};
 const escH=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function toast(t){const el=document.getElementById("toast");el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2600);}
 function isOffline(){try{if(window.AndroidGroup&&window.AndroidGroup.offline)return window.AndroidGroup.offline();}catch(e){}return navigator.onLine===false;}

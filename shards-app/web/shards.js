@@ -464,6 +464,10 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .fr .pnl.l{left:3cqw;width:22cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
 .bx .fr .pnl.r{right:3cqw;width:22cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
 .bx .rt .pnl.s{left:3cqw;width:20cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
+.bx .bo .pnl.l,.bx .bo .pnl.r{width:22cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}.bx .bo .pnl.l{left:3cqw}.bx .bo .pnl.r{right:3cqw}
+.bx .lo .pnl.s2{right:3cqw;width:20cqw;top:4cqw;bottom:-1cqw;border-radius:1cqw 1cqw 0 0}
+.bx .lk.bl{top:24%;width:24cqw}.bx .lk.bl .set{font-size:4.8cqw}.bx .cnt.bkc{right:auto;left:0;right:0;top:auto;bottom:3cqw;text-align:center;font-size:1.9cqw}
+.bx .lk.sd2{left:4cqw;right:auto;transform:none;top:28%;width:24cqw}.bx .lk.sd2 .set{font-size:4.4cqw}.bx .lk.sd2 .tcg{font-size:1.5cqw}
 .bx .lk{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;z-index:1}
 .bx .lk img{width:100%;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
 .bx .lk .tcg{white-space:nowrap;font:800 1.9cqw system-ui;letter-spacing:.2em;margin-top:-.4cqw;color:#e9cf8e;text-shadow:0 .3cqw .8cqw #000}
@@ -510,6 +514,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .pkb img{width:44cqw;filter:drop-shadow(0 1cqw 2cqw rgba(0,0,0,.6))}.pkb b{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.4cqw;line-height:1.15}
 .pkb ul{list-style:none;margin:2cqw 0 0;padding:4cqw 6cqw;border-radius:3cqw;background:rgba(0,0,0,.35);font:700 5cqw/1.5 system-ui}.pkb small{font:600 4cqw/1.35 system-ui;opacity:.8}
 .pkb .cr{position:absolute;left:0;right:0;height:6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1cqw,rgba(0,0,0,.25) 1cqw 2.4cqw)}.pkb .cr.t{top:0}.pkb .cr.b{bottom:0}
+.sh-news h3{margin:0 0 8px;font:800 19px system-ui}.sh-news .nw{padding:8px 0;border-top:1px solid var(--line)}.sh-news .nw:first-of-type{border-top:0}.sh-news .nw b{font:800 14px system-ui;color:var(--tc)}.sh-news .nw p{margin:3px 0 0;font:500 14px/1.45 system-ui}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
 .sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
@@ -1432,7 +1437,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
 function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
-  if(!c.starter)return starterPick();
+  newsOnce(c);if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
@@ -1444,9 +1449,17 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
     <button data-p="boss"><i class="mi">${sxi("boss")}</i><span><b>Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></span>${sxi("chev","ch")}</button>
     <button data-p="rank"><i class="mi">${sxi("rank")}</i><span><b>Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Your decks</div><div class="gm-how"><button data-p="decks"><i class="mi">${sxi("deck")}</i><span><b>${myDecks().length?"Build and edit decks":"Build your own deck"}</b><small>${myDecks().length?`${myDecks().length} deck${myDecks().length>1?"s":""} saved. Make a new one or improve the ones you have.`:"Pick a champion, a second colour and the cards you like. A short guide helps you make it strong."}</small></span>${sxi("chev","ch")}</button></div>
-    <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>`;
+    <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>
+    ${window.SHARDS_APP&&SHARDS_APP.news?`<div class="sx-h">Updates</div><div class="gm-how"><button id="shNews"><i class="mi">${sxi("guide")}</i><span><b>What's new</b><small>Shards v${X.esc(SHARDS_APP.version)}${SHARDS_APP.test?" test build":""} · what changed in every update</small></span>${sxi("chev","ch")}</button></div>`:""}`;
+  {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
   P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));window.SHARDS_APP.friends(X.EL());}else home(m);});}
+/* the update log (patch notes come from the app shell) */
+function showNews(list,title){overlay(`<div class="sh-news"><h3>${title||"What's new"}</h3>${list.map(([v,t])=>`<div class="nw"><b>${X.esc(v)}</b><p>${X.esc(t)}</p></div>`).join("")}</div>`);}
+// once after an update: what changed since the version you had
+function newsOnce(c){const A=window.SHARDS_APP;if(!A||!A.news||A.test)return;let seen=null;try{seen=localStorage.getItem("pt-sh-seenver");localStorage.setItem("pt-sh-seenver",A.version);}catch(e){return;}
+  if(seen===A.version||!c.starter)return;const n=x=>x.split(".").map(Number).reduce((a,k,i)=>a+k*Math.pow(1000,3-i),0);
+  const L=seen?A.news.filter(([v])=>n(v)>n(seen)):A.news.slice(0,1);if(L.length)setTimeout(()=>showNews(L,`New in Shards ${A.version}`),600);}
 function starterPick(){const EL=X.EL();let ch=null,d2=null;const draw=()=>{
   EL.innerHTML=`<div class="gm-big">Welcome to Shards</div><p class="sv-note">Pick your first champion and a second colour: you get that full deck to start your collection, plus ${FREE} packs every day.</p>
     <div class="sd-chs">${DL.split("").map(d=>`<button class="sd-ch ${ch===d?"on":""}" data-c="${d}" style="--dc:${dc(d)}"><img src="${artOf(CI(CHAMPU[d]))}" alt="" style="width:44px;height:44px;object-fit:contain"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("")}</div>
@@ -1508,6 +1521,7 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
 const BOXART={E:{t:["e3","e11","e12"],l:"e2",r:"e4",d:"a_e5"},T:{t:["t13","t10","t12"],l:"t3",r:"t11",d:"a_t5"},G:{t:["g4","g13","g11"],l:"g3",r:"g12",d:"a_g5"},
   S:{t:["s3","s14","s11"],l:"s2",r:"s15",d:"a_s5"},H:{t:["h12","h11","h15"],l:"h2",r:"h4",d:"a_h5"},I:{t:["i3","i12","i9"],l:"i2",r:"i10",d:"a_i5"},
   F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:"n12"}};
+const BOXMORE={E:["e1","e10","e8"],T:["t1","t2","t9"],G:["g2","g10","g15"],S:["s1","s10","s12"],H:["h1","h10","h14"],I:["i1","i14","i8"],F:["f1","f10","f13"],U:["u1","u10","u6"],X:["n7","n5","n10"]};
 const boxImg=k=>`url(${k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`})`;
 /* the logo block on a box: the Shards emblem big, then the set name on a coloured plate */
 const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?"MIXED":DOM[pid][0].toUpperCase()}</b></div>`;
@@ -1515,10 +1529,10 @@ const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.web
    the display flap has three framed panels with the champion in the middle and a shaped top */
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
   const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
-  const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join("");
+  const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join(""),M=BOXMORE[pid]||BOXMORE.X;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
-    <div class="f bk"></div><div class="f lf"></div><div class="f bo base">${boxLogo(pid,"sm")}</div><div class="f lo base">${boxLogo(pid,"sm")}</div><div class="f fl"></div>${pk}
+    <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><i class="pnl l" style="background-image:${boxImg(M[0])}"></i><i class="pnl r" style="background-image:${boxImg(M[1])}"></i>${boxLogo(pid,"bl")}<small class="cnt bkc">${BOX} BOOSTER PACKS · 5 CARDS EACH</small></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}</div><div class="f fl"></div>${pk}
     <div class="f fr base"><i class="pnl l" style="background-image:${boxImg(A.l)}"></i><i class="pnl r" style="background-image:${boxImg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
     <div class="f rt base"><i class="pnl s" style="background-image:${boxImg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"></i></div>
     <div class="lid"><div class="o">${dsp("flat")}<i class="perf"></i><i class="wr"></i></div>
