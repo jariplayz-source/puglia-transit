@@ -1507,7 +1507,6 @@ function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid
     <div class="pk-top"><p>Each booster pack holds 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Holo, Full art and Gold versions can turn up in any slot.</p>
       <p>A deck is 30 cards: your champion's colour, one more colour if you like, and neutral cards. Pull rates are under Packs &gt; Pull rates.</p>
       <p class="fine">Shards is made for this app. Pictures on the pack may differ from the cards inside.</p></div>
-    <i class="seam"></i>
     <div class="frame"><p><b>${nm}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this 5-card booster pack.</p><span class="url">Shards · ${nm} booster</span></div>
     <div class="pk-bot">${barcode(SETCODE[pid]||"09")}${learn}</div></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 /* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
