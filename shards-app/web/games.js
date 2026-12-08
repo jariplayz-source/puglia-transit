@@ -7,7 +7,7 @@ const tapv=()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
 let SAC=null,SIDLE=0,SLAST=0;
 const sfxOn=()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}};
 function sCtx(){if(!SAC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SAC=new A();SAC._m=SAC.createGain();SAC._m.gain.value=0.7;SAC._m.connect(SAC.destination);}
-  if(SAC.state==="suspended")SAC.resume().catch(()=>{});clearTimeout(SIDLE);SIDLE=setTimeout(()=>{try{SAC&&SAC.suspend();}catch(e){}},6000);return SAC;}   // sleeps when quiet: saves battery
+  if(SAC.state==="suspended")SAC.resume().catch(()=>{});clearTimeout(SIDLE);SIDLE=setTimeout(()=>{try{if(SAC&&!(window.MUS_ON&&MUS_ON()))SAC.suspend();}catch(e){}},6000);return SAC;}   // sleeps when quiet: saves battery
 function sTone(f,d,o){o=o||{};const A=SAC,t=A.currentTime+(o.at||0),os=A.createOscillator(),g=A.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.det)os.detune.value=o.det;
   const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);os.start(t);os.stop(t+d+0.05);}
 let SNB=null;function sNoise(d,o){o=o||{};const A=SAC;if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
@@ -48,10 +48,65 @@ const SFX={
   conquer:()=>{sTone(392,0.12,{type:"triangle",vol:0.1});sTone(523,0.12,{type:"triangle",vol:0.1,at:0.1});sTone(784,0.3,{type:"triangle",vol:0.12,at:0.2});},
   tear:()=>sNoise(0.35,{f:2400,q:0.7,vol:0.28}),
   rC:()=>sTone(523,0.18,{vol:0.15}),rU:()=>arp([523,784],0.06,0.2,{vol:0.15}),rR:()=>arp([523,659,988],0.06,0.25,{vol:0.15}),
-  rL:()=>{arp([523,659,784,1047,1568],0.065,0.35,{vol:0.15});sNoise(0.6,{ft:"highpass",f:7000,vol:0.05,at:0.3,att:0.1});}
+  rL:()=>{arp([523,659,784,1047,1568],0.065,0.35,{vol:0.15});sNoise(0.6,{ft:"highpass",f:7000,vol:0.05,at:0.3,att:0.1});},
+  unwrap:()=>{for(let i=0;i<14;i++)sNoise(0.035+Math.random()*0.05,{ft:"highpass",f:3500+Math.random()*4000,vol:0.1+Math.random()*0.12,at:i*0.035+Math.random()*0.03});sNoise(0.4,{f:5000,to:1500,q:0.6,vol:0.08,at:0.1});},
+  lid:()=>{sNoise(0.12,{ft:"lowpass",f:700,to:250,vol:0.3,at:0.18});sTone(95,0.18,{to:60,vol:0.2,at:0.18});sNoise(0.35,{f:900,to:500,q:3,vol:0.05});},
+  slide:()=>{sNoise(0.32,{f:1500,to:4200,q:1.1,vol:0.16});sTone(420,0.25,{type:"triangle",to:840,vol:0.03,at:0.05});},
+  whoosh:()=>sNoise(0.3,{f:600,to:3800,q:1.6,vol:0.14}),
+  unlock:()=>{sNoise(0.08,{ft:"highpass",f:5000,vol:0.08});arp([1319,1760],0.07,0.3,{type:"triangle",vol:0.07});sTone(2637,0.4,{vol:0.025,at:0.14});},
+  dex:()=>{sTone(1568,0.12,{type:"triangle",vol:0.06});sTone(2093,0.25,{type:"triangle",vol:0.05,at:0.06});},
+  fanfare:()=>{sNoise(0.9,{ft:"highpass",f:6000,vol:0.07,att:0.05});[[392,0],[523,0.14],[659,0.28],[784,0.42]].forEach(([f,a])=>sTone(f,0.22,{type:"sawtooth",vol:0.045,at:a}));
+    [523,659,784,1047].forEach(f=>{sTone(f,1.4,{type:"triangle",vol:0.07,at:0.58,att:0.04});sTone(f*1.005,1.4,{type:"sawtooth",vol:0.02,at:0.58,att:0.06});});sTone(130.8,1.4,{vol:0.18,at:0.58});sTone(2093,1,{vol:0.03,at:0.7});},
+  boom:()=>{sNoise(0.6,{ft:"lowpass",f:900,to:120,vol:0.45});sTone(80,0.6,{to:35,vol:0.35});},
+  tab:()=>sTone(900,0.035,{type:"triangle",vol:0.05})
 };
 function sfx(n,delay){if(!sfxOn()||!SFX[n])return;if(delay)return setTimeout(()=>sfx(n),delay);const now=Date.now();if(n==="tap"&&now-SLAST<60)return;SLAST=now;try{if(sCtx())SFX[n]();}catch(e){}}
 window.ptSfx=sfx;
+
+/* ---------- MUSIC (Web Audio, no sound files): short looping pieces written as chord progressions with a melody made from them.
+   It only plays while a Shards screen asks for it, stops when the app is in the background, and can be turned off. ---------- */
+const MUSKEY="pt-music-off",MUSVOL="pt-music-vol";
+const musOn=()=>{try{return localStorage.getItem(MUSKEY)!=="1";}catch(e){return true;}};
+const musVol=()=>{let v=0.5;try{const x=parseFloat(localStorage.getItem(MUSVOL));if(!isNaN(x))v=x;}catch(e){}return v;};
+const mtf=m=>440*Math.pow(2,(m-69)/12);
+// a chord: [root, minor?]; tracks loop over 4 chords, a bar each
+const TRACKS={
+  home:{bpm:78,prog:[[57,1],[53,0],[48,0],[55,0]],scale:[0,2,3,5,7,8,10],lead:"triangle",dens:0.35,drums:"soft",arp:8,seed:7},
+  packs:{bpm:92,prog:[[52,1],[48,0],[55,0],[50,0]],scale:[0,2,3,5,7,8,10],lead:"sine",dens:0.25,drums:"none",arp:16,seed:3},
+  battle:{bpm:124,prog:[[50,1],[46,0],[48,0],[45,0]],scale:[0,2,3,5,7,8,10],lead:"square",dens:0.6,drums:"full",arp:8,seed:11,bass8:true}};
+let MUS={want:null,track:null,timer:0,t:0,step:0,g:null,mel:null};
+window.MUS_ON=()=>!!MUS.timer;
+function musMelody(T){let x=T.seed;const r=()=>{x=(x*16807)%2147483647;return x/2147483647;};const bars=[];
+  for(let b=0;b<8;b++){const [root,min]=T.prog[b%4],tones=min?[0,3,7,12]:[0,4,7,12],bar=[];
+    for(let i=0;i<16;i++){const on=i%4===0?r()<T.dens+0.25:i%2===0?r()<T.dens*0.6:r()<T.dens*0.15;bar.push(on?root+12+tones[Math.floor(r()*tones.length)]+(r()<0.3?12:0):null);}bars.push(bar);}
+  return bars;}
+function musNote(f,t,d,type,vol,o){const A=SAC,os=A.createOscillator(),g=A.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o&&o.det)os.detune.value=o.det;
+  let node=os;if(o&&o.lp){const fl=A.createBiquadFilter();fl.type="lowpass";fl.frequency.value=o.lp;os.connect(fl);node=fl;}
+  const at=(o&&o.att)||0.01;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(0.0001,t+d);node.connect(g);g.connect(MUS.g);os.start(t);os.stop(t+d+0.05);}
+function musHit(t,kind){const A=SAC;if(kind==="kick"){const os=A.createOscillator(),g=A.createGain();os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(42,t+0.14);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);os.connect(g);g.connect(MUS.g);os.start(t);os.stop(t+0.25);return;}
+  if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
+  const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;f.type=kind==="hat"?"highpass":"bandpass";f.frequency.value=kind==="hat"?7000:1800;const v=kind==="hat"?0.05:0.18,d=kind==="hat"?0.04:0.14;
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS.g);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);}
+function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/T.bpm/4;
+  while(MUS.t<A.currentTime+0.35){const t=MUS.t,i=MUS.step%16,bar=Math.floor(MUS.step/16)%8,[root,min]=T.prog[bar%4],tones=min?[0,3,7]:[0,4,7];
+    if(i===0){tones.forEach((k,j)=>musNote(mtf(root+k),t,sp*16*1.02,"sawtooth",0.022,{det:j*7-7,lp:T.drums==="full"?1400:900,att:0.35}));}
+    if(T.bass8?i%2===0:i%8===0)musNote(mtf(root-12+(T.bass8&&i%8===6?7:0)),t,T.bass8?sp*1.6:sp*7,"triangle",T.bass8?0.16:0.13,{lp:600});
+    if(i%(16/T.arp)===0){const k=Math.floor(i/(16/T.arp));musNote(mtf(root+12+tones[k%3]+(k%6>2?12:0)),t,sp*(16/T.arp)*1.6,T.drums==="none"?"sine":"triangle",T.drums==="none"?0.04:0.03);}
+    const m=MUS.mel[bar][i];if(m!=null)musNote(mtf(m),t,sp*(T.lead==="square"?1.6:3),T.lead,T.lead==="square"?0.035:0.06,{lp:T.lead==="square"?2600:0});
+    if(T.drums==="full"){if(i%8===0)musHit(t,"kick");if(i%8===4)musHit(t,"snare");if(i%2===0)musHit(t,"hat");}
+    else if(T.drums==="soft"&&i%4===2)musHit(t,"hat");
+    MUS.t+=sp;MUS.step++;}}
+function musStop(fade){if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},1500);}catch(e){}}}
+function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;const A=sCtx();if(!A)return;
+  MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+0.5*musVol(),A.currentTime+1.2);MUS.g.connect(A.destination);
+  MUS.mel=musMelody(TRACKS[track]);MUS.t=A.currentTime+0.12;MUS.step=0;MUS.timer=setInterval(()=>{try{if(SAC.state==="suspended")SAC.resume().catch(()=>{});musTick();}catch(e){}},100);musTick();}
+window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&MUS.timer)return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
+window.ptMusicSet=function(on,vol){try{if(on!=null)localStorage.setItem(MUSKEY,on?"0":"1");if(vol!=null)localStorage.setItem(MUSVOL,String(vol));}catch(e){}
+  if(vol!=null&&MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+0.5*musVol(),SAC.currentTime,0.1);if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
+window.ptMusicState=()=>({on:musOn(),vol:musVol()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){musStop(false);try{SAC&&SAC.suspend();}catch(e){}}else if(MUS.want)setTimeout(()=>{if(!MUS.timer)musStart(MUS.want);},300);});
+// browsers only start sound after a tap: start (or restart) the music on the next one
+document.addEventListener("pointerdown",()=>{if(MUS.want&&musOn()&&(!MUS.timer||(SAC&&SAC.state!=="running")))musStart(MUS.want);},true);
 
 const TT=f=>{try{const t=window.AndroidTools;return t?f(t):undefined;}catch(e){}};
 const h2=n=>(n&255).toString(16).padStart(2,"0");
@@ -266,7 +321,7 @@ function netLink(G,sid,peer,peerName,role){const s=NET.start(G,sid,peer,peerName
 
 /* ---------------- hub ---------------- */
 let EL=null,T=null,LINK=null;
-function stopAll(){try{if(window.SHARDS&&SHARDS.stop)SHARDS.stop();if(window.RPG&&RPG.stop)RPG.stop();}catch(e){}leaveRoom();clearInterval(pestenView.t);clearInterval(lobbyView.t);if(LINK){try{LINK.close();}catch(e){}LINK=null;}GL.stop();NET.stop();ACCEPT_WAIT=null;clearInterval(AUTO);AUTO=0;try{window.MON&&MON.stop();}catch(e){}}
+function stopAll(){try{window.ptMusic&&ptMusic(null);}catch(e){}try{if(window.SHARDS&&SHARDS.stop)SHARDS.stop();if(window.RPG&&RPG.stop)RPG.stop();}catch(e){}leaveRoom();clearInterval(pestenView.t);clearInterval(lobbyView.t);if(LINK){try{LINK.close();}catch(e){}LINK=null;}GL.stop();NET.stop();ACCEPT_WAIT=null;clearInterval(AUTO);AUTO=0;try{window.MON&&MON.stop();}catch(e){}}
 let AUTO=0;
 // older screens: the header's back button goes to the games list; extra (a connection note) shows in the header
 const backRow=(extra)=>{shell("Games","",false);if(extra){const d=document.createElement("div");d.innerHTML=extra;setStatus(d.textContent);}return "";};

@@ -495,6 +495,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
   transform:translate3d(calc((var(--c) - .5) * var(--W)/2),calc(var(--H)/2 - 1.6cqw - var(--z) * 2.9cqw),0) rotateX(90deg);
   background:repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 .4cqw,transparent .4cqw 1.2cqw) 0 0/100% 2.2cqw no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.45) 0 .4cqw,transparent .4cqw 1.2cqw) 0 100%/100% 2.2cqw no-repeat,var(--art) 50% 30%/cover,var(--dc);
   box-shadow:inset 0 0 0 .4cqw rgba(255,255,255,.35),0 0 0 .3cqw color-mix(in srgb,var(--dc) 50%,#000)}
+.bx .p .sh-pf{position:absolute;inset:0;width:100%;height:100%;animation:none!important;box-shadow:none!important}.bx .p:has(.sh-pf){background:none;box-shadow:none}
 .bx.sealed .p,.bx.sealed .bk,.bx.sealed .lf,.bx.sealed .fl{display:none}.bx .fl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx-out{width:32cqw;height:49cqw;margin:-24.5cqw 0 0 -16cqw}.bx-out .sh-pf{width:100%;height:100%;animation:none!important}
 .bx .wr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.34) 20%,rgba(255,255,255,.08) 24%,transparent 30%,transparent 58%,rgba(255,255,255,.22) 63%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
@@ -549,6 +550,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .dx-tip{font:600 13px system-ui;opacity:.6;margin:0;min-height:18px}
 .dx-end{text-align:center}.dx-end h3{font:800 22px system-ui;margin:0 0 6px}.dx-end p{opacity:.8;margin:0 0 16px}
 @media (prefers-reduced-motion:reduce){.dx-rays{animation:none}}
+.sx-snd{background:var(--card);border-radius:16px;padding:6px 14px;box-shadow:inset 0 0 0 1px var(--line)}.sx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.sx-row+.sx-row{border-top:1px solid var(--line)}.sx-row span{font:600 15px system-ui}.sx-row input[type=range]{flex:1;max-width:190px;accent-color:var(--tc)}.sx-seg.sm{margin:0;min-width:120px}.sx-seg.sm button{padding:6px 12px}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
 .sh-pkname{text-align:center;margin-top:6px;min-height:40px;position:relative}.sh-pkname b{display:block;font:900 18px system-ui}.sh-pkname small{font:500 12px system-ui;opacity:.8;padding:0 20px;display:block}
@@ -1297,7 +1299,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
-  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});
+  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});mus("battle");
   try{if(!localStorage.getItem("pt-shards-help")){localStorage.setItem("pt-shards-help","1");setTimeout(()=>overlay(HELP),300);}}catch(e){}
   const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button></div>`;
   const wireTools=()=>{EL.querySelector("#shHelp").onclick=()=>{X.tapv();overlay(HELP);};
@@ -1471,7 +1473,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
 function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
-  newsOnce(c);if(!c.starter)return starterPick();
+  newsOnce(c);mus(HOMEV==="packs"?"packs":"home");if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
@@ -1484,10 +1486,19 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
     <button data-p="rank"><i class="mi">${sxi("rank")}</i><span><b>Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Your decks</div><div class="gm-how"><button data-p="decks"><i class="mi">${sxi("deck")}</i><span><b>${myDecks().length?"Build and edit decks":"Build your own deck"}</b><small>${myDecks().length?`${myDecks().length} deck${myDecks().length>1?"s":""} saved. Make a new one or improve the ones you have.`:"Pick a champion, a second colour and the cards you like. A short guide helps you make it strong."}</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>
+    <div class="sx-h">Sound</div>${(()=>{const M=window.ptMusicState?ptMusicState():{on:true,vol:.5},sf=(()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}})();
+      return `<div class="sx-snd"><div class="sx-row"><span>Music</span><div class="sx-seg sm"><button data-mu="1" class="${M.on?"on":""}">On</button><button data-mu="0" class="${M.on?"":"on"}">Off</button></div></div>
+        <div class="sx-row"><span>Music volume</span><input type="range" id="shMv" min="0.05" max="1" step="0.05" value="${M.vol}" ${M.on?"":"disabled"}></div>
+        <div class="sx-row"><span>Sound effects</span><div class="sx-seg sm"><button data-sfx="1" class="${sf?"on":""}">On</button><button data-sfx="0" class="${sf?"":"on"}">Off</button></div></div></div>`;})()}
     ${window.SHARDS_APP&&SHARDS_APP.news?`<div class="sx-h">Updates</div><div class="gm-how"><button id="shNews"><i class="mi">${sxi("guide")}</i><span><b>What's new</b><small>Shards v${X.esc(SHARDS_APP.version)}${SHARDS_APP.test?" test build":""} · what changed in every update</small></span>${sxi("chev","ch")}</button></div>`:""}`;
+  P.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{X.tapv();window.ptMusicSet&&ptMusicSet(b.dataset.mu==="1",null);home("play");});
+  {const mv=P.querySelector("#shMv");if(mv)mv.oninput=()=>{window.ptMusicSet&&ptMusicSet(null,+mv.value);};}
+  P.querySelectorAll("[data-sfx]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("pt-sfx-off",b.dataset.sfx==="1"?"0":"1");}catch(e){}if(b.dataset.sfx==="1")sx("good");home("play");});
   {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
   P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));window.SHARDS_APP.friends(X.EL());}else home(m);});}
+/* music and sounds (the music engine lives with the sound effects in games.js) */
+const mus=t=>{try{window.ptMusic&&ptMusic(t);}catch(e){}};const sx=n=>{try{X.sfx&&X.sfx(n);}catch(e){}};
 /* the update log (patch notes come from the app shell) */
 function showNews(list,title){overlay(`<div class="sh-news"><h3>${title||"What's new"}</h3>${list.map(([v,t])=>`<div class="nw"><b>${X.esc(v)}</b><p>${X.esc(t)}</p></div>`).join("")}</div>`);}
 // once after an update: what changed since the version you had
@@ -1538,7 +1549,7 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
   (document.querySelector(".gx")||document.body).appendChild(o);
   const cube=o.querySelector(".bx-c"),stage=o.querySelector(".bxv-stage");let rx=-24,ry=-33,vx=0,vy=0,raf=0,down=null,moved=0,pkv=null;
   const set=()=>{cube.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`;};set();
-  if(!calm){cube.animate([{transform:"rotateX(-14deg) rotateY(-120deg) scale(.7)"},{transform:`rotateX(${rx}deg) rotateY(${ry}deg)`}],{duration:700,easing:"cubic-bezier(.2,.9,.3,1)"});stage.animate([{opacity:0},{opacity:1}],{duration:350});}
+  sx("whoosh");if(!calm){cube.animate([{transform:"rotateX(-14deg) rotateY(-120deg) scale(.7)"},{transform:`rotateX(${rx}deg) rotateY(${ry}deg)`}],{duration:700,easing:"cubic-bezier(.2,.9,.3,1)"});stage.animate([{opacity:0},{opacity:1}],{duration:350});}
   const spin=()=>{if(down||(Math.abs(vx)<.02&&Math.abs(vy)<.02)){raf=0;return;}ry+=vx;rx=Math.max(-75,Math.min(-4,rx+vy));vx*=.93;vy*=.93;set();raf=requestAnimationFrame(spin);};
   stage.addEventListener("pointerdown",e=>{if(pkv)return;down=[e.clientX,e.clientY,e.clientX,e.clientY,performance.now()];moved=0;vx=vy=0;try{stage.setPointerCapture(e.pointerId);}catch(x){}});
   stage.addEventListener("pointermove",e=>{if(!down)return;const dx=e.clientX-down[2],dy=e.clientY-down[3];down[2]=e.clientX;down[3]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
@@ -1547,7 +1558,7 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
       if(t)pick(t);else if(!open)X.toast("Open a pack to unwrap the box");return;}if(!raf)raf=requestAnimationFrame(spin);};
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",()=>{down=null;});
   /* take a pack out and look at it; put it back */
-  const pick=()=>{const ps=[...cube.querySelectorAll(".p")];if(!ps.length)return;const t=ps[ps.length-1],r=t.getBoundingClientRect();buzzS(8);X.tapv();
+  const pick=()=>{const ps=[...cube.querySelectorAll(".p")];if(!ps.length)return;const t=ps[ps.length-1],r=t.getBoundingClientRect();buzzS(8);X.tapv();sx("slide");
     pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in"><div class="pkv-f">${packFace(pid)}</div><div class="pkv-b">${packBack(pid)}</div></div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
     o.appendChild(pkv);o.classList.add("pk");t.style.visibility="hidden";const pin=pkv.querySelector(".pkv-in"),q=pin.getBoundingClientRect();let py=0,px=0,pd=null,pv=0,pr=0;
     const pset=()=>{pin.style.transform=`rotateX(${px}deg) rotateY(${py}deg)`;};
@@ -1559,7 +1570,7 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
     pin.addEventListener("pointermove",e=>{if(!pd)return;const dx=e.clientX-pd[0],dy=e.clientY-pd[1];pd=[e.clientX,e.clientY];py+=dx*.6;px=Math.max(-30,Math.min(30,px-dy*.3));pv=dx*.6;pset();});
     pin.addEventListener("pointerup",()=>{pd=null;if(!pr)pr=requestAnimationFrame(pspin);});pin.addEventListener("pointercancel",()=>{pd=null;});
     pkv.querySelector("[data-back]").onclick=()=>{X.tapv();cancelAnimationFrame(pr);const r2=t.getBoundingClientRect(),q2=pin.getBoundingClientRect();
-      pin.animate([{transform:pin.style.transform||"none"},{transform:`translate(${(r2.left+r2.width/2)-(q2.left+q2.width/2)}px,${(r2.top+r2.height/2)-(q2.top+q2.height/2)}px) scale(${Math.max(r2.width,r2.height)/q2.height}) rotateX(70deg)`}],{duration:calm?1:480,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"}).onfinish=()=>{t.style.visibility="";pkv.remove();pkv=null;o.classList.remove("pk");buzzS(6);};
+      pin.animate([{transform:pin.style.transform||"none"},{transform:`translate(${(r2.left+r2.width/2)-(q2.left+q2.width/2)}px,${(r2.top+r2.height/2)-(q2.top+q2.height/2)}px) scale(${Math.max(r2.width,r2.height)/q2.height}) rotateX(70deg)`}],{duration:calm?1:480,easing:"cubic-bezier(.5,0,.6,1)",fill:"forwards"}).onfinish=()=>{t.style.visibility="";pkv.remove();pkv=null;o.classList.remove("pk");buzzS(6);sx("card");};
       pkv.animate([{backgroundColor:"rgba(10,8,20,.7)"},{backgroundColor:"rgba(10,8,20,0)"}],{duration:calm?1:400,fill:"forwards"});};};
   const close=()=>{cancelAnimationFrame(raf);o.remove();X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});};
   X.onBack(()=>{if(pkv){pkv.querySelector("[data-back]").click();return;}close();});
@@ -1577,7 +1588,7 @@ const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.web
    the display flap has three framed panels with the champion in the middle and a shaped top */
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
   const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
-  const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join(""),M=BOXMORE[pid]||BOXMORE.X;
+  const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid):""}</i>`).join("");}).join(""),M=BOXMORE[pid]||BOXMORE.X;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
     <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
@@ -1636,8 +1647,8 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
     opening=true;X.tapv();buzzS([10,30,20]);const id=PACKS[cur].id;usePack(c2);const wasSealed=boxOf(c2,id).s,cards=rollPack(c2,id==="X"?null:id,id);saveCol(c2);stopPkTimer();
     const bx=slots[cur].querySelector(".bx"),cube=bx.querySelector(".bx-c"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
     const takeOut=()=>{const out=document.createElement("div");out.className="bx-out";out.innerHTML=packFace(id);cube.appendChild(out);
-      {const left=c2.bx[id].k.length,ps=[...cube.querySelectorAll(".p")];[0,1].forEach(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl),keep=cl?Math.floor(left/2):Math.ceil(left/2);L.slice(keep).forEach(e=>e.remove());});}
-      buzzS(8);const top=Math.ceil(c2.bx[id].k.length/2),y0=`calc(var(--H)/2 - 1.6cqw - ${top} * 2.9cqw)`;
+      {const left=c2.bx[id].k.length,ps=[...cube.querySelectorAll(".p")];[0,1].forEach(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl),keep=cl?Math.floor(left/2):Math.ceil(left/2);L.slice(keep).forEach(e=>e.remove());const t=L[keep-1];if(t&&!t.firstChild)t.innerHTML=packFace(id);});}
+      buzzS(8);sx("slide");const top=Math.ceil(c2.bx[id].k.length/2),y0=`calc(var(--H)/2 - 1.6cqw - ${top} * 2.9cqw)`;
       out.animate([{transform:`translate3d(calc(var(--W)/-4),${y0},0) rotateX(90deg)`},{transform:"translate3d(calc(var(--W)/-6),calc(var(--H)/-2 - 10cqw),0) rotateX(62deg)",offset:.45},{transform:"translate3d(0,calc(var(--H)/-2 - 22cqw),calc(var(--D)/2)) rotateX(0deg)"}],{duration:calm?1:760,easing:"cubic-bezier(.3,.8,.35,1)",fill:"forwards"}).onfinish=()=>{
         // hand-over: the opening scene's own pack starts where the pack from the box is and flies to its place (one pack, its text never changes)
         const r=out.getBoundingClientRect();
@@ -1647,13 +1658,13 @@ function homePacks(P,c){const left=packsLeft(c);let cur=Math.max(0,PACKS.findInd
           const sc=r.height/t.height,dx=(r.left+r.width/2)-(t.left+t.width/2),dy=(r.top+r.height/2)-(t.top+t.height/2);
           pkEl.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`},{transform:`translate(${dx*0.6}px,${dy*0.6-70}px) scale(${sc+(1-sc)*0.4}) rotate(-7deg)`,offset:.4,easing:"ease-in-out"},{transform:"rotate(2deg)",offset:.85,easing:"ease-out"},{transform:"none"}],{duration:calm?1:1050,easing:"linear"}).onfinish=()=>{o.style.background="";bg.remove();buzzS(8);};});};};
     if(wasSealed){// the plastic peels off, then the top flap swings up into a display
-      buzzS([15,40,15]);cube.querySelectorAll(".wr").forEach((w,k)=>w.animate([{clipPath:"inset(0 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 100%)",opacity:.2}],{duration:calm?1:480,delay:calm?0:k*90,easing:"ease-in",fill:"forwards"}));
-      setTimeout(()=>{bx.classList.remove("sealed");bx.classList.add("open");buzzS(10);setTimeout(takeOut,calm?50:820);},calm?20:620);}
+      buzzS([15,40,15]);sx("unwrap");cube.querySelectorAll(".wr").forEach((w,k)=>w.animate([{clipPath:"inset(0 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 100%)",opacity:.2}],{duration:calm?1:480,delay:calm?0:k*90,easing:"ease-in",fill:"forwards"}));
+      setTimeout(()=>{bx.classList.remove("sealed");bx.classList.add("open");buzzS(10);sx("lid");setTimeout(takeOut,calm?50:820);},calm?20:620);}
     else takeOut();};
   P.querySelector("#shOpen").onclick=open;
   {const mb=P.querySelector("#shMoreB"),mo=P.querySelector("#shMore"),set=v=>{mo.hidden=!v;mb.setAttribute("aria-expanded",String(v));mb.classList.toggle("on",v);try{localStorage.setItem("pt-sh-pkmore",v?"1":"");}catch(e){}if(v)setTimeout(()=>dispatchEvent(new Event("resize")),30);};
    set(localStorage.getItem("pt-sh-pkmore")==="1");mb.onclick=()=>{X.tapv();set(mo.hidden);if(!mo.hidden)setTimeout(()=>mo.scrollIntoView({behavior:"smooth",block:"start"}),60);};}
-  const buy=P.querySelector("#shBuy");if(buy)buy.onclick=()=>{const c2=col();if(c2.coins<PRICE)return;X.tapv();c2.coins-=PRICE;c2.sp=(c2.sp||0)+1;saveCol(c2);X.toast(`Bought a pack: ${c2.coins} coins left`);stopPkTimer();home("packs");};
+  const buy=P.querySelector("#shBuy");if(buy)buy.onclick=()=>{const c2=col();if(c2.coins<PRICE)return;X.tapv();c2.coins-=PRICE;c2.sp=(c2.sp||0)+1;saveCol(c2);sx("coin");X.toast(`Bought a pack: ${c2.coins} coins left`);stopPkTimer();home("packs");};
   P.querySelector("#shRates").onclick=()=>{X.tapv();const p=x=>(x*100<1?(x*100).toFixed(2):(x*100).toFixed(1).replace(/\.0$/,""))+"%",one=x=>`about 1 in ${Math.round(1/x)} packs`;
     const s4={U:.85,R:.15},s5={L:BOXL/BOX,R:.674*(1-BOXL/BOX),U:.326*(1-BOXL/BOX)},V={C:[.02,0,0],U:[.06,0,0],R:[.12,.034,.006],L:[.12,.034,.006]};
     const slotP=(sl,f)=>Object.entries(sl).reduce((a,[r,w])=>a+w*f(r),0),noAny=r=>1-V[r][0],noFull=r=>1-V[r][1],noGold=r=>1-V[r][2];
@@ -1769,21 +1780,21 @@ function dexUnlock(list,done){css();const total=IDS.length,c=col(),found=IDS.fil
   const flyIn=(el,x,cb)=>{const r=el.getBoundingClientRect(),q=top.getBoundingClientRect(),dx=(q.left+q.width*Math.min(.96,(n+1)/total))-(r.left+r.width/2),dy=(q.top+q.height/2)-(r.top+r.height/2);
     el.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.4}px,${dy*.4-30}px) scale(.5) rotate(-8deg)`,opacity:1,offset:.5},{transform:`translate(${dx}px,${dy}px) scale(.06)`,opacity:.2}],{duration:calm||fast?160:620,easing:"cubic-bezier(.5,0,.75,1)",fill:"forwards"}).onfinish=()=>{
       if(x.isNew)n++;bar.style.width=`${n/total*100}%`;num.textContent=`${n} / ${total}`;top.animate([{boxShadow:"0 0 0 0 #fff0"},{boxShadow:"0 0 18px 4px #ffe58a"},{boxShadow:"0 0 0 0 #fff0"}],{duration:420});
-      num.animate([{transform:"scale(1.35)",color:"#ffe58a"},{transform:"none"}],{duration:420});buzzS(10);el.remove();cb();};};
+      num.animate([{transform:"scale(1.35)",color:"#ffe58a"},{transform:"none"}],{duration:420});buzzS(10);sx("dex");el.remove();cb();};sx("whoosh");};
   const next=()=>{if(i>=L.length){end();return;}const x=L[i++],[id,v]=x,big=special(x),r=rarOf(id);
     const lab=[r==="L"?"Legendary":"",v===3?"Gold":v===2?"Full art":v===1?"Holo":""].filter(Boolean).join(" · ")||"New card";
     const col1=v===3?"#ffd65a":v===2?"#d68bff":r==="L"?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?"#cfd8ff":RGLOW[r];
     const w=document.createElement("div");w.className="dx-card"+(big?" big":"");w.style.setProperty("--g",col1);
     w.innerHTML=`${big?`<i class="dx-rays"></i><i class="dx-ring"></i>`:""}<div class="dx-c">${cardHtml(CI(id),big?"sh-xl":"","",v,x.t)}</div><span class="dx-stamp">${big?`${lab.toUpperCase()} UNLOCKED`:x.isNew?"UNLOCKED":lab.toUpperCase()}</span>`;
     st.innerHTML="";st.appendChild(w);const cd=w.querySelector(".dx-c");
-    if(!big){cd.animate([{transform:"scale(.4) translateY(40px)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:fast||calm?120:380,easing:"ease-out"});snd("flip");
+    if(!big){cd.animate([{transform:"scale(.4) translateY(40px)",opacity:0},{transform:"scale(1.06)",opacity:1,offset:.7},{transform:"none",opacity:1}],{duration:fast||calm?120:380,easing:"ease-out"});snd("flip");sx("unlock");
       setTimeout(()=>flyIn(w,x,next),fast||calm?150:900);return;}
     // the big moment: a flash, a burst of light and sparks, the card spins in large
     const fl=document.createElement("i");fl.className="dx-flash";o.appendChild(fl);fl.animate([{opacity:.95},{opacity:0}],{duration:650,fill:"forwards"}).onfinish=()=>fl.remove();
     for(let k=0;k<26;k++){const sp=document.createElement("i");sp.className="dx-sp";const a=Math.random()*Math.PI*2,d=120+Math.random()*190;w.appendChild(sp);
       sp.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],{duration:900+Math.random()*700,delay:180,easing:"cubic-bezier(.2,.8,.4,1)",fill:"forwards"});}
     if(!calm)cd.animate([{transform:"perspective(800px) rotateY(-540deg) scale(.2)",opacity:0},{transform:"perspective(800px) rotateY(-40deg) scale(1.12)",opacity:1,offset:.7},{transform:"perspective(800px) rotateY(0) scale(1)"}],{duration:1100,easing:"cubic-bezier(.2,.8,.3,1)"});
-    snd("L");buzz([30,60,30,60,120]);if(!calm)st.animate([{transform:"translate(0,0)"},{transform:"translate(-6px,4px)"},{transform:"translate(5px,-5px)"},{transform:"translate(-3px,3px)"},{transform:"none"}],{duration:360,delay:150});o.querySelector(".dx-tip").textContent="Tap to continue";
+    sx("boom");setTimeout(()=>sx("fanfare"),250);buzz([30,60,30,60,120]);if(!calm)st.animate([{transform:"translate(0,0)"},{transform:"translate(-6px,4px)"},{transform:"translate(5px,-5px)"},{transform:"translate(-3px,3px)"},{transform:"none"}],{duration:360,delay:150});o.querySelector(".dx-tip").textContent="Tap to continue";
     const go=()=>{o.querySelector(".dx-tip").textContent="Tap to speed up";flyIn(w,x,next);};
     wait=go;setTimeout(()=>{if(wait===go){wait=null;go();}},fast?700:3200);};
   setTimeout(next,calm?50:350);}
