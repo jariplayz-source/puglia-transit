@@ -479,11 +479,35 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .cnt{position:absolute;right:30cqw;top:3cqw;font:800 2.2cqw system-ui;color:#fff;opacity:.9;letter-spacing:.08em}
 .bx .perf{position:absolute;left:4%;right:4%;top:66%;border-top:.45cqw dashed rgba(255,255,255,.45)}
 .bx .lk.top{top:50%;transform:translate(-50%,-50%) rotate(0);width:30cqw}.bx .lk.top .set{font-size:5cqw}
-.bx .lid{width:var(--W);height:var(--D);margin-left:calc(var(--W)/-2);transform-origin:50% 0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(90deg);transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
-.bx.open .lid{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(188deg)}
+.bx .lid{width:var(--W);height:calc(var(--D)*.46);margin-left:calc(var(--W)/-2);transform-origin:50% 0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(90deg);transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
+.bx.open .lid{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(196deg)}
 .bx .lid>div{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 /* the display flap when the box is open: three framed panels, the champion in the middle, a shaped top */
-.bx .lid .i{bottom:-34%!important;transform:rotateX(180deg);background:none}
+.bx .lid .o .ol,.bx .lb .o .ol{position:absolute;left:0;right:0;top:0;height:calc(100%/.46)}.bx .lb .o .ol{height:calc(100%/.54);top:auto;bottom:0}
+.bx .lid .crease{position:absolute;left:0;right:0;bottom:0;border-bottom:.35cqw solid rgba(0,0,0,.35)}
+/* open: the lid stands up from the back edge (A), its far half (B) folds down behind it and tucks into the slot in the back wall;
+   on the front of A the display pops out: two side wings angle forward, the champion stands in front, the logo in front of that */
+.bx .lid .i{transform:rotateX(180deg);background:none;overflow:visible;transform-style:preserve-3d;backface-visibility:visible;-webkit-backface-visibility:visible}
+.bx .lid .sheet{position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 40%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c));box-shadow:inset 0 0 0 .6cqw #d9b56a;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bx .lid>.lb{position:absolute;inset:auto;overflow:visible;backface-visibility:visible;-webkit-backface-visibility:visible;left:0;right:0;top:100%;height:calc(100%*.54/.46);transform-origin:50% 0;transform-style:preserve-3d;transition:transform .7s .45s cubic-bezier(.3,1.2,.5,1)}
+.bx .lid .lb>div{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.bx .lid .lb>.i{transform:rotateX(180deg);background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 18%,#0c0f1c),color-mix(in srgb,var(--dc) 28%,#141a2e));box-shadow:inset 0 0 0 .6cqw #d9b56a}.bx .lb .flip{position:absolute;inset:0;transform:rotate(180deg)}.bx .lb .flip::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,.22)}
+.bx.open .lid>.lb{transform:rotateX(-182.4deg)}
+.bx .pp{position:absolute;transform-style:preserve-3d;transition:transform .55s .9s cubic-bezier(.3,1.4,.5,1)}
+.bx .pp>i,.bx .pp>.ff{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:1cqw}
+.bx .pp .ff{background-size:cover;background-position:50% 18%;background-color:var(--dc);box-shadow:inset 0 0 0 .45cqw #d9b56a,inset 0 0 0 .9cqw rgba(0,0,0,.35)}
+.bx .pp .bb{transform:rotateY(180deg);background:linear-gradient(#e9e2d4,#cfc6b4)}
+.bx .pp.wl{left:2%;width:33%;top:-12%;bottom:5%;transform-origin:0 50%}
+.bx .pp.wr2{right:2%;width:33%;top:-12%;bottom:5%;transform-origin:100% 50%}
+.bx .pp.st{left:31%;width:38%;top:-62%;bottom:3%;transform-origin:50% 100%}.bx .pp.st>i{border-radius:9cqw 9cqw 1cqw 1cqw}
+.bx .pp.lg{left:50%;bottom:1%;width:30cqw;height:0;transform-origin:50% 100%}
+.bx .pp.lg .ff{inset:auto 0 0 0;background:none;box-shadow:none;border-radius:0;display:block}
+.bx .pp .ff.lgo{position:absolute;inset:auto 16% 4% 16%;background:none;box-shadow:none;border-radius:0}.bx .lk.pl{position:relative;left:auto;transform:none;width:100%}.bx .lk.pl .set{font-size:3.6cqw}.bx .lk.pl .tcg{font-size:1.2cqw}
+.bx .pp.wl,.bx .pp.wr2,.bx .pp.st{transform:rotateX(-88deg)}.bx .pp.lg{transform:translateX(-50%) rotateX(-88deg)}
+.bx.open .pp.wl{transform:translateZ(.4cqw) rotateY(-30deg)}.bx.open .pp.wr2{transform:translateZ(.4cqw) rotateY(30deg)}
+.bx.open .pp.st{transform:translateZ(6cqw)}.bx.open .pp.lg{transform:translateX(-50%) translateZ(7cqw)}
+.bx.sealed .lid .pp{visibility:hidden}
+.bx .slot{position:absolute;left:8%;right:8%;top:9%;height:.7cqw;border-radius:.4cqw;background:#0b0d14;box-shadow:0 .2cqw 0 rgba(255,255,255,.25);z-index:2}
 .bx .dsp{position:absolute;inset:0;clip-path:polygon(0 30%,2% 25%,6% 22%,30% 22%,32% 8%,35% 2%,40% 0,60% 0,65% 2%,68% 8%,70% 22%,94% 22%,98% 25%,100% 30%,100% 100%,0 100%);
   background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
 .bx .dsp .pnl{top:0;bottom:22%}.bx .dsp .pnl.a{left:2%;width:31%;top:22%}.bx .dsp .pnl.c{left:33%;width:34%}.bx .dsp .pnl.b{right:2%;width:31%;top:22%}
@@ -499,7 +523,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx.sealed .p,.bx.sealed .bk,.bx.sealed .lf,.bx.sealed .fl{display:none}.bx .fl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx-out{width:32cqw;height:49cqw;margin:-24.5cqw 0 0 -16cqw}.bx-out .sh-pf{width:100%;height:100%;animation:none!important}
 .bx .wr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.34) 20%,rgba(255,255,255,.08) 24%,transparent 30%,transparent 58%,rgba(255,255,255,.22) 63%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
-.bx.open .wr{display:none}
+.bx.open .wr{display:none}.bx .wr::before{content:"";position:absolute;inset:0;opacity:.26;background:url(sh/x_wm.webp) 0 0/10cqw auto repeat}
 .sh-car.enter .sh-slot>.bx{animation:pkin .6s cubic-bezier(.2,1.3,.35,1) backwards}
 .sh-car.enter .sh-slot:nth-child(2)>.bx{animation-delay:.05s}.sh-car.enter .sh-slot:nth-child(3)>.bx{animation-delay:.1s}.sh-car.enter .sh-slot:nth-child(4)>.bx{animation-delay:.15s}.sh-car.enter .sh-slot:nth-child(n+5)>.bx{animation-delay:.2s}
 .bxv,.bxv *,.sh-open,.sh-open *,.sh-shelf,.sh-shelf *,.sh-fly,.sh-fly *,body>.sh-pf,body>.sh-pf *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -1589,15 +1613,17 @@ const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.web
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
   const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
   const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid):""}</i>`).join("");}).join(""),M=BOXMORE[pid]||BOXMORE.X;
+  const pop=(c,img)=>`<div class="pp ${c}"><i class="ff" style="background-image:${boxImg(img)}"></i><i class="bb"></i></div>`;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
-    <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
+    <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><i class="slot"></i><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
       <div class="bkr">${learn}<p>This display holds ${BOX} booster packs, each with 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Every box has exactly ${BOXL} packs with a Legendary in it. A deck is 30 cards from your champion's colour, one more colour if you like, and neutral cards.</p>
       <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div></div><div class="f lo base"><i class="pnl s2" style="background-image:${boxImg(M[2])}"></i>${boxLogo(pid,"sd2")}</div><div class="f fl"></div>${pk}
     <div class="f fr base"><i class="pnl l" style="background-image:${boxImg(A.l)}"></i><i class="pnl r" style="background-image:${boxImg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
     <div class="f rt base"><i class="pnl s" style="background-image:${boxImg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"></i></div>
-    <div class="lid"><div class="o">${dsp("flat")}<i class="perf"></i><i class="wr"></i></div>
-      <div class="i">${dsp("")}</div></div>
+    <div class="lid"><div class="o"><div class="ol">${dsp("flat")}</div><i class="crease"></i><i class="wr"></i></div>
+      <div class="i"><i class="sheet"></i>${pop("wl",A.t[0])}${pop("wr2",A.t[1])}<div class="pp st"><i class="ff" style="background-image:${boxImg(A.d)}"></i><div class="ff lgo">${boxLogo(pid,"pl")}</div><i class="bb"></i></div></div>
+      <div class="lb"><div class="o"><div class="ol">${dsp("flat")}</div><i class="wr"></i></div><div class="i"><div class="flip">${boxLogo(pid,"sm")}</div></div></div></div>
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const art=`<img class="pf-bg" src="${x?"sh/c_n2.webp":packArt(pid)}" alt="">`;
