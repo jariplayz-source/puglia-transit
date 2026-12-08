@@ -508,10 +508,11 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bxv-tip{font:600 12.5px system-ui;opacity:.65;margin:10px 0 8px;color:#fff;text-align:center}
 .pkv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none}
 .pkv-in{position:relative;width:min(62vw,250px);aspect-ratio:1/1.53;transform-style:preserve-3d;touch-action:none;cursor:grab}
-.pkv-f,.pkv-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-f .sh-pf{width:100%;height:100%;animation:none!important}.pkv-b{transform:rotateY(180deg)}
-.pkb{position:absolute;inset:0;container-type:inline-size;border-radius:3cqw;overflow:hidden;color:#eef2f7;padding:8cqw 6cqw 8cqw;display:flex;flex-direction:column;gap:3cqw;
+.pkv-f,.pkv-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-f .sh-pf,.pkv-b .sh-pf{width:100%;height:100%;animation:none!important}.pkv-b{transform:rotateY(180deg)}
+.sh-pf.pkbk{animation:none!important;background:none}.sh-pf.pkbk .pf-bag{transform:scaleX(-1)}
+.pkb{position:absolute;inset:0;container-type:inline-size;overflow:hidden;color:#eef2f7;padding:16% 9% 12%;display:flex;flex-direction:column;gap:3cqw;
   background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.12) 42%,transparent 54%),linear-gradient(175deg,color-mix(in srgb,var(--dc) 35%,#1a2236),color-mix(in srgb,var(--dc) 22%,#0d1322));box-shadow:inset 0 0 0 1.2cqw rgba(255,255,255,.1)}
-.pkb .cr{position:absolute;left:0;right:0;height:5cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 .8cqw,rgba(0,0,0,.25) .8cqw 2cqw)}.pkb .cr.t{top:0}.pkb .cr.b{bottom:0}
+
 .pkb .pk-top{flex:1;display:flex;flex-direction:column;justify-content:center}.pkb .pk-top p{margin:0 0 1.6cqw;font:500 3.1cqw/1.35 system-ui}.pkb .pk-top .fine{font-size:2.5cqw;opacity:.7}
 .pkb .seam{display:block;height:7cqw;margin:0 -6cqw;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 .6cqw,rgba(0,0,0,.2) .6cqw 1.6cqw);box-shadow:inset 0 1cqw 1.4cqw rgba(0,0,0,.35)}
 .pkb .frame,.bx .frame{position:relative;border:.5cqw solid #d9c35a;border-radius:.6cqw;padding:3cqw 3.4cqw 2cqw;text-align:center}
@@ -1502,13 +1503,13 @@ const SETCODE={E:"01",T:"02",G:"03",S:"04",H:"05",I:"06",F:"07",U:"08",X:"09"};
 const barcode=(code)=>{let h=7;const bars=[];for(let i=0;i<46;i++){h=(h*31+code.charCodeAt(i%code.length)+i)%997;bars.push(`<i style="width:${1+h%3*0.7}%"></i>`);}return `<div class="bc"><div class="bcl"><b>SH-${code}BP-EN</b><span>${(h*7919%90000+10000)}</span></div><div class="bars">${bars.join("")}</div><div class="bcn">8 ${String(4711000000+h*12345).slice(0,10)} ${h%10}</div></div>`;};
 const learn=`<div class="ln"><img src="sh/x_logo_box.webp" alt=""><span>New to Shards? In the app, open <b>Play</b> and tap <b>How to play</b>.</span></div>`;
 function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid);
-  return `<div class="pkb" style="--dc:${col0}"><i class="cr t"></i>
+  return `<div class="sh-pf pkbk" style="--dc:${col0}"><div class="crimp"></div><div class="pkb">
     <div class="pk-top"><p>Each booster pack holds 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Holo, Full art and Gold versions can turn up in any slot.</p>
       <p>A deck is 30 cards: your champion's colour, one more colour if you like, and neutral cards. Pull rates are under Packs &gt; Pull rates.</p>
       <p class="fine">Shards is made for this app. Pictures on the pack may differ from the cards inside.</p></div>
     <i class="seam"></i>
     <div class="frame"><p><b>${nm}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this 5-card booster pack.</p><span class="url">Shards · ${nm} booster</span></div>
-    <div class="pk-bot">${barcode(SETCODE[pid]||"09")}${learn}</div><i class="cr b"></i></div>`;}
+    <div class="pk-bot">${barcode(SETCODE[pid]||"09")}${learn}</div></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 /* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
 function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMedia("(prefers-reduced-motion:reduce)").matches,open=!!(b&&!b.s&&b.k.length);
   const o=document.createElement("div");o.className="sd-ov bxv";
