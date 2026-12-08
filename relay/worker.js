@@ -5,7 +5,8 @@
      PUT  /<topic>  (Filename, Message)  body = attachment, header = message -> {..., attachment:{name,url,size}}
      GET  /<topic>/json?poll=1&since=…   since = message id | 10m/12h/2d | unix seconds | all  -> one JSON message per line
      GET  /file/<id>                     the attachment
-   Topics look like pt-<32 hex>, exactly as the app makes them; anything else is refused. */
+   Topics look like pt-<32 hex>, exactly as the app makes them; anything else is refused.
+   It also keeps the shared Shards booster boxes (see below). */
 const TOPIC = /^pt-[0-9a-f]{32}$/;
 const KEEP_S = 3 * 86400;             // keep messages and files for 3 days
 const MAX_MSG = 16 * 1024;            // a message (encrypted location / note) is small
@@ -15,6 +16,43 @@ const CORS = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods
 const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { "Content-Type": "application/json", ...CORS } });
 const err = (st, m) => json({ code: st, http: st, error: m }, st);
 const newId = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789", b = crypto.getRandomValues(new Uint8Array(12)); let s = ""; for (const x of b) s += a[x % a.length]; return s; };
+
+/* ---------- Shards booster boxes ----------
+   Every player opens packs from the same box per pack type. A box has 24 packs; exactly 2 of them hold a Legendary.
+   GET /shards/boxes        -> {"E":{"n":3,"left":17,"legs":1}, ...}   (a pack type that was never opened is missing: a new sealed box)
+   GET /shards/pull/<type>  -> takes the next pack: {"n","leg","left","legs","emptied","next":{"n","left","legs"}}
+   When the last pack is taken, the next box (n + 1) is put in its place straight away. */
+const BOX = 24, BOXL = 2, PTYPE = /^[ETGSHIFUX]$/;
+let shReady = false;
+const newBox = () => { const k = Array(BOX).fill("0"); for (let i = 0; i < BOXL; i++) k[i] = "1";
+  for (let i = k.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [k[i], k[j]] = [k[j], k[i]]; } return k.join(""); };
+const view = r => ({ n: r.n, left: r.k.length, legs: (r.k.match(/1/g) || []).length });
+async function shards(env, p) {
+  if (!shReady) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS shard_boxes (pid TEXT PRIMARY KEY, n INTEGER NOT NULL, k TEXT NOT NULL, t INTEGER NOT NULL)").run(); shReady = true; }
+  const nc = { "Cache-Control": "no-store" };
+  if (p[1] === "boxes") {
+    const rows = (await env.DB.prepare("SELECT pid, n, k FROM shard_boxes").all()).results || [], o = {};
+    for (const r of rows) o[r.pid] = view(r);
+    return new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json", ...nc, ...CORS } });
+  }
+  if (p[1] === "pull" && PTYPE.test(p[2] || "")) {
+    const pid = p[2];
+    for (let tries = 0; tries < 8; tries++) {
+      let r = await env.DB.prepare("SELECT n, k FROM shard_boxes WHERE pid = ?").bind(pid).first();
+      if (!r) { await env.DB.prepare("INSERT OR IGNORE INTO shard_boxes (pid, n, k, t) VALUES (?, 1, ?, ?)").bind(pid, newBox(), Date.now()).run(); continue; }
+      const leg = r.k.endsWith("1"), rest = r.k.slice(0, -1), emptied = rest.length === 0;
+      const after = emptied ? { n: r.n + 1, k: newBox() } : { n: r.n, k: rest };
+      // only one phone can take this pack: the update only goes through if nobody changed the box in between
+      const res = await env.DB.prepare("UPDATE shard_boxes SET n = ?, k = ?, t = ? WHERE pid = ? AND n = ? AND k = ?").bind(after.n, after.k, Date.now(), pid, r.n, r.k).run();
+      if (res.meta && res.meta.changes === 1) {
+        return new Response(JSON.stringify({ n: r.n, leg, left: rest.length, legs: (rest.match(/1/g) || []).length, emptied, next: view(after) }), { headers: { "Content-Type": "application/json", ...nc, ...CORS } });
+      }
+      await new Promise(z => setTimeout(z, 15 + Math.random() * 60));   // someone else took a pack at the same moment: look again
+    }
+    return err(503, "box busy, try again");
+  }
+  return err(404, "unknown");
+}
 
 export default {
   async fetch(req, env) {
@@ -31,6 +69,9 @@ export default {
       let at = 0; for (const x of parts) { bytes.set(x, at); at += x.length; }
       return new Response(bytes, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400", ...CORS } });
     }
+
+    // Shards: booster boxes shared by every player (one box per pack type at a time)
+    if (req.method === "GET" && p[0] === "shards") return shards(env, p);
 
     const topic = p[0];
     if (!topic || !TOPIC.test(topic)) return err(400, "unknown topic");
