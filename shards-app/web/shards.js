@@ -763,7 +763,7 @@ function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R=
     ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
       <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${deckOk(d.c,d.d2,d.ids)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
     ${casual?`<div class="sd-sec">Or a ready-made deck · 1 · Champion: decides your first colour and your ability</div>`:`<div class="sd-sec">Build a deck from your cards · champion</div>`}<div class="sd-chs">${champs}</div>
-    ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms">${twos}</div>`:""}
+    ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms sd-wrap">${twos}</div>`:""}
     ${P.c&&P.d2?`<p class="sv-note">${DOM[P.c][0]}: ${DOM[P.c][3]}<br>${DOM[P.d2][0]}: ${DOM[P.d2][3]}</p><div class="gm-row2"><button class="tl-act ghost" id="pkEdit">${ic("pencil")} Build my own</button>${casual?`<button class="tl-act" id="pkGo">Play the ready deck</button>`:""}</div>`:""}
     <div class="gm-row2"><button class="tl-act ghost" id="pkNew">＋ New deck from scratch</button></div>
     <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion each. Units move onto the two battlefields to conquer them; first to ${WIN} points wins.</p>`;
@@ -821,7 +821,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   EL.innerHTML=`<div class="sd-ed"><div class="sd-edtop"><div><b>${dname(P.c,P.d2)}</b><small>Champion: ${CHAMP[P.c].n}</small></div><span class="sd-cnt ${ok?"ok":""}">${n}/${DECK}</span></div>
     ${deckCheck(P)}
     <div class="sd-sec">Champion</div><div class="sd-dms">${DL.split("").map(d=>`<button class="sd-dm ${P.c===d?"on":""}" data-ec="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>
-    <div class="sd-sec">Second colour</div><div class="sd-dms"><button class="sd-dm ${P.d2===P.c?"on":""}" data-ed="${P.c}">None</button>${DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-ed="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>${P.d2===P.c?`<p class="sv-note" style="margin:4px 0 0">One colour: up to 3 of every ${DOM[P.c][0]} card, so you draw your best cards more often. You give up a second colour to cover weak spots.</p>`:""}
+    <div class="sd-sec">Second colour</div><div class="sd-dms sd-wrap"><button class="sd-dm ${P.d2===P.c?"on":""}" data-ed="${P.c}">None</button>${DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-ed="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>${P.d2===P.c?`<p class="sv-note" style="margin:4px 0 0">One colour: up to 3 of every ${DOM[P.c][0]} card, so you draw your best cards more often. You give up a second colour to cover weak spots.</p>`:""}
     <div class="sd-dms" style="margin-top:6px">${[...new Set(["all",P.c,P.d2,"N"])].map(f=>`<button class="sd-dm ${P.f===f?"on":""}" data-ef="${f}">${f==="all"?"All":DOM[f][2]+" "+DOM[f][0]}</button>`).join("")}</div>
     <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k),tierOf(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <div class="sd-edbar"><input id="edN" maxlength="24" placeholder="${dname(P.c,P.d2).replace(/<[^>]*>/g,"").replace(/[^\w +]/g,"").trim()}" value="${X.esc(P.n||"")}">
@@ -899,7 +899,7 @@ const THEME=`
 .shx .sh-logo{filter:drop-shadow(0 6px 14px rgba(20,35,60,.18));margin:4px auto 10px}
 :is(.shx.sxd,html[data-theme="dark"] .shx:not(.sxl)) .sh-logo{filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
 /* collection filters: quiet pills with a colour dot */
-.shx .sd-dms{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -12px 10px!important;padding:0 12px}.shx .sd-dms::-webkit-scrollbar{display:none}
+.shx .sd-dms{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:10px -12px 10px!important;padding:0 12px}.shx .sd-dms::-webkit-scrollbar{display:none}.shx .sd-dms.sd-wrap{flex-wrap:wrap;overflow:visible;margin:10px 0!important;padding:0}
 .shx .sd-dm{flex:none;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:18px;padding:7px 13px;background:var(--card);color:var(--ink);font:700 13px inherit;box-shadow:inset 0 0 0 1px var(--line)}
 .shx .sd-dm.on{background:var(--ink);color:var(--card);box-shadow:none}
 .shx .sd-dm .dd{width:10px;height:10px;border-radius:50%;background:var(--dc);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
@@ -1508,7 +1508,7 @@ function newsOnce(c){const A=window.SHARDS_APP;if(!A||!A.news||A.test)return;let
 function starterPick(){const EL=X.EL();let ch=null,d2=null;const draw=()=>{
   EL.innerHTML=`<div class="gm-big">Welcome to Shards</div><p class="sv-note">Pick your first champion and a second colour: you get that full deck to start your collection, plus ${FREE} packs every day.</p>
     <div class="sd-chs">${DL.split("").map(d=>`<button class="sd-ch ${ch===d?"on":""}" data-c="${d}" style="--dc:${dc(d)}"><img src="${artOf(CI(CHAMPU[d]))}" alt="" style="width:44px;height:44px;object-fit:contain"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("")}</div>
-    ${ch?`<div class="sd-sec">Second colour</div><div class="sd-dms">${DL.split("").filter(d=>d!==ch).map(d=>`<button class="sd-dm ${d2===d?"on":""}" data-d="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join("")}</div>`:""}
+    ${ch?`<div class="sd-sec">Second colour</div><div class="sd-dms sd-wrap">${DL.split("").filter(d=>d!==ch).map(d=>`<button class="sd-dm ${d2===d?"on":""}" data-d="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join("")}</div>`:""}
     ${ch&&d2?`<div class="gm-row2"><button class="tl-act" id="stGo">Take the ${dname(ch,d2)} deck</button></div>`:""}`;
   EL.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{X.tapv();ch=b.dataset.c;if(d2===ch)d2=null;draw();});
   EL.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{X.tapv();d2=b.dataset.d;draw();});
