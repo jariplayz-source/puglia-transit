@@ -455,30 +455,40 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .bk,.bx .lf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .bo{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:rotateY(180deg) translateZ(calc(var(--D)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .lo{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(-90deg) translateZ(calc(var(--W)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bx .bo .art,.bx .lo .art{filter:brightness(.7)}
 .bx .fl{width:var(--W);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--W)/-2);transform:translateY(calc(var(--H)/2)) rotateX(90deg);background:#b9ae98}
-.bx .art{position:absolute;inset:0;background:var(--art) 50% 28%/cover no-repeat}
-.bx .fr .art{background:linear-gradient(90deg,color-mix(in srgb,var(--dc) 45%,#0b0818),color-mix(in srgb,var(--dc) 70%,#fff) 50%,color-mix(in srgb,var(--dc) 45%,#0b0818))}
-.bx .fr .art i{position:absolute;top:0;bottom:0;width:52%;background-size:cover;background-position:50% 18%;-webkit-mask-image:linear-gradient(90deg,#000 62%,transparent);mask-image:linear-gradient(90deg,#000 62%,transparent)}
-.bx .fr .art .cl{left:0;background-image:var(--a0)}.bx .fr .art .cr{right:0;background-image:var(--a1);-webkit-mask-image:linear-gradient(270deg,#000 62%,transparent);mask-image:linear-gradient(270deg,#000 62%,transparent)}
-.bx .rt .art{background-image:var(--a2);background-size:cover;background-position:50% 18%;filter:brightness(.78)}
-.bx .lid .o .art{background-image:var(--a3);background-size:cover;background-position:50% 25%}
-.bx .lid .i .art{background-image:var(--a3)!important;background-size:cover!important;background-position:50% 18%!important}
-.bx .lid .i .nm{position:absolute;left:0;right:0;bottom:22%;text-align:center;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6cqw;color:#fff;text-shadow:0 .5cqw 1.6cqw rgba(0,0,0,.95)}.bx .lid .i .nm svg{width:5cqw;height:5cqw;vertical-align:-.5cqw}
-
-.bx .fr .art::after,.bx .rt .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,8,20,0) 35%,rgba(10,8,20,.85))}
-.bx-tx{position:absolute;left:22%;right:22%;bottom:3cqw;display:flex;flex-direction:column;align-items:center;gap:.6cqw;color:#fff;text-align:center}
-.bx-tx img{width:20cqw;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
-.bx-tx b{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.4cqw;letter-spacing:.04em;line-height:1.05;color:color-mix(in srgb,var(--dc) 35%,#fff);text-shadow:0 .5cqw 1.6cqw rgba(0,0,0,.95)}
-.bx-tx b svg{width:5cqw;height:5cqw;vertical-align:-.5cqw}.bx-tx small{font:800 2.5cqw system-ui;letter-spacing:.14em;opacity:.9}
-.bx .rt>img{position:absolute;left:50%;top:50%;width:26cqw;transform:translate(-50%,-50%) rotate(-90deg);opacity:.85}
+/* the printed cardboard: dark, tinted with the colour, with small shard marks all over */
+.bx .pat{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40'%3E%3Cpath d='M20 9l3.6 11L20 31l-3.6-11z' fill='none' stroke='white' stroke-opacity='.22' stroke-width='1.4'/%3E%3C/svg%3E") 0 0/9cqw 9cqw,radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--dc) 55%,#1a1430),color-mix(in srgb,var(--dc) 22%,#07060d))}
+.bx .rt.pat,.bx .lo.pat,.bx .bo.pat{filter:brightness(.8)}
+.bx .chl,.bx .chr{position:absolute;top:0;bottom:0;background-repeat:no-repeat}
+.bx .fr .chl{left:0;width:34%;background-image:var(--l);background-size:cover;background-position:50% 14%;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent);mask-image:linear-gradient(90deg,#000 70%,transparent)}
+/* the right character is one picture over the front's right edge and the side */
+.bx .fr .chr{right:0;width:30cqw;background-image:var(--r);background-size:86cqw auto;background-position:0 12%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.bx .rt .chr{left:0;width:100%;background-image:var(--r);background-size:86cqw auto;background-position:-30cqw 12%}
+.bx .lk{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;z-index:1}
+.bx .fr .lk{top:25%;width:34cqw}.bx .fr .lk::before{content:"";position:absolute;left:-30%;right:-30%;top:-20%;bottom:-25%;z-index:-1;background:radial-gradient(closest-side,rgba(8,6,16,.7),transparent)}
+.bx .lk img{width:100%;filter:drop-shadow(0 .6cqw 1.2cqw rgba(0,0,0,.85))}
+.bx .lk .tcg{font:800 2.1cqw system-ui;letter-spacing:.22em;margin-top:-.6cqw;opacity:.92;text-shadow:0 .3cqw 1cqw #000}
+.bx .lk .set{margin-top:.8cqw;padding:.3cqw 3.6cqw .5cqw;white-space:nowrap;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6cqw;letter-spacing:.06em;line-height:1.1;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc) 55%,color-mix(in srgb,var(--dc) 55%,#000));border-radius:1cqw;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.6),inset 0 0 0 .35cqw rgba(255,255,255,.55);text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
+.bx .lk.sm{top:50%;transform:translate(-50%,-50%);width:24cqw}.bx .lk.sm .set{font-size:4.4cqw}
+.bx .cnt{position:absolute;left:0;right:0;bottom:2.4cqw;text-align:center;font:800 2.2cqw system-ui;letter-spacing:.2em;color:#fff;opacity:.85;text-shadow:0 .3cqw 1cqw #000}
+/* top: three characters in panels; the front part is the tear-off flap with the logo on it */
+.bx .tp{position:absolute;inset:0;background-repeat:no-repeat;background-size:46cqw auto}
+.bx .tp.a{background-image:var(--t0);background-position:-4cqw 8%;clip-path:polygon(0 0,35% 0,31% 100%,0 100%)}
+.bx .tp.b{background-image:var(--t1);background-position:50% 8%;clip-path:polygon(36% 0,66% 0,70% 100%,32% 100%)}
+.bx .tp.c{background-image:var(--t2);background-position:calc(100% + 4cqw) 8%;clip-path:polygon(67% 0,100% 0,100% 100%,71% 100%)}
+.bx .flap{position:absolute;left:0;right:0;bottom:0;height:34%;background:linear-gradient(180deg,rgba(8,6,16,.15),rgba(8,6,16,.75))}
+.bx .perf{position:absolute;left:4%;right:4%;top:66%;border-top:.45cqw dashed rgba(255,255,255,.6)}
+.bx .lk.top{bottom:3%;width:30cqw}.bx .lk.top .tcg{display:none}.bx .lk.top .set{font-size:4.6cqw}
 .bx .lid{width:var(--W);height:var(--D);margin-left:calc(var(--W)/-2);transform-origin:50% 0;transform-style:preserve-3d;transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(90deg);transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
 .bx.open .lid{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(197deg)}
 .bx .lid>div{position:absolute;inset:0;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.bx .lid .o{background:var(--dc)}.bx .lid .o .art{filter:brightness(1.12)}.bx .lid .o>img{position:absolute;left:50%;top:45%;width:34cqw;transform:translate(-50%,-50%);filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.6))}
-.bx .perf{position:absolute;left:6%;right:6%;top:68%;border-top:.5cqw dashed rgba(255,255,255,.55)}
-.bx .lid .i{transform:rotateX(180deg);background:var(--dc);border-radius:40% 40% 0 0/26% 26% 0 0}.bx .lid .i .art{background-size:cover;background-position:50% 20%}
-.bx .lid .i>img{position:absolute;left:50%;bottom:6%;width:30cqw;transform:translateX(-50%);filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
+/* the display flap when the box is open: the champion, big */
+.bx .lid .i{transform:rotateX(180deg);background:var(--dc);border-radius:40% 40% 0 0/26% 26% 0 0}
+.bx .dd{position:absolute;inset:0;background-size:cover;background-position:50% 16%}
+.bx .dq{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}.bx .dq i{background-size:cover;background-position:50% 18%}
+.bx .lk.dsp{top:auto;bottom:3%;transform:translateX(-50%);width:22cqw}.bx .lk.dsp .tcg{display:none}
+.bx .wr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.34) 20%,rgba(255,255,255,.08) 24%,transparent 30%,transparent 58%,rgba(255,255,255,.22) 63%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3);z-index:2}
 .bx.open .fr{clip-path:polygon(0 0,26% 0,31% 24%,69% 24%,74% 0,100% 0,100% 100%,0 100%)}
 .bx .p{width:calc(var(--W)/2 - 3cqw);height:calc(var(--D) - 5cqw);margin:calc((var(--D) - 5cqw)/-2) 0 0 calc((var(--W)/2 - 3cqw)/-2);border-radius:1cqw;
   transform:translate3d(calc((var(--c) - .5) * var(--W)/2),calc(var(--H)/2 - 1.6cqw - var(--z) * 2.9cqw),0) rotateX(90deg);
@@ -1455,9 +1465,6 @@ const PKART={E:"e14",T:"t4",G:"g9",S:"s4",H:"h3",I:"i4",F:"f4",U:"u4",N:"n2"};  
 const packArt=d=>`sh/c_${PKART[d]||"n2"}.webp`;
 /* a booster box, seen from the front and a little from above. Sealed: wrapped in plastic with the lid shut.
    Open: the lid stands up behind it and the packs that are left peek out over the front. */
-const BOXART={E:["e2","e11","e4","a_e5"],T:["t3","t2","t11","a_t5"],G:["g3","g12","g4","a_g5"],S:["s2","s14","s11","a_s5"],H:["h2","h4","h11","a_h5"],
-  I:["i2","i10","i14","a_i5"],F:["f3","f9","f11","a_f5"],U:["u3","u13","u9","u5"],X:["n1","n4","n7","n5"]};
-const boxImg=k=>k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`;
 /* the back of a pack: what's in it */
 function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid);
   return `<div class="pkb" style="--dc:${col0}"><i class="cr t"></i><img src="sh/x_mark.webp" alt="Shards"><b>${x?"MIXED":DOM[pid][0].toUpperCase()} BOOSTER PACK</b>
@@ -1499,15 +1506,23 @@ function boxViewer(pid,name,onOpen){const c=col(),b=(c.bx||{})[pid],calm=matchMe
   const close=()=>{cancelAnimationFrame(raf);o.remove();X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});};
   X.onBack(()=>{if(pkv){pkv.querySelector("[data-back]").click();return;}close();});
   o.querySelector("[data-x]").onclick=()=>{X.tapv();close();};o.querySelector("[data-op]").onclick=()=>{close();onOpen();};}
-function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0],open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
-  const url=x?"sh/x_logo.webp":packArt(pid),n=Math.ceil(left/2);
+/* box art, every character once per box (the pack art inside is another one):
+   three on the top, one on the left of the front, one that wraps from the front around the corner onto the side, the champion on the display flap */
+const BOXART={E:{t:["e3","e11","e12"],l:"e2",r:"e4",d:"a_e5"},T:{t:["t13","t10","t12"],l:"t3",r:"t11",d:"a_t5"},G:{t:["g4","g13","g11"],l:"g3",r:"g12",d:"a_g5"},
+  S:{t:["s3","s14","s11"],l:"s2",r:"s15",d:"a_s5"},H:{t:["h12","h11","h15"],l:"h2",r:"h4",d:"a_h5"},I:{t:["i3","i12","i9"],l:"i2",r:"i10",d:"a_i5"},
+  F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:["a_e5","a_t5","a_s5","a_h5"]}};
+const boxImg=k=>`url(${k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`})`;
+/* the logo block on a box: the Shards emblem big, then the set name on a coloured plate */
+const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?"MIXED":DOM[pid][0].toUpperCase()}</b></div>`;
+function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&b.k.length),left=open?b.k.length:BOX;
+  const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
   const pk=[0,1].map(col=>Array.from({length:col?Math.floor(left/2):n},(_,i)=>`<i class="p" style="--c:${col};--z:${i}"></i>`).join("")).join("");
-  const A=BOXART[pid]||BOXART.X,im=i=>`url(${boxImg(A[i])})`;
-  return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${x?boxImg("n2"):url});--a0:${im(0)};--a1:${im(1)};--a2:${im(2)};--a3:${im(3)}"><div class="bx-sh"></div><div class="bx-c">
-    <div class="f bk"></div><div class="f lf"></div><div class="f bo"><div class="art"></div></div><div class="f lo"><div class="art"></div></div><div class="f fl"></div>${pk}
-    <div class="f fr"><div class="art"><i class="cl"></i><i class="cr"></i></div><div class="bx-tx">${x?"":`<img src="sh/x_mark.webp" alt="">`}<b>${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</b><small>BOOSTER BOX · ${BOX} PACKS</small></div><i class="wr"></i></div>
-    <div class="f rt"><div class="art"></div><i class="wr"></i></div>
-    <div class="lid"><div class="o"><div class="art"></div><img src="sh/x_mark.webp" alt=""><i class="perf"></i><i class="wr"></i></div><div class="i"><div class="art"></div><img src="sh/x_mark.webp" alt=""><b class="nm">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</b></div></div>
+  const disp=Array.isArray(A.d)?`<div class="dq">${A.d.map(k=>`<i style="background-image:${boxImg(k)}"></i>`).join("")}</div>`:`<div class="dd" style="background-image:${boxImg(A.d)}"></div>`;
+  return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url});--l:${boxImg(A.l)};--r:${boxImg(A.r)};--t0:${boxImg(A.t[0])};--t1:${boxImg(A.t[1])};--t2:${boxImg(A.t[2])}"><div class="bx-sh"></div><div class="bx-c">
+    <div class="f bk"></div><div class="f lf"></div><div class="f bo pat">${boxLogo(pid,"sm")}</div><div class="f lo pat">${boxLogo(pid,"sm")}</div><div class="f fl"></div>${pk}
+    <div class="f fr pat"><i class="chl"></i><i class="chr"></i>${boxLogo(pid)}<small class="cnt">${BOX} BOOSTER PACKS</small><i class="wr"></i></div>
+    <div class="f rt pat"><i class="chr"></i><i class="wr"></i></div>
+    <div class="lid"><div class="o pat"><i class="tp a"></i><i class="tp b"></i><i class="tp c"></i><i class="flap"></i><i class="perf"></i>${boxLogo(pid,"top")}<i class="wr"></i></div><div class="i">${disp}${boxLogo(pid,"sm dsp")}</div></div>
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const art=`<img class="pf-bg" src="${x?"sh/c_n2.webp":packArt(pid)}" alt="">`;
