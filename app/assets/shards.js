@@ -137,6 +137,7 @@ const at=(S,loc,owner)=>S.units.filter(u=>u.loc===loc&&(owner==null||u.o===owner
 function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
   if(S.phase==="pick"){if(S.dom[k]!=null)return false;
     if(t===7)return a.length===12&&a[1]<3&&a.slice(2).every(x=>x<IDS.length);   // a third of your own deck
+    if(t===8)return a.length%2===1&&a.length<=81&&a.slice(1).every((x,i)=>i%2?x>=1&&x<=5:x<IDS.length);   // which of your cards are shiny (only the look)
     if(t!==5||a.length<3||a[1]>=DL.length||a[2]>=DL.length||(a[1]===a[2]&&!a[3]))return false;   // one colour only for your own decks
     return !a[3]||deckOk(DL[a[1]],DL[a[2]],[].concat(...S.dk[k]).map(i=>IDS[i]));}
   if(S.bt){if(k!==S.bt.pr)return false;if(t===6)return true;   // pass
@@ -208,6 +209,7 @@ function doAct(S,k,a){const t=a[0],nm=S.names[k];
     const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
+  if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)m[a[i]]=a[i+1];S.sk[k]=m;return;}
   if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
     S.deck[k]=(a[3]?[].concat(...S.dk[k]):starterIds(S.dom[k],S.dom2[k]).map(CI)).slice();S.dk[k]=[[],[],[]];
     say(S,`${nm} picks ${CHAMP[S.dom[k]].n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
@@ -734,8 +736,9 @@ function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
 /* lay a group of units out so every one stays inside its box: more units = more rows and smaller units, with the might number moved inside */
 function fit(n,where){n=Math.max(1,n);const r=where==="bf"?(n<=4?1:n<=10?2:3):(n<=6?1:n<=14?2:3),c=Math.max(where==="bf"?2:1,Math.ceil(n/r));
   return `fit" style="--c:${c};--r:${r}" data-cmp="${where==="bf"?(n>4?1:0):(c>6||r>1?1:0)}`;}
-function unitHtml(u,cls){const c=C[IDS[u.c]],m=mightOf(u),a=artOf(u.c);
-  return `<button class="sd-u ${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
+const skinOf=(S,o,ci)=>S&&S.sk&&S.sk[o]&&S.sk[o][ci]||0;
+function unitHtml(u,cls,S){const c=C[IDS[u.c]],m=mightOf(u),v=skinOf(S,u.o,u.c),a=artOf(u.c,v);
+  return `<button class="sd-u ${v?"uv"+v+" ":""}${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${v?`<i class="uvs"></i>`:""}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
 const HELP=`<h3>How to play Shards</h3>
   <p class="sv-note">Tip: press and hold any unit on the board (yours too) to read its card.</p>
@@ -846,20 +849,21 @@ function playFx(R,S,me,EL,prev){if(!S.fx)return;if(view.fxR!==R){view.fxR=R;view
   const fresh=S.fx.filter(e=>e.n>(view.fxSeen||0));view.fxSeen=S.fxn||0;if(!fresh.length||!fxOn())return;fxCss();
   for(const e of fresh)try{boardFx(EL,S,e,me,prev||{});}catch(err){}}
 function fxStop(){document.querySelectorAll(".sdfx").forEach(e=>e.remove());const c=document.getElementById("sdfxCss");if(c)c.remove();}
-function inspectUnit(S,ci,u,me){const c=C[IDS[ci]];
+function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?me:o,ci):0;
   const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${X.esc(cardText(c))}</p>
     ${["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<span class="sd-kw">${KW[w]}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
-  overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c")}<div>${html}</div></div>`);}
+  overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",v)}<div>${html}</div></div>`);}
 /* ---------- choosing a deck, and building your own ---------- */
 const DKEY="pt-sh-decks";
 const myDecks=()=>{try{const a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a.filter(d=>d&&deckOk(d.c,d.d2,d.ids||[])||d&&d.draft):[];}catch(e){return [];}};
 const saveDecks=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a.slice(0,12)));}catch(e){}};
 const dname=(c,d2)=>c===d2?`${DOM[c][2]} Mono ${DOM[c][0]}`:`${DOM[c][2]} ${DOM[c][0]} + ${DOM[d2][2]} ${DOM[d2][0]}`;
-function sendDeck(R,c,d2,ids){const ci=DL.indexOf(c),di=DL.indexOf(d2);
-  if(!ids){R.act([5,ci,di,0]);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],[5,ci,di,1]];pump(R);}
+function skinAct(ids){const cc=col(),a=[8];[...new Set(ids)].forEach(k=>{const v=bestVar(cc,k);if(v&&a.length<81)a.push(CI(k),v);});return a.length>1?a:null;}
+function sendDeck(R,c,d2,ids){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2));
+  if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),[5,ci,di,1]];pump(R);}
 /* send the deck a piece at a time: each piece waits until the one before is in */
 function pump(R){const S=R.S,me=R.mySlot();if(!view.q||!view.q.length||!S||S.phase!=="pick"||S.dom[me]!=null){view.q=null;return;}if(R.pending){setTimeout(()=>pump(R),400);return;}
-  const a=view.q.shift();if(!R.act(a)&&!R.pending){view.q=null;X.toast("That deck couldn't be sent");return;}if(view.q.length)setTimeout(()=>pump(R),R.host?0:300);}
+  const a=view.q.shift();if(!R.act(a)&&!R.pending&&a[0]!==8){view.q=null;X.toast("That deck couldn't be sent");return;}if(view.q.length)setTimeout(()=>pump(R),R.host?0:300);}
 function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R===R?view.pk:{R,mode:"list",c:null,d2:null};const op=1-me,re=()=>{view.key=null;view(R);};
   if(S.dom[me]!=null||view.q){EL.innerHTML=`${tools}<div class="gm-big">${view.q?"Sending your deck…":"Deck chosen"}</div><p class="sv-note" style="text-align:center">${S.dom[me]?`${CHAMP[S.dom[me]].n} · ${dname(S.dom[me],S.dom2[me])}. `:""}Waiting for ${X.esc(S.names[op])} to choose…</p>`;wireTools();return;}
   if(P.mode==="edit"){deckEditor(R,P,EL,re);return;}
@@ -1378,6 +1382,15 @@ const THEME=`
 .sd-base.opp{min-height:44px;opacity:.9}
 .sh.lor .sd-base.fit .sd-u{flex:none;width:min(76px,calc((100cqw - (var(--c) - 1)*8px)/var(--c)));height:54px}
 .sh.lor .sd-base.fit[style*="--r:2"] .sd-u,.sh.lor .sd-base.fit[style*="--r:3"] .sd-u{height:36px}
+/* shiny cards on the board look shiny too, for both players: holo shimmer, full art sheen, a gold frame that glints, alt art glow */
+.sd-u .uvs{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;mix-blend-mode:screen}
+.sd-u.uv1 .uvs{background:linear-gradient(115deg,transparent 20%,rgba(255,120,220,.35),rgba(120,220,255,.4),rgba(255,240,140,.35),transparent 80%);background-size:250% 100%;animation:uvsw 3.2s linear infinite}
+.sd-u.uv2 .uvs,.sd-u.uv4 .uvs{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:300% 100%;animation:uvsw 2.8s ease-in-out infinite;box-shadow:inset 0 0 0 1.5px rgba(220,230,255,.85),inset 0 0 8px rgba(180,200,255,.6)}
+.sd-u.uv3{filter:drop-shadow(0 0 5px rgba(255,200,60,.8))}
+.sd-u.uv3 .uvs{mix-blend-mode:normal;box-shadow:inset 0 0 0 2.5px #f5c84a,inset 0 0 0 3.5px #8a5a12,inset 0 0 12px rgba(255,205,80,.55);background:linear-gradient(115deg,transparent 35%,rgba(255,236,160,.55) 50%,transparent 65%);background-size:300% 100%;animation:uvsw 2.2s ease-in-out infinite}
+.sd-u.uv5 .uvs{box-shadow:inset 0 0 0 1.5px #7ff0d8,inset 0 0 10px rgba(110,240,210,.55);background:linear-gradient(115deg,transparent 35%,rgba(170,255,235,.35) 50%,transparent 65%);background-size:300% 100%;animation:uvsw 3s ease-in-out infinite}
+@keyframes uvsw{from{background-position:100% 0}to{background-position:0 0}}
+@media (prefers-reduced-motion:reduce){.sd-u .uvs{animation:none}}
 .sh.lor .sd-base.fit[style*="--r:2"],.sh.lor .sd-base.fit[style*="--r:3"]{row-gap:4px;padding-top:5px;padding-bottom:5px}
 .sh.lor .sd-base.fit[style*="--r:1"] .sd-u{height:54px}
 /* compact units (many in one box): the might number sits inside the picture, the keyword chip goes */
@@ -1467,7 +1480,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
-      <div class="sd-row them ${fit(at(S,d,op).length,"bf")}">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row ${fit(at(S,d,me).length,"bf")}">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
+      <div class="sd-row them ${fit(at(S,d,op).length,"bf")}">${at(S,d,op).map(u=>unitHtml(u,ucls(u),S)).join("")}</div><div class="mid"></div><div class="sd-row ${fit(at(S,d,me).length,"bf")}">${at(S,d,me).map(u=>unitHtml(u,ucls(u),S)).join("")}</div></div>`;
   const ch=CHAMP[S.dom[me]];
   const playable=S.hand[me].filter((ci,i)=>canPlay(i)).length,movable=S.units.filter(canMove).length,abOk=!S.abUsed&&ch.ac<=E&&(ch.tg==null||S.units.some(u=>legal(S,me,[3,u.id])));
   let coach="";
@@ -1482,13 +1495,13 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
   EL.innerHTML=`<div class="sh lor">${tools}
     ${backs(S.hand[op].length)}${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length} in hand`,"them")}
-    <div class="sd-base opp ${fit(at(S,0,op).length,"base")}">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
+    <div class="sd-base opp ${fit(at(S,0,op).length,"base")}">${at(S,0,op).map(u=>unitHtml(u,ucls(u),S)).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
-    <div class="sd-base ${tgtF.has(0)?"tgt":""} ${fit(at(S,0,me).length,"base")}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
+    <div class="sd-base ${tgtF.has(0)?"tgt":""} ${fit(at(S,0,me).length,"base")}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u),S)).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,myCol?bestVar(myCol,IDS[ci]):0,tierOf(myCol,IDS[ci]))}</div>`;}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,skinOf(S,me,ci)||(myCol?bestVar(myCol,IDS[ci]):0),tierOf(myCol,IDS[ci]))}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:"")+`<button class="tl-act ghost" id="shMenu">Main menu</button>`:react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
   wireTools();
   if(S.flash)view.fl=R.log.length;
@@ -1506,7 +1519,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
     const need=TARGET[c[7]],afford=c[4]<=E,why=react&&c[3]!=="s"?"During a battle you can only cast spells.":!act?"It's not your turn.":!afford?`Needs ${c[4]} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
     const kws=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
-    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c")}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
+    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",skinOf(S,me,ci)||(myCol?bestVar(myCol,IDS[ci]):0))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))&&!freeUnit(S,me,c)?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))||freeUnit(S,me,c)){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
@@ -1535,7 +1548,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const ps=EL.querySelector("#shPass");if(ps)ps.onclick=()=>{X.tapv();go([6]);};
   EL.querySelectorAll("[data-gy]").forEach(b=>b.onclick=e=>{e.stopPropagation();X.tapv();const k=+b.dataset.gy,y=((S.yd&&S.yd[k])||[]).slice().reverse();
     overlay(`<h3>${ic("grave")} ${k===me?"Your graveyard":X.esc(S.names[k])+"'s graveyard"}</h3><p class="sv-note">${y.length?`${y.length} card${y.length>1?"s":""}, newest first: units that were destroyed, spells that were cast and cards that were discarded. Tap one to read it.`:"Nothing here yet."}</p><div class="sh-gyg">${y.map((ci,i)=>`<div data-gc="${ci}">${cardHtml(ci,"mini","",0)}</div>`).join("")}</div>`);
-    document.querySelectorAll("[data-gc]").forEach(g=>g.onclick=()=>{X.tapv();inspectUnit(S,+g.dataset.gc,null,me);});});
+    document.querySelectorAll("[data-gc]").forEach(g=>g.onclick=()=>{X.tapv();inspectUnit(S,+g.dataset.gc,null,me,k);});});
   const ui=EL.querySelector("#shUInfo");if(ui)ui.onclick=e=>{e.stopPropagation();X.tapv();const u=sel&&U(S,sel.id);if(u)inspectUnit(S,u.c,u,me);};
   /* End turn with moves left: the button asks once more on the spot (tap again), no pop-up in the way */
   const en=EL.querySelector("#shEnd");if(en)en.onclick=()=>{X.tapv();if((playable||movable)&&!(view.arm&&Date.now()-view.arm<5000)){view.arm=Date.now();view(R);setTimeout(()=>{if(view.arm&&Date.now()-view.arm>=5000&&view.R===R){view.arm=0;view(R);}},5100);return;}view.arm=0;go([4]);};
