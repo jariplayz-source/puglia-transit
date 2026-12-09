@@ -153,7 +153,7 @@ function musGtr(notes,t,d,vol,o){const A=SAC;if(!GDIST){const n=1024,c=new Float
 function musComp(A,T,sp){const Cm=T.comp,ni=Cm.intro.length*16,nb=Cm.mel.length;
   const piano=(f,t,v)=>{musNote(f,t,0.7,"triangle",v,{att:0.003});musNote(f*2,t,0.3,"sine",v*0.3,{att:0.003});};
   const harp=(f,t,v)=>{musNote(f,t,sp*1.6,"sawtooth",v,{att:0.002,lp:3000});musNote(f*2,t,sp*0.8,"square",v*0.25,{att:0.002,lp:3400});};
-  while(MUS.t<A.currentTime+0.35){const t=MUS.t,st=MUS.step,intro=st<ni,i=st%16,bar=intro?Math.floor(st/16):Math.floor((st-ni)/16)%nb,
+  while(MUS.t<A.currentTime+1.6){const t=MUS.t,st=MUS.step,intro=st<ni,i=st%16,bar=intro?Math.floor(st/16):Math.floor((st-ni)/16)%nb,
       [root,min]=intro?Cm.introProg[bar]:T.prog[bar],third=min?3:(root===45?4:4),m=intro?null:Cm.mel[bar][i],r=root<40?root+12:root;
     // piano: frantic 16th arpeggios up and down the chord (with the raised 7th on the A chord)
     {const up=[0,third,7,12,third+12,19,24,19],pat=up.concat(up.slice().reverse());piano(mtf(r+up.concat([24,19,third+12,12,7,third,0,7])[i]),t,intro?0.05:0.02);}
@@ -170,7 +170,7 @@ function musComp(A,T,sp){const Cm=T.comp,ni=Cm.intro.length*16,nb=Cm.mel.length;
       if(i===4||i===12)musHit(t,"snare");if(i%2===0)musHit(t,"hat");if(i===0&&bar%4===0)musHit(t,"crash");if((bar===7||bar===15)&&i>=12)musHit(t,"snare");}
     MUS.t+=sp;MUS.step++;}}
 function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/T.bpm/4;if(T.comp)return musComp(A,T,sp);
-  while(MUS.t<A.currentTime+0.35){const t=MUS.t,i=MUS.step%16,bar=Math.floor(MUS.step/16)%8,[root,min]=T.prog[bar%4],tones=min?[0,3,7]:[0,4,7];
+  while(MUS.t<A.currentTime+1.6){const t=MUS.t,i=MUS.step%16,bar=Math.floor(MUS.step/16)%8,[root,min]=T.prog[bar%4],tones=min?[0,3,7]:[0,4,7];
     if(i===0){tones.forEach((k,j)=>musNote(mtf(root+k),t,sp*16*1.02,"sawtooth",0.022,{det:j*7-7,lp:T.drums==="full"?1400:900,att:0.35}));}
     if(T.bass8?i%2===0:i%8===0)musNote(mtf(root-12+(T.bass8&&i%8===6?7:0)),t,T.bass8?sp*1.6:sp*7,"triangle",T.bass8?0.16:0.13,{lp:600});
     if(i%(16/T.arp)===0){const k=Math.floor(i/(16/T.arp));musNote(mtf(root+12+tones[k%3]+(k%6>2?12:0)),t,sp*(16/T.arp)*1.6,T.drums==="none"?"sine":"triangle",T.drums==="none"?0.04:0.03);}
@@ -184,7 +184,7 @@ const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},20);}
 function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
 function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
-  el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
+  el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;setTimeout(()=>{delete MBAD[track];},60000);MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
   const p=el.play();if(p&&p.then)p.then(()=>fadeEl(el,elVol(),900)).catch(()=>{});}   // not allowed yet: starts on the next tap
 function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade===2?0.7:fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},fade===2?4000:1500);}catch(e){}}}
 function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
