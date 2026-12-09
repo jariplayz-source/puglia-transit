@@ -811,7 +811,7 @@ function bolt(r){if(!r)return;const x=r.left+r.width/2,y=r.top+r.height/2,ns="ht
   sv.setAttribute("class","sdfx");sv.setAttribute("width",innerWidth);sv.setAttribute("height",innerHeight);sv.style.cssText="left:0;top:0;overflow:visible";
   let pts=[[x+(Math.random()*60-30),0]];for(let i=1;i<8;i++){const t=i/8;pts.push([x+(Math.random()*40-20)*(1-t),y*t]);}pts.push([x,y]);
   const pl=document.createElementNS(ns,"polyline");pl.setAttribute("points",pts.map(p=>p.join(",")).join(" "));pl.setAttribute("fill","none");pl.setAttribute("stroke","#fff7b0");pl.setAttribute("stroke-width","4");
-  pl.setAttribute("style","filter:drop-shadow(0 0 6px #ffe14d) drop-shadow(0 0 14px #c49a1a)");sv.appendChild(pl);document.body.appendChild(sv);
+  pl.setAttribute("style","filter:drop-shadow(0 0 7px #ffe14d)");const pg=pl.cloneNode();pg.setAttribute("stroke","rgba(255,220,80,.35)");pg.setAttribute("stroke-width","12");pg.removeAttribute("style");sv.appendChild(pg);sv.appendChild(pl);document.body.appendChild(sv);
   sv.animate([{opacity:1},{opacity:.2},{opacity:1},{opacity:0}],{duration:420,fill:"forwards"}).onfinish=()=>sv.remove();flash("rgba(255,240,160,.9)",.3);}
 function projectile(from,to,ch,trail,dur){if(!to)return;const sx=from.x,sy=from.y,tx=to.left+to.width/2,ty=to.top+to.height/2;
   bit(sx,sy,ch,30,[{transform:"translate(-50%,-50%) scale(.6)"},{transform:`translate(calc(-50% + ${tx-sx}px),calc(-50% + ${ty-sy}px)) scale(1.2)`}],dur||380);
@@ -1215,6 +1215,7 @@ const THEME=`
 .sh.lor .sd-bf{display:grid;grid-template-rows:1fr 0 1fr;padding:0 4px;gap:0;background:url(sh/bf_1.webp) center 51%/cover}
 /* the battlefield picture keeps its size and stays centred when the board grows or shrinks (bases with more or fewer rows): it never jumps or zooms */
 .sh.lor .sd-bf{background-size:100% auto!important;background-position:center 50%!important}
+.sh.lor .sd-bf{will-change:transform;backface-visibility:hidden}
 .sh.lor .sd-bf[data-f="2"]{background-image:url(sh/bf_2.webp)}
 .sh.lor .sd-bf h4{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;margin:0}
 .sh.lor .sd-bf .who{position:absolute;top:25px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;margin:0}
