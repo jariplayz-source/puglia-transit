@@ -73,21 +73,69 @@ const mtf=m=>440*Math.pow(2,(m-69)/12);
 const TRACKS={
   home:{bpm:78,prog:[[57,1],[53,0],[48,0],[55,0]],scale:[0,2,3,5,7,8,10],lead:"triangle",dens:0.35,drums:"soft",arp:8,seed:7},
   packs:{bpm:92,prog:[[52,1],[48,0],[55,0],[50,0]],scale:[0,2,3,5,7,8,10],lead:"sine",dens:0.25,drums:"none",arp:16,seed:3},
-  battle:{bpm:124,prog:[[50,1],[46,0],[48,0],[45,0]],scale:[0,2,3,5,7,8,10],lead:"square",dens:0.6,drums:"full",arp:8,seed:11,bass8:true}};
+  // battle: our own neoclassical-metal boss theme, 165 bpm, D harmonic minor. A two-bar piano run-in, then 16 bars:
+  // galloping guitars, double kick, racing piano and harpsichord, strings and a lead guitar carrying the tune. [root, minor?]
+  battle:{bpm:165,prog:[[38,1],[34,0],[43,1],[45,0],[38,1],[34,0],[43,1],[45,0],[41,0],[36,0],[38,1],[45,0],[34,0],[43,1],[45,0],[45,0]],
+    comp:{introProg:[[38,1],[45,0]],intro:[[],[]],
+      mel:[[74,null,null,null,73,74,76,null,77,null,76,null,74,null,73,null],[74,null,null,null,70,null,null,null,65,null,67,null,69,null,70,null],
+        [72,null,null,null,70,72,74,null,75,null,74,null,72,null,70,null],[69,null,null,null,null,null,73,null,76,null,null,null,79,null,null,null],
+        [77,null,null,null,76,77,79,null,81,null,79,null,77,null,76,null],[77,null,null,null,74,null,null,null,70,null,72,null,74,null,77,null],
+        [79,null,77,null,76,null,74,null,72,null,70,null,69,null,67,null],[69,70,72,73,74,76,77,79,81,null,null,null,null,null,null,null],
+        [72,null,null,72,null,74,null,76,77,null,null,null,76,null,74,null],[72,null,null,null,67,null,69,null,72,null,76,null,79,null,null,null],
+        [77,null,null,77,null,76,null,74,73,null,74,null,76,null,77,null],[76,null,null,null,73,null,null,null,69,null,null,null,64,null,null,null],
+        [70,null,null,70,null,72,null,74,77,null,null,null,74,null,72,null],[74,null,null,null,70,null,67,null,70,null,74,null,79,null,null,null],
+        [81,null,79,null,77,null,76,null,74,null,73,null,72,null,70,null],[69,null,null,null,73,null,null,null,76,null,null,null,null,null,null,null]]}}};
+/* loudness: the made-up music (master gain MUSG) and the MP3s (elVol) were measured to come out equally loud, about -26 LUFS at the default volume; the MP3s are evened out to -15 LUFS before they go in */
+const MUSG=3.8;
+TRACKS.boss=TRACKS.battle;   // bosses: own file, same made-up music as fallback
 let MUS={want:null,track:null,timer:0,t:0,step:0,g:null,mel:null};
-window.MUS_ON=()=>!!MUS.timer;
+window.MUS_ON=()=>!!MUS.timer||!!(MEL&&!MEL.el.paused);
 function musMelody(T){let x=T.seed;const r=()=>{x=(x*16807)%2147483647;return x/2147483647;};const bars=[];
   for(let b=0;b<8;b++){const [root,min]=T.prog[b%4],tones=min?[0,3,7,12]:[0,4,7,12],bar=[];
     for(let i=0;i<16;i++){const on=i%4===0?r()<T.dens+0.25:i%2===0?r()<T.dens*0.6:r()<T.dens*0.15;bar.push(on?root+12+tones[Math.floor(r()*tones.length)]+(r()<0.3?12:0):null);}bars.push(bar);}
   return bars;}
-function musNote(f,t,d,type,vol,o){const A=SAC,os=A.createOscillator(),g=A.createGain();os.type=type;os.frequency.setValueAtTime(f,t);if(o&&o.det)os.detune.value=o.det;
+/* pulse waves like the old handheld sound chip: duty 12.5%, 25% and 50% */
+const PW={};
+function pulseWave(A,d){const k="p"+d;if(PW[k]&&PW[k].ctx===A)return PW[k].w;const N=64,re=new Float32Array(N),im=new Float32Array(N);
+  for(let n=1;n<N;n++){re[n]=Math.sin(2*Math.PI*n*d)/(n*Math.PI);im[n]=2*Math.pow(Math.sin(Math.PI*n*d),2)/(n*Math.PI);}
+  const w=A.createPeriodicWave(re,im);PW[k]={ctx:A,w};return w;}
+function musNote(f,t,d,type,vol,o){const A=SAC,os=A.createOscillator(),g=A.createGain();
+  if(type==="p12"||type==="p25"||type==="p50")os.setPeriodicWave(pulseWave(A,type==="p12"?.125:type==="p25"?.25:.5));else os.type=type;os.frequency.setValueAtTime(f,t);if(o&&o.det)os.detune.value=o.det;
+  if(o&&o.vib&&d>0.25){const l=A.createOscillator(),lg=A.createGain();l.frequency.value=5.5;lg.gain.setValueAtTime(0,t);lg.gain.setValueAtTime(0,t+0.14);lg.gain.linearRampToValueAtTime(o.vib,t+0.3);l.connect(lg);lg.connect(os.detune);l.start(t);l.stop(t+d+0.05);}
   let node=os;if(o&&o.lp){const fl=A.createBiquadFilter();fl.type="lowpass";fl.frequency.value=o.lp;os.connect(fl);node=fl;}
   const at=(o&&o.att)||0.01;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+at);g.gain.exponentialRampToValueAtTime(0.0001,t+d);node.connect(g);g.connect(MUS.g);os.start(t);os.stop(t+d+0.05);}
-function musHit(t,kind){const A=SAC;if(kind==="kick"){const os=A.createOscillator(),g=A.createGain();os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(42,t+0.14);g.gain.setValueAtTime(0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);os.connect(g);g.connect(MUS.g);os.start(t);os.stop(t+0.25);return;}
+function musHit(t,kind,kv){const A=SAC;if(kind==="kick"){const os=A.createOscillator(),g=A.createGain();os.frequency.setValueAtTime(130,t);os.frequency.exponentialRampToValueAtTime(42,t+0.14);g.gain.setValueAtTime(kv||0.5,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);os.connect(g);g.connect(MUS.g);os.start(t);os.stop(t+0.25);return;}
   if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
-  const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;f.type=kind==="hat"?"highpass":"bandpass";f.frequency.value=kind==="hat"?7000:1800;const v=kind==="hat"?0.05:0.18,d=kind==="hat"?0.04:0.14;
+  const s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;const cr=kind==="crash";f.type=kind==="hat"||cr?"highpass":"bandpass";f.frequency.value=cr?5000:kind==="hat"?7000:1800;const v=cr?0.07:kind==="hat"?0.04:0.18,d=cr?1.1:kind==="hat"?0.04:0.14;
   g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(MUS.g);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);}
-function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/T.bpm/4;
+/* an overdriven electric guitar: a few saw waves through a distortion curve and a cabinet-like filter */
+let GDIST=null;
+function musGtr(notes,t,d,vol,o){const A=SAC;if(!GDIST){const n=1024,c=new Float32Array(n);for(let i=0;i<n;i++){const x=i/(n-1)*2-1;c[i]=Math.tanh(x*6)*0.9;}GDIST=c;}
+  const ws=A.createWaveShaper(),hp=A.createBiquadFilter(),lp=A.createBiquadFilter(),g=A.createGain(),pre=A.createGain();ws.curve=GDIST;ws.oversample="2x";
+  hp.type="highpass";hp.frequency.value=90;lp.type="lowpass";lp.frequency.value=(o&&o.lp)||2600;lp.Q.value=1.1;pre.gain.value=(o&&o.drive)||2.2;
+  const end=t+d;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+0.006);g.gain.setTargetAtTime(vol*0.55,t+0.03,0.08);g.gain.exponentialRampToValueAtTime(0.0001,end+0.04);
+  pre.connect(ws);ws.connect(hp);hp.connect(lp);lp.connect(g);g.connect(MUS.g);
+  for(const f of notes){for(const det of [-6,6]){const os=A.createOscillator(),og=A.createGain();os.type="sawtooth";os.frequency.setValueAtTime(f,t);os.detune.value=det+((o&&o.bend&&det>0)?0:0);og.gain.value=0.18/notes.length;os.connect(og);og.connect(pre);os.start(t);os.stop(end+0.08);}}}
+function musComp(A,T,sp){const Cm=T.comp,ni=Cm.intro.length*16,nb=Cm.mel.length;
+  const piano=(f,t,v)=>{musNote(f,t,0.7,"triangle",v,{att:0.003});musNote(f*2,t,0.3,"sine",v*0.3,{att:0.003});};
+  const harp=(f,t,v)=>{musNote(f,t,sp*1.6,"sawtooth",v,{att:0.002,lp:3000});musNote(f*2,t,sp*0.8,"square",v*0.25,{att:0.002,lp:3400});};
+  while(MUS.t<A.currentTime+0.35){const t=MUS.t,st=MUS.step,intro=st<ni,i=st%16,bar=intro?Math.floor(st/16):Math.floor((st-ni)/16)%nb,
+      [root,min]=intro?Cm.introProg[bar]:T.prog[bar],third=min?3:(root===45?4:4),m=intro?null:Cm.mel[bar][i],r=root<40?root+12:root;
+    // piano: frantic 16th arpeggios up and down the chord (with the raised 7th on the A chord)
+    {const up=[0,third,7,12,third+12,19,24,19],pat=up.concat(up.slice().reverse());piano(mtf(r+up.concat([24,19,third+12,12,7,third,0,7])[i]),t,intro?0.05:0.02);}
+    if(intro){if(i%4===0)musNote(mtf(root-12),t,sp*4,"sawtooth",0.04,{lp:500});
+      if(bar===1&&i>=8){musHit(t,"snare");if(i%2===0)musHit(t,"kick",0.4);}if(bar===1&&i===15){musGtr([mtf(r),mtf(r+7)],t,0.4,0.07,{lp:2400});musHit(t,"crash");}}
+    else{
+      if(i%2===1)harp(mtf(r+12+[0,7,third,12,7,third,0,7][(i>>1)%8]),t,0.012);                                    // harpsichord between the piano notes
+      if(m!=null){let h=1;while(i+h<16&&Cm.mel[bar][i+h]==null&&h<8)h++;const d=sp*Math.max(1,h-.25);
+        musGtr([mtf(m)],t,d,0.065,{lp:3000,drive:2.8});musNote(mtf(m),t,d,"sawtooth",0.012,{det:-8,lp:2200,att:0.04,vib:h>=4?12:0});musNote(mtf(m),t,d,"sawtooth",0.012,{det:8,lp:2200,att:0.04});}   // lead guitar + strings
+      if(i===0)[0,third,7].forEach(k=>musNote(mtf(r+k),t,sp*16*1.04,"sawtooth",0.006,{det:k?7:-7,lp:1200,att:0.35}));   // string pad
+      if([0,2,3,4,6,7,8,10,11,12,14,15].includes(i)){const acc=i%4===0;musGtr([mtf(r-12),mtf(r-5)],t,acc?sp*1.8:sp*.7,acc?0.065:0.04,{lp:acc?2200:1100});}   // galloping rhythm guitar
+      if(i%2===0)musNote(mtf(root-12),t,sp*1.5,"sawtooth",0.04,{lp:420,att:0.006});                                    // bass
+      const dbl=bar>=8;if(dbl||i%2===0)musHit(t,"kick",dbl?0.32:0.45);                                                // double kick: 16ths in the second half
+      if(i===4||i===12)musHit(t,"snare");if(i%2===0)musHit(t,"hat");if(i===0&&bar%4===0)musHit(t,"crash");if((bar===7||bar===15)&&i>=12)musHit(t,"snare");}
+    MUS.t+=sp;MUS.step++;}}
+function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/T.bpm/4;if(T.comp)return musComp(A,T,sp);
   while(MUS.t<A.currentTime+0.35){const t=MUS.t,i=MUS.step%16,bar=Math.floor(MUS.step/16)%8,[root,min]=T.prog[bar%4],tones=min?[0,3,7]:[0,4,7];
     if(i===0){tones.forEach((k,j)=>musNote(mtf(root+k),t,sp*16*1.02,"sawtooth",0.022,{det:j*7-7,lp:T.drums==="full"?1400:900,att:0.35}));}
     if(T.bass8?i%2===0:i%8===0)musNote(mtf(root-12+(T.bass8&&i%8===6?7:0)),t,T.bass8?sp*1.6:sp*7,"triangle",T.bass8?0.16:0.13,{lp:600});
@@ -96,17 +144,30 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
     if(T.drums==="full"){if(i%8===0)musHit(t,"kick");if(i%8===4)musHit(t,"snare");if(i%2===0)musHit(t,"hat");}
     else if(T.drums==="soft"&&i%4===2)musHit(t,"hat");
     MUS.t+=sp;MUS.step++;}}
-function musStop(fade){if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},1500);}catch(e){}}}
-function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;const A=sCtx();if(!A)return;
-  MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+0.5*musVol(),A.currentTime+1.2);MUS.g.connect(A.destination);
-  MUS.mel=musMelody(TRACKS[track]);MUS.t=A.currentTime+0.12;MUS.step=0;MUS.timer=setInterval(()=>{try{if(SAC.state==="suspended")SAC.resume().catch(()=>{});musTick();}catch(e){}},100);musTick();}
-window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&MUS.timer)return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
+/* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
+const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3"};let MEL=null;const MBAD={};
+const elVol=()=>Math.min(1,musVol()*0.56);
+function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
+function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
+function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
+  el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
+  const p=el.play();if(p&&p.then)p.then(()=>fadeEl(el,elVol(),900)).catch(()=>{});}   // not allowed yet: starts on the next tap
+function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade===2?0.7:fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},fade===2?4000:1500);}catch(e){}}}
+function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
+  if(MFILE[track]&&!MBAD[track]){MUS.track=track;fileStart(track);return;}
+  const A=sCtx();if(!A)return;
+  MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+MUSG*musVol(),A.currentTime+1.2);if(!MUS.lim||MUS.lim.context!==A){MUS.lim=A.createDynamicsCompressor();MUS.lim.threshold.value=-6;MUS.lim.knee.value=4;MUS.lim.ratio.value=12;MUS.lim.attack.value=0.003;MUS.lim.release.value=0.15;MUS.lim.connect(A.destination);}MUS.g.connect(MUS.lim);   // a limiter so turning it all the way up doesn't crackle
+  MUS.mel=TRACKS[track].comp?null:musMelody(TRACKS[track]);MUS.t=A.currentTime+0.12;MUS.step=0;MUS.timer=setInterval(()=>{try{if(SAC.state==="suspended")SAC.resume().catch(()=>{});musTick();}catch(e){}},100);musTick();}
+window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&(MUS.timer||MEL))return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
 window.ptMusicSet=function(on,vol){try{if(on!=null)localStorage.setItem(MUSKEY,on?"0":"1");if(vol!=null)localStorage.setItem(MUSVOL,String(vol));}catch(e){}
-  if(vol!=null&&MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+0.5*musVol(),SAC.currentTime,0.1);if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
-window.ptMusicState=()=>({on:musOn(),vol:musVol()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){musStop(false);try{SAC&&SAC.suspend();}catch(e){}}else if(MUS.want)setTimeout(()=>{if(!MUS.timer)musStart(MUS.want);},300);});
+  if(vol!=null){if(MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+MUSG*musVol(),SAC.currentTime,0.1);if(MEL){clearInterval(MEL.el._f);MEL.el.volume=elVol();}}
+  if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
+window.ptMusicEnd=function(){if(!MUS.want&&!MUS.track)return;MUS.want=null;musStop(2);};   // the match is over: the music slowly fades out
+window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
+  else if(MEL&&MEL.track===MUS.want){MEL.el.play().catch(()=>{});}else if(MUS.want)setTimeout(()=>{if(!MUS.timer&&!MEL)musStart(MUS.want);},300);});
 // browsers only start sound after a tap: start (or restart) the music on the next one
-document.addEventListener("pointerdown",()=>{if(MUS.want&&musOn()&&(!MUS.timer||(SAC&&SAC.state!=="running")))musStart(MUS.want);},true);
+document.addEventListener("pointerdown",()=>{if(!MUS.want||!musOn())return;if(MEL){const el=MEL.el;if(el.paused)el.play().then(()=>fadeEl(el,elVol(),600)).catch(()=>{});return;}if(!MUS.timer||(SAC&&SAC.state!=="running"))musStart(MUS.want);},true);
 
 const TT=f=>{try{const t=window.AndroidTools;return t?f(t):undefined;}catch(e){}};
 const h2=n=>(n&255).toString(16).padStart(2,"0");
