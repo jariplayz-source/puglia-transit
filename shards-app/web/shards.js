@@ -2116,7 +2116,7 @@ const buzzS=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
    Drag along the top to tear the pack (the strip follows your finger, light leaks out, the phone buzzes).
    The cards come out face down; the back glows in the colour of what's coming (rare blue, legendary gold that shakes first).
    Tap or swipe to turn each one: little sounds, sparks and rays for the big ones; shiny cards catch the light when you tilt. */
-function snd(kind){if(X.sfx)X.sfx(kind==="tear"?"tear":kind==="flip"?"flip":"r"+kind);}
+function snd(kind){if(X.sfx)X.sfx(kind==="tear"?"pkTear":kind==="flip"?"pkFlip":kind==="done"?"pkDone":"pk"+kind);}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 const RGLOW={C:"rgba(255,255,255,.25)",U:"#5fe39a",R:"#5fb6ff",L:"#ffd65a"};
 function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?"#7a5cf0":dc(pid);
@@ -2130,6 +2130,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
       e.style.background="#fff";e.style.boxShadow=`0 0 10px 3px ${col}`;e.style.width=e.style.height=(4+Math.random()*6)+"px";e.style.animationDelay=Math.random()*0.18+"s";sp.appendChild(e);}
     setTimeout(()=>sp.remove(),1400);};
   /* the pack spins in */
+  if(X.sfx)X.sfx("pkIn");
   if(intro)intro(pkEl,o);else if(!calm)pkEl.animate([{transform:"translateY(60px) scale(.55) rotateY(-200deg)",opacity:0},{transform:"translateY(-8px) scale(1.04) rotateY(10deg)",opacity:1,offset:.75},{transform:"none",opacity:1}],{duration:720,easing:"cubic-bezier(.2,.9,.3,1)"});
   // tilt the pack with your finger
   let sx=null,prog=0,opened=false,lastBuzz=0;const W=pkEl.offsetWidth||210;
@@ -2137,7 +2138,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
   pkEl.addEventListener("pointerdown",e=>{sx=e.clientX;try{pkEl.setPointerCapture(e.pointerId);}catch(x){}});
   pkEl.addEventListener("pointermove",e=>{tilt(e);if(sx==null||opened||auto)return;prog=Math.max(0,Math.min(1,Math.abs(e.clientX-sx)/(W*0.75)));
     strip.style.clipPath=`inset(0 ${100-prog*100}% 0 0)`;strip.style.transform=`translateY(${-prog*6}px) rotate(${-prog*3}deg)`;leak.style.opacity=prog;leak.style.width=prog*100+"%";
-    if(Date.now()-lastBuzz>70){lastBuzz=Date.now();buzz(6);}if(prog>=1)tear();});
+    if(Date.now()-lastBuzz>70){lastBuzz=Date.now();buzz(6);if(X.sfx)X.sfx("pkCrinkle");}if(prog>=1)tear();});
   pkEl.addEventListener("pointerup",()=>{sx=null;if(!opened&&!auto&&prog<1){strip.style.clipPath="";leak.style.opacity=0;}pkEl.style.transform="";});
   pkEl.addEventListener("click",()=>{if(!opened&&!auto&&prog<0.2)autoTear();});
   /* a tap rips the strip off by itself, quickly, so it looks the same as dragging */
@@ -2176,10 +2177,10 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
       if(cm&&cm.__moved){cm.__moved=false;return;}if(phase==="back")flip();else if(phase==="face")next();};
     st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
     const flip=()=>{busy=true;phase="";const ci=order[k],[id,v]=cards[ci],r=rarOf(id),c=C[id],big=r==="L"||v>=2;k++;
-      const wait=big?650:r==="R"?260:0;const t=st.querySelector(".sh-back.top");if(t&&wait){t.classList.add("charge");buzz(big?[15,40,15,40,15]:[15,30,15]);}
+      const wait=big?650:r==="R"?260:0;const t=st.querySelector(".sh-back.top");if(t&&wait){t.classList.add("charge");buzz(big?[15,40,15,40,15]:[15,30,15]);if(X.sfx)X.sfx("pkCharge");}
       setTimeout(()=>{snd("flip");buzz(12);st.innerHTML=`<div class="sh-pile"><div class="sh-under">${backHtml(k)}</div><div class="sh-flip ${big?"big":""}">${cardHtml(CI(id),"sh-xl","",v,cards[ci].t)}</div></div>`;const f=st.querySelector(".sh-flip"),cd=f.firstChild;
         f.animate([{transform:"rotateY(180deg) scale(.85)"},{transform:"rotateY(0) scale(1.06)",offset:.7},{transform:"rotateY(0) scale(1)"}],{duration:big?700:380,easing:"cubic-bezier(.2,.8,.3,1)"});
-        setTimeout(()=>snd(v===3?"L":r),big?320:140);
+        setTimeout(()=>{const hit=["","","pkFull","pkGold","pkAlt","pkAlt5"][v]||"";if(hit&&X.sfx)X.sfx(hit);else snd(r);if(v===1||v===2)setTimeout(()=>{if(X.sfx)X.sfx("pkShine");},v===2?700:180);},big?320:140);
         if(r!=="C"||v){const g=document.createElement("div");g.className="sh-rays";g.style.setProperty("--dc",v===3?"#ffd65a":RGLOW[r]==="rgba(255,255,255,.25)"?dc(c[0]):RGLOW[r]);if(!big)g.style.opacity=".3";st.prepend(g);f.__rays=g;}
         if(r==="R"&&!big){const b=st.getBoundingClientRect();sparks(st,12,RGLOW[r]||"#7ad7ff",b.width/2,b.height*.42,false);}
         if(big&&!calm)o.animate([{transform:"none"},{transform:"translate(-6px,3px)"},{transform:"translate(5px,-4px)"},{transform:"translate(-3px,2px)"},{transform:"none"}],{duration:380,delay:300});
@@ -2190,7 +2191,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
         setTimeout(()=>{busy=false;phase="face";},big?500:220);},wait);};
     o.querySelector(".sh-skip").onclick=e=>{e.stopPropagation();summary();};backs();};
   const summary=()=>{o.style.background="";const nNew=cards.filter(c=>c.isNew).length;o.innerHTML=`<div class="sh-sum"><h3>${pk.e} ${pk.n}</h3><p class="sv-note" style="color:#fff;opacity:.8;margin:0">${nNew?`${nNew} new for your collection`:"All cards you already had: they count as extra copies"}</p><div class="sh-grid">${order.map((ci,j)=>{const [id,v]=cards[ci];return `<div class="sh-gc" style="animation-delay:${j*70}ms">${cardHtml(CI(id),"","",v,cards[ci].t)}${cards[ci].isNew?`<span class="nw">NEW</span>`:""}${cards[ci].up?`<span class="nw up">${TIERS[cards[ci].up-1][1]}</span>`:""}</div>`;}).join("")}</div><button class="tl-act" id="shDone">Done</button></div>`;
-    snd("U");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();const L=cards.filter(c=>c.isNew||c.vNew);if(L.length)dexUnlock(L,done);else done&&done();};};}
+    snd("done");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();const L=cards.filter(c=>c.isNew||c.vNew);if(L.length)dexUnlock(L,done);else done&&done();};};}
 /* ---------- new cards go into the card dex: each one flies into the dex bar and the count goes up.
    Legendaries and first Full art / Gold versions get their own big moment first. ---------- */
 function dexUnlock(list,done){css();const total=IDS.length,c=col(),found=IDS.filter(k=>owned(c,k)>0).length,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;

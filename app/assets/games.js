@@ -6,13 +6,16 @@ const tapv=()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
 /* ---------- sound effects: all made on the fly with Web Audio (no sound files), off with the 🔊 button ---------- */
 let SAC=null,SIDLE=0,SLAST=0;
 const sfxOn=()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}};
-function sCtx(){if(!SAC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SAC=new A();SAC._m=SAC.createGain();SAC._m.gain.value=0.7;SAC._m.connect(SAC.destination);}
+function sCtx(){if(!SAC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SAC=new A();SAC._m=SAC.createGain();SAC._m.gain.value=0.7;SAC._m.connect(SAC.destination);
+    // a soft hall (made from decaying noise) that the pack-opening sounds ring out in
+    try{const n=Math.floor(SAC.sampleRate*2.2),ir=SAC.createBuffer(2,n,SAC.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}
+      const cv=SAC.createConvolver();cv.buffer=ir;SAC._rv=SAC.createGain();SAC._rv.gain.value=0.32;SAC._rv.connect(cv);cv.connect(SAC._m);}catch(e){SAC._rv=null;}}
   if(SAC.state==="suspended")SAC.resume().catch(()=>{});clearTimeout(SIDLE);SIDLE=setTimeout(()=>{try{if(SAC&&!(window.MUS_ON&&MUS_ON()))SAC.suspend();}catch(e){}},6000);return SAC;}   // sleeps when quiet: saves battery
 function sTone(f,d,o){o=o||{};const A=SAC,t=A.currentTime+(o.at||0),os=A.createOscillator(),g=A.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.det)os.detune.value=o.det;
-  const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);os.start(t);os.stop(t+d+0.05);}
+  const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);if(o.rv&&A._rv)g.connect(A._rv);os.start(t);os.stop(t+d+0.05);}
 let SNB=null;function sNoise(d,o){o=o||{};const A=SAC;if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
   const t=A.currentTime+(o.at||0),s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;s.loop=true;f.type=o.ft||"bandpass";f.frequency.setValueAtTime(o.f||2000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;
-  const v=o.vol||0.2;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(A._m);s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}
+  const v=o.vol||0.2;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(A._m);if(o.rv&&A._rv)g.connect(A._rv);s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}
 const arp=(fs,step,d,o)=>fs.forEach((f,i)=>sTone(f,d,Object.assign({},o,{at:(o&&o.at||0)+i*step})));
 const SFX={
   tap:()=>sTone(1200,0.03,{type:"triangle",vol:0.04}),
@@ -57,6 +60,35 @@ const SFX={
   dex:()=>{sTone(1568,0.12,{type:"triangle",vol:0.06});sTone(2093,0.25,{type:"triangle",vol:0.05,at:0.06});},
   fanfare:()=>{sNoise(0.9,{ft:"highpass",f:6000,vol:0.07,att:0.05});[[392,0],[523,0.14],[659,0.28],[784,0.42]].forEach(([f,a])=>sTone(f,0.22,{type:"sawtooth",vol:0.045,at:a}));
     [523,659,784,1047].forEach(f=>{sTone(f,1.4,{type:"triangle",vol:0.07,at:0.58,att:0.04});sTone(f*1.005,1.4,{type:"sawtooth",vol:0.02,at:0.58,att:0.06});});sTone(130.8,1.4,{vol:0.18,at:0.58});sTone(2093,1,{vol:0.03,at:0.7});},
+  /* ---- opening a pack: foil, cards and reveals that ring out (premium feel) ---- */
+  pkIn:()=>{sNoise(0.45,{f:400,to:2600,q:1.2,vol:0.17,att:0.12});sTone(1568,0.5,{type:"triangle",vol:0.06,at:0.32,rv:1});sTone(2349,0.6,{vol:0.03,at:0.38,rv:1});},
+  pkCrinkle:()=>{for(let i=0;i<3;i++)sNoise(0.02+Math.random()*0.03,{ft:"highpass",f:4000+Math.random()*5000,vol:0.06+Math.random()*0.07,at:i*0.025+Math.random()*0.02});},
+  pkTear:()=>{sNoise(0.42,{f:5200,to:1400,q:0.9,vol:0.3,att:0.01});for(let i=0;i<16;i++)sNoise(0.015+Math.random()*0.03,{ft:"highpass",f:3000+Math.random()*6000,vol:0.08+Math.random()*0.12,at:i*0.022+Math.random()*0.02});
+    sNoise(0.18,{ft:"lowpass",f:500,to:120,vol:0.32,at:0.36});sTone(70,0.3,{to:45,vol:0.25,at:0.36});arp([1319,1760,2637],0.05,0.7,{vol:0.03,at:0.42,rv:1});sNoise(1.2,{ft:"highpass",f:8000,vol:0.04,at:0.4,att:0.2,rv:1});},
+  pkFlip:()=>{sNoise(0.06,{f:3600,to:2200,q:1.1,vol:0.22});sNoise(0.03,{ft:"lowpass",f:900,vol:0.18,at:0.04});sTone(880,0.05,{type:"triangle",vol:0.05,at:0.04});},
+  pkC:()=>{sTone(659,0.35,{type:"triangle",vol:0.09,rv:1});sTone(1319,0.25,{vol:0.025,at:0.01,rv:1});},
+  pkU:()=>{arp([784,1175],0.07,0.5,{type:"triangle",vol:0.09,rv:1});sTone(2349,0.4,{vol:0.02,at:0.08,rv:1});},
+  pkR:()=>{arp([659,988,1319,1976],0.06,0.7,{type:"triangle",vol:0.09,rv:1});sNoise(0.9,{ft:"highpass",f:7500,vol:0.05,at:0.15,att:0.15,rv:1});sTone(165,0.6,{vol:0.1,at:0.02});},
+  pkCharge:()=>{sNoise(0.7,{f:300,to:5000,q:2.2,vol:0.12,att:0.5});sTone(220,0.7,{to:880,type:"sawtooth",vol:0.025,att:0.5});sTone(330,0.7,{to:1320,vol:0.04,att:0.5,rv:1});},
+  pkL:()=>{sNoise(0.7,{ft:"lowpass",f:1200,to:110,vol:0.45});sTone(55,0.9,{to:38,vol:0.35});
+    [523,659,784,988,1319].forEach((f,i)=>{sTone(f,2.4,{type:"triangle",vol:0.06,at:0.12,att:0.25,rv:1});sTone(f*1.006,2.4,{type:"sawtooth",vol:0.012,at:0.14,att:0.35,rv:1});});
+    arp([1568,1976,2349,2637,3136,3951,4699],0.055,0.6,{vol:0.035,at:0.2,rv:1});sNoise(2,{ft:"highpass",f:7000,vol:0.06,at:0.15,att:0.3,rv:1});sTone(131,2.2,{vol:0.14,at:0.1,att:0.2});},
+  pkShine:()=>{for(let i=0;i<8;i++)sTone(2637+Math.random()*2200,0.25,{vol:0.022,at:i*0.045+Math.random()*0.03,rv:1});sNoise(0.6,{ft:"highpass",f:9000,vol:0.04,att:0.15,rv:1});},
+  /* the real hits: bass you feel, then their own colour of sound */
+  pkThump:o=>{const at=(o&&o.at)||0;sTone(160,0.22,{to:48,vol:0.55,at});sNoise(0.25,{ft:"lowpass",f:900,to:90,vol:0.5,at});sTone(52,1.4,{to:36,vol:0.42,at:at+0.02,att:0.01});sTone(104,0.9,{to:72,type:"triangle",vol:0.12,at:at+0.02});},
+  pkFull:()=>{sNoise(0.5,{f:200,to:4500,q:1.5,vol:0.13,att:0.45});SFX.pkThump({at:0.48});
+    [[196,0],[293.7,0],[392,0],[587.3,0]].forEach(([f])=>{sTone(f,1.8,{type:"sawtooth",vol:0.028,at:0.5,att:0.03,rv:1});sTone(f*1.004,1.8,{type:"triangle",vol:0.05,at:0.5,att:0.05,rv:1});});
+    arp([1175,1568,2349],0.07,0.8,{type:"triangle",vol:0.05,at:0.62,rv:1});sNoise(1.4,{ft:"highpass",f:7000,vol:0.05,at:0.55,att:0.2,rv:1});},
+  pkGold:()=>{sNoise(0.6,{f:200,to:5000,q:1.8,vol:0.15,att:0.55});SFX.pkThump({at:0.58});SFX.pkThump({at:0.98});
+    [261.6,329.6,392,523.3,659.3].forEach(f=>{sTone(f,2.6,{type:"sawtooth",vol:0.026,at:0.6,att:0.04,rv:1});sTone(f*1.005,2.6,{type:"square",vol:0.008,at:0.62,att:0.08,rv:1});sTone(f,2.6,{type:"triangle",vol:0.05,at:0.6,att:0.05,rv:1});});
+    for(let i=0;i<26;i++)sTone(2093+Math.random()*3200,0.22,{type:i%3?"sine":"square",vol:i%3?0.025:0.01,at:0.65+i*0.045+Math.random()*0.04,rv:1});   // a shower of coins
+    sTone(65.4,2.4,{vol:0.3,at:0.6,att:0.02});sNoise(2.2,{ft:"highpass",f:6500,vol:0.06,at:0.6,att:0.25,rv:1});},
+  pkAlt:()=>{for(let i=0;i<5;i++)sTone(880*Math.pow(1.5,i%3)/(1+(i>2)),0.7,{vol:0.02,at:i*0.05,att:0.6,rv:1});sNoise(0.7,{f:3000,to:300,q:3,vol:0.08,att:0.6});SFX.pkThump({at:0.7});
+    [293.7,370,440,554.4,659.3,830.6].forEach((f,i)=>{sTone(f,3,{type:"triangle",vol:0.05,at:0.72,att:0.4,det:i%2?9:-9,rv:1});sTone(f*2,3,{vol:0.012,at:0.8,att:0.6,rv:1});});   // D lydian: dreamy, not like the others
+    arp([1760,2217,2637,3322,3520,4435,5274],0.09,0.9,{vol:0.03,at:0.8,rv:1});arp([5274,4435,3520,2637],0.12,0.9,{vol:0.02,at:1.5,rv:1});sNoise(3,{ft:"highpass",f:8000,vol:0.05,at:0.7,att:0.5,rv:1});},
+  pkAlt5:()=>{sTone(55,0.9,{to:40,vol:0.3});sNoise(0.15,{ft:"lowpass",f:700,to:120,vol:0.3});
+    arp([880,1109,1319,1661,1976],0.06,0.8,{type:"triangle",vol:0.05,at:0.05,det:6,rv:1});[440,554.4,659.3].forEach(f=>sTone(f,1.6,{type:"triangle",vol:0.04,at:0.1,att:0.3,rv:1}));sNoise(1.2,{ft:"highpass",f:8500,vol:0.05,at:0.1,att:0.3,rv:1});},
+  pkDone:()=>{[392,523,659,784].forEach((f,i)=>sTone(f,1.2,{type:"triangle",vol:0.05,at:i*0.03,att:0.06,rv:1}));sTone(1568,0.9,{vol:0.02,at:0.15,rv:1});},
   boom:()=>{sNoise(0.6,{ft:"lowpass",f:900,to:120,vol:0.45});sTone(80,0.6,{to:35,vol:0.35});},
   tab:()=>sTone(900,0.035,{type:"triangle",vol:0.05})
 };
@@ -145,7 +177,7 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
     else if(T.drums==="soft"&&i%4===2)musHit(t,"hat");
     MUS.t+=sp;MUS.step++;}}
 /* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
-const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3"};let MEL=null;const MBAD={};
+const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3",home:"sh/m_home.mp3",packs:"sh/m_packs.mp3"};let MEL=null;const MBAD={};
 const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
 function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
