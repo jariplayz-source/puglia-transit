@@ -849,7 +849,9 @@ function setBoard(EL,html){const key=e=>e.classList.contains("sd-base")?"b"+(e.c
   const old={};EL.querySelectorAll(".sd-bf[data-f],.sd-base").forEach(e=>{old[key(e)]=e;});EL.innerHTML=html;
   EL.querySelectorAll(".sd-bf[data-f],.sd-base").forEach(n=>{const o=old[key(n)];if(!o||o===n)return;
     while(o.attributes.length)o.removeAttribute(o.attributes[0].name);for(const a of [...n.attributes])o.setAttribute(a.name,a.value);
-    o.onclick=null;o.replaceChildren(...n.childNodes);n.replaceWith(o);});}
+    const bg=o.querySelector(":scope>.bgw");o.onclick=null;o.replaceChildren(...n.childNodes);if(bg)o.prepend(bg);n.replaceWith(o);});
+  // the field art is a real picture that is decoded once and stays put (a CSS background could be dropped for a frame when the field changed size)
+  EL.querySelectorAll(".sh.lor .sd-bf[data-f]").forEach(f=>{if(f.querySelector(":scope>.bgw"))return;const w=document.createElement("span");w.className="bgw";const im=new Image();im.decoding="sync";im.alt="";im.src=`sh/bf_${f.dataset.f}.webp`;w.appendChild(im);f.prepend(w);});}
 const hitOn=f=>{f.classList.remove("hit");void f.offsetWidth;f.classList.add("hit");};
 function boardFx(EL,S,e,me,prev){const q=sel=>EL.querySelector(sel),rect=el=>el&&el.getBoundingClientRect(),c=C[IDS[e.c]]||[],dom=c[0]||"N";
   const from={x:innerWidth/2,y:e.o===me?innerHeight-60:60};
@@ -1224,7 +1226,8 @@ const THEME=`
 .sh.lor .sd-bf{display:grid;grid-template-rows:1fr 0 1fr;padding:0 4px;gap:0;background:url(sh/bf_1.webp) center 51%/cover}
 /* the battlefield picture keeps its size and stays centred when the board grows or shrinks (bases with more or fewer rows): it never jumps or zooms */
 .sh.lor .sd-bf{background-size:100% auto!important;background-position:center 50%!important}
-.sh.lor .sd-bf{will-change:transform;backface-visibility:hidden}
+.sh.lor .sd-bf{will-change:transform;backface-visibility:hidden;background-image:none!important;background-color:#141a2a!important}
+.sh.lor .sd-bf>.bgw{position:absolute;inset:5px;z-index:-1;overflow:hidden;border-radius:6px;pointer-events:none}.sh.lor .sd-bf>.bgw img{position:absolute;left:0;top:50%;width:100%;height:auto;transform:translateY(-50%)}.sh.lor .sd-bf>.bgw::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 22px rgba(0,0,0,.6)}
 .sh.lor .sd-bf[data-f="2"]{background-image:url(sh/bf_2.webp)}
 .sh.lor .sd-bf h4{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;margin:0}
 .sh.lor .sd-bf .who{position:absolute;top:25px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;margin:0}
