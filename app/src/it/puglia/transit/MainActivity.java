@@ -500,6 +500,12 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     }
 
     public class Group {
+        /** The bytes of a music file from the app itself (sh/m_*.mp3) as base64, so it can play through Web Audio: that keeps playing during a call on more phones. */
+        @JavascriptInterface public String asset(String path) {
+            if (path == null || !path.matches("sh/m_[a-z0-9_]+\\.mp3")) return "";
+            try (java.io.InputStream in = getAssets().open(path)) { java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream(); byte[] b = new byte[65536]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n);
+                return android.util.Base64.encodeToString(o.toByteArray(), android.util.Base64.NO_WRAP); } catch (Exception e) { return ""; }
+        }
         @JavascriptInterface public String newKey() { return GroupCore.newKey(); }
         @JavascriptInterface public String newTopic() { return GroupCore.newTopic(); }
         @JavascriptInterface public String encrypt(String key, String text) { try { return GroupCore.encrypt(key, text.getBytes("UTF-8")); } catch (Exception e) { return ""; } }
