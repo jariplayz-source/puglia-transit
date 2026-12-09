@@ -65,7 +65,7 @@ const C={
  t4:["T","Deep Leviathan","","u",6,7,"guard","",""],t5:["T","Maelis, Deep Oracle","","u",5,5,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
  t6:["T","Undertow","","s",1,0,"","toBase","Send an enemy unit back to its base."],t7:["T","Foresight","","s",2,0,"","draw2","Draw 2 cards."],
  t8:["T","Riptide","","s",2,0,"","bounce","Return a unit to its owner's hand."],t9:["T","Mist Wall","","u",3,4,"guard","",""],
- g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your turn it gets +1 might for good, up to 5."],g2:["G","Moss Boar","","u",4,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
+ g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your turn it gets +1 might for good, up to 5. Strong together: +1 might for every other Seedling you have."],g2:["G","Moss Boar","","u",4,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
  g4:["G","Old Grove Bear","","u",4,5,"","",""],g5:["G","Bramblemaw","","u",6,7,"guard","conqSeed","Champion. Guard. When it conquers: a Seedling sprouts at your base."],
  g6:["G","Overgrowth","","s",2,0,"","buff2","Give a unit +2 might for good."],g7:["G","Wild Growth","","s",1,0,"","energy2","Get 2 extra energy this turn."],
  g8:["G","Thorn Hedge","","u",2,2,"guard","root","When played: an enemy unit on a battlefield can't move until your next turn."],g9:["G","Ancient Stag","","u",6,5,"swift","",""],
@@ -123,7 +123,7 @@ const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
 /* ver: bump it whenever the rules or the cards change, so phones with different rules don't start a game together (Out & Back and the Shards app share it) */
-const DEF={ver:"s5",min:2,max:2,aiDelay:750,sync:true,
+const DEF={ver:"s6",min:2,max:2,aiDelay:750,sync:true,
   /* opts: [mode] · mode 1 ranked: [1, rating of seat 0 (2 bytes), rating of seat 1 (2 bytes)] · mode 2 boss: [2, colour, second colour, level] */
   init(pl,seed,opts){const R=rngf(seed),o=opts||[],mode=o[0]||0;return {seed,mode,boss:mode===2?{c:DL[o[1]],d:DL[o[2]],lv:o[3]||1,k:1}:null,rr:mode===1?[(o[1]<<8)|o[2],(o[3]<<8)|o[4]]:null,names:pl.map(p=>p.name),n:2,R,phase:"pick",dom:[null,null],dom2:[null,null],dk:[[[],[],[]],[[],[],[]]],gy:[[],[]],deck:[[],[]],hand:[[],[]],units:[],uid:1,energy:[0,0],extra:[0,0],turnNo:[0,0],
     pts:[0,0],ctrl:[-1,-1],turn:Math.floor(R()*2),abUsed:false,win:-1,log:[],ev:[],conqThisTurn:[false,false],fx:[],fxn:0};},
@@ -132,7 +132,7 @@ const DEF={ver:"s5",min:2,max:2,aiDelay:750,sync:true,
   apply(S,k,a){if(!legal(S,k,a))return false;doAct(S,k,a);tidy(S);return true;},
   ai(S,k){return aiMove(S,k);}};
 const U=(S,id)=>S.units.find(u=>u.id===id);
-const mightOf=u=>Math.max(0,u.m+u.tmp);
+const mightOf=u=>Math.max(0,u.m+u.tmp+(u.sg||0));   // sg: Seedlings are strong together (see tidy)
 const at=(S,loc,owner)=>S.units.filter(u=>u.loc===loc&&(owner==null||u.o===owner));   // loc: 0 = base, 1 and 2 = battlefields
 function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
   if(S.phase==="pick"){if(S.dom[k]!=null)return false;
@@ -236,16 +236,24 @@ function fight(S,k,d){const mine=at(S,d,k),foes=at(S,d,1-k),sum=l=>l.filter(u=>!
   else if(mineLeft.length&&foesLeft.length){mineLeft.forEach(u=>{if(u.moved)u.loc=0;});say(S,"Both sides hold: the attackers fall back");}}
 function conquer(S,k,d,u){if(S.ctrl[d-1]===k)return;S.ctrl[d-1]=k;S.cq=S.cq||[0,0];
   if(S.cq[d-1]){say(S,`🏳 ${S.names[k]} takes ${BFN[d-1]} back (no point: it already scored this turn)`);return;}   // once per battlefield per turn
+  // a unit scores at most 2 points a turn (holding and conquering together), so a Ganking unit can't run back and forth for points
+  const who=at(S,d,k).sort((a,b)=>(a.sc||0)-(b.sc||0))[0];
+  if(who&&(who.sc||0)>=SCMAX){say(S,`🏳 ${S.names[k]} takes ${BFN[d-1]} (no point: ${C[IDS[who.c]][1]} already scored ${SCMAX} this turn)`);return;}
+  if(who)who.sc=(who.sc||0)+1;
   S.cq[d-1]=1;S.pts[k]++;say(S,`🏳 ${S.names[k]} conquers ${BFN[d-1]} (+1)`);S.flash=[d,k];
   for(const x of at(S,d,k)){if(x.fx==="conqDmg2"){const foes=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(a)-mightOf(b));if(foes[0])damage(S,foes[0],2);}if(x.fx==="conqDraw")draw(S,k,1);if(x.fx==="conqSeed"){newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}
     if(x.fx==="conqDisc"){discard(S,1-k);draw(S,k,1);}if(x.fx==="conqFreeze"){const f=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(f)f.fz=2;}}
   if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);}}
 // a battlefield with none of its holder's units on it is held by nobody
-function tidy(S){for(const d of [1,2]){const h=S.ctrl[d-1];if(h>=0&&!at(S,d,h).length)S.ctrl[d-1]=-1;}}
-function startTurn(S){const k=S.turn;S.cq=[0,0];S.turnNo[k]++;S.energy[k]=Math.min(8,S.turnNo[k]+1);S.extra[k]=S.boss&&S.boss.k===k?(S.boss.lv>=11?2:S.boss.lv>=6?1:0):0;if(S.first!=null&&k!==S.first&&S.turnNo[k]===1)S.extra[k]+=1;   // going second: +1 energy on your first turn
+function tidy(S){for(const d of [1,2]){const h=S.ctrl[d-1];if(h>=0&&!at(S,d,h).length)S.ctrl[d-1]=-1;}seedAura(S);}
+/* Seedlings, strong together: every Seedling gets +1 might for each other Seedling of the same player, wherever it stands.
+   When one dies the rest lose that +1 at once. Worked out again after every action and after every fight. */
+function seedAura(S){const g=CI("g1"),n=[0,0];for(const u of S.units)if(u.c===g)n[u.o]++;for(const u of S.units)u.sg=u.c===g?Math.max(0,n[u.o]-1):0;}
+const SCMAX=2;
+function startTurn(S){const k=S.turn;S.cq=[0,0];for(const u of S.units)if(u.o===k)u.sc=0;S.turnNo[k]++;S.energy[k]=Math.min(8,S.turnNo[k]+1);S.extra[k]=S.boss&&S.boss.k===k?(S.boss.lv>=11?2:S.boss.lv>=6?1:0):0;if(S.first!=null&&k!==S.first&&S.turnNo[k]===1)S.extra[k]+=1;   // going second: +1 energy on your first turn
   S.units.filter(u=>u.o===k&&u.fx==="sprout"&&u.m<5).forEach(u=>u.m++);   // Grove seedlings grow
   S.abUsed=false;   // tougher bosses get extra energy
-  for(const d of [1,2])if(S.ctrl[d-1]===k&&at(S,d,k).length){S.pts[k]++;say(S,`🏳 ${S.names[k]} holds ${BFN[d-1]} (+1)`);if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);return;}}
+  for(const d of [1,2])if(S.ctrl[d-1]===k&&at(S,d,k).length){const who=at(S,d,k).sort((a,b)=>(a.sc||0)-(b.sc||0))[0];who.sc=(who.sc||0)+1;S.pts[k]++;say(S,`🏳 ${S.names[k]} holds ${BFN[d-1]} (+1)`);if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);return;}}
   for(const d of [1,2])if(S.ctrl[d-1]===k&&!at(S,d,k).length&&at(S,d,1-k).length)S.ctrl[d-1]=-1;
   if(S.units.some(u=>u.o===k&&u.fx==="upkeepDraw"))draw(S,k,1);
   if(S.units.some(u=>u.o===k&&u.fx==="dawn"))S.units.filter(u=>u.o===k).forEach(u=>u.tmp+=1);
@@ -712,7 +720,8 @@ const HELP=`<h3>How to play Shards</h3>
   <h4>Battlefields and points</h4><ul>
   <li>Move onto a battlefield nobody holds, or beat everyone there: you <b>conquer</b> it, <b>+1 point</b>.</li>
   <li>Still holding it (with a unit there) at the start of your next turn: <b>+1 point</b> again.</li>
-  <li>When none of your units are left on it, nobody holds it any more.</li></ul>
+  <li>When none of your units are left on it, nobody holds it any more.</li>
+  <li>One unit scores at most <b>2 points a turn</b>, holding and conquering together. A Ganking unit can switch battlefields, but it can't keep running back and forth for points.</li></ul>
   <h4>Battles</h4><ul>
   <li>When you move onto a battlefield with enemies, everyone there fights at once: your <b>total might</b> against theirs.</li>
   <li>Each side deals damage equal to its total. Damage goes to <b>Guard ${ic("shield")}</b> units first, then the weakest. A unit with as much damage as its might is destroyed.</li>
@@ -2150,7 +2159,7 @@ function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DO
   <h4>4. Mostly units</h4><p>Only units can take and hold battlefields, so you score with units. Spells help them win. Aim for about <b>17–22 units</b> and <b>8–13 spells</b>.</p>
   <h4>5. Three of your best cards</h4><p>Put in 3 copies of the cards you like most, so you draw them more often. A deck with fewer different cards plays the same way more often.</p>
   <h4>Good to have</h4><ul><li><b>Damage spells</b> (Firebolt, Lightning) to deal with a big enemy unit.</li><li><b>Guard</b> units to protect a battlefield you hold.</li><li><b>Swift</b> and <b>Ganking</b> units to grab a battlefield right away or switch between them.</li></ul>
-  <h4>Playing Grove</h4><p><b>Seedlings</b> start at 1 might and grow by 1 at the start of each of your turns, up to 5. Moss Boar, Herbalist and Bramblemaw make them for you: play them early so the seedlings have time to grow.</p><p><b>Entangle</b> (Blossom, Thorn Hedge) stops an enemy unit on a battlefield from moving until your next turn. It still fights, but it can't run back to base or go help on the other battlefield.</p>
+  <h4>Playing Grove</h4><p><b>Seedlings</b> start at 1 might and grow by 1 at the start of each of your turns, up to 5. They are strong together: every Seedling gets +1 might for each other Seedling you have, and when one dies the others lose that +1. Moss Boar, Herbalist and Bramblemaw make them for you: play them early so the seedlings have time to grow.</p><p><b>Entangle</b> (Blossom, Thorn Hedge) stops an enemy unit on a battlefield from moving until your next turn. It still fights, but it can't run back to base or go help on the other battlefield.</p>
   <p class="sv-note">In the deck editor, <b>Deck rating</b> grades your deck against these targets and suggests which card to swap for which, using the cards you own.</p></div>`);}
 /* ---------- bosses: 8 in every province and an Elite 4, you have to go there ---------- */
 function loadProv(){if(window.PT_PROV||loadProv.ld)return;loadProv.ld=1;const sc=document.createElement("script");sc.src="provinces.js";sc.onload=()=>{if(HOMEV==="boss"&&document.getElementById("shHome"))home("boss");};document.head.appendChild(sc);}
