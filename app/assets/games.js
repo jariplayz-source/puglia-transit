@@ -180,10 +180,26 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
     MUS.t+=sp;MUS.step++;}}
 /* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
 const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3",home:"sh/m_home.mp3",packs:"sh/m_packs.mp3"};let MEL=null;const MBAD={};
+// the music plays through Web Audio (not as a media player): on many phones that keeps it going during a call; one track at a time is kept decoded
+let MBUF={t:null,b:null};
+function mp3Bytes(url){return new Promise((ok,no)=>{try{if(window.AndroidGroup&&AndroidGroup.asset){const s=AndroidGroup.asset(url);if(s){const bin=atob(s),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return ok(u.buffer);}}}catch(e){}
+  fetch(url).then(r=>{if(!r.ok)throw new Error("no file");return r.arrayBuffer();}).then(ok,no);});}
+function waEl(track){const A=sCtx();if(!A||!A.decodeAudioData||!A.createBufferSource)return new Audio(MFILE[track]);
+  const g=A.createGain();g.gain.value=0;g.connect(A.destination);
+  const w={paused:true,loop:true,preload:"auto",onerror:null,_src:null,_off:0,_t0:0,_want:false,_dead:false,_buf:null,
+    get volume(){return g.gain.value;},set volume(v){g.gain.value=v;},
+    removeAttribute(){},load(){w._dead=true;w.pause();try{g.disconnect();}catch(e){}},
+    pause(){w._want=false;if(w._src){try{w._src.stop();}catch(e){}if(w._buf)w._off=(w._off+A.currentTime-w._t0)%w._buf.duration;w._src=null;}w.paused=true;},
+    play(){w._want=true;return w._ready.then(()=>{if(w._dead||!w._want)return;return (A.state!=="running"?A.resume():Promise.resolve()).then(()=>{
+      if(A.state!=="running")throw new Error("not allowed yet");if(w._src||w._dead||!w._want)return;
+      const s=A.createBufferSource();s.buffer=w._buf;s.loop=true;s.connect(g);s.start(0,w._off);w._src=s;w._t0=A.currentTime;w.paused=false;});});}};
+  w._ready=(MBUF.t===track?Promise.resolve(MBUF.b):mp3Bytes(MFILE[track]).then(ab=>new Promise((ok,no)=>A.decodeAudioData(ab,ok,no))).then(b=>{MBUF={t:track,b};return b;}))
+    .then(b=>{w._buf=b;},e=>{if(w.onerror)w.onerror();throw e;});
+  w._ready.catch(()=>{});return w;}
 const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},20);}
 const MOLD=new Set();function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;MOLD.add(el);fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}MOLD.delete(el);});}
-function fileStart(track){MOLD.forEach(o=>{try{clearInterval(o._f);o.pause();}catch(e){}});MOLD.clear();const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=elVol();MEL={track,el};
+function fileStart(track){MOLD.forEach(o=>{try{clearInterval(o._f);o.pause();}catch(e){}});MOLD.clear();const el=waEl(track);el.loop=true;el.preload="auto";el.volume=elVol();MEL={track,el};
   el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;setTimeout(()=>{delete MBAD[track];},60000);MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
   const p=el.play();if(p&&p.then)p.then(()=>{el.volume=elVol();}).catch(()=>{});}   // not allowed yet: starts on the next tap
 function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade===2?0.7:fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},fade===2?4000:1500);}catch(e){}}}
