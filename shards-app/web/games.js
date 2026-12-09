@@ -148,11 +148,11 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
 const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3"};let MEL=null;const MBAD={};
 const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
-function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
+function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
 function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
   el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
   const p=el.play();if(p&&p.then)p.then(()=>fadeEl(el,elVol(),900)).catch(()=>{});}   // not allowed yet: starts on the next tap
-function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},1500);}catch(e){}}}
+function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade===2?0.7:fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},fade===2?4000:1500);}catch(e){}}}
 function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
   if(MFILE[track]&&!MBAD[track]){MUS.track=track;fileStart(track);return;}
   const A=sCtx();if(!A)return;
@@ -162,6 +162,7 @@ window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&(MU
 window.ptMusicSet=function(on,vol){try{if(on!=null)localStorage.setItem(MUSKEY,on?"0":"1");if(vol!=null)localStorage.setItem(MUSVOL,String(vol));}catch(e){}
   if(vol!=null){if(MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+MUSG*musVol(),SAC.currentTime,0.1);if(MEL){clearInterval(MEL.el._f);MEL.el.volume=elVol();}}
   if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
+window.ptMusicEnd=function(){if(!MUS.want&&!MUS.track)return;MUS.want=null;musStop(2);};   // the match is over: the music slowly fades out
 window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
   else if(MEL&&MEL.track===MUS.want){MEL.el.play().catch(()=>{});}else if(MUS.want)setTimeout(()=>{if(!MUS.timer&&!MEL)musStart(MUS.want);},300);});
