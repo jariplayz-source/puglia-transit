@@ -422,6 +422,8 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-back{position:absolute;width:270px;height:377px;border-radius:21px;background:linear-gradient(160deg,#3a2a7a,#120e26);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
 .sh-back .bk{position:absolute;inset:0;border-radius:18px;background:var(--myback,url(sh/x_back.webp)) center/cover}
 .cb-btn{display:block;margin:8px auto 0;padding:6px 14px;border-radius:999px;border:0;background:var(--tc,#3bb9d8);color:#fff;font:700 12px system-ui}
+.sh-rbtns{display:flex;justify-content:center;gap:14px;flex-wrap:wrap}.sh-rbtns .sh-rates{margin:2px 0 0}
+.bh-h{margin:12px 0 4px;font:800 14px system-ui}.bh-g{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.bh-t{text-align:center}.bh-t img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px;display:block;box-shadow:0 2px 6px rgba(0,0,0,.35)}.bh-t b{display:block;font:700 11px system-ui;margin-top:3px}.bh-t small{display:block;font:500 10px system-ui;opacity:.7}.bh-t.miss img{filter:grayscale(.85) brightness(.7)}
 .cb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.cb-o{border:0;background:none;padding:4px;border-radius:12px;text-align:center;color:inherit}.cb-o img{width:100%;aspect-ratio:460/664;border-radius:9px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.35)}.cb-o.on{box-shadow:0 0 0 3px var(--tc,#3bb9d8)}.cb-o small{display:block;margin-top:4px;font:600 11px system-ui}
 .sh-back.top{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px var(--g),0 0 26px 2px var(--g)}.sh-back.hot{animation:shpulse 1s ease-in-out infinite}@keyframes shpulse{50%{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px var(--g),0 0 50px 12px var(--g)}}
 .sh-back.charge{animation:shcharge .12s linear infinite}.sh-back.shake{animation:shpulse .8s ease-in-out infinite,shwig 1.6s ease-in-out infinite}@keyframes shwig{0%,80%,100%{rotate:0deg}85%{rotate:-2deg}90%{rotate:2deg}95%{rotate:-1deg}}@keyframes shcharge{50%{translate:2px -1px}}
@@ -1578,7 +1580,7 @@ function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0
    Legendaries: every box of 24 has exactly 2 packs with a guaranteed Legendary, and every other pack still has a 3% chance of one.
    Shiny versions: holo, full art and (very rarely) gold. */
 const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:ic("gem")}]);
-function pullOne(r,dom){let L=IDS.filter(k=>rarOf(k)===r);if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
+function pullOne(r,dom){let L=IDS.filter(k=>rarOf(k)===r);if(dom&&(r==="R"||r==="L")){const d=L.filter(k=>C[k][0]===dom);if(d.length)return d[Math.floor(Math.random()*d.length)];}if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
 function variant(r,id){let x=Math.random();if((r==="R"||r==="L")&&ALT4.includes(id)){if(x<0.003)return 4;x=(x-0.003)/0.997;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.006)return 3;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
 /* booster boxes: every pack type comes from a box of 24 packs with exactly 2 Legendaries in it.
    c.bx[pid] = {k: what's left (1 = a Legendary pack), s: still sealed, n: box number} */
@@ -1605,6 +1607,16 @@ function rollPack(c,dom,pid,leg){if(leg===undefined){const b=boxOf(c,pid||dom||"
   const rs=["C","C","C",Math.random()<0.15?"R":"U"];const r5=leg||Math.random()<LEGX?"L":Math.random()<0.674?"R":"U";
   rs.push(r5);const out=rs.map(r=>{const id=pullOne(r,dom);return [id,variant(r,id)];});
   for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id);o.isNew=!owned(c,id);o.vNew=v>0&&!((c.c[id]||[0,0,0,0])[v]);addCard(c,id,v);const t1=tierOf(c,id);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
+/* what a box can give: its Legendaries and Rares (each also as Holo, Full art, Gold and Alt full art) and its Alt art cards */
+function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter(k=>rarOf(k)===r&&(!dom||C[k][0]===dom)),a5=ALT5.filter(k=>!dom||C[k][0]===dom);
+  const tile=(k,v,tag)=>{const ci=CI(k),has=((c.c[k]||[])[v]||0)>0;return `<div class="bh-t ${has?"":"miss"}"><img src="${artOf(ci,v)}" alt=""><b>${X.esc(C[k][1])}</b><small>${tag}${has?" · owned":""}</small></div>`;};
+  const sec=(t,note,L)=>L.length?`<h4 class="bh-h">${t}</h4>${note?`<p class="sv-note">${note}</p>`:""}<div class="bh-g">${L.join("")}</div>`:"";
+  overlay(`<h3>Hits in a ${X.esc(name.replace(/ pack$/,""))} box</h3><p class="sv-note">${dom?`Every Rare and Legendary in this box is ${X.esc(DOM[dom][0])}. Other colours only come from Mixed boxes.`:"A Mixed box can give any card of any colour."} A box has ${BOX} packs, ${BOXL} of them with a Legendary for sure, and every other pack has a ${Math.round(LEGX*100)}% chance of one.</p>
+    ${sec("Legendary","",of("L").map(k=>tile(k,2,"Champion")))}
+    ${sec("Rare","",of("R").map(k=>tile(k,0,"Rare")))}
+    <p class="sv-note">Every Legendary and Rare can also come as Holo (12%), Full art (3.4%), Gold (0.6%) or Alt full art (0.3%):</p>
+    ${sec("Alt full art","",of("L").concat(of("R")).filter(k=>ALT4.includes(k)).map(k=>tile(k,4,"Alt full art")))}
+    ${sec("Alt art","3% for each of these cards whenever you pull them.",a5.map(k=>tile(k,5,"Alt art")))}`,()=>{});}
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
 /* ---------- the Shards title screen: the logo while the card pictures load (once per session, about a second) ---------- */
@@ -1914,7 +1926,7 @@ function homePacks(P,c){const left=packsLeft(c);
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
       <p class="sh-tap">Tap a box to look at it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${SL.map((p,i)=>{const w=SWAPS.find(x=>x.key===p.key);return `<div class="sh-slot" data-i="${i}">${p.own!=null?`<span class="sh-mine">Yours</span>`:""}${boxFace(p.id,w?{k:[],s:false,n:w.n,empty:true}:bview(c,p))}</div>`;}).join("")}</div>
-      <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><button class="sh-rates" id="shRates">ⓘ Pull rates</button>
+      <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><span class="sh-rbtns"><button class="sh-rates" id="shHits">✦ Hits in this box</button><button class="sh-rates" id="shRates">ⓘ Pull rates</button></span>
       <div class="sh-dots">${SL.map((p,i)=>`<i data-i="${i}" class="${p.own!=null?"mine":""}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
       <div class="sh-buyrow"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b></span><button class="sh-buy" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button><button class="sh-buy box" id="shBuyBox">Buy a box</button></div>
@@ -2007,6 +2019,7 @@ function homePacks(P,c){const left=packsLeft(c);
   // shared boxes: look at the relay when you come here, then every 30 s while you stay; redraw if a friend changed a box
   if(shNet()&&Date.now()-SHBT>3000){const before=JSON.stringify(SHB);fetchBoxes().then(ok=>{if(ok&&JSON.stringify(SHB)!==before&&!opening&&document.getElementById("shCar")===car&&!document.querySelector(".sd-ov,.sh-open")){stopPkTimer();home("packs");}});}
   const buy=P.querySelector("#shBuy");if(buy)buy.onclick=()=>{const c2=col();if(c2.coins<PRICE)return;X.tapv();c2.coins-=PRICE;c2.sp=(c2.sp||0)+1;saveCol(c2);sx("coin");X.toast(`Bought a pack: ${c2.coins} coins left`);stopPkTimer();home("packs");};
+  P.querySelector("#shHits").onclick=()=>{X.tapv();boxHits(SL[cur].id,SL[cur].n);};
   P.querySelector("#shRates").onclick=()=>{X.tapv();const p=x=>(x*100<1?(x*100).toFixed(2):(x*100).toFixed(1).replace(/\.0$/,""))+"%",one=x=>`about 1 in ${Math.round(1/x)} packs`;
     const g=BOXL/BOX,L5=g+(1-g)*LEGX,s4={U:.85,R:.15},s5={L:L5,R:.674*(1-L5),U:.326*(1-L5)},V={C:[.02,0,0],U:[.06,0,0],R:[.12,.034,.006],L:[.12,.034,.006]};
     const slotP=(sl,f)=>Object.entries(sl).reduce((a,[r,w])=>a+w*f(r),0),noAny=r=>1-V[r][0],noFull=r=>1-V[r][1],noGold=r=>1-V[r][2];
