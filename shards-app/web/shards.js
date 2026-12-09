@@ -1434,9 +1434,12 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
   view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});if(R.S&&R.S.win>=0){try{window.ptMusicEnd&&ptMusicEnd();}catch(e){}}else mus(R.S&&R.S.phase==="pick"?"home":R.S&&R.S.mode===2?"boss":"battle");   // battle music from the moment the match starts
   try{if(!localStorage.getItem("pt-shards-help")){localStorage.setItem("pt-shards-help","1");setTimeout(()=>overlay(HELP),300);}}catch(e){}
-  const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button></div>`;
+  const musOn=()=>!window.ptMusicState||ptMusicState().on!==false,efOn=()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}};
+  const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button><button id="shMus" class="${musOn()?"on":""}">♪ Music</button><button id="shSfx" class="${efOn()?"on":""}">🔊 Effects</button></div>`;
   const wireTools=()=>{EL.querySelector("#shHelp").onclick=()=>{X.tapv();overlay(HELP);};
-    EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};};
+    EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};
+    {const mb=EL.querySelector("#shMus");if(mb)mb.onclick=()=>{X.tapv();const on=!musOn();if(window.ptMusicSet)ptMusicSet(on,null);mb.classList.toggle("on",on);X.toast(on?"Music on":"Music off");};}
+    {const sb=EL.querySelector("#shSfx");if(sb)sb.onclick=()=>{X.tapv();const on=!efOn();try{localStorage.setItem("pt-sfx-off",on?"0":"1");}catch(e){}sb.classList.toggle("on",on);if(on)sx("good");X.toast(on?"Effects on":"Effects off");};}};
   if(S.phase==="pick"){pickView(R,S,me,EL,tools,wireTools);playFx(R,S,me,EL,{});return;}
   const myCol=S.mine&&S.mine[me]?col():null;   // your own deck: your shiny versions show in your hand
   track(S,me);
@@ -1630,7 +1633,7 @@ function syncMake(){let s=syncCred();if(s&&s.id&&s.key)return s;const A=window.A
 function syncCircles(){if(!window.SHARDS_APP&&typeof GROUPS!=="undefined"&&Array.isArray(GROUPS))
     return GROUPS.filter(g=>g&&g.key&&g.topic&&g.me&&g.me.id).map(g=>({topic:g.topic,key:g.key,name:g.name||"",me:{id:g.me.id,name:g.me.name||""},members:Object.fromEntries(Object.entries(g.members||{}).filter(([k])=>k!==g.me.id).map(([k,m])=>[k,{name:(m&&m.name)||""}]))}));
   try{return JSON.parse(localStorage.getItem("pt-sh-circles")||"null")||[];}catch(e){return [];}}
-function syncPayload(){const ls={};for(const k of SYNC_K){const v=localStorage.getItem(k);if(v!=null)ls[k]=v;}return {v:1,t:Date.now(),ls,circles:syncCircles()};}
+function syncPayload(){const ls={};for(const k of SYNC_K){const v=localStorage.getItem(k);if(v!=null)ls[k]=v;}const s=syncCred();return {v:1,t:Date.now(),ls,circles:syncCircles(),lead:(s&&s.lead)||0};}
 const syncHash=p=>{const s=JSON.stringify([p.ls,window.SHARDS_APP?0:p.circles]);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length;};
 const syncEnc=(o,s)=>window.AndroidGroup.encrypt(s.key,JSON.stringify(o));
 function syncDec(t,s){try{const x=window.AndroidGroup.decrypt(s.key,t);return x?JSON.parse(x):null;}catch(e){return null;}}
@@ -1653,6 +1656,12 @@ function syncPost(s,body){return new Promise((res,rej)=>{const A=window.AndroidG
 let syncBusy=false,syncTm=0;
 async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id||!A||!A.encrypt||!shNet()||syncBusy)return false;syncBusy=true;let changed=false;
   try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
+    /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
+    if(window.SHARDS_APP&&!s.lead){s.lead=Date.now();syncSet(s);cur=syncPayload();
+      for(let t2=0;t2<4;t2++){const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}if(ans.conflict){r=ans;continue;}return changed;}
+      return changed;}
+    if(!window.SHARDS_APP&&r.rev>0&&r.data){const rem=syncDec(r.data,s);
+      if(rem&&rem.lead&&(rem.lead!==s.lead||!s.rev)){syncApply(rem);changed=true;s.rev=r.rev;s.lead=rem.lead;s.h=syncHash(syncPayload());syncSet(s);return changed;}}
     for(let tries=0;tries<3;tries++){
       if(r.rev>(s.rev||0)&&r.data){const rem=syncDec(r.data,s);if(!rem)return false;
         const mine=syncHash(cur)!==s.h,next=mine?syncMerge(cur,rem,!s.rev):rem;syncApply(next);changed=true;s.rev=r.rev;
