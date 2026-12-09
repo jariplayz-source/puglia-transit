@@ -884,8 +884,9 @@ function sendDeck(R,c,d2,ids){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAc
   if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),[5,ci,di,1]];pump(R);}
 /* send the deck a piece at a time: each piece waits until the one before is in */
 function pump(R){const S=R.S,me=R.mySlot();if(!view.q||!view.q.length||!S||S.phase!=="pick"||S.dom[me]!=null){view.q=null;return;}if(R.pending){setTimeout(()=>pump(R),400);return;}
-  const a=view.q.shift();if(!R.act(a)&&!R.pending&&a[0]!==8){view.q=null;X.toast("That deck couldn't be sent");return;}if(view.q.length)setTimeout(()=>pump(R),R.host?0:300);}
+  const a=view.q.shift();if(!R.act(a)&&!R.pending&&a[0]!==8){view.q=null;X.toast("That deck couldn't be sent");return;}if(view.q&&view.q.length)setTimeout(()=>pump(R),R.host?0:300);else view.q=null;}
 function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R===R?view.pk:{R,mode:"list",c:null,d2:null};const op=1-me,re=()=>{view.key=null;view(R);};
+  if(view.q&&(!view.q.length||S.dom[me]!=null))view.q=null;   // a finished send from the last game
   if(S.dom[me]!=null||view.q){EL.innerHTML=`${tools}<div class="gm-big">${view.q?"Sending your deck…":"Deck chosen"}</div><p class="sv-note" style="text-align:center">${S.dom[me]?`${CHAMP[S.dom[me]].n} · ${dname(S.dom[me],S.dom2[me])}. `:""}Waiting for ${X.esc(S.names[op])} to choose…</p>`;wireTools();return;}
   if(P.mode==="edit"){deckEditor(R,P,EL,re);return;}
   const champs=DL.split("").map(d=>`<button class="sd-ch ${P.c===d?"on":""}" data-pc="${d}" style="--dc:${dc(d)}"><img class="e" src="sh/a_${d.toLowerCase()}5.webp" alt="" style="--fy:${fyOf("sh/a_"+d.toLowerCase()+"5.webp")}"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("");
