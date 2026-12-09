@@ -1404,7 +1404,8 @@ const THEME=`
 .sh.lor .sd-base.fit .sd-u{flex:none;width:min(76px,calc((100cqw - (var(--c) - 1)*8px)/var(--c)));height:54px}
 .sh.lor .sd-base.fit[style*="--r:2"] .sd-u,.sh.lor .sd-base.fit[style*="--r:3"] .sd-u{height:36px}
 /* shiny cards on the board look shiny too, for both players: holo shimmer, full art sheen, a gold frame that glints, alt art glow */
-.sd-u .uvs{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;mix-blend-mode:screen}
+.sd-u .uvs{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;mix-blend-mode:screen}
+.sd-u:has(.uvs)>b,.sd-u:has(.uvs)>.k,.sd-u:has(.uvs)>.d{z-index:4}
 .sd-u.uv1 .uvs{background:linear-gradient(115deg,transparent 20%,rgba(255,120,220,.35),rgba(120,220,255,.4),rgba(255,240,140,.35),transparent 80%);background-size:250% 100%;animation:uvsw 3.2s linear infinite}
 .sd-u.uv2 .uvs,.sd-u.uv4 .uvs{background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%);background-size:300% 100%;animation:uvsw 2.8s ease-in-out infinite;box-shadow:inset 0 0 0 1.5px rgba(220,230,255,.85),inset 0 0 8px rgba(180,200,255,.6)}
 .sd-u.uv3{filter:drop-shadow(0 0 5px rgba(255,200,60,.8));animation:uvgl 2.4s ease-in-out infinite}@keyframes uvgl{50%{filter:drop-shadow(0 0 10px rgba(255,210,80,1))}}
