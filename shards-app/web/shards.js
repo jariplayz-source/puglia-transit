@@ -534,6 +534,28 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .pkv{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;perspective:900px;touch-action:none}
 .pkv-in{position:relative;width:min(62vw,250px);aspect-ratio:1/1.53;transform-style:preserve-3d;touch-action:none;cursor:grab}
 .pkv-f,.pkv-b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-f .sh-pf,.pkv-b .sh-pf{width:100%;height:100%;animation:none!important}.pkv-b{transform:rotateY(180deg)}
+.pkv-in{container-type:size}.pkv-s{position:absolute;inset:0;transform-style:preserve-3d}.pkv-s.bk{transform:rotateY(180deg)}
+.pkv-s .pl{position:absolute;left:0;right:0;display:block;overflow:hidden;transform-origin:50% 0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.pkv-s .pl>span{position:absolute;left:0;right:0;display:block}.pkv-s .pl .sh-pf{width:100%;height:100%;animation:none!important;box-shadow:none!important;clip-path:none!important;-webkit-clip-path:none!important}
+.pkv-s .pl.ct{top:0.000%;height:8.050%;transform:translateZ(0.010cqw) rotateX(0.00deg)}.pkv-s .pl.ct>span{top:0.000%;height:1242.236%}
+.pkv-s .pl.s0{top:8.000%;height:1.870%;transform:translateZ(0.000cqw) rotateX(14.43deg)}.pkv-s .pl.s0>span{top:-427.807%;height:5347.594%}
+.pkv-s .pl.s1{top:9.750%;height:1.870%;transform:translateZ(0.689cqw) rotateX(12.30deg)}.pkv-s .pl.s1>span{top:-521.390%;height:5347.594%}
+.pkv-s .pl.s2{top:11.500%;height:1.870%;transform:translateZ(1.273cqw) rotateX(8.29deg)}.pkv-s .pl.s2>span{top:-614.973%;height:5347.594%}
+.pkv-s .pl.s3{top:13.250%;height:1.870%;transform:translateZ(1.663cqw) rotateX(2.93deg)}.pkv-s .pl.s3>span{top:-708.556%;height:5347.594%}
+.pkv-s .pl.body{top:15.000%;height:70.050%;transform:translateZ(1.800cqw) rotateX(0.00deg)}.pkv-s .pl.body>span{top:-21.413%;height:142.755%}
+.pkv-s .pl.s4{top:85.000%;height:1.870%;transform:translateZ(1.800cqw) rotateX(-2.93deg)}.pkv-s .pl.s4>span{top:-4545.455%;height:5347.594%}
+.pkv-s .pl.s5{top:86.750%;height:1.870%;transform:translateZ(1.663cqw) rotateX(-8.29deg)}.pkv-s .pl.s5>span{top:-4639.037%;height:5347.594%}
+.pkv-s .pl.s6{top:88.500%;height:1.870%;transform:translateZ(1.273cqw) rotateX(-12.30deg)}.pkv-s .pl.s6>span{top:-4732.620%;height:5347.594%}
+.pkv-s .pl.s7{top:90.250%;height:1.870%;transform:translateZ(0.689cqw) rotateX(-14.43deg)}.pkv-s .pl.s7>span{top:-4826.203%;height:5347.594%}
+.pkv-s .pl.cb{top:92.000%;height:8.000%;transform:translateZ(0.010cqw) rotateX(0.00deg)}.pkv-s .pl.cb>span{top:-1150.000%;height:1250.000%}
+.pkv-e{width:3.6cqw!important;left:calc(50% - 1.8cqw)!important;clip-path:polygon(50.00% 0.00%,69.13% 2.08%,85.36% 4.17%,96.19% 6.25%,100.00% 8.33%,100.00% 91.67%,96.19% 93.75%,85.36% 95.83%,69.13% 97.92%,50.00% 100.00%,50.00% 100.00%,30.87% 97.92%,14.64% 95.83%,3.81% 93.75%,0.00% 91.67%,0.00% 8.33%,3.81% 6.25%,14.64% 4.17%,30.87% 2.08%,50.00% 0.00%)!important}.pkv-e.l{transform:translateX(-50cqw) rotateY(-90deg)}.pkv-e.r{transform:translateX(50cqw) rotateY(90deg)}
+.pkv-in{--bk:color-mix(in srgb,var(--pc) 28%,#131a2c)}
+.pkv-e{position:absolute;top:8%;bottom:8%;left:calc(50% - 3.75cqw);width:7.5cqw;display:block;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  clip-path:polygon(50% 0,100% 5.95%,100% 94.05%,50% 100%,0 94.05%,0 5.95%);--bk:color-mix(in srgb,var(--pc) 28%,#131a2c)}
+.pkv-e b{position:absolute;inset:-12% 0;display:block;background-size:auto 100%;background-repeat:no-repeat;transform:scaleX(-1)}
+.pkv-e.l b{background-position:left 25%}.pkv-e.r b{background-position:right 25%}
+.pkv-e{background:linear-gradient(90deg,rgba(0,0,0,.18),rgba(255,255,255,.08) 50%,rgba(0,0,0,.18)),linear-gradient(175deg,color-mix(in srgb,var(--pc) 35%,#1a2236),color-mix(in srgb,var(--pc) 22%,#0d1322))}
+
+.pkv-e.l{transform:translateX(-50cqw) rotateY(-90deg)}.pkv-e.r{transform:translateX(50cqw) rotateY(90deg)}
 .sh-pf.pkbk{animation:none!important;background:none}.sh-pf.pkbk .pf-bag{transform:scaleX(-1)}
 .pkb{position:absolute;inset:0;container-type:inline-size;overflow:hidden;color:#eef2f7;padding:16% 9% 12%;display:flex;flex-direction:column;gap:3cqw;
   background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.12) 42%,transparent 54%),linear-gradient(175deg,color-mix(in srgb,var(--dc) 35%,#1a2236),color-mix(in srgb,var(--dc) 22%,#0d1322));box-shadow:inset 0 0 0 1.2cqw rgba(255,255,255,.1)}
@@ -574,6 +596,24 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .dx-tip{font:600 13px system-ui;opacity:.6;margin:0;min-height:18px}
 .dx-end{text-align:center}.dx-end h3{font:800 22px system-ui;margin:0 0 6px}.dx-end p{opacity:.8;margin:0 0 16px}
 @media (prefers-reduced-motion:reduce){.dx-rays{animation:none}}
+.lv-card{display:flex;align-items:center;gap:12px;width:100%;margin:12px 0 0;padding:12px 14px;border:0;border-radius:16px;background:var(--card);color:inherit;text-align:left;box-shadow:inset 0 0 0 1px var(--line)}
+.lv-card .ch{width:18px;height:18px;opacity:.6}.lv-badge{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;align-content:center;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e0a92e 60%,#9a6a10);color:#2a1a00;box-shadow:0 3px 10px rgba(224,169,46,.35)}
+.lv-badge b{font:900 20px/1 system-ui}.lv-badge small{font:800 7px/1 system-ui;letter-spacing:.12em;margin-top:2px}.lv-mid{flex:1;min-width:0;display:grid;gap:5px}.lv-mid b{font:800 16px system-ui}.lv-mid small{font:600 12px system-ui;opacity:.7}
+.lv-mid .pbar{display:block;height:8px;border-radius:5px;background:var(--line);overflow:hidden}.lv-mid .pbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#e0a92e,#ffe28a)}
+.lv-st .lv-top .lv-card{margin:0 0 6px}.lv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.lv-grid div{background:var(--card);border-radius:12px;padding:10px;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}.lv-grid b{display:block;font:800 18px system-ui}.lv-grid small{font:600 11px system-ui;opacity:.7}
+.lv-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.lv-modes div{background:var(--card);border-radius:12px;padding:8px 10px;box-shadow:inset 0 0 0 1px var(--line)}.lv-modes b{display:block;font:800 14px system-ui}.lv-modes span{font:600 12px system-ui;opacity:.75}
+.lv-vs{display:grid;gap:8px}.lv-vs>div{display:grid;grid-template-columns:1fr auto;gap:2px 10px;padding:10px 12px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.lv-vs b{font:800 15px system-ui}.lv-vs .sc{font:900 18px system-ui;grid-row:span 2;align-self:center}.lv-vs .sc i{font-style:normal}.lv-vs .sc .w{color:#3fbf6f}.lv-vs .sc .l{color:#e5556b}.lv-vs small{font:600 12px system-ui;opacity:.7}
+.lv-vs .bar{grid-column:1/-1;height:6px;border-radius:4px;background:#e5556b55;overflow:hidden;margin-top:4px}.lv-vs .bar i{display:block;height:100%;background:#3fbf6f}
+.lv-dk{margin:8px 0;padding:10px 12px;border-radius:14px;background:var(--card);box-shadow:inset 4px 0 0 var(--dc),inset 0 0 0 1px var(--line)}.lv-dh{display:flex;justify-content:space-between;align-items:center;gap:8px}.lv-dh b{font:800 15px system-ui}
+.lv-style{flex:none;padding:3px 10px;border-radius:99px;font:800 11px system-ui;background:color-mix(in srgb,var(--dc) 30%,transparent);box-shadow:inset 0 0 0 1px var(--dc)}.lv-dk small{font:600 12px system-ui;opacity:.7}.lv-why{margin:6px 0 4px;font:600 13px system-ui}
+.lv-dk ul{margin:0;padding-left:18px;font:500 13px/1.45 system-ui;opacity:.9}.lv-rec div{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid var(--line);font:600 13px system-ui}.lv-rec b{width:40px}.lv-rec .w b{color:#3fbf6f}.lv-rec .l b{color:#e5556b}.lv-rec span{flex:1;min-width:0;opacity:.8}.lv-rec em{font-style:normal;opacity:.7}
+.lv-up{position:fixed;inset:0;z-index:400;display:grid;place-items:center;align-content:center;gap:4px;background:radial-gradient(circle,rgba(30,20,0,.85),rgba(0,0,0,.92));color:#fff;text-align:center;animation:lvIn .35s ease-out}.lv-up.out{opacity:0;transition:opacity .4s}
+.lv-up h3{margin:14px 0 0;font:900 30px system-ui;letter-spacing:.02em}.lv-up p{margin:0;opacity:.8;font:600 15px system-ui}
+.lv-ring{width:150px;height:150px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff3c4,#e0a92e 55%,#8a5c08);box-shadow:0 0 0 6px rgba(255,226,138,.35),0 0 60px rgba(255,200,80,.7);animation:lvPop .7s cubic-bezier(.2,1.6,.4,1)}
+.lv-ring b{font:900 72px/1 system-ui;color:#2a1a00}.lv-burst{position:absolute;width:420px;height:420px;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 8deg,rgba(255,220,120,.35) 8deg 14deg,transparent 14deg 30deg);-webkit-mask:radial-gradient(circle,transparent 70px,#000 72px,transparent 210px);mask:radial-gradient(circle,transparent 70px,#000 72px,transparent 210px);animation:lvSpin 6s linear infinite}
+@keyframes lvIn{from{opacity:0}}@keyframes lvPop{from{transform:scale(.2) rotate(-20deg)}}@keyframes lvSpin{to{transform:rotate(1turn)}}
+@media (prefers-reduced-motion:reduce){.lv-ring,.lv-burst,.lv-up{animation:none}}
 .sx-snd{background:var(--card);border-radius:16px;padding:6px 14px;box-shadow:inset 0 0 0 1px var(--line)}.sx-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px}.sx-row+.sx-row{border-top:1px solid var(--line)}.sx-row span{font:600 15px system-ui}.sx-row input[type=range]{flex:1;max-width:190px;accent-color:var(--tc)}.sx-seg.sm{margin:0;min-width:120px}.sx-seg.sm button{padding:6px 12px}
 .sh-bxinfo{text-align:center;margin:2px 0 0;font:600 12.5px system-ui;opacity:.75;position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.bx-lid{transition:none}}
@@ -1323,14 +1363,15 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
-  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});mus("battle");
+  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});mus(R.S&&R.S.phase==="pick"?"home":"battle");   // battle music from the moment the match starts
   try{if(!localStorage.getItem("pt-shards-help")){localStorage.setItem("pt-shards-help","1");setTimeout(()=>overlay(HELP),300);}}catch(e){}
   const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button></div>`;
   const wireTools=()=>{EL.querySelector("#shHelp").onclick=()=>{X.tapv();overlay(HELP);};
     EL.querySelector("#sh3d").onclick=()=>{X.tapv();setOpt("fx",!fxOn());X.toast(fxOn()?"Animations on":"Animations off");view.key=null;view(R);};};
   if(S.phase==="pick"){pickView(R,S,me,EL,tools,wireTools);playFx(R,S,me,EL,{});return;}
   const myCol=S.mine&&S.mine[me]?col():null;   // your own deck: your shiny versions show in your hand
-  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);battleDone(S,me,R);}
+  track(S,me);
+  if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);battleDone(S,me,R);lvDone(S,me,R);}
   const act=S.win<0&&!R.pending&&DEF.turn(S)===me,mine=act&&!S.bt,react=act&&!!S.bt,E=S.energy[me]+S.extra[me];let sel=view.sel&&view.R===R?view.sel:null;
   const canMove=u=>mine&&u.o===me&&u.moved<u.moves&&(!u.fresh||u.swift);
   // a card can be played if you can pay for it and it has something to aim at
@@ -1521,6 +1562,7 @@ function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G
   const P=EL.querySelector("#shHome");({play:homePlay,packs:homePacks,col:homeCol,boss:homeBoss,rank:homeRank,decks:homeDecks})[HOMEV](P,c);}
 function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
+    ${lvCard(c)}
     <div class="sx-h">Battle</div>
     <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with ${window.SHARDS_APP?"a friend":"your circle"}. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>${window.SHARDS_APP?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends</b><small>Add friends with a code and challenge them to a match, wherever they are.</small></span>${sxi("chev","ch")}</button>`:""}
     <button data-p="boss"><i class="mi">${sxi("boss")}</i><span><b>Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></span>${sxi("chev","ch")}</button>
@@ -1536,8 +1578,75 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   {const mv=P.querySelector("#shMv");if(mv)mv.oninput=()=>{window.ptMusicSet&&ptMusicSet(null,+mv.value);};}
   P.querySelectorAll("[data-sfx]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("pt-sfx-off",b.dataset.sfx==="1"?"0":"1");}catch(e){}if(b.dataset.sfx==="1")sx("good");home("play");});
   {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
+  {const lb=P.querySelector("#shLv");if(lb)lb.onclick=()=>{X.tapv();statsView();};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
   P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));window.SHARDS_APP.friends(X.EL());}else home(m);});}
+/* ---------- level and stats: XP for every finished match, and what you play and how ----------
+   track() watches the match as it goes (what you play, conquer and win), lvDone() adds it up at the end. Kept on the phone. */
+const LVN=l=>100+25*(l-1);   // XP from level l to l+1
+function lvOf(xp){let l=1,x=xp||0;while(x>=LVN(l)){x-=LVN(l);l++;}return {l,x,need:LVN(l)};}
+let TRK=null;
+function track(S,me){if(S.phase==="pick")return;if(!TRK||TRK.seed!==S.seed||TRK.me!==me)TRK={seed:S.seed,me,t0:Date.now(),n:S.fxn||0,lt:-1,turns:0,sum:0,spl:0,ab:0,con:0,bw:0,bl:0,kill:0,cost:0,cn:0,fc:0,cards:{}};
+  const T=TRK,t=DEF.turn(S);if(t===me&&T.lt!==me&&S.win<0)T.turns++;T.lt=t;
+  for(const f of (S.fx||[])){if(f.n<=T.n)continue;T.n=f.n;
+    if(f.k==="sum"&&f.o===me){const c=C[IDS[f.c]];if(c&&c[4]){T.sum++;T.cost+=c[4];T.cn++;T.cards[IDS[f.c]]=(T.cards[IDS[f.c]]||0)+1;}}
+    else if(f.k==="spl"&&f.o===me){if(f.ab)T.ab++;else{const c=C[IDS[f.c]];T.spl++;if(c){T.cost+=c[4];T.cn++;T.cards[IDS[f.c]]=(T.cards[IDS[f.c]]||0)+1;}}if(f.kill)T.kill++;}
+    else if(f.k==="con"&&f.o===me){T.con++;if(!T.fc)T.fc=T.turns||1;}
+    else if(f.k==="bat"){const mineSide=f.o===me,ml=mineSide?f.ml:f.fl,fl=mineSide?f.fl:f.ml;if(ml>0&&!fl)T.bw++;else if(fl>0&&!ml)T.bl++;}}}
+/* which deck this was: one of your saved decks if the cards match, else the colours */
+function deckKey(S,me){const a=S.dom[me],b=(S.dom2&&S.dom2[me])||a,cn=`${DOM[a]?DOM[a][0]:a}${b!==a&&DOM[b]?" + "+DOM[b][0]:" (mono)"}`;
+  if(S.mine&&S.mine[me]){const ds=myDecks().filter(d=>d.c===a&&(d.d2||d.c)===b);if(ds.length===1)return {k:"d:"+ds[0].n,n:ds[0].n,a,b};return {k:"m:"+a+b,n:"Your "+cn,a,b};}
+  return {k:"r:"+a+b,n:"Ready-made "+cn,a,b};}
+function lvDone(S,me,R){const c=col();c.st=c.st||{g:0,w:0,sec:0,con:0,pl:0,ms:{},dk:{},rec:[],ls:[]};const st=c.st;if(st.ls.includes(S.seed))return;st.ls.push(S.seed);if(st.ls.length>30)st.ls.shift();
+  const T=TRK&&TRK.seed===S.seed?TRK:{turns:0,sum:0,spl:0,ab:0,con:0,bw:0,bl:0,kill:0,cost:0,cn:0,fc:0,cards:{},t0:Date.now()};
+  const won=S.win===me,mode=S.mode===2?"boss":S.mode===1?"ranked":R.mode==="solo"?"cpu":"friend",person=mode==="ranked"||mode==="friend";
+  const first=(c.lv&&c.lv.day)!==today(),xp=40+(won?40:0)+(person?20:0)+(mode==="ranked"?20:0)+(mode==="boss"?30:0)+Math.min(30,T.con*5)+(first?50:0);
+  const before=lvOf((c.lv&&c.lv.xp)||0);c.lv={xp:((c.lv&&c.lv.xp)||0)+xp,day:today()};const after=lvOf(c.lv.xp);
+  const sec=Math.min(3600,Math.round((Date.now()-T.t0)/1000));
+  st.g++;if(won)st.w++;st.sec+=sec;st.con+=T.con;st.pl+=T.sum+T.spl;const m=st.ms[mode]=st.ms[mode]||[0,0];m[0]++;if(won)m[1]++;
+  const dk=deckKey(S,me),D=st.dk[dk.k]=st.dk[dk.k]||{n:dk.n,a:dk.a,b:dk.b,g:0,w:0,turns:0,sum:0,spl:0,ab:0,con:0,bw:0,bl:0,kill:0,cost:0,cn:0,fc:0,fcn:0,cards:{},last:0};
+  D.n=dk.n;D.g++;if(won)D.w++;for(const k of ["turns","sum","spl","ab","con","bw","bl","kill","cost","cn"])D[k]+=T[k];if(T.fc){D.fc+=T.fc;D.fcn++;}D.last=Date.now();
+  for(const [k,v] of Object.entries(T.cards))D.cards[k]=(D.cards[k]||0)+v;D.cards=Object.fromEntries(Object.entries(D.cards).sort((a,b)=>b[1]-a[1]).slice(0,12));
+  // one on one: against which person, and who won how often
+  const op=person&&R.players&&R.players[1-me];if(op&&!op.ai&&op.id){st.vs=st.vs||{};const V=st.vs[op.id]=st.vs[op.id]||{n:"",g:0,w:0,rk:0,last:0};V.n=String(op.name||"Player").slice(0,24);V.g++;if(won)V.w++;if(mode==="ranked")V.rk++;V.last=Date.now();
+    const ks=Object.keys(st.vs);if(ks.length>40){ks.sort((a,b)=>st.vs[a].last-st.vs[b].last);delete st.vs[ks[0]];}}
+  st.rec.unshift({t:Date.now(),won,mode,d:dk.n,vs:op&&!op.ai?String(op.name||"").slice(0,24):"",turns:T.turns,xp,pts:S.pts?S.pts[me]+"–"+S.pts[1-me]:""});st.rec=st.rec.slice(0,12);
+  saveCol(c);
+  setTimeout(()=>{X.toast(`+${xp} XP${first?" (first match today +50)":""} · Level ${after.l}`);if(after.l>before.l)levelUp(after.l);},S.mode===1?5200:3300);}
+function levelUp(l){const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;const o=document.createElement("div");o.className="lv-up";
+  o.innerHTML=`<div class="lv-burst"></div><div class="lv-ring"><b>${l}</b></div><h3>Level up!</h3><p>You reached level ${l}</p>`;(document.querySelector(".gx")||document.body).appendChild(o);
+  sx("fanfare");buzzS([20,60,30]);const done=()=>{o.classList.add("out");setTimeout(()=>o.remove(),400);};o.onclick=done;setTimeout(done,calm?1500:3200);}
+function lvCard(c,flat){const L=lvOf(c.lv&&c.lv.xp),st=c.st||{g:0,w:0};
+  return `<${flat?"div":"button"} class="lv-card" ${flat?"":`id="shLv"`}><span class="lv-badge"><b>${L.l}</b><small>LEVEL</small></span><span class="lv-mid"><b>Level ${L.l}</b><span class="pbar"><i style="width:${Math.round(L.x/L.need*100)}%"></i></span><small>${L.x} / ${L.need} XP · ${st.g} match${st.g===1?"":"es"} played</small></span>${flat?"":sxi("chev","ch")}</${flat?"div":"button"}>`;}
+/* a deck's style, read from how it was played */
+function deckStyle(D){const g=Math.max(1,D.g),u=D.sum/g,sp=D.spl/g,ac=D.cn?D.cost/D.cn:0,fc=D.fcn?D.fc/D.fcn:0,tn=D.turns/g,share=(D.sum+D.spl)?D.spl/(D.sum+D.spl):0,bt=D.bw+D.bl?D.bw/(D.bw+D.bl):0;
+  let name,why;
+  if(ac&&ac<=2.7&&fc&&fc<=4){name="Aggro";why="cheap cards and early conquers: you go for points fast";}
+  else if(share>=.4){name="Control";why="lots of spells: you break up the other side before you push";}
+  else if(u>=8){name="Go wide";why="many units: you flood the battlefields";}
+  else if(ac>=3.6){name="Big stuff";why="expensive cards: you wait for your strong turns";}
+  else{name="Midrange";why="a mix of units and spells, fighting for the battlefields";}
+  const tips=[];
+  tips.push(`${u.toFixed(1)} units and ${sp.toFixed(1)} spells a match, average cost ${ac?ac.toFixed(1):"–"}`);
+  if(fc)tips.push(`First conquer on your turn ${fc.toFixed(1)} on average, ${(D.con/g).toFixed(1)} conquers a match`);
+  if(D.bw+D.bl)tips.push(`Wins ${Math.round(bt*100)}% of its battles`);
+  if(D.ab)tips.push(`Uses the champion ability ${(D.ab/g).toFixed(1)} times a match`);
+  if(D.kill)tips.push(`Removes ${(D.kill/g).toFixed(1)} enemy units a match with spells`);
+  tips.push(`Matches last ${tn.toFixed(1)} of your turns`);
+  return {name,why,tips};}
+function statsView(){const c=col(),L=lvOf(c.lv&&c.lv.xp),st=c.st||{g:0,w:0,sec:0,con:0,pl:0,ms:{},dk:{},rec:[]},pc=(w,g)=>g?Math.round(w/g*100)+"%":"–";
+  const hm=s=>s>=3600?`${Math.floor(s/3600)} h ${Math.round(s%3600/60)} min`:`${Math.round(s/60)} min`,MN={cpu:"Computer",friend:"Friends",ranked:"Ranked",boss:"Bosses"};
+  const decks=Object.values(st.dk||{}).sort((a,b)=>b.g-a.g);
+  overlay(`<div class="lv-st"><div class="lv-top">${lvCard(c,true)}</div>
+    <p class="sv-note">You get XP for every finished match: 40, +40 for a win, +20 against a person (+20 more in ranked), +30 for a boss, +5 per conquer (up to 30) and +50 for your first match of the day.</p>
+    <div class="lv-grid">${[["Matches",st.g],["Wins",st.w],["Win rate",pc(st.w,st.g)],["Time played",hm(st.sec||0)],["Conquers",st.con||0],["Cards played",st.pl||0]].map(([a,b])=>`<div><b>${b}</b><small>${a}</small></div>`).join("")}</div>
+    <div class="sd-sec">By mode</div><div class="lv-modes">${Object.keys(MN).map(k=>{const m=(st.ms||{})[k]||[0,0];return `<div><b>${MN[k]}</b><span>${m[0]?`${m[0]} played · ${pc(m[1],m[0])} won`:"Not played yet"}</span></div>`;}).join("")}</div>
+    <div class="sd-sec">One on one</div>${(()=>{const V=Object.values(st.vs||{}).sort((a,b)=>b.g-a.g);return V.length?`<div class="lv-vs">${V.map(v=>`<div><b>${X.esc(v.n)}</b><span class="sc"><i class="w">${v.w}</i>–<i class="l">${v.g-v.w}</i></span><small>${v.g} match${v.g===1?"":"es"} · you win ${pc(v.w,v.g)}${v.rk?` · ${v.rk} in ranked`:""}</small><span class="bar"><i style="width:${v.g?Math.round(v.w/v.g*100):0}%"></i></span></div>`).join("")}</div>`:`<p class="sv-note">Play a friend (or someone in ranked) and your score against them shows up here.</p>`;})()}
+    <div class="sd-sec">Your decks and how you play them</div>
+    ${decks.length?decks.map(D=>{const S2=deckStyle(D),top=Object.entries(D.cards).slice(0,3).map(([k])=>C[k]?C[k][1]:k);
+      return `<div class="lv-dk" style="--dc:${dc(D.a)}"><div class="lv-dh"><b>${X.esc(D.n)}</b><span class="lv-style">${S2.name}</span></div><small>${D.g} match${D.g===1?"":"es"} · ${pc(D.w,D.g)} won</small>
+        <p class="lv-why">${S2.why}</p><ul>${S2.tips.map(t=>`<li>${t}</li>`).join("")}${top.length?`<li>Most played: ${top.map(X.esc).join(", ")}</li>`:""}</ul></div>`;}).join(""):`<p class="sv-note">Play a match and your decks show up here.</p>`}
+    ${st.rec&&st.rec.length?`<div class="sd-sec">Last matches</div><div class="lv-rec">${st.rec.map(r=>`<div class="${r.won?"w":"l"}"><b>${r.won?"Won":"Lost"}</b><span>${X.esc(r.d)} · ${r.vs?"vs "+X.esc(r.vs):MN[r.mode]||r.mode}${r.pts?" · "+r.pts:""}</span><em>+${r.xp} XP</em></div>`).join("")}</div>`:""}</div>`);}
 /* music and sounds (the music engine lives with the sound effects in games.js) */
 const mus=t=>{try{window.ptMusic&&ptMusic(t);}catch(e){}};const sx=n=>{try{X.sfx&&X.sfx(n);}catch(e){}};
 /* the update log (patch notes come from the app shell) */
@@ -1582,6 +1691,11 @@ function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid
 /* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
 function boxLine(b){const nL=b&&b.k?b.k.filter(x=>x).length:BOXL,who=b&&b.own?"Your box":b&&b.shared?"Shared box":"Box";
   return !b||b.s||!b.k.length?`${b&&b.own?"Your sealed box":b&&b.shared?`Shared box ${b.n} · sealed`:"New sealed box"} · ${BOX} packs · ${BOXL} Legendaries inside`:`${who} ${b.own?"":b.n+" "}· ${b.k.length} of ${BOX} packs left · ${nL} Legendar${nL===1?"y":"ies"} still inside`;}
+/* a pack you can turn round: thin and rounded like a real pack with 5 cards in it, flat at the sealed ends. The sides have the colour of the back. */
+function pk3d(pid){
+  // the pack is drawn as horizontal strips of the same picture, each at its own depth: flat at the seals, rounding up to the body, so the picture runs on unbroken
+  const lay=h=>`<i class="pl ct"><span>${h}</span></i><i class="pl s0"><span>${h}</span></i><i class="pl s1"><span>${h}</span></i><i class="pl s2"><span>${h}</span></i><i class="pl s3"><span>${h}</span></i><i class="pl body"><span>${h}</span></i><i class="pl s4"><span>${h}</span></i><i class="pl s5"><span>${h}</span></i><i class="pl s6"><span>${h}</span></i><i class="pl s7"><span>${h}</span></i><i class="pl cb"><span>${h}</span></i>`;
+  return `<div class="pkv-s">${lay(packFace(pid))}</div><div class="pkv-s bk">${lay(packBack(pid))}</div><i class="pkv-e l"></i><i class="pkv-e r"></i>`;}
 function boxViewer(pid,name,onOpen,b){const c=col(),calm=matchMedia("(prefers-reduced-motion:reduce)").matches,open=!!(b&&!b.s&&b.k.length);
   const o=document.createElement("div");o.className="sd-ov bxv";
   const nL=open?b.k.filter(x=>x).length:BOXL;
@@ -1602,7 +1716,7 @@ function boxViewer(pid,name,onOpen,b){const c=col(),calm=matchMedia("(prefers-re
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",()=>{down=null;});
   /* take a pack out and look at it; put it back */
   const pick=()=>{const ps=[...cube.querySelectorAll(".p")];if(!ps.length)return;const t=ps[ps.length-1],r=t.getBoundingClientRect();buzzS(8);X.tapv();sx("slide");
-    pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in"><div class="pkv-f">${packFace(pid)}</div><div class="pkv-b">${packBack(pid)}</div></div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
+    pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in" style="--pc:${pid==="X"?"#7a5cf0":dc(pid)}">${pk3d(pid)}</div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
     o.appendChild(pkv);o.classList.add("pk");t.style.visibility="hidden";const pin=pkv.querySelector(".pkv-in"),q=pin.getBoundingClientRect();let py=0,px=0,pd=null,pv=0,pr=0;
     const pset=()=>{pin.style.transform=`rotateX(${px}deg) rotateY(${py}deg)`;};
     const from=`translate(${(r.left+r.width/2)-(q.left+q.width/2)}px,${(r.top+r.height/2)-(q.top+q.height/2)}px) scale(${Math.max(r.width,r.height)/q.height}) rotateX(70deg)`;
