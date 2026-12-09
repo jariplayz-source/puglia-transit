@@ -1567,7 +1567,7 @@ function charge(c){const now=Date.now();
   const n=Math.floor((now-c.ft)/REGEN);if(n>0){c.fp=Math.min(FREE,c.fp+n);c.ft=c.fp>=FREE?now:c.ft+n*REGEN;}return c;}
 const nextIn=c=>c.fp>=FREE?0:Math.max(0,c.ft+REGEN-Date.now());
 function usePack(c){if(isWknd()&&c.wf>0)c.wf--;else if(!isWknd()&&c.fp>0){if(c.fp>=FREE)c.ft=Date.now();c.fp--;}else if(c.sp>0)c.sp--;else return false;c.opened++;return true;}
-function saveCol(c){try{localStorage.setItem(COLK,JSON.stringify(c));}catch(e){}}
+function saveCol(c){try{localStorage.setItem(COLK,JSON.stringify(c));}catch(e){}if(typeof syncSoon==="function")syncSoon();}
 const packsLeft=c=>(isWknd()?(c.wf||0):(c.fp||0))+(c.sp||0);
 const owned=(c,id)=>(c.c[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
 /* collect copies of one card to upgrade its border: 10 bronze, 50 silver, 100 prismatic */
@@ -1617,6 +1617,56 @@ function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter
     <p class="sv-note">Every Legendary and Rare can also come as Holo (12%), Full art (3.4%), Gold (0.6%) or Alt full art (0.3%):</p>
     ${sec("Alt full art","",of("L").concat(of("R")).filter(k=>ALT4.includes(k)).map(k=>tile(k,4,"Alt full art")))}
     ${sec("Alt art","3% for each of these cards whenever you pull them.",a5.map(k=>tile(k,5,"Alt art")))}`,()=>{});}
+/* ---------- one Shards save for Out & Back and the Shards app ----------
+   Both apps keep the same collection: it's saved encrypted on our relay under a long random address, and the key never leaves your phone(s).
+   Out & Back makes the address and key and hands them to the Shards app when it opens it. Out & Back also hands over your circles,
+   so the people in them show up as friends in the Shards app. */
+const SYNC_K=["pt-sh-col","pt-sh-decks","pt-sh-rid"],SYNCS="pt-sh-sync";
+const syncCred=()=>{try{return JSON.parse(localStorage.getItem(SYNCS)||"null");}catch(e){return null;}};
+const syncSet=o=>{try{localStorage.setItem(SYNCS,JSON.stringify(o));}catch(e){}};
+function syncMake(){let s=syncCred();if(s&&s.id&&s.key)return s;const A=window.AndroidGroup;if(!A||!A.newKey)return null;
+  const ch="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(32));let id="";for(const x of r)id+=ch[x%ch.length];
+  s={id,key:A.newKey(),rev:0,h:""};syncSet(s);return s;}
+function syncCircles(){if(!window.SHARDS_APP&&typeof GROUPS!=="undefined"&&Array.isArray(GROUPS))
+    return GROUPS.filter(g=>g&&g.key&&g.topic&&g.me&&g.me.id).map(g=>({topic:g.topic,key:g.key,name:g.name||"",me:{id:g.me.id,name:g.me.name||""},members:Object.fromEntries(Object.entries(g.members||{}).filter(([k])=>k!==g.me.id).map(([k,m])=>[k,{name:(m&&m.name)||""}]))}));
+  try{return JSON.parse(localStorage.getItem("pt-sh-circles")||"null")||[];}catch(e){return [];}}
+function syncPayload(){const ls={};for(const k of SYNC_K){const v=localStorage.getItem(k);if(v!=null)ls[k]=v;}return {v:1,t:Date.now(),ls,circles:syncCircles()};}
+const syncHash=p=>{const s=JSON.stringify([p.ls,window.SHARDS_APP?0:p.circles]);let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36)+"."+s.length;};
+const syncEnc=(o,s)=>window.AndroidGroup.encrypt(s.key,JSON.stringify(o));
+function syncDec(t,s){try{const x=window.AndroidGroup.decrypt(s.key,t);return x?JSON.parse(x):null;}catch(e){return null;}}
+/* two saves that both moved on: every card version keeps the higher count, the rest comes from the newer one (on the very first link: the higher of each number) */
+function syncMerge(L,R,first){const nw=(L.t||0)>=(R.t||0)?L:R,od=nw===L?R:L,ls=Object.assign({},od.ls,nw.ls),P=k=>{try{return JSON.parse(k||"null");}catch(e){return null;}};
+  const a=P(nw.ls["pt-sh-col"]),b=P(od.ls["pt-sh-col"]);
+  if(a&&b){for(const [id,v] of Object.entries(b.c||{})){const x=a.c[id]=a.c[id]||[0,0,0,0];v.forEach((n,i)=>x[i]=Math.max(x[i]||0,n||0));}
+    for(const k of ["badges","elite"])a[k]=Object.assign({},b[k]||{},a[k]||{});a.backs=[...new Set([...(b.backs||[]),...(a.backs||[])])];
+    if(first)for(const [k,v] of Object.entries(b))if(typeof v==="number"&&typeof a[k]==="number")a[k]=Math.max(a[k],v);
+    if(first&&Array.isArray(b.own)){a.own=a.own||[];for(const x of b.own)if(!a.own.some(y=>y.n===x.n&&y.pid===x.pid))a.own.push(x);}
+    ls["pt-sh-col"]=JSON.stringify(a);}
+  const da=P(nw.ls["pt-sh-decks"])||[],db=P(od.ls["pt-sh-decks"])||[],key=x=>JSON.stringify([x.c,x.d2,(x.ids||[]).slice().sort()]);
+  for(const x of db)if(!da.some(y=>key(y)===key(x)))da.push(x);if(da.length||db.length)ls["pt-sh-decks"]=JSON.stringify(da.slice(0,12));
+  return {v:1,t:Math.max(L.t||0,R.t||0),ls,circles:(nw.circles&&nw.circles.length?nw.circles:od.circles)||[]};}
+function syncApply(p){for(const k of SYNC_K){if(p.ls[k]!=null)try{localStorage.setItem(k,p.ls[k]);}catch(e){}}
+  if(window.SHARDS_APP&&Array.isArray(p.circles)){try{localStorage.setItem("pt-sh-circles",JSON.stringify(p.circles));}catch(e){}if(SHARDS_APP.takeCircles)try{SHARDS_APP.takeCircles(p.circles);}catch(e){}}}
+function syncPost(s,body){return new Promise((res,rej)=>{const A=window.AndroidGroup;if(!A||!(A.publish2||A.publish)||typeof netCbs==="undefined")return rej(new Error("needs the Android app"));
+  const id="sv"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer"));},30000);
+  netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};try{A.publish2?A.publish2(id,"shards/save/"+s.id,JSON.stringify(body),"",false):A.publish(id,"shards/save/"+s.id,JSON.stringify(body),"");}catch(e){clearTimeout(tm);delete netCbs[id];rej(e);}});}
+let syncBusy=false,syncTm=0;
+async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id||!A||!A.encrypt||!shNet()||syncBusy)return false;syncBusy=true;let changed=false;
+  try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
+    for(let tries=0;tries<3;tries++){
+      if(r.rev>(s.rev||0)&&r.data){const rem=syncDec(r.data,s);if(!rem)return false;
+        const mine=syncHash(cur)!==s.h,next=mine?syncMerge(cur,rem,!s.rev):rem;syncApply(next);changed=true;s.rev=r.rev;
+        cur=syncPayload();if(!mine){s.h=syncHash(cur);syncSet(s);return changed;}}
+      if(syncHash(cur)===s.h&&r.rev===s.rev)return changed;
+      const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));
+      if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}
+      if(ans.conflict){r=ans;continue;}return changed;}
+  }catch(e){}finally{syncBusy=false;if(changed)syncRedraw();}return changed;}
+function syncRedraw(){try{const EL=X&&X.EL&&X.EL();if(EL&&EL.querySelector("#shHome")&&!document.querySelector(".sh-open,.sd-ov,.sh-bx-open"))home(HOMEV);}catch(e){}}
+const syncSoon=()=>{clearTimeout(syncTm);syncTm=setTimeout(syncNow,4000);};
+window.SHARDS_SYNC={now:syncNow,make:syncMake,cred:syncCred};
+document.addEventListener("visibilitychange",()=>{if(document.hidden)syncNow();else setTimeout(syncNow,800);});
+setInterval(()=>{if(!document.hidden)syncNow();},90000);
 /* ---------- the Shards home: play, packs, collection, bosses, ranked ---------- */
 let HOMEV="play";
 /* ---------- the Shards title screen: the logo while the card pictures load (once per session, about a second) ---------- */
@@ -1634,7 +1684,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
+function home(tab){if(tab)HOMEV=tab;if(!window.SHARDS_APP)syncMake();syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
   newsOnce(c);mus(HOMEV==="packs"?"packs":"home");if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;

@@ -395,14 +395,18 @@ function shardsApp(){const T=window.AndroidTools;if(window.SHARDS_APP||!T||!T.op
   const inst=!!T.appInstalled(SH_PKG),has=(()=>{try{return !!localStorage.getItem("pt-sh-col");}catch(e){return false;}})(),moved=localStorage.getItem("pt-sh-moved")==="1";
   const pack=()=>{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-moved")ls[k]=localStorage.getItem(k);}let name="";try{name=(JSON.parse(localStorage.getItem("pt-card")||"{}").name||"").split(" ")[0];}catch(e){}return JSON.stringify({v:1,ls,name});};
   EL.innerHTML=`<div style="text-align:center;margin:18px 0 6px"><img src="sh/x_logo.webp" alt="Shards" style="width:min(70%,280px)"></div>
-    <p class="sv-note" style="text-align:center;font-size:14px">Shards is its own app now: same game, with a friends list so you can play anyone, wherever they are.</p>
-    ${inst?`${has?`<div class="gm-row2"><button class="tl-act ${moved?"ghost":""}" id="shMove">${moved?"Bring my collection again":"Open Shards and bring my collection"}</button></div><p class="sv-note" style="text-align:center">Your cards, decks, coins and packs are added to what's already in the Shards app: nothing there is lost, and the same collection is never added twice.</p>`:""}
-      <div class="gm-row2"><button class="tl-act ${has&&!moved?"ghost":""}" id="shOpen">Open Shards</button></div>`
+    <p class="sv-note" style="text-align:center;font-size:14px">Shards is its own app now: same game, with a friends list so you can play anyone, wherever they are. Your collection is the same in both apps (it syncs online), and the people in your circles are your friends there.</p>
+    ${inst?`<div class="gm-row2"><button class="tl-act" id="shOpen">Open Shards</button></div>`
      :`<div class="gm-row2"><button class="tl-act" id="shGet">Get the Shards app</button></div><p class="sv-note" style="text-align:center" id="shGetMsg">It downloads here and installs next to Out &amp; Back. Then come back here to bring your collection along.</p>`}
-    <div class="gm-row2"><button class="tl-act ghost" id="shHere">Play here for now</button></div>`;
+    <div class="gm-row2"><button class="tl-act ghost" id="shHere">Play here</button></div>`;
   const q=id=>EL.querySelector(id);
   q("#shHere").onclick=()=>{tapv();withRoom(()=>SHARDS.home("play"));};
-  if(q("#shOpen"))q("#shOpen").onclick=()=>{tapv();if(T.openApp(SH_PKG,"")!=="ok")toastG("Couldn't open Shards");};
+  // the Shards app gets the address and key of your shared Shards save (and your circles through it), so both apps keep one collection
+  const syncData=()=>{let c=null;try{c=JSON.parse(localStorage.getItem("pt-sh-sync")||"null");}catch(e){}
+    if(!(c&&c.id&&c.key)&&window.AndroidGroup&&AndroidGroup.newKey){const ch="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(32));let id="";for(const x of r)id+=ch[x%ch.length];c={id,key:AndroidGroup.newKey(),rev:0,h:""};try{localStorage.setItem("pt-sh-sync",JSON.stringify(c));}catch(e){}}
+    const circles=(typeof GROUPS!=="undefined"&&Array.isArray(GROUPS)?GROUPS:[]).filter(g=>g&&g.key&&g.topic&&g.me&&g.me.id).map(g=>({topic:g.topic,key:g.key,name:g.name||"",me:{id:g.me.id,name:g.me.name||""},members:Object.fromEntries(Object.entries(g.members||{}).filter(([k])=>k!==g.me.id).map(([k,m])=>[k,{name:(m&&m.name)||""}]))}));
+    return c&&c.id?JSON.stringify({v:1,sync:{id:c.id,key:c.key},circles}):"";};
+  if(q("#shOpen"))q("#shOpen").onclick=()=>{tapv();const go=()=>{if(T.openApp(SH_PKG,syncData())!=="ok")toastG("Couldn't open Shards");};if(window.SHARDS_SYNC)SHARDS_SYNC.now().finally(go);else go();};
   if(q("#shMove"))q("#shMove").onclick=()=>{tapv();if(T.openApp(SH_PKG,pack())==="ok"){try{localStorage.setItem("pt-sh-moved","1");}catch(e){}setTimeout(shardsApp,1500);}else toastG("Couldn't open Shards");};
   if(q("#shGet"))q("#shGet").onclick=async()=>{tapv();const U=window.AndroidUpdate,msg=t=>{const m=q("#shGetMsg");if(m)m.textContent=t;};
     if(!U||!U.download){toastG("This needs the Android app");return;}if(typeof isOffline==="function"&&isOffline()){toastG("Downloading needs internet");return;}
@@ -1119,7 +1123,7 @@ function openMon(){hub();}
 window.GAMES={run(el,tool){addCss();EL=makeShell(el);T=tool;try{const hd=document.querySelector("#tlOv .tl-head");if(hd)hd.hidden=true;}catch(e){}tool.stops.push(()=>{stopAll();HUB_REDRAW=null;});hub();},
   open(sub){if(sub==="mon")hub();},EL:()=>EL,
   /* Shards app: start an online match with one friend straight away */
-  playWith(gid){const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===gid);if(!G)return;const to=Object.keys(G.members||{}).filter(id=>id!==G.me.id);if(!to.length)return;
+  playWith(ref){const [gid,mid]=String(ref).split("|"),G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===gid);if(!G)return;const to=mid?[mid]:Object.keys(G.members||{}).filter(id=>id!==G.me.id);if(!to.length)return;
     if(typeof isOffline==="function"&&isOffline()){toastG("You're offline: online matches need internet. Bluetooth works without.");return;}
     withRoom(()=>{ROOMR=ROOMS.host(Object.assign(roomCallbacks("tcg"),{mode:"net",name:G.me.name||MYNAME(),G,to}));lobbyView(ROOMR,"tcg");});},_room:()=>ROOMR,_pv:R=>pestenView(R),accept:sid=>acceptInv(sid)};
 })();

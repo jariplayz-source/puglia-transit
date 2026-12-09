@@ -55,9 +55,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.22",APP_TEST=false;
+const APP_VERSION="1.23",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.23", "One collection in Out & Back and the Shards app: open Shards from Out & Back once and they're linked; after that your cards, coins, decks and levels sync online both ways. Everyone in your Out & Back circles is now your friend here too, so you can play and trade with them."],
  ["1.22", "Boxes of a colour only give Rares and Legendaries of that colour; a Mixed box can give anything. New: the Hits in this box button in the pack shop shows every Legendary, Rare, Alt full art and Alt art you can pull from that box, and which ones you already have."],
  ["1.21.2", "Vesper, Night Queen now has her Alt full art too, and Aurelia’s Full art shows Aurelia herself instead of a crown."],
  ["1.21","Alt arts for every colour. 21 Rares and champions can now come as an Alt full art (0.3%), and 26 cards, 2 or 3 per colour, as an Alt art (3%). The Ember alt arts got new, more different pictures too."],
@@ -166,6 +167,14 @@ function gPublishTo(env,full,G,topic){return new Promise((res,rej)=>{
 function gPublish(env,full,G){return gPublishTo(env,full,G,G.topic);}
 function gPublishGame(env,G){return gPublishTo(env,null,G,gGameTopic(G));}
 function gGroups(){return GROUPS;}
+/* your Out & Back circles: everyone in them is your friend here too (same channel, same you) */
+SHARDS_APP.takeCircles=function(list){if(!Array.isArray(list))return;const topics=new Set(list.map(c=>c.topic));let ch=false;
+  for(const c of list){if(!c||!c.topic||!c.key||!c.me||!c.me.id)continue;let G=GROUPS.find(g=>g.topic===c.topic);
+    if(!G){G={id:"c"+rid(),name:c.name||"",key:c.key,topic:c.topic,me:{id:c.me.id,name:c.me.name||myName()||"Me"},members:{},since:Date.now(),circle:true};GROUPS.push(G);ch=true;}
+    else if(!G.circle){G.circle=true;G.me={id:c.me.id,name:G.me.name};ch=true;}
+    G.name=c.name||G.name;for(const [id,m] of Object.entries(c.members||{}))if(id!==G.me.id&&!G.members[id]){G.members[id]={name:m.name||"Friend"};ch=true;}}
+  const before=GROUPS.length;GROUPS=GROUPS.filter(g=>!g.circle||topics.has(g.topic));if(GROUPS.length!==before)ch=true;
+  if(ch){saveGrp();gCfg();if(SHARDS_APP.redraw)SHARDS_APP.redraw();setTimeout(gPoll,500);}};
 function gActive(){return GROUPS.find(g=>Object.keys(g.members||{}).length)||GROUPS[0]||null;}
 /* background: Android looks for invites while the app is closed and shows a notification */
 function gCfg(){if(!AG()||!AG().config)return;try{AG().config(JSON.stringify({groups:GROUPS.map(g=>({topic:g.topic,key:g.key,me:g.me.id,name:g.me.name,gname:"Shards",share:false,push:{home:false,places:false,battery:false,drive:false},nudgeOff:true,since:g.lastIdR||"1h",dual:false,mids:Object.keys(g.members||{}),phones:{}})),notify:true,places:[],home:null,placeAlerts:false}));}catch(e){}}
@@ -187,7 +196,7 @@ async function gPollG(G){let fresh=0;
     if(!G.members[env.from])fresh++;const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;
     if(env.ty==="hello"){if(Date.now()-(env.ts||0)<864e5){toast(`${env.name} is now your friend`);gPublish({ty:"hi"},null,G).catch(()=>{});}fresh++;continue;}
     if(env.ty==="bye"){delete G.members[env.from];continue;}
-    if(env.ty==="trade"){if(env.to===G.me.id){const a=[G.id,env.name||"Friend",env];if(window.TRADE_IN)try{TRADE_IN(...a);}catch(e){}else (window.TRADE_Q=window.TRADE_Q||[]).push(a);}continue;}   // trades: handled in shards.js
+    if(env.ty==="trade"){if(env.to===G.me.id){const a=[G.circle?G.id+"|"+env.from:G.id,env.name||"Friend",env];if(window.TRADE_IN)try{TRADE_IN(...a);}catch(e){}else (window.TRADE_Q=window.TRADE_Q||[]).push(a);}continue;}   // trades: handled in shards.js
     if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
       if(forMe&&Date.now()-(env.ts||0)<15*60e3&&window.GAME_IN)try{GAME_IN(G,env);}catch(e){}continue;}}
   return fresh;}
@@ -220,18 +229,19 @@ window.onAppOpened=()=>{openFromNotif();takeImport();};
 const AVC=["#e0564a","#2a9fd8","#3dbb6f","#b57bff","#e0a13a","#e0569b","#4bb5b0","#7a8cff"];
 const avc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length];};
 SHARDS_APP.friends=function(EL,back){
-  const draw=()=>{const nm=myName(),pending=GROUPS.filter(g=>!Object.keys(g.members||{}).length),real=GROUPS.filter(g=>Object.keys(g.members||{}).length);
+  const draw=()=>{const nm=myName(),pending=GROUPS.filter(g=>!g.circle&&!Object.keys(g.members||{}).length),real=GROUPS.filter(g=>Object.keys(g.members||{}).length),people=[];
+    for(const G of real)for(const [id,m] of Object.entries(G.members))if(id!==G.me.id&&!people.some(p=>p.id===id))people.push({G,id,m,ref:G.circle?G.id+"|"+id:G.id});
     EL.innerHTML=`<div class="tl-sec">Your name</div><div class="tl-add"><input id="frName" maxlength="24" placeholder="How friends see you" value="${escH(nm)}"><button id="frNameOk">Save</button></div>
-      <div class="tl-sec">Friends</div>${real.length?`<div class="fr-list">${real.map(G=>{const [id,m]=Object.entries(G.members)[0];return `<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${G.id}">Play</button><button data-ft="${G.id}">Trade</button><button data-fx="${G.id}">✕</button></div>`;}).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
+      <div class="tl-sec">Friends</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${G.circle?`circle ${escH(G.name||"")}${m.seen?" · ":""}`:""}${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${ref}">Play</button><button data-ft="${ref}">Trade</button>${G.circle?"":`<button data-fx="${G.id}">✕</button>`}</div>`).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
       ${pending.length?`<div class="tl-sec">Waiting</div><div class="fr-list">${pending.map(G=>`<div class="fr-row"><div class="fr-tx"><small>${G.made?"Code made "+ago(G.made):"Code entered "+ago(G.since)+": waiting for their phone to answer"}</small></div>${G.made?`<button data-fs="${G.id}">Show</button>`:""}<button data-fx="${G.id}">✕</button></div>`).join("")}</div>`:""}
-      ${real.length&&SHARDS_APP.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${SHARDS_APP.tradeListHtml()}</div>`:""}
+      ${people.length&&SHARDS_APP.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${SHARDS_APP.tradeListHtml()}</div>`:""}
       <div class="tl-sec">Add a friend</div>
       <div class="fr-btns"><button class="tl-act" id="frNew">Show my code</button><button class="tl-act ghost" id="frEnter">Enter a code</button></div>
       <div id="frBox"></div>
       <p class="sv-note">A friend code works once, for one friend. Your matches and invites go through an encrypted channel that only the two of you have the key to.</p>`;
     EL.querySelector("#frNameOk").onclick=()=>{setMyName(EL.querySelector("#frName").value);toast("Saved");};
     EL.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{if(SHARDS_APP.playWith)SHARDS_APP.playWith(b.dataset.fi);});
-    EL.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const G=GROUPS.find(g=>g.id===b.dataset.ft),m=G&&Object.values(G.members||{})[0];if(G&&SHARDS_APP.tradeWith)SHARDS_APP.tradeWith(G.id,(m&&m.name)||"Friend");});
+    EL.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const [gid,mid]=b.dataset.ft.split("|"),G=GROUPS.find(g=>g.id===gid),m=G&&(mid?G.members[mid]:Object.values(G.members||{})[0]);if(G&&SHARDS_APP.tradeWith)SHARDS_APP.tradeWith(b.dataset.ft,(m&&m.name)||"Friend");});
     {const tr=EL.querySelector("#frTr");if(tr&&SHARDS_APP.wireTrades)SHARDS_APP.wireTrades(tr,draw);}
     EL.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){removeFriend(b.dataset.fx);draw();return;}b.dataset.sure=1;b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.textContent="✕";delete b.dataset.sure;}},3000);});
     const show=G=>{const box=EL.querySelector("#frBox"),code=friendCode(G);box.innerHTML=`<p class="sv-note">Send this code to your friend. They enter it under Friends → Enter a code.</p><div class="fr-code">${escH(code)}</div><div class="fr-btns"><button class="tl-act ghost" id="frCopy">Copy</button><button class="tl-act" id="frShare">Share</button></div>`;
@@ -247,7 +257,12 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"just now":m<6
 
 /* ---------- your collection from Out & Back (sent along once when you move to this app) ---------- */
 function takeImport(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImport?String(AndroidTools.takeImport()||""):"";}catch(e){}if(!d)return;
-  let o=null;try{o=JSON.parse(d);}catch(e){}if(!o||!o.ls||typeof o.ls!=="object")return;
+  let o=null;try{o=JSON.parse(d);}catch(e){}if(!o)return;
+  if(o.sync&&o.sync.id&&o.sync.key){let cur=null;try{cur=JSON.parse(localStorage.getItem("pt-sh-sync")||"null");}catch(e){}
+    if(!cur||cur.id!==o.sync.id){try{localStorage.setItem("pt-sh-sync",JSON.stringify({id:o.sync.id,key:o.sync.key,rev:0,h:""}));}catch(e){}toast("Linked with Out & Back: one collection in both apps");}
+    if(Array.isArray(o.circles)){try{localStorage.setItem("pt-sh-circles",JSON.stringify(o.circles));}catch(e){}SHARDS_APP.takeCircles(o.circles);}
+    setTimeout(()=>{if(window.SHARDS_SYNC)SHARDS_SYNC.now();},600);}
+  if(!o.ls||typeof o.ls!=="object")return;
   const J=k=>{try{return JSON.parse(localStorage.getItem(k)||"null");}catch(e){return null;}};
   const mine=J("pt-sh-col"),theirs=(()=>{try{return JSON.parse(o.ls["pt-sh-col"]||"null");}catch(e){return null;}})();
   // the same collection must never be added twice: remember what came in already
@@ -306,7 +321,7 @@ window.addEventListener("popstate",()=>{history.pushState({s:1},"");
   const ov=[...document.querySelectorAll(".sd-ov,.imp,#invSheet")].pop();if(ov){const c=ov.querySelector("[data-x],.sd-x,#impNo,#invNo,button.ghost");if(c){c.click();return;}ov.remove();return;}
   const b=document.getElementById("gxBack");if(b&&b.offsetParent!==null&&b.onclick){b.click();return;}
   SHARDS_APP.exit();});
-SHARDS_APP.tradeSend=(gid,env)=>{const G=GROUPS.find(g=>g.id===gid);if(!G)return Promise.reject(new Error("not a friend any more"));const to=Object.keys(G.members||{})[0];return gPublish({ty:"trade",to,...env},null,G);};
+SHARDS_APP.tradeSend=(ref,env)=>{const [gid,mid]=String(ref).split("|"),G=GROUPS.find(g=>g.id===gid);if(!G)return Promise.reject(new Error("not a friend any more"));const to=mid||Object.keys(G.members||{})[0];return gPublish({ty:"trade",to,...env},null,G);};
 SHARDS_APP.playWith=gid=>{if(window.GAMES&&GAMES.playWith)GAMES.playWith(gid);};
 SHARDS_APP.exit=()=>{try{if(window.AndroidTools&&AndroidTools.closeApp){AndroidTools.closeApp();return;}}catch(e){}};
 
