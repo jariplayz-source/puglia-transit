@@ -1350,6 +1350,12 @@ const THEME=`
 .sh-shop .sh-coins .sxi{width:20px;height:20px;color:#e0b552}
 .sh-shop .tl-act{flex:none;width:auto;min-height:38px;padding:6px 14px}
 .sh-earn{margin-top:6px;text-align:center}
+.sh-today{margin:10px 12px 4px;padding:10px 12px 6px;border-radius:14px;background:var(--card,rgba(255,255,255,.08));box-shadow:inset 0 0 0 1px var(--line,rgba(255,255,255,.12));text-align:left}
+.sh-today .td-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}.sh-today .td-h b{font:800 14px system-ui}.sh-today .td-h span{font:600 12px system-ui;opacity:.75}
+.sh-today .td-r{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line,rgba(255,255,255,.1))}
+.sh-today .td-i .sxi{width:18px;height:18px;color:var(--tc,#9fd)}.sh-today .td-t{flex:1;min-width:0}.sh-today .td-t b{display:block;font:700 13px system-ui}.sh-today .td-t small{display:block;font:500 11px system-ui;opacity:.7}
+.sh-today .td-pips{display:flex;gap:3px}.sh-today .td-pips i{width:9px;height:9px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--tc,#9fd);opacity:.55}.sh-today .td-pips i.on{background:var(--tc,#9fd);opacity:1}
+.sh-today .td-n{min-width:30px;text-align:right;font:800 12px system-ui;font-variant-numeric:tabular-nums}
 .sh.lor .sd-bf{container-type:size;--uh:clamp(30px,calc((100cqh - 74px)/2),54px)}
 .sh.lor .sd-bf .sd-u{height:var(--uh);width:calc(var(--uh)*1.41)}
 .sh.lor .sd-bf .sd-row.them{padding-top:clamp(24px,calc(100cqh*.22),44px)}
@@ -1895,6 +1901,7 @@ function homePacks(P,c){const left=packsLeft(c);
       <div class="sh-dots">${SL.map((p,i)=>`<i data-i="${i}" class="${p.own!=null?"mine":""}"></i>`).join("")}</div>
       <button class="sh-openbtn ${left?"":"off"}" id="shOpen">${left?`Open · ${left}`:"No packs ready"}</button>
       <div class="sh-buyrow"><span class="sh-coins">${sxi("coin")}<b>${c.coins}</b></span><button class="sh-buy" id="shBuy" ${c.coins>=PRICE?"":"disabled"}>Buy a pack · ${PRICE}</button><button class="sh-buy box" id="shBuyBox">Buy a box</button></div>
+      ${todayHtml(c)}
       <button class="sh-moreb" id="shMoreB" aria-expanded="false">${sxi("time")}<span>${left} ready</span><i></i>${sxi("play")}<span>${bpToday(c).n}/${BP_DAY}</span><b>${sxi("chev")}</b></button>
     </div>
     <div class="sh-more" id="shMore" hidden>
@@ -1999,7 +2006,7 @@ function homePacks(P,c){const left=packsLeft(c);
     const b=document.getElementById("shReady"),n=document.getElementById("shNext");
     b.textContent=ready?`${ready} pack${ready>1?"s":""} ready`:"No packs ready";
     if(isWknd()){n.textContent=`Weekend: ${c2.wf||0} of ${WKND} free packs left today`;ring.style.strokeDashoffset=String(119.4*(1-(c2.wf||0)/WKND));}
-    else{n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;
+    else{n.textContent=c2.fp>=FREE?"Free packs full: open one!":`Next free pack in ${hms(ms)}`;const tf=document.getElementById("shTdFree");if(tf&&c2.fp<FREE)tf.textContent=`Next one in ${hms(ms)} (1 every 12 hours, hold ${FREE})`;
     ring.style.strokeDashoffset=String(119.4*(c2.fp>=FREE?0:ms/REGEN));}
     if(ready!==left){stopPkTimer();home("packs");}};
   stopPkTimer();PKT=setInterval(tickT,1000);tickT();}
@@ -2366,6 +2373,15 @@ function seekStart(){if(typeof isOffline==="function"&&isOffline()){X.toast("Ran
     catch(e){if(SEEK)SEEK.msg="Can't reach your relay right now. Still trying…";}finally{if(SEEK)SEEK.busy=false;}};
   SEEK.t=setInterval(step,2000);step();}
 /* battle packs: the first 2 finished battles of the day give a pack each; the first battle against a person gives one more */
+/* the "packs today" card in the shop: every way to get a pack, with what you already got today */
+function todayHtml(c){const b=bpToday(c),pips=(n,of)=>`<span class="td-pips">${Array.from({length:of},(_,i)=>`<i class="${i<n?"on":""}"></i>`).join("")}</span>`;
+  const wk=isWknd(),free=wk?`<div class="td-r"><span class="td-i">${sxi("time")}</span><span class="td-t"><b>Weekend packs</b><small>${WKND} free packs on Saturday and Sunday</small></span>${pips(WKND-(c.wf||0),WKND)}<span class="td-n">${WKND-(c.wf||0)}/${WKND}</span></div>`
+    :`<div class="td-r"><span class="td-i">${sxi("time")}</span><span class="td-t"><b>Free packs</b><small id="shTdFree">${c.fp>=FREE?"Both ready: open one to start the clock":"1 every 12 hours, you can hold "+FREE}</small></span>${pips(c.fp||0,FREE)}<span class="td-n">${c.fp||0}/${FREE}</span></div>`;
+  const got=b.n+(b.pvp?1:0),more=(BP_DAY-b.n)+(b.pvp?0:1);
+  return `<div class="sh-today"><div class="td-h"><b>Packs today</b><span>${got} earned${more?` · ${more} more to get`:" · all done, back tomorrow"}</span></div>${free}
+    <div class="td-r"><span class="td-i">${sxi("play")}</span><span class="td-t"><b>Battle packs</b><small>Finish a battle, win or lose</small></span>${pips(b.n,BP_DAY)}<span class="td-n">${b.n}/${BP_DAY}</span></div>
+    <div class="td-r"><span class="td-i">${sxi("friends")}</span><span class="td-t"><b>Battle a person</b><small>A friend or ranked, once a day</small></span>${pips(b.pvp?1:0,1)}<span class="td-n">${b.pvp?1:0}/1</span></div>
+    <div class="td-r"><span class="td-i">${sxi("coin")}</span><span class="td-t"><b>Buy with coins</b><small>${PRICE} coins a pack, as many as you like</small></span><span class="td-n">${c.coins}</span></div></div>`;}
 const BP_DAY=2,bpToday=c=>{const b=c.bp||{};return b.day===today()?b:{day:today(),n:0,pvp:false};};
 function battleDone(S,me,R){if(S.win<0)return;const c=col(),id="b"+S.seed;c.paid=c.paid||[];if(c.paid.includes(id))return;c.paid.push(id);if(c.paid.length>40)c.paid.shift();
   const b=bpToday(c),person=S.mode===1||R.mode!=="solo";let got=0;
