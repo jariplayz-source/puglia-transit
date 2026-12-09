@@ -1949,7 +1949,7 @@ function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid
     <div class="pk-bot">${barcode(SETCODE[pid]||"09")}${learn}</div></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 /* look at a booster box up close: drag to turn it; when it's open, tap the packs to take one out and turn it over */
 function boxLine(b){const nL=b&&b.k?b.k.filter(x=>x).length:BOXL,who=b&&b.own?"Your box":b&&b.shared?"Shared box":"Box";
-  return !b||b.s||!b.k.length?`${b&&b.own?"Your sealed box":b&&b.shared?`Shared box ${b.n} · sealed`:"New sealed box"} · ${BOX} packs · ${BOXL} Legendaries inside`:`${who} ${b.own?"":b.n+" "}· ${b.k.length} of ${BOX} packs left · ${nL} Legendar${nL===1?"y":"ies"} still inside`;}
+  return !b||b.s||!b.k.length?`${b&&b.own?"Your sealed box":b&&b.shared?`Shared box ${b.n} · sealed`:"New sealed box"} · ${BOX} packs · ${BOXL} Legendaries inside`:`${who} ${b.own?"":b.n+" "}· ${b.k.length} of ${BOX} packs left · ${b.own?`${nL} Legendar${nL===1?"y":"ies"} still inside`:`${BOXL} Legendaries in the whole box`}`;}   // a shared box doesn't tell how many are left: others pull from it too
 /* a pack you can turn round: thin and rounded like a real pack with 5 cards in it, flat at the sealed ends. The sides have the colour of the back. */
 function pk3d(pid){
   // the pack is drawn as horizontal strips of the same picture, each at its own depth: flat at the seals, rounding up to the body, so the picture runs on unbroken
