@@ -843,18 +843,26 @@ function shinyShow(S,e,me,r){const v=skinOf(S,e.o,e.c);if(!v)return;const gold=v
   card.animate([{transform:"translate(-50%,-50%) scale(.2) rotateY(180deg)",opacity:0},{transform:"translate(-50%,-50%) scale(1.06) rotateY(0)",opacity:1,offset:.22},{transform:"translate(-50%,-50%) scale(1) rotateY(0)",opacity:1,offset:.75},{transform:`translate(calc(-50% + ${tx}px),calc(-50% + ${ty}px)) scale(.18)`,opacity:0}],{duration:2100,easing:"cubic-bezier(.2,.8,.3,1)",fill:"forwards"});
   w.animate([{opacity:0},{opacity:1,offset:.1},{opacity:1,offset:.75},{opacity:0}],{duration:2100,fill:"forwards"}).onfinish=()=>w.remove();setTimeout(()=>w.remove(),2600);
   if(r)setTimeout(()=>{ring(r,col,110,600,0,4);sparks(r,ic("sparkle",col),12);},1750);}
+/* the board is redrawn after every move; the battlefields and bases are kept as the same elements (only their insides and classes change),
+   so their background art never has to be painted again: on some phones that made it vanish for a moment */
+function setBoard(EL,html){const key=e=>e.classList.contains("sd-base")?"b"+(e.classList.contains("opp")?1:0):"f"+e.dataset.f;
+  const old={};EL.querySelectorAll(".sd-bf[data-f],.sd-base").forEach(e=>{old[key(e)]=e;});EL.innerHTML=html;
+  EL.querySelectorAll(".sd-bf[data-f],.sd-base").forEach(n=>{const o=old[key(n)];if(!o||o===n)return;
+    while(o.attributes.length)o.removeAttribute(o.attributes[0].name);for(const a of [...n.attributes])o.setAttribute(a.name,a.value);
+    o.onclick=null;o.replaceChildren(...n.childNodes);n.replaceWith(o);});}
+const hitOn=f=>{f.classList.remove("hit");void f.offsetWidth;f.classList.add("hit");};
 function boardFx(EL,S,e,me,prev){const q=sel=>EL.querySelector(sel),rect=el=>el&&el.getBoundingClientRect(),c=C[IDS[e.c]]||[],dom=c[0]||"N";
   const from={x:innerWidth/2,y:e.o===me?innerHeight-60:60};
   if(e.k==="sum"){const u=q(`[data-u="${e.id}"]`);if(u){u.classList.add("pop");const r=rect(u);sparks(r,P[dom]||ic("sparkle","#fff2b0"),6);ring(r,dc(dom),80,520);ring(r,"#fff",60,380,80,2);shinyShow(S,e,me,r);}}
   if(e.k==="spl"&&!e.ab)shinyShow(S,e,me,null);
   if(e.k==="spl"){const t=e.tid>=0?q(`[data-u="${e.tid}"]`):null,r=t?rect(t):e.tid>=0&&prev[e.tid]?prev[e.tid]:null;
     if(r){if(t)t.classList.add("zap");colourFx(dom,r,from);}
-    else if(e.fd){const f=q(`.sd-bf[data-f="${e.fd}"]`);if(f){f.classList.add("hit");const fr=rect(f);colourFx(dom,{left:fr.left+fr.width/2-30,top:fr.top+fr.height/2-30,width:60,height:60},from);sparks(fr,P[dom]||ic("sparkle","#fff2b0"),10);}}
+    else if(e.fd){const f=q(`.sd-bf[data-f="${e.fd}"]`);if(f){hitOn(f);const fr=rect(f);colourFx(dom,{left:fr.left+fr.width/2-30,top:fr.top+fr.height/2-30,width:60,height:60},from);sparks(fr,P[dom]||ic("sparkle","#fff2b0"),10);}}
     else{const r0={left:innerWidth/2-30,top:(e.o===me?innerHeight*0.62:innerHeight*0.25),width:60,height:60};colourFx(dom,r0,from);}
     if(e.kill&&prev[e.tid])setTimeout(()=>shatterAt(prev[e.tid],(C[IDS[e.tc]]||[])[2]||ic("sparkle","#fff2b0")),dom==="E"?380:250);}
   if(e.k==="dis"){bit(innerWidth/2,e.o===me?innerHeight-90:70,`<img src="sh/x_back.webp" alt="" style="width:.72em;height:1em;border-radius:3px">`,44,[{transform:"translate(-50%,-50%) rotate(0)",opacity:1},{transform:`translate(calc(-50% + ${e.o===me?-120:120}px),calc(-50% + ${e.o===me?40:-40}px)) rotate(${e.o===me?-160:160}deg) scale(.5)`,opacity:0}],700);}
   if(e.k==="reb"){const u=q(`[data-u="${e.id}"]`);if(u){const r=rect(u);bit(r.left+r.width/2,r.top+r.height/2,ic("flame","#ff7a3c"),34,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-90%) scale(1.4)",opacity:0}],800);ring(r,"#ffb347",90,700);}}
-  if(e.k==="bat"){const f=q(`.sd-bf[data-f="${e.d}"]`);if(f){f.classList.add("hit");const r=rect(f),cx=r.left+r.width/2,cy=r.top+r.height/2,ca=dc(S.dom[e.o]),cb=dc(S.dom[1-e.o]);
+  if(e.k==="bat"){const f=q(`.sd-bf[data-f="${e.d}"]`);if(f){hitOn(f);const r=rect(f),cx=r.left+r.width/2,cy=r.top+r.height/2,ca=dc(S.dom[e.o]),cb=dc(S.dom[1-e.o]);
       bit(cx-40,cy,ic("sword","#fff",2.4),34,[{transform:"translate(-50%,-50%) rotate(-40deg)",opacity:0},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-10%,-50%) rotate(20deg)",opacity:0}],520);
       bit(cx+40,cy,ic("sword","#fff",2.4),34,[{transform:"translate(-50%,-50%) scaleX(-1) rotate(-40deg)",opacity:0},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:1,offset:.45},{transform:"translate(-90%,-50%) scaleX(-1) rotate(20deg)",opacity:0}],520);
       setTimeout(()=>{bit(cx,cy,ic("burst","#ffcc4d"),42,[{transform:"translate(-50%,-50%) scale(.3)",opacity:1},{transform:"translate(-50%,-50%) scale(1.6)",opacity:0}],480);ring(r,ca,150,600);ring(r,cb,110,600,90);flash("rgba(255,255,255,.9)",.18);
@@ -1518,7 +1526,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   else if(sel&&sel.kind==="ab")coach=`<b>${ch.ab}</b>: ${ch.at} Tap a unit with a dashed outline.`;
   else{const st=[];if(playable)st.push(`play a card (<b>${playable}</b> glow${playable>1?"":"s"} green)`);if(movable)st.push(`move a ready unit (<b>${movable}</b> pulse${movable>1?"":"s"}) to a battlefield`);if(abOk)st.push(`use <b>${ch.ab}</b> (${ch.at.replace(/\.$/,"").toLowerCase()})`);
     coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
-  EL.innerHTML=`<div class="sh lor">${tools}
+  setBoard(EL,`<div class="sh lor">${tools}
     ${backs(S.hand[op].length)}${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length} in hand`,"them")}
     <div class="sd-base opp ${fit(at(S,0,op).length,"base")}">${at(S,0,op).map(u=>unitHtml(u,ucls(u),S)).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
@@ -1527,7 +1535,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
     <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,skinOf(S,me,ci)||(myCol?bestVar(myCol,IDS[ci]):0),tierOf(myCol,IDS[ci]))}</div>`;}).join("")}</div>
-    <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:"")+`<button class="tl-act ghost" id="shMenu">Main menu</button>`:react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`;
+    <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:"")+`<button class="tl-act ghost" id="shMenu">Main menu</button>`:react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`);
   wireTools();
   if(S.flash)view.fl=R.log.length;
   const prev=view.pos&&view.R===R?view.pos:{};const now={};EL.querySelectorAll("[data-u]").forEach(e=>{now[e.dataset.u]=e.getBoundingClientRect();if(prev[e.dataset.u]){const p=prev[e.dataset.u],r=now[e.dataset.u];if(Math.abs(p.left-r.left)+Math.abs(p.top-r.top)>4)X.animateFrom(e,p,380);}});
