@@ -1703,7 +1703,7 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
     ${lvCard(c)}
     <div class="sx-h">Battle</div>
-    <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with ${window.SHARDS_APP?"a friend":"your circle"}. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>${window.SHARDS_APP?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends</b><small>Add friends with a code and challenge them to a match, wherever they are.</small></span>${sxi("chev","ch")}</button>`:""}
+    <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with ${window.SHARDS_APP?"a friend":"your circle"}. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>${window.SHARDS_APP?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends</b><small>Add friends with a code and challenge them to a match, wherever they are.</small></span>${sxi("chev","ch")}</button>`:window.SHARDS_OB?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends and trades</b><small>Everyone in your circles: challenge them or trade cards.</small></span>${sxi("chev","ch")}</button>`:""}
     <button data-p="boss"><i class="mi">${sxi("boss")}</i><span><b>Bosses</b><small>8 bosses and an Elite 4 in every province: go there in real life to duel them for badges.</small></span>${sxi("chev","ch")}</button>
     <button data-p="rank"><i class="mi">${sxi("rank")}</i><span><b>Ranked</b><small>Against anyone with the app, online. Only decks from your own collection.</small></span>${sxi("chev","ch")}</button></div>
     ${coinsTodayHtml(c)}
@@ -1720,7 +1720,7 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
   {const lb=P.querySelector("#shLv");if(lb)lb.onclick=()=>{X.tapv();statsView();};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
-  P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));window.SHARDS_APP.friends(X.EL());}else home(m);});}
+  P.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{X.tapv();const m=b.dataset.p;if(m==="casual")X.roomMenu("tcg");else if(m==="friends"){X.shell("Friends","",false);X.onBack(()=>home("play"));SHOST().friends(X.EL());}else home(m);});}
 /* ---------- level and stats: XP for every finished match, and what you play and how ----------
    track() watches the match as it goes (what you play, conquer and win), lvDone() adds it up at the end. Kept on the phone. */
 const LVN=l=>100+25*(l-1);   // XP from level l to l+1
@@ -1798,7 +1798,8 @@ const trOk=L=>Array.isArray(L)&&L.length<=24&&L.every(x=>Array.isArray(x)&&C[x[0
 const trHas=(c,L)=>L.every(([id,v,n])=>((c.c[id]||[0,0,0,0])[v]||0)>=n);
 const trTake=(c,L)=>L.forEach(([id,v,n])=>{c.c[id][v]-=n;});
 const trGive=(c,L)=>L.forEach(([id,v,n])=>{const a=c.c[id]=c.c[id]||[0,0,0,0];a[v]=(a[v]||0)+n;});
-const trSend=(gid,env)=>{try{return SHARDS_APP.tradeSend(gid,env);}catch(e){return Promise.reject(e);}};
+const SHOST=()=>window.SHARDS_APP||window.SHARDS_OB||{};   // the Shards app, or Out & Back (friends there are the people in your circles)
+const trSend=(gid,env)=>{try{return SHOST().tradeSend(gid,env);}catch(e){return Promise.reject(e);}};
 const trLines=L=>L.length?L.map(([id,v,n])=>`<span class="tr-ln r${rarOf(id)}">${n>1?n+"× ":""}${X.esc(C[id][1])}${v?` <i>${VNM[v]}</i>`:""}</span>`).join(""):`<span class="tr-ln none">nothing</span>`;
 function fCols(){try{return JSON.parse(localStorage.getItem(FCOL_K))||{};}catch(e){return {};}}
 function myHave(){const c=col(),o={};for(const [id,a] of Object.entries(c.c||{}))if(a.some(x=>x>0))o[id]=a;return o;}
@@ -1815,7 +1816,7 @@ window.TRADE_IN=function(gid,name,env){if(!X){(window.TRADE_Q=window.TRADE_Q||[]
     else if(env.op==="fail"&&r.st==="accepted"){trGive(c,r.out);saveCol(c);r.st="failed";X.toast(`${name} no longer had the cards: you got yours back`);ch=true;}
     else if(env.op==="decline"&&r.st==="sent"){r.st="declined";X.toast(`${name} said no to your trade`);ch=true;}
     else if(env.op==="cancel"&&r.st==="incoming"){r.st="cancelled";ch=true;}}
-  if(ch){r&&(r.ts=Date.now());trSave(L);try{SHARDS_APP.redraw&&SHARDS_APP.redraw();}catch(e){}}};
+  if(ch){r&&(r.ts=Date.now());trSave(L);try{const H=SHOST();H.redraw&&H.redraw();}catch(e){}}};
 /* the list of trades, shown on the Friends page */
 function tradeListHtml(){const L=trList().slice().reverse(),act=L.filter(t=>["incoming","sent","accepted"].includes(t.st)),old=L.filter(t=>!["incoming","sent","accepted"].includes(t.st)).slice(0,5);
   const ST={incoming:"wants to trade",sent:"waiting for them to answer",accepted:"you said yes: waiting for their phone",done:"done",declined:"they said no",cancelled:"called off",failed:"didn't go through"};
@@ -1855,7 +1856,7 @@ function tradeWith(gid,name){const out=[],inn=[];trSend(gid,{op:"colreq"}).catch
       const tid=Math.random().toString(36).slice(2,10),L=trList();L.push({tid,gid,name,out:out.map(x=>x.slice()),inn:inn.map(x=>x.slice()),st:"sent",ts:Date.now()});trSave(L);
       trSend(gid,{op:"offer",tid,a:out,b:inn}).then(()=>X.toast(`Offer sent to ${name}`)).catch(()=>{const L2=trList().filter(t=>t.tid!==tid);trSave(L2);X.toast("Couldn't send it: check your internet");});close();};
     paint();});}
-if(window.SHARDS_APP){SHARDS_APP.tradeWith=tradeWith;SHARDS_APP.tradeListHtml=tradeListHtml;SHARDS_APP.wireTrades=wireTrades;SHARDS_APP.myHave=myHave;}
+for(const H of [window.SHARDS_APP,window.SHARDS_OB])if(H){H.tradeWith=tradeWith;H.tradeListHtml=tradeListHtml;H.wireTrades=wireTrades;H.myHave=myHave;}
 if(window.TRADE_Q){const q=window.TRADE_Q.splice(0);setTimeout(()=>q.forEach(a=>{try{TRADE_IN(...a);}catch(e){}}),0);}   // trade messages that came in before the game was loaded
 /* music and sounds (the music engine lives with the sound effects in games.js) */
 const mus=t=>{try{window.ptMusic&&ptMusic(t);}catch(e){}};const sx=n=>{try{X.sfx&&X.sfx(n);}catch(e){}};

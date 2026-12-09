@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.73.1";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.74";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.74", "Shards: Friends and trades on the Play tab lists everyone in your circles, so you can challenge them and trade cards (also with friends who use the Shards app). Out & Back now updates itself when you open it, like Shards."],
  ["1.73.1", "When Shards here links with the Shards app, the Shards app's collection is the one you keep. In Shards battles you can turn Music and Effects on or off separately."],
  ["1.73", "Shards here and in the Shards app now share one collection that syncs online. Tap Open Shards once to link them; your circles come along as friends in the Shards app."],
  ["1.72", "Shards catches up with the Shards app: levels and stats, real battle music, shared booster boxes, boss boxes and Elite 4 card backs, Packs today and Coins today, alt arts for every colour, Hits in this box, Seedlings that always grow and the 2-point limit per unit."],
@@ -2058,11 +2059,13 @@ async function fetchLatest(){
   return JSON.parse(await netGet(UPD_URL+"?t="+Math.floor(Date.now()/60000),15000));}
 async function checkUpdate(force){if(!window.AndroidUpdate||!window.AndroidNet)return;
   if(isOffline()){if(force){updMsg="📴 Checking for updates needs internet.";renderUpdate();}return;}
-  if(!force&&UPD&&Date.now()-(UPD.checked||0)<600e3)return updBanner();
+  if(!force&&UPD&&Date.now()-(UPD.checked||0)<600e3){updBanner();try{if(UPD.code>window.AndroidUpdate.versionCode()&&!updBusy&&!updReady&&!updErr)updDownload();}catch(e){}return;}
   if(force){updMsg="Checking…";renderUpdate();}
   try{const j=await fetchLatest();UPD={...j,checked:Date.now()};try{localStorage.setItem("pt-upd",JSON.stringify(UPD));}catch(e){}updMsg=force&&!(j.code>window.AndroidUpdate.versionCode())?"You have the newest version.":"";}
   catch(e){if(force)updMsg="Couldn't check: "+e.message;}
-  renderUpdate();updBanner();}
+  renderUpdate();updBanner();
+  // like the Shards app: a newer Out & Back downloads straight away when you open the app; Android then asks you to confirm the install
+  try{if(UPD&&UPD.code>window.AndroidUpdate.versionCode()&&!updBusy&&!updReady&&!updErr)updDownload();}catch(e){}}
 function updBanner(){const b=document.getElementById("updBanner");if(!b)return;let have=0;try{have=window.AndroidUpdate.versionCode();}catch(e){}
   const show=UPD&&UPD.code>have&&!(localStorage.getItem("pt-updskip")===String(UPD.code));
   b.innerHTML=show?`<button class="upd-ban" id="updBanGo">⬆ Out &amp; Back ${escH(UPD.version)} is ready · <b>Update</b></button><button class="upd-x" id="updBanX" aria-label="Later">✕</button>`:"";
@@ -2081,7 +2084,7 @@ function updInstall(){let r="";try{r=window.AndroidUpdate.install();}catch(e){r=
   else if(r!=="ok"){updErr=r;updReady=false;}renderUpdate();updBanner();}
 let updWaitPerm=false;
 setTimeout(()=>checkUpdate(false),6000);window.addEventListener("online",()=>setTimeout(()=>checkUpdate(false),5000));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&updReady){if(updWaitPerm){updWaitPerm=false;setTimeout(updInstall,400);}else renderUpdate();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(()=>checkUpdate(false),3000);if(!document.hidden&&updReady){if(updWaitPerm){updWaitPerm=false;setTimeout(updInstall,400);}else renderUpdate();}});
 
 function routeHash(){ if(/^#update/.test(location.hash||"")){ showTab("tips"); renderUpdate();
   const b=document.getElementById("updateBox"); if(b&&b.scrollIntoView) b.scrollIntoView(); } }
@@ -3033,6 +3036,23 @@ function routeText(){
   if(route.reason==="big")return "Too far for a walking route. Get closer first.";
   return "No walking route found here. Follow the arrow.";
 }
+
+/* ---------- Shards here: the people in your circles are your Shards friends (play and trade with them) ---------- */
+window.SHARDS_OB={
+  // linked with the Shards app on this phone: that app does the trading, so a trade is never handled twice
+  linked(){try{const s=JSON.parse(localStorage.getItem("pt-sh-sync")||"null");return !!(s&&s.lead);}catch(e){return false;}},
+  tradeSend(ref,env){const [gid,mid]=String(ref).split("|"),G=GROUPS.find(g=>g.id===gid);if(!G)return Promise.reject(new Error("not in that circle any more"));return gPublish({ty:"trade",to:mid,...env},null,G);},
+  friends(EL){const H=window.SHARDS_OB,esc=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    const AVC=["#e0564a","#2a9fd8","#3dbb6f","#b57bff","#e0a13a","#e0569b","#4bb5b0","#7a8cff"],avc=x=>{let h=0;for(const c of String(x))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length];};
+    const draw=()=>{const people=[];for(const G of GROUPS)for(const [id,m] of Object.entries(G.members||{}))if(id!==G.me.id&&!people.some(p=>p.id===id))people.push({G,id,m,ref:G.id+"|"+id});
+      const lk=H.linked();
+      EL.innerHTML=`<style>.fr-list{display:flex;flex-direction:column;gap:8px}.fr-row{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.fr-av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff}.fr-tx{flex:1;min-width:0;display:flex;flex-direction:column}.fr-tx small{color:var(--muted)}.fr-row button{border:0;border-radius:12px;padding:8px 12px;background:var(--chip);color:var(--ink);font-weight:700}.fr-row button.go{background:var(--accent,#2f7cf6);color:#fff}</style>
+        <div class="tl-sec">Your circles</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${esc((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${esc(m.name||"Friend")}</b><small>${esc(G.name||"circle")}</small></div><button class="go" data-fi="${ref}">Play</button>${lk?"":`<button data-ft="${ref}">Trade</button>`}</div>`).join("")}</div>`:`<p class="sv-note">Nobody in your circles yet. Start or join a circle under Circle, then they show up here.</p>`}
+        ${lk?`<p class="sv-note">You trade cards in the Shards app: it shares this collection.</p>`:people.length&&H.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${H.tradeListHtml()}</div>`:""}`;
+      EL.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{if(window.GAMES&&GAMES.playWith)GAMES.playWith(b.dataset.fi);});
+      EL.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const p=people.find(x=>x.ref===b.dataset.ft);if(p&&H.tradeWith)H.tradeWith(p.ref,p.m.name||"Friend");});
+      {const tr=EL.querySelector("#frTr");if(tr&&H.wireTrades)H.wireTrades(tr,draw);}};
+    H.redraw=()=>{if(EL.isConnected)draw();};draw();}};
 
 /* ---------- ONLINE HELPER (Android app) ---------- */
 const netCbs={};let netSeq=0;
@@ -4945,6 +4965,7 @@ async function gPollG(G){
       if(env.ty==="nudge"){nuGot(G,env,m,gl);continue;}
       if(env.ty==="locfast"){if(env.to===G.me.id&&G.sharing&&Date.now()-(env.ts||0)<5*60e3){const u=Math.min(env.until||0,Date.now()+5*60e3);
         if(gNative()){try{const AG=window.AndroidGroup;if(AG.fastShare2)AG.fastShare2(G.topic,u,env.rt===1);else AG.fastShare(G.topic,u);}catch(e){}}else{FAST={G,until:u};}}continue;}
+      if(env.ty==="trade"){if(env.to===G.me.id&&!SHARDS_OB.linked()){const a=[G.id+"|"+env.from,env.name||"Friend",env];if(window.TRADE_IN){try{TRADE_IN(...a);}catch(e){}}else (window.TRADE_Q=window.TRADE_Q||[]).push(a);}continue;}   // Shards trades (shards.js)
       if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
         if(forMe&&Date.now()-(env.ts||0)<15*60e3){if(window.GAME_IN){try{GAME_IN(G,env);}catch(e){}}
         else if(env.k==="inv"){try{const a=(JSON.parse(localStorage.getItem("pt-ginv")||"[]")||[]).filter(x=>Date.now()-x.ts<15*60e3&&x.sid!==env.sid);a.push({g:G.id,from:env.from,name:env.name,game:env.g,sid:env.sid,ts:env.ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
