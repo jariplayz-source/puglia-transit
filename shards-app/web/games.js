@@ -182,10 +182,10 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
 const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3",home:"sh/m_home.mp3",packs:"sh/m_packs.mp3"};let MEL=null;const MBAD={};
 const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},20);}
-function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
-function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
+const MOLD=new Set();function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;MOLD.add(el);fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}MOLD.delete(el);});}
+function fileStart(track){MOLD.forEach(o=>{try{clearInterval(o._f);o.pause();}catch(e){}});MOLD.clear();const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=elVol();MEL={track,el};
   el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;setTimeout(()=>{delete MBAD[track];},60000);MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
-  const p=el.play();if(p&&p.then)p.then(()=>fadeEl(el,elVol(),900)).catch(()=>{});}   // not allowed yet: starts on the next tap
+  const p=el.play();if(p&&p.then)p.then(()=>{el.volume=elVol();}).catch(()=>{});}   // not allowed yet: starts on the next tap
 function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade===2?0.7:fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},fade===2?4000:1500);}catch(e){}}}
 function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
   if(MFILE[track]&&!MBAD[track]){MUS.track=track;fileStart(track);return;}
@@ -200,9 +200,9 @@ window.ptMusicEnd=function(){if(!MUS.want&&!MUS.track)return;MUS.want=null;musSt
 window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
   else if(MEL&&MEL.track===MUS.want){MEL.el.play().catch(()=>{});}else if(MUS.want)setTimeout(()=>{if(!MUS.timer&&!MEL)musStart(MUS.want);},300);});
-setInterval(()=>{try{if(document.hidden||!MUS.want||!musOn())return;if(MEL){if(MEL.el.paused&&MEL.track===MUS.want)MEL.el.play().then(()=>fadeEl(MEL.el,elVol(),600)).catch(()=>{});}else if(!MUS.timer)musStart(MUS.want);}catch(e){}},2500);
+setInterval(()=>{try{if(document.hidden||!MUS.want||!musOn())return;if(MEL){if(MEL.el.paused&&MEL.track===MUS.want)MEL.el.play().then(()=>{if(MEL)MEL.el.volume=elVol();}).catch(()=>{});}else if(!MUS.timer)musStart(MUS.want);}catch(e){}},2500);
 // browsers only start sound after a tap: start (or restart) the music on the next one
-document.addEventListener("pointerdown",()=>{if(!MUS.want||!musOn())return;if(MEL){const el=MEL.el;if(el.paused)el.play().then(()=>fadeEl(el,elVol(),600)).catch(()=>{});return;}if(!MUS.timer||(SAC&&SAC.state!=="running"))musStart(MUS.want);},true);
+document.addEventListener("pointerdown",()=>{if(!MUS.want||!musOn())return;if(MEL){const el=MEL.el;if(el.paused)el.play().then(()=>{el.volume=elVol();}).catch(()=>{});return;}if(!MUS.timer||(SAC&&SAC.state!=="running"))musStart(MUS.want);},true);
 
 const TT=f=>{try{const t=window.AndroidTools;return t?f(t):undefined;}catch(e){}};
 const h2=n=>(n&255).toString(16).padStart(2,"0");
