@@ -55,9 +55,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.18",APP_TEST=false;
+const APP_VERSION="1.19",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.19","Trade cards with your friends: under Play → Friends tap Trade next to a friend, pick what you give from your cards and what you want from theirs, and send the offer. Your friend accepts or says no; the swap only happens when you both agree, and a card can never end up on both phones. New: alt arts. Kira, Inferno and Magma Golem can come as an Alt full art (0.3%, a full art with a new picture and a prism frame), and Cinder Pup, Ember Goblin and Dragonling as an Alt art (3%, the normal card with a new picture). Sealed booster boxes now have a heat-seal seam along the sides and the wrap sits a little loose."],
  ["1.18","Seedlings are strong together: every Seedling gets +1 might for each other Seedling you have, and when one dies the others lose that +1. A unit now scores at most 2 points a turn (holding and conquering together), so Ganking units can no longer run back and forth between the battlefields for points. Both players need this version to play each other."],
  ["1.17.3","When a match ends the battle music slowly fades out, and there is a Main menu button next to Play again."],
  ["1.17.2","New battle song: Mirrored World Clash plays in normal and online battles (boss battles keep Victory's Final Note). Both songs are evened out so they are as loud as the rest of the music."],
@@ -177,6 +178,7 @@ async function gPollG(G){let fresh=0;
     if(!G.members[env.from])fresh++;const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;
     if(env.ty==="hello"){if(Date.now()-(env.ts||0)<864e5){toast(`${env.name} is now your friend`);gPublish({ty:"hi"},null,G).catch(()=>{});}fresh++;continue;}
     if(env.ty==="bye"){delete G.members[env.from];continue;}
+    if(env.ty==="trade"){if(env.to===G.me.id){const a=[G.id,env.name||"Friend",env];if(window.TRADE_IN)try{TRADE_IN(...a);}catch(e){}else (window.TRADE_Q=window.TRADE_Q||[]).push(a);}continue;}   // trades: handled in shards.js
     if(env.ty==="game"){const forMe=env.to===G.me.id||(Array.isArray(env.to)&&env.to.includes(G.me.id))||(env.sid&&!env.to&&window.ROOM_IN);
       if(forMe&&Date.now()-(env.ts||0)<15*60e3&&window.GAME_IN)try{GAME_IN(G,env);}catch(e){}continue;}}
   return fresh;}
@@ -211,14 +213,17 @@ const avc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return
 SHARDS_APP.friends=function(EL,back){
   const draw=()=>{const nm=myName(),pending=GROUPS.filter(g=>!Object.keys(g.members||{}).length),real=GROUPS.filter(g=>Object.keys(g.members||{}).length);
     EL.innerHTML=`<div class="tl-sec">Your name</div><div class="tl-add"><input id="frName" maxlength="24" placeholder="How friends see you" value="${escH(nm)}"><button id="frNameOk">Save</button></div>
-      <div class="tl-sec">Friends</div>${real.length?`<div class="fr-list">${real.map(G=>{const [id,m]=Object.entries(G.members)[0];return `<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${G.id}">Play</button><button data-fx="${G.id}">✕</button></div>`;}).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
+      <div class="tl-sec">Friends</div>${real.length?`<div class="fr-list">${real.map(G=>{const [id,m]=Object.entries(G.members)[0];return `<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${G.id}">Play</button><button data-ft="${G.id}">Trade</button><button data-fx="${G.id}">✕</button></div>`;}).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
       ${pending.length?`<div class="tl-sec">Waiting</div><div class="fr-list">${pending.map(G=>`<div class="fr-row"><div class="fr-tx"><small>${G.made?"Code made "+ago(G.made):"Code entered "+ago(G.since)+": waiting for their phone to answer"}</small></div>${G.made?`<button data-fs="${G.id}">Show</button>`:""}<button data-fx="${G.id}">✕</button></div>`).join("")}</div>`:""}
+      ${real.length&&SHARDS_APP.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${SHARDS_APP.tradeListHtml()}</div>`:""}
       <div class="tl-sec">Add a friend</div>
       <div class="fr-btns"><button class="tl-act" id="frNew">Show my code</button><button class="tl-act ghost" id="frEnter">Enter a code</button></div>
       <div id="frBox"></div>
       <p class="sv-note">A friend code works once, for one friend. Your matches and invites go through an encrypted channel that only the two of you have the key to.</p>`;
     EL.querySelector("#frNameOk").onclick=()=>{setMyName(EL.querySelector("#frName").value);toast("Saved");};
     EL.querySelectorAll("[data-fi]").forEach(b=>b.onclick=()=>{if(SHARDS_APP.playWith)SHARDS_APP.playWith(b.dataset.fi);});
+    EL.querySelectorAll("[data-ft]").forEach(b=>b.onclick=()=>{const G=GROUPS.find(g=>g.id===b.dataset.ft),m=G&&Object.values(G.members||{})[0];if(G&&SHARDS_APP.tradeWith)SHARDS_APP.tradeWith(G.id,(m&&m.name)||"Friend");});
+    {const tr=EL.querySelector("#frTr");if(tr&&SHARDS_APP.wireTrades)SHARDS_APP.wireTrades(tr,draw);}
     EL.querySelectorAll("[data-fx]").forEach(b=>b.onclick=()=>{if(b.dataset.sure){removeFriend(b.dataset.fx);draw();return;}b.dataset.sure=1;b.textContent="Remove?";setTimeout(()=>{if(b.isConnected){b.textContent="✕";delete b.dataset.sure;}},3000);});
     const show=G=>{const box=EL.querySelector("#frBox"),code=friendCode(G);box.innerHTML=`<p class="sv-note">Send this code to your friend. They enter it under Friends → Enter a code.</p><div class="fr-code">${escH(code)}</div><div class="fr-btns"><button class="tl-act ghost" id="frCopy">Copy</button><button class="tl-act" id="frShare">Share</button></div>`;
       box.querySelector("#frCopy").onclick=()=>{try{navigator.clipboard.writeText(code).then(()=>toast("Copied"));}catch(e){toast("Long-press the code to copy it");}};
@@ -292,6 +297,7 @@ window.addEventListener("popstate",()=>{history.pushState({s:1},"");
   const ov=[...document.querySelectorAll(".sd-ov,.imp,#invSheet")].pop();if(ov){const c=ov.querySelector("[data-x],.sd-x,#impNo,#invNo,button.ghost");if(c){c.click();return;}ov.remove();return;}
   const b=document.getElementById("gxBack");if(b&&b.offsetParent!==null&&b.onclick){b.click();return;}
   SHARDS_APP.exit();});
+SHARDS_APP.tradeSend=(gid,env)=>{const G=GROUPS.find(g=>g.id===gid);if(!G)return Promise.reject(new Error("not a friend any more"));const to=Object.keys(G.members||{})[0];return gPublish({ty:"trade",to,...env},null,G);};
 SHARDS_APP.playWith=gid=>{if(window.GAMES&&GAMES.playWith)GAMES.playWith(gid);};
 SHARDS_APP.exit=()=>{try{if(window.AndroidTools&&AndroidTools.closeApp){AndroidTools.closeApp();return;}}catch(e){}};
 
