@@ -1369,6 +1369,8 @@ const THEME=`
 .sh.lor .sd-bf .sd-row.fit .sd-u{flex:none;width:min(calc(var(--uh)*1.41),calc((100cqw - 10px - (var(--c) - 1)*3px)/var(--c)));height:calc((var(--uh) - (var(--r) - 1)*3px)/var(--r))}
 .sh.lor .sd-bf{--uh:clamp(40px,calc((100cqh - 74px)/2),54px)}
 .sh.lor .sd-base.fit{container-type:inline-size;flex-wrap:wrap;overflow:visible;justify-content:center;align-content:center;row-gap:6px}
+/* the base runs the full width of the screen and keeps a margin of its own around the units */
+.sh.lor .sd-base.fit{margin-left:calc(50% - 50vw + 4px);margin-right:calc(50% - 50vw + 4px);padding:10px 12px 14px!important}
 .sd-base.opp{min-height:44px;opacity:.9}
 .sh.lor .sd-base.fit .sd-u{flex:none;width:min(76px,calc((100cqw - (var(--c) - 1)*8px)/var(--c)));height:54px}
 .sh.lor .sd-base.fit[style*="--r:2"] .sd-u,.sh.lor .sd-base.fit[style*="--r:3"] .sd-u{height:36px}
