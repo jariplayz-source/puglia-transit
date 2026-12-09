@@ -54,6 +54,32 @@ async function shards(env, p) {
   return err(404, "unknown");
 }
 
+/* ---------- Shards save: one collection for Out & Back and the Shards app ----------
+   The key is a long random secret that only your phone knows (it is the address of your save, so keep it private).
+   GET  /shards/save/<key>                        -> {"rev":7,"t":...,"data":"..."}   ({"rev":0} when there is none yet)
+   POST /shards/save/<key>   body {"base":7,"data":"..."} -> {"ok":true,"rev":8}
+                             when the save moved on since base: {"conflict":true,"rev":9,"data":"..."} (merge and try again) */
+const SKEY = /^[A-Za-z0-9]{24,64}$/, MAX_SAVE = 256 * 1024;
+let svReady = false;
+async function shardSave(req, env, key) {
+  if (!SKEY.test(key)) return err(400, "bad key");
+  if (!svReady) { await env.DB.prepare("CREATE TABLE IF NOT EXISTS shard_saves (k TEXT PRIMARY KEY, rev INTEGER NOT NULL, t INTEGER NOT NULL, data TEXT NOT NULL)").run(); svReady = true; }
+  const nc = { "Cache-Control": "no-store" }, out = o => new Response(JSON.stringify(o), { headers: { "Content-Type": "application/json", ...nc, ...CORS } });
+  const row = await env.DB.prepare("SELECT rev, t, data FROM shard_saves WHERE k = ?").bind(key).first();
+  if (req.method === "GET") return out(row ? { rev: row.rev, t: row.t, data: row.data } : { rev: 0 });
+  if (req.method !== "POST" && req.method !== "PUT") return err(405, "use GET or POST");
+  const txt = await req.text(); if (txt.length > MAX_SAVE) return err(413, "save too big");
+  let b; try { b = JSON.parse(txt); } catch (e) { return err(400, "not JSON"); }
+  if (typeof b.data !== "string" || typeof b.base !== "number") return err(400, "need base and data");
+  const cur = row ? row.rev : 0;
+  if (b.base !== cur) return out({ conflict: true, rev: cur, t: row ? row.t : 0, data: row ? row.data : "" });
+  const t = Date.now(), r = row
+    ? await env.DB.prepare("UPDATE shard_saves SET rev = ?, t = ?, data = ? WHERE k = ? AND rev = ?").bind(cur + 1, t, b.data, key, cur).run()
+    : await env.DB.prepare("INSERT OR IGNORE INTO shard_saves (k, rev, t, data) VALUES (?, 1, ?, ?)").bind(key, t, b.data).run();
+  if (!r.meta || !r.meta.changes) { const now = await env.DB.prepare("SELECT rev, t, data FROM shard_saves WHERE k = ?").bind(key).first(); return out({ conflict: true, rev: now.rev, t: now.t, data: now.data }); }
+  return out({ ok: true, rev: cur + 1, t });
+}
+
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname.split("/").filter(Boolean);
@@ -70,6 +96,8 @@ export default {
       return new Response(bytes, { headers: { "Content-Type": "application/octet-stream", "Cache-Control": "private, max-age=86400", ...CORS } });
     }
 
+    // Shards: your own save, so Out & Back and the Shards app share one collection
+    if (p[0] === "shards" && p[1] === "save") return shardSave(req, env, p[2] || "");
     // Shards: booster boxes shared by every player (one box per pack type at a time)
     if (req.method === "GET" && p[0] === "shards") return shards(env, p);
 
