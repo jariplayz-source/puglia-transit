@@ -1363,7 +1363,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   /* draw only when something changed: a screen that redraws under your finger loses the tap */
   const key=[R.log.length,R.pending?1:0,JSON.stringify(view.sel||null),me,S.names.join("|"),view.arm||0,fxOn(),S.phase].join(";");
   if(view.R===R&&key===view.key&&EL.querySelector(".sh,.sd-ed,.gm-big"))return;view.key=key;
-  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});mus(R.S&&R.S.phase==="pick"?"home":"battle");   // battle music from the moment the match starts
+  view.R=R;X.onBack(()=>{closeOverlays();X.leaveAsk(R);});mus(R.S&&R.S.phase==="pick"?"home":R.S&&R.S.mode===2?"boss":"battle");   // battle music from the moment the match starts
   try{if(!localStorage.getItem("pt-shards-help")){localStorage.setItem("pt-shards-help","1");setTimeout(()=>overlay(HELP),300);}}catch(e){}
   const tools=`<div class="sd-tools"><button id="shHelp">? How to play</button><button id="sh3d" class="${fxOn()?"on":""}">${ic("sparkle")} Animations</button></div>`;
   const wireTools=()=>{EL.querySelector("#shHelp").onclick=()=>{X.tapv();overlay(HELP);};

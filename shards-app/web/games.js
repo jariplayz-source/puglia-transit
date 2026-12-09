@@ -85,8 +85,9 @@ const TRACKS={
         [77,null,null,77,null,76,null,74,73,null,74,null,76,null,77,null],[76,null,null,null,73,null,null,null,69,null,null,null,64,null,null,null],
         [70,null,null,70,null,72,null,74,77,null,null,null,74,null,72,null],[74,null,null,null,70,null,67,null,70,null,74,null,79,null,null,null],
         [81,null,79,null,77,null,76,null,74,null,73,null,72,null,70,null],[69,null,null,null,73,null,null,null,76,null,null,null,null,null,null,null]]}}};
+TRACKS.boss=TRACKS.battle;   // bosses: own file, same made-up music as fallback
 let MUS={want:null,track:null,timer:0,t:0,step:0,g:null,mel:null};
-window.MUS_ON=()=>!!MUS.timer;
+window.MUS_ON=()=>!!MUS.timer||!!(MEL&&!MEL.el.paused);
 function musMelody(T){let x=T.seed;const r=()=>{x=(x*16807)%2147483647;return x/2147483647;};const bars=[];
   for(let b=0;b<8;b++){const [root,min]=T.prog[b%4],tones=min?[0,3,7,12]:[0,4,7,12],bar=[];
     for(let i=0;i<16;i++){const on=i%4===0?r()<T.dens+0.25:i%2===0?r()<T.dens*0.6:r()<T.dens*0.15;bar.push(on?root+12+tones[Math.floor(r()*tones.length)]+(r()<0.3?12:0):null);}bars.push(bar);}
@@ -141,17 +142,29 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
     if(T.drums==="full"){if(i%8===0)musHit(t,"kick");if(i%8===4)musHit(t,"snare");if(i%2===0)musHit(t,"hat");}
     else if(T.drums==="soft"&&i%4===2)musHit(t,"hat");
     MUS.t+=sp;MUS.step++;}}
-function musStop(fade){if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},1500);}catch(e){}}}
-function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;const A=sCtx();if(!A)return;
+/* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
+const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3"};let MEL=null;const MBAD={};
+const elVol=()=>Math.min(1,musVol()*1.1);
+function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
+function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
+function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
+  el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
+  const p=el.play();if(p&&p.then)p.then(()=>fadeEl(el,elVol(),900)).catch(()=>{});}   // not allowed yet: starts on the next tap
+function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS.timer=0;}MUS.track=null;if(MUS.g){const g=MUS.g;MUS.g=null;try{g.gain.setTargetAtTime(0.0001,SAC.currentTime,fade?0.25:0.05);setTimeout(()=>{try{g.disconnect();}catch(e){}},1500);}catch(e){}}}
+function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
+  if(MFILE[track]&&!MBAD[track]){MUS.track=track;fileStart(track);return;}
+  const A=sCtx();if(!A)return;
   MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+0.5*musVol(),A.currentTime+1.2);MUS.g.connect(A.destination);
   MUS.mel=TRACKS[track].comp?null:musMelody(TRACKS[track]);MUS.t=A.currentTime+0.12;MUS.step=0;MUS.timer=setInterval(()=>{try{if(SAC.state==="suspended")SAC.resume().catch(()=>{});musTick();}catch(e){}},100);musTick();}
-window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&MUS.timer)return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
+window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&(MUS.timer||MEL))return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
 window.ptMusicSet=function(on,vol){try{if(on!=null)localStorage.setItem(MUSKEY,on?"0":"1");if(vol!=null)localStorage.setItem(MUSVOL,String(vol));}catch(e){}
-  if(vol!=null&&MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+0.5*musVol(),SAC.currentTime,0.1);if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
-window.ptMusicState=()=>({on:musOn(),vol:musVol()});
-document.addEventListener("visibilitychange",()=>{if(document.hidden){musStop(false);try{SAC&&SAC.suspend();}catch(e){}}else if(MUS.want)setTimeout(()=>{if(!MUS.timer)musStart(MUS.want);},300);});
+  if(vol!=null){if(MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+0.5*musVol(),SAC.currentTime,0.1);if(MEL){clearInterval(MEL.el._f);MEL.el.volume=elVol();}}
+  if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
+window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
+  else if(MEL&&MEL.track===MUS.want){MEL.el.play().catch(()=>{});}else if(MUS.want)setTimeout(()=>{if(!MUS.timer&&!MEL)musStart(MUS.want);},300);});
 // browsers only start sound after a tap: start (or restart) the music on the next one
-document.addEventListener("pointerdown",()=>{if(MUS.want&&musOn()&&(!MUS.timer||(SAC&&SAC.state!=="running")))musStart(MUS.want);},true);
+document.addEventListener("pointerdown",()=>{if(!MUS.want||!musOn())return;if(MEL){const el=MEL.el;if(el.paused)el.play().then(()=>fadeEl(el,elVol(),600)).catch(()=>{});return;}if(!MUS.timer||(SAC&&SAC.state!=="running"))musStart(MUS.want);},true);
 
 const TT=f=>{try{const t=window.AndroidTools;return t?f(t):undefined;}catch(e){}};
 const h2=n=>(n&255).toString(16).padStart(2,"0");
