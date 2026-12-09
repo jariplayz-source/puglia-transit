@@ -85,7 +85,7 @@ const TRACKS={
         [77,null,null,77,null,76,null,74,73,null,74,null,76,null,77,null],[76,null,null,null,73,null,null,null,69,null,null,null,64,null,null,null],
         [70,null,null,70,null,72,null,74,77,null,null,null,74,null,72,null],[74,null,null,null,70,null,67,null,70,null,74,null,79,null,null,null],
         [81,null,79,null,77,null,76,null,74,null,73,null,72,null,70,null],[69,null,null,null,73,null,null,null,76,null,null,null,null,null,null,null]]}}};
-/* loudness: the made-up music (master gain MUSG) and the MP3s (elVol) were measured to come out equally loud, about -26 LUFS at the default volume */
+/* loudness: the made-up music (master gain MUSG) and the MP3s (elVol) were measured to come out equally loud, about -26 LUFS at the default volume; the MP3s are evened out to -15 LUFS before they go in */
 const MUSG=3.8;
 TRACKS.boss=TRACKS.battle;   // bosses: own file, same made-up music as fallback
 let MUS={want:null,track:null,timer:0,t:0,step:0,g:null,mel:null};
