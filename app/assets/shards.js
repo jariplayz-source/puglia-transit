@@ -1188,6 +1188,8 @@ const THEME=`
 /* ---- battlefields from the Shards art (1.51): the picture's own glowing line is the front line between their units and yours ---- */
 .gx.shx.lorb{background:linear-gradient(rgba(8,8,22,.35),rgba(8,8,22,.62) 60%,rgba(8,8,22,.85)),url(sh/bg_sky.webp) center top/cover no-repeat!important}
 .sh.lor .sd-bf{display:grid;grid-template-rows:1fr 0 1fr;padding:0 4px;gap:0;background:url(sh/bf_1.webp) center 51%/cover}
+/* the battlefield picture keeps its size and stays centred when the board grows or shrinks (bases with more or fewer rows): it never jumps or zooms */
+.sh.lor .sd-bf{background-size:100% auto!important;background-position:center 50%!important}
 .sh.lor .sd-bf[data-f="2"]{background-image:url(sh/bf_2.webp)}
 .sh.lor .sd-bf h4{position:absolute;top:6px;left:50%;transform:translateX(-50%);z-index:2;margin:0}
 .sh.lor .sd-bf .who{position:absolute;top:25px;left:50%;transform:translateX(-50%);z-index:2;white-space:nowrap;margin:0}
