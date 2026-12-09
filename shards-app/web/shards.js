@@ -1627,7 +1627,8 @@ function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter
 const SYNC_K=["pt-sh-col","pt-sh-decks","pt-sh-rid"],SYNCS="pt-sh-sync";
 const syncCred=()=>{try{return JSON.parse(localStorage.getItem(SYNCS)||"null");}catch(e){return null;}};
 const syncSet=o=>{try{localStorage.setItem(SYNCS,JSON.stringify(o));}catch(e){}};
-function syncMake(){let s=syncCred();if(s&&s.id&&s.key)return s;const A=window.AndroidGroup;if(!A||!A.newKey)return null;
+function syncMake(){let s=syncCred();if(s&&s.id&&s.key)return s;   // (the Shards app makes one too when it copies itself to Out & Back)
+  const A=window.AndroidGroup;if(!A||!A.newKey)return null;
   const ch="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(32));let id="";for(const x of r)id+=ch[x%ch.length];
   s={id,key:A.newKey(),rev:0,h:""};syncSet(s);return s;}
 function syncCircles(){if(!window.SHARDS_APP&&typeof GROUPS!=="undefined"&&Array.isArray(GROUPS))
@@ -1653,8 +1654,8 @@ function syncApply(p){for(const k of SYNC_K){if(p.ls[k]!=null)try{localStorage.s
 function syncPost(s,body){return new Promise((res,rej)=>{const A=window.AndroidGroup;if(!A||!(A.publish2||A.publish)||typeof netCbs==="undefined")return rej(new Error("needs the Android app"));
   const id="sv"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer"));},30000);
   netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};try{A.publish2?A.publish2(id,"shards/save/"+s.id,JSON.stringify(body),"",false):A.publish(id,"shards/save/"+s.id,JSON.stringify(body),"");}catch(e){clearTimeout(tm);delete netCbs[id];rej(e);}});}
-let syncBusy=false,syncTm=0;
-async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id||!A||!A.encrypt||!shNet()||syncBusy)return false;syncBusy=true;let changed=false;
+let syncBusy=false,syncTm=0,SYNCST={};   // last sync: when, how it went (shown on the Play tab)
+async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id){SYNCST={err:"not linked"};return false;}if(!A||!A.encrypt){SYNCST={err:"needs the Android app"};return false;}if(!shNet()){SYNCST={err:"offline"};return false;}if(syncBusy)return false;syncBusy=true;let changed=false;SYNCST={t:Date.now(),busy:true};
   try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
     /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
     if(window.SHARDS_APP&&!s.lead){s.lead=Date.now();syncSet(s);cur=syncPayload();
@@ -1670,9 +1671,12 @@ async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id||
       const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));
       if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}
       if(ans.conflict){r=ans;continue;}return changed;}
-  }catch(e){}finally{syncBusy=false;if(changed)syncRedraw();}return changed;}
+  }catch(e){SYNCST.err=String(e&&e.message||e).slice(0,80);}finally{syncBusy=false;SYNCST.busy=false;if(!SYNCST.err)SYNCST.ok=Date.now();const c2=syncCred();SYNCST.rev=c2&&c2.rev;SYNCST.lead=!!(c2&&c2.lead);if(changed)syncRedraw();const sl=document.getElementById("shSyncLine");if(sl)sl.innerHTML=syncLine();}return changed;}
+function syncLine(){const s=syncCred(),hm=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  if(!s||!s.id)return window.SHARDS_APP?"Not linked yet: in Out &amp; Back, go to Games → Shards → Open Shards once.":"Not linked with the Shards app (only needed if you also use it).";
+  return `Linked (${X.esc(s.id.slice(0,4))}…, version ${s.rev||0}) · ${SYNCST.busy?"syncing…":SYNCST.err?"last try failed: "+X.esc(SYNCST.err):SYNCST.ok?"synced "+hm(SYNCST.ok):"not synced yet"}`;}
 function syncRedraw(){try{const EL=X&&X.EL&&X.EL();if(EL&&EL.querySelector("#shHome")&&!document.querySelector(".sh-open,.sd-ov,.sh-bx-open"))home(HOMEV);}catch(e){}}
-const syncSoon=()=>{clearTimeout(syncTm);syncTm=setTimeout(syncNow,4000);};
+const syncSoon=()=>{if(!syncTm)syncTm=setTimeout(()=>{syncTm=0;syncNow();},4000);};   // at most once every 4 seconds, and never pushed back
 window.SHARDS_SYNC={now:syncNow,make:syncMake,cred:syncCred};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)syncNow();else setTimeout(syncNow,800);});
 setInterval(()=>{if(!document.hidden)syncNow();},90000);
@@ -1709,6 +1713,7 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
     ${coinsTodayHtml(c)}
     <div class="sx-h">Your decks</div><div class="gm-how"><button data-p="decks"><i class="mi">${sxi("deck")}</i><span><b>${myDecks().length?"Build and edit decks":"Build your own deck"}</b><small>${myDecks().length?`${myDecks().length} deck${myDecks().length>1?"s":""} saved. Make a new one or improve the ones you have.`:"Pick a champion, a second colour and the cards you like. A short guide helps you make it strong."}</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>
+    <div class="sx-h">Sync</div><div class="gm-how"><button id="shSyncNow"><span><b>Sync now</b><small id="shSyncLine">${syncLine()}</small></span></button>${window.SHARDS_APP&&window.AndroidTools&&AndroidTools.appInstalled&&(()=>{try{return AndroidTools.appInstalled("it.puglia.transit");}catch(e){return false;}})()?`<button id="shToOB"><span><b>Copy my collection to Out &amp; Back</b><small>Shards in Out &amp; Back gets exactly this collection (what's there now is replaced) and stays in sync with it.</small></span></button>`:""}</div>
     <div class="sx-h">Sound</div>${(()=>{const M=window.ptMusicState?ptMusicState():{on:true,vol:.5},sf=(()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}})();
       return `<div class="sx-snd"><div class="sx-row"><span>Music</span><div class="sx-seg sm"><button data-mu="1" class="${M.on?"on":""}">On</button><button data-mu="0" class="${M.on?"":"on"}">Off</button></div></div>
         <div class="sx-row"><span>Music volume</span><input type="range" id="shMv" min="0.05" max="1" step="0.05" value="${M.vol}" ${M.on?"":"disabled"}></div>
@@ -1717,6 +1722,11 @@ function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
   P.querySelectorAll("[data-mu]").forEach(b=>b.onclick=()=>{X.tapv();window.ptMusicSet&&ptMusicSet(b.dataset.mu==="1",null);home("play");});
   {const mv=P.querySelector("#shMv");if(mv)mv.oninput=()=>{window.ptMusicSet&&ptMusicSet(null,+mv.value);};}
   P.querySelectorAll("[data-sfx]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("pt-sfx-off",b.dataset.sfx==="1"?"0":"1");}catch(e){}if(b.dataset.sfx==="1")sx("good");home("play");});
+  {const ob=P.querySelector("#shToOB");if(ob)ob.onclick=()=>{X.tapv();const s=syncMake();if(!s){X.toast("This needs the Android app");return;}if(!s.lead){s.lead=Date.now();syncSet(s);}
+    const ls={};for(const k of SYNC_K){const v=localStorage.getItem(k);if(v!=null)ls[k]=v;}
+    const go=()=>{const r=AndroidTools.openApp("it.puglia.transit",JSON.stringify({v:1,shards:{ls,sync:{id:s.id,key:s.key,lead:s.lead}}}));if(r!=="ok")X.toast("Couldn't open Out & Back");};
+    syncNow().finally(go);};}
+  {const sb=P.querySelector("#shSyncNow");if(sb)sb.onclick=()=>{X.tapv();const sl=P.querySelector("#shSyncLine");SYNCST.busy=true;if(sl)sl.innerHTML=syncLine();syncNow().then(()=>{const l=P.querySelector("#shSyncLine");if(l)l.innerHTML=syncLine();});};}
   {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
   {const lb=P.querySelector("#shLv");if(lb)lb.onclick=()=>{X.tapv();statsView();};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
