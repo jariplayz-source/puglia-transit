@@ -55,9 +55,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.2",APP_TEST=false;
+const APP_VERSION="1.25.3",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.3", "Friends: someone who is your friend here and also in your Out & Back circle now shows up once. Play and Trade go to whichever app they used last, so you can still play together if they're in Out & Back."],
  ["1.25.2", "Sound: the speaker at the top right now opens a small menu where you turn Music and Effects on or off separately. The menu and pack shop music no longer crackles (more headroom, and the pack sounds' echo only runs while it's needed), and music now starts by itself without needing a tap."],
  ["1.25.1", "Fixed: the battlefield pictures no longer zoom or shift when units move and the bases grow or shrink."],
  ["1.25", "New music: Dawn in the Ancient Town in the menus and The Game Shop's Secret in the pack shop. Opening packs sounds a lot richer: foil crinkles as you tear, a real rip, card snaps, rising build-ups before a Rare or Legendary, ringing chimes for every rarity, glitter for special versions and a big swell for Legendaries. The real hits each have their own sound with heavy bass: Full art, Gold (the biggest), Alt full art (dreamy and unlike anything else) and Alt art."],
@@ -165,6 +166,8 @@ function gDec(s,G){if(!s||!AG())return null;const t=AG().decrypt(G.key,s);if(!t)
 const gGameTopic=G=>"pt-"+G.topic.slice(19)+G.topic.slice(3,19);
 function gPublishTo(env,full,G,topic){return new Promise((res,rej)=>{
   if(!AG())return rej(new Error("this needs the Android app"));
+  // to your own friends: also say who you are in your Out & Back circles, so they see you once (not twice)
+  if(!G.circle){const al=[...new Set(GROUPS.filter(g=>g.circle&&g.me).map(g=>g.me.id))];if(al.length)env=Object.assign({al},env);}
   const id="g"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer from the relay"));},120000);
   const rg=topic===G.topic&&(env.ty==="game"||env.ty==="hello")&&AG().ring;
   netCbs[id]=(ok,txt)=>{clearTimeout(tm);if(ok&&rg)try{AG().ring(topic);}catch(x){}ok?res(txt):rej(new Error(txt||"failed"));};
@@ -199,7 +202,7 @@ async function gPollG(G){let fresh=0;
   G.seenK=G.seenK||[];
   for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;G.lastIdR=o.id;
     const env=gDec(o.message,G);if(!env||env.from===G.me.id)continue;const sk=`${env.from}:${env.ts}:${env.ty}`;if(G.seenK.includes(sk))continue;G.seenK.push(sk);if(G.seenK.length>200)G.seenK.splice(0,G.seenK.length-200);
-    if(!G.members[env.from])fresh++;const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;
+    if(!G.members[env.from])fresh++;const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;if(Array.isArray(env.al))m.al=env.al.slice(0,20);
     if(env.ty==="hello"){if(Date.now()-(env.ts||0)<864e5){toast(`${env.name} is now your friend`);gPublish({ty:"hi"},null,G).catch(()=>{});}fresh++;continue;}
     if(env.ty==="bye"){delete G.members[env.from];continue;}
     if(env.ty==="trade"){if(env.to===G.me.id){const a=[G.circle?G.id+"|"+env.from:G.id,env.name||"Friend",env];if(window.TRADE_IN)try{TRADE_IN(...a);}catch(e){}else (window.TRADE_Q=window.TRADE_Q||[]).push(a);}continue;}   // trades: handled in shards.js
@@ -236,9 +239,15 @@ const AVC=["#e0564a","#2a9fd8","#3dbb6f","#b57bff","#e0a13a","#e0569b","#4bb5b0"
 const avc=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return AVC[Math.abs(h)%AVC.length];};
 SHARDS_APP.friends=function(EL,back){
   const draw=()=>{const nm=myName(),pending=GROUPS.filter(g=>!g.circle&&!Object.keys(g.members||{}).length),real=GROUPS.filter(g=>Object.keys(g.members||{}).length),people=[];
-    for(const G of real)for(const [id,m] of Object.entries(G.members))if(id!==G.me.id&&!people.some(p=>p.id===id))people.push({G,id,m,ref:G.circle?G.id+"|"+id:G.id});
+    // your own friends first; someone from a circle who is already your friend here (same person, or same name) isn't shown twice. Playing still works both ways
+    const lc=x=>String(x||"").trim().toLowerCase(),direct=real.filter(g=>!g.circle),alias=new Set(),names=new Set();
+    for(const G of direct)for(const [id,m] of Object.entries(G.members))if(id!==G.me.id){(m.al||[]).forEach(a=>alias.add(a));names.add(lc(m.name));}
+    for(const G of direct.concat(real.filter(g=>g.circle)))for(const [id,m] of Object.entries(G.members)){if(id===G.me.id||people.some(p=>p.id===id))continue;
+      if(G.circle&&(alias.has(id)||names.has(lc(m.name)))){   // same person: Play and Trade go to whichever app they used last (cross-play)
+        const p=people.find(x=>!x.G.circle&&((x.m.al||[]).includes(id)||lc(x.m.name)===lc(m.name)));if(p&&(m.seen||0)>(p.m.seen||0)){p.ref=G.id+"|"+id;p.ob=true;}continue;}
+      people.push({G,id,m,ref:G.circle?G.id+"|"+id:G.id});}
     EL.innerHTML=`<div class="tl-sec">Your name</div><div class="tl-add"><input id="frName" maxlength="24" placeholder="How friends see you" value="${escH(nm)}"><button id="frNameOk">Save</button></div>
-      <div class="tl-sec">Friends</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${G.circle?`circle ${escH(G.name||"")}${m.seen?" · ":""}`:""}${m.seen?"seen "+ago(m.seen):""}</small></div><button class="go" data-fi="${ref}">Play</button><button data-ft="${ref}">Trade</button>${G.circle?"":`<button data-fx="${G.id}">✕</button>`}</div>`).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
+      <div class="tl-sec">Friends</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref,ob})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${G.circle?`circle ${escH(G.name||"")}${m.seen?" · ":""}`:""}${m.seen?"seen "+ago(m.seen):""}${ob?" · plays in Out &amp; Back":""}</small></div><button class="go" data-fi="${ref}">Play</button><button data-ft="${ref}">Trade</button>${G.circle?"":`<button data-fx="${G.id}">✕</button>`}</div>`).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
       ${pending.length?`<div class="tl-sec">Waiting</div><div class="fr-list">${pending.map(G=>`<div class="fr-row"><div class="fr-tx"><small>${G.made?"Code made "+ago(G.made):"Code entered "+ago(G.since)+": waiting for their phone to answer"}</small></div>${G.made?`<button data-fs="${G.id}">Show</button>`:""}<button data-fx="${G.id}">✕</button></div>`).join("")}</div>`:""}
       ${people.length&&SHARDS_APP.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${SHARDS_APP.tradeListHtml()}</div>`:""}
       <div class="tl-sec">Add a friend</div>
