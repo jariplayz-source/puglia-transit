@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.74";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.74.1";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.74.1", "Shards: the Shards app can copy its collection here (Play tab \u2192 Sync \u2192 Copy my collection to Out & Back). Shards here shows its sync status with a Sync now button."],
  ["1.74", "Shards: Friends and trades on the Play tab lists everyone in your circles, so you can challenge them and trade cards (also with friends who use the Shards app). Out & Back now updates itself when you open it, like Shards."],
  ["1.73.1", "When Shards here links with the Shards app, the Shards app's collection is the one you keep. In Shards battles you can turn Music and Effects on or off separately."],
  ["1.73", "Shards here and in the Shards app now share one collection that syncs online. Tap Open Shards once to link them; your circles come along as friends in the Shards app."],
@@ -5065,7 +5066,15 @@ function openFromNotif(){let id="";try{id=window.AndroidTools&&window.AndroidToo
   try{const a=gInvites().filter(x=>x.sid!==sid);a.push({g:G.id,from,name,game,sid,ts:+ts||Date.now()});localStorage.setItem("pt-ginv",JSON.stringify(a.slice(-5)));}catch(e){}
   joinInvite(sid);}
 setTimeout(()=>{openFromNotif();if(!document.getElementById("invSheet"))inviteSheet();},900);
-window.onAppOpened=()=>{if(GRP)gPoll();openFromWidget();openFromNotif();};
+/* the Shards app can hand over its whole collection (it leads): Shards here is replaced by it and both are linked from then on */
+function takeShards(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImport?String(AndroidTools.takeImport()||""):"";}catch(e){}if(!d)return;
+  let o=null;try{o=JSON.parse(d);}catch(e){}if(!o||!o.shards||!o.shards.ls||!o.shards.sync)return;
+  try{Object.keys(localStorage).filter(k=>/^pt-sh(ards)?-/.test(k)&&!/^pt-shards-(help|fx)$/.test(k)).forEach(k=>localStorage.removeItem(k));
+    for(const [k,v] of Object.entries(o.shards.ls))if(/^pt-sh-/.test(k))localStorage.setItem(k,v);
+    const y=o.shards.sync;localStorage.setItem("pt-sh-sync",JSON.stringify({id:y.id,key:y.key,rev:y.rev||0,h:"",lead:y.lead||Date.now()}));
+    toast("Shards: your collection from the Shards app is here");}catch(e){toast("⚠ Shards: "+e.message);}}
+setTimeout(takeShards,600);
+window.onAppOpened=()=>{if(GRP)gPoll();openFromWidget();openFromNotif();takeShards();};
 // voice notes from others play by themselves, one after the other
 let voiceQ=[],voicePlaying=false;
 function playNewVoices(){const nw=ALBUM.filter(a=>a.ty==="voice"&&!a.played&&a.from!==(GRP&&GRP.me.id)&&a.media);for(const a of nw)if(!voiceQ.includes(a.id))voiceQ.push(a.id);nextVoice();}
