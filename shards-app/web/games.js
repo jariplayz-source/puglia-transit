@@ -6,16 +6,18 @@ const tapv=()=>{try{navigator.vibrate&&navigator.vibrate(8);}catch(e){}};
 /* ---------- sound effects: all made on the fly with Web Audio (no sound files), off with the 🔊 button ---------- */
 let SAC=null,SIDLE=0,SLAST=0;
 const sfxOn=()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}};
+// the reverb is plugged in when a sound uses it and unplugged 6 s after the last one
+let RVT=0;function rvOn(A){if(!A._rvLive){try{A._rv.connect(A._cv);A._cv.connect(A._m);A._rvLive=true;}catch(e){}}clearTimeout(RVT);RVT=setTimeout(()=>{try{A._rv.disconnect();A._cv.disconnect();}catch(e){}A._rvLive=false;},6000);}
 function sCtx(){if(!SAC){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;SAC=new A();SAC._m=SAC.createGain();SAC._m.gain.value=0.7;SAC._m.connect(SAC.destination);
     // a soft hall (made from decaying noise) that the pack-opening sounds ring out in
     try{const n=Math.floor(SAC.sampleRate*2.2),ir=SAC.createBuffer(2,n,SAC.sampleRate);for(let ch=0;ch<2;ch++){const x=ir.getChannelData(ch);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.2);}
-      const cv=SAC.createConvolver();cv.buffer=ir;SAC._rv=SAC.createGain();SAC._rv.gain.value=0.32;SAC._rv.connect(cv);cv.connect(SAC._m);}catch(e){SAC._rv=null;}}
+      const cv=SAC.createConvolver();cv.buffer=ir;SAC._cv=cv;SAC._rv=SAC.createGain();SAC._rv.gain.value=0.32;}catch(e){SAC._rv=null;}}
   if(SAC.state==="suspended")SAC.resume().catch(()=>{});clearTimeout(SIDLE);SIDLE=setTimeout(()=>{try{if(SAC&&!(window.MUS_ON&&MUS_ON()))SAC.suspend();}catch(e){}},6000);return SAC;}   // sleeps when quiet: saves battery
 function sTone(f,d,o){o=o||{};const A=SAC,t=A.currentTime+(o.at||0),os=A.createOscillator(),g=A.createGain();os.type=o.type||"sine";os.frequency.setValueAtTime(f,t);if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+d);if(o.det)os.detune.value=o.det;
-  const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);if(o.rv&&A._rv)g.connect(A._rv);os.start(t);os.stop(t+d+0.05);}
+  const v=o.vol||0.15;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.008));g.gain.exponentialRampToValueAtTime(0.0001,t+d);os.connect(g);g.connect(A._m);if(o.rv&&A._rv){rvOn(A);g.connect(A._rv);}os.start(t);os.stop(t+d+0.05);}
 let SNB=null;function sNoise(d,o){o=o||{};const A=SAC;if(!SNB){SNB=A.createBuffer(1,A.sampleRate,A.sampleRate);const x=SNB.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;}
   const t=A.currentTime+(o.at||0),s=A.createBufferSource(),f=A.createBiquadFilter(),g=A.createGain();s.buffer=SNB;s.loop=true;f.type=o.ft||"bandpass";f.frequency.setValueAtTime(o.f||2000,t);if(o.to)f.frequency.exponentialRampToValueAtTime(o.to,t+d);f.Q.value=o.q||1;
-  const v=o.vol||0.2;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(A._m);if(o.rv&&A._rv)g.connect(A._rv);s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}
+  const v=o.vol||0.2;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(A._m);if(o.rv&&A._rv){rvOn(A);g.connect(A._rv);}s.start(t,Math.random()*0.5);s.stop(t+d+0.05);}
 const arp=(fs,step,d,o)=>fs.forEach((f,i)=>sTone(f,d,Object.assign({},o,{at:(o&&o.at||0)+i*step})));
 const SFX={
   tap:()=>sTone(1200,0.03,{type:"triangle",vol:0.04}),
@@ -179,7 +181,7 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
 /* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
 const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3",home:"sh/m_home.mp3",packs:"sh/m_packs.mp3"};let MEL=null;const MBAD={};
 const elVol=()=>Math.min(1,musVol()*0.56);
-function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
+function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},20);}
 function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade===2?2600:fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
 function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
   el.onerror=()=>{if(MEL&&MEL.el===el){MEL=null;MBAD[track]=1;MUS.track=null;if(MUS.want===track)musStart(track);}};   // no file: the made-up music
@@ -198,6 +200,7 @@ window.ptMusicEnd=function(){if(!MUS.want&&!MUS.track)return;MUS.want=null;musSt
 window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
   else if(MEL&&MEL.track===MUS.want){MEL.el.play().catch(()=>{});}else if(MUS.want)setTimeout(()=>{if(!MUS.timer&&!MEL)musStart(MUS.want);},300);});
+setInterval(()=>{try{if(document.hidden||!MUS.want||!musOn())return;if(MEL){if(MEL.el.paused&&MEL.track===MUS.want)MEL.el.play().then(()=>fadeEl(MEL.el,elVol(),600)).catch(()=>{});}else if(!MUS.timer)musStart(MUS.want);}catch(e){}},2500);
 // browsers only start sound after a tap: start (or restart) the music on the next one
 document.addEventListener("pointerdown",()=>{if(!MUS.want||!musOn())return;if(MEL){const el=MEL.el;if(el.paused)el.play().then(()=>fadeEl(el,elVol(),600)).catch(()=>{});return;}if(!MUS.timer||(SAC&&SAC.state!=="running"))musStart(MUS.want);},true);
 
@@ -332,8 +335,15 @@ function addCss(){if(document.getElementById("gmCss"))return;const s=document.cr
 /* ---------------- the full-screen frame every game screen sits in ---------------- */
 let SHELL=null;
 function makeShell(el){el.innerHTML=`<div class="gx"><div class="gx-top"><button class="gx-back" id="gxBack" aria-label="Back">‹</button><div class="gx-title" id="gxTitle">Games</div><div class="gx-st" id="gxSt"></div><button class="gx-snd" id="gxSnd" aria-label="Sound effects"></button></div><div class="gx-body" id="gxBody"></div></div>`;
-  SHELL=el.querySelector(".gx");const sb=SHELL.querySelector("#gxSnd"),paint=()=>{sb.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sfxOn()?'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>':'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6m0-6 6 6"/>'}</svg>`;sb.setAttribute("aria-pressed",sfxOn());};paint();
-  sb.onclick=()=>{try{localStorage.setItem("pt-sfx-off",sfxOn()?"1":"0");}catch(e){}paint();if(sfxOn())sfx("good");toastG(sfxOn()?"Game sounds on":"Game sounds off");};return SHELL.querySelector("#gxBody");}
+  SHELL=el.querySelector(".gx");const sb=SHELL.querySelector("#gxSnd"),paint=()=>{sb.innerHTML=`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${sfxOn()||musOn()?'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>':'<path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6m0-6 6 6"/>'}</svg>`;sb.setAttribute("aria-pressed",sfxOn());};paint();
+  // the speaker opens a little menu: music and effects each on or off
+  sb.onclick=e=>{e.stopPropagation();let m=document.querySelector(".gx-sndmenu");if(m){m.remove();return;}m=document.createElement("div");m.className="gx-sndmenu";
+    const draw=()=>{m.innerHTML=`<button data-k="mus" class="${musOn()?"on":""}">♪ Music<b>${musOn()?"On":"Off"}</b></button><button data-k="sfx" class="${sfxOn()?"on":""}">🔊 Effects<b>${sfxOn()?"On":"Off"}</b></button>`;
+      m.querySelector('[data-k=mus]').onclick=ev=>{ev.stopPropagation();window.ptMusicSet(!musOn(),null);draw();paint();};
+      m.querySelector('[data-k=sfx]').onclick=ev=>{ev.stopPropagation();try{localStorage.setItem("pt-sfx-off",sfxOn()?"1":"0");}catch(er){}if(sfxOn())sfx("good");draw();paint();};};
+    draw();document.body.appendChild(m);const off=ev=>{if(!m.contains(ev.target)){m.remove();document.removeEventListener("pointerdown",off,true);}};setTimeout(()=>document.addEventListener("pointerdown",off,true),0);};
+  if(!document.getElementById("gxSndCss")){const st=document.createElement("style");st.id="gxSndCss";st.textContent=".gx-sndmenu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);right:10px;z-index:9000;display:flex;flex-direction:column;gap:6px;padding:8px;border-radius:14px;background:var(--card,#1d2233);box-shadow:0 8px 26px rgba(0,0,0,.45),inset 0 0 0 1px var(--line,rgba(255,255,255,.12))}.gx-sndmenu button{display:flex;justify-content:space-between;gap:18px;min-width:150px;padding:10px 12px;border:0;border-radius:10px;background:var(--chip,rgba(255,255,255,.07));color:var(--ink,#fff);font:700 14px system-ui}.gx-sndmenu button b{opacity:.55}.gx-sndmenu button.on b{opacity:1;color:#5fd38d}";document.head.appendChild(st);}
+  return SHELL.querySelector("#gxBody");}
 /* a game redraws its screen on every move: only jump back to the top when the screen itself changes */
 let SHELLT="";
 function shell(title,status,fit){const t=title||"Games",inRoom=(()=>{try{return !!ROOMR&&ROOMR.started;}catch(e){return false;}})(),same=t===SHELLT&&inRoom;SHELLT=t;SHELL.querySelector("#gxTitle").textContent=t;{const g=SHELL.classList.contains("gx")?SHELL:SHELL.querySelector(".gx");if(g)g.classList.toggle("shx",t==="Shards");}setStatus(status);EL.className="gx-body"+(fit?" fit":"");if(!same)EL.scrollTop=0;return EL;}
