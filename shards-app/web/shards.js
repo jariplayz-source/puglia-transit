@@ -420,7 +420,9 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-pk .tearline{position:absolute;left:0;right:0;top:34px;border-top:2px dashed rgba(255,255,255,.55)}.sh-pk .leak{position:absolute;left:0;top:33px;height:4px;width:0;opacity:0;background:linear-gradient(90deg,#fff,#fff6c8);box-shadow:0 0 18px 6px rgba(255,246,200,.9);z-index:2}
 .sh-pk{transition:transform .15s}.sh-burst{position:absolute;left:50%;top:45%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;background:radial-gradient(circle,#fff,rgba(255,240,180,.6) 30%,transparent 65%);pointer-events:none}
 .sh-back{position:absolute;width:270px;height:377px;border-radius:21px;background:linear-gradient(160deg,#3a2a7a,#120e26);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;transition:box-shadow .3s}
-.sh-back .bk{position:absolute;inset:0;border-radius:18px;background:url(sh/x_back.webp) center/cover}
+.sh-back .bk{position:absolute;inset:0;border-radius:18px;background:var(--myback,url(sh/x_back.webp)) center/cover}
+.cb-btn{display:block;margin:8px auto 0;padding:6px 14px;border-radius:999px;border:0;background:var(--tc,#3bb9d8);color:#fff;font:700 12px system-ui}
+.cb-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}.cb-o{border:0;background:none;padding:4px;border-radius:12px;text-align:center;color:inherit}.cb-o img{width:100%;aspect-ratio:460/664;border-radius:9px;display:block;box-shadow:0 2px 8px rgba(0,0,0,.35)}.cb-o.on{box-shadow:0 0 0 3px var(--tc,#3bb9d8)}.cb-o small{display:block;margin-top:4px;font:600 11px system-ui}
 .sh-back.top{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px var(--g),0 0 26px 2px var(--g)}.sh-back.hot{animation:shpulse 1s ease-in-out infinite}@keyframes shpulse{50%{box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 0 3px var(--g),0 0 50px 12px var(--g)}}
 .sh-back.charge{animation:shcharge .12s linear infinite}.sh-back.shake{animation:shpulse .8s ease-in-out infinite,shwig 1.6s ease-in-out infinite}@keyframes shwig{0%,80%,100%{rotate:0deg}85%{rotate:-2deg}90%{rotate:2deg}95%{rotate:-1deg}}@keyframes shcharge{50%{translate:2px -1px}}
 .sh-stack{perspective:900px}.sh-sparks{position:absolute;left:50%;top:45%;pointer-events:none}.sh-sparks i{position:absolute;width:8px;height:8px;border-radius:50%;background:#fff6c8;box-shadow:0 0 10px 3px #ffd65a;animation:shspark .9s ease-out forwards;opacity:0}
@@ -2020,7 +2022,7 @@ function snd(kind){if(X.sfx)X.sfx(kind==="tear"?"tear":kind==="flip"?"flip":"r"+
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 const RGLOW={C:"rgba(255,255,255,.25)",U:"#5fe39a",R:"#5fb6ff",L:"#ffd65a"};
 function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?"#7a5cf0":dc(pid);
-  const o=document.createElement("div");o.className="sh-open";
+  const o=document.createElement("div");o.className="sh-open";o.style.setProperty("--myback",`url("${myBack()}")`);
   o.innerHTML=`<div class="sh-pk" style="--dc:${col0}">${packFace(pid)}<div class="tearline"></div><div class="tear"></div><div class="leak"></div></div><div class="sh-hint">Drag along the top to tear it open · or tap the pack</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);const pkEl=o.querySelector(".sh-pk"),strip=o.querySelector(".tear"),leak=o.querySelector(".leak");
   const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||document.documentElement.classList.contains("lowpower");
@@ -2224,11 +2226,12 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
 /* ---------- your collection ---------- */
 let CF="all";
 function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
-  P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]).length} shiny · ${c.n||0} packs opened</small></div>
+  P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]||a[4]||a[5]).length} shiny · ${c.n||0} packs opened</small><button class="cb-btn" id="shBack">Card back</button></div>
     <div class="sd-dms" style="margin:6px 0">${["all","own",...DL.split(""),"N"].map(f=>`<button class="sd-dm ${CF===f?"on":""}" data-cf="${f}" ${f.length===1?`style="--dc:${dc(f)}"`:""}>${f==="all"?"All":f==="own"?"Mine":`<i class="dd"></i>${DOM[f][0]}`}</button>`).join("")}</div>
     <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k),tierOf(c,k))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}${(c.c[k]||[])[5]?`<i class="vt a">ALT</i>`:""}${(c.c[k]||[])[4]?`<i class="vt a">ALT FULL</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">${sxi("deck")}My decks</button></div>`;
   P.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{X.tapv();CF=b.dataset.cf;home("col");});
+  if(c.back)myBack();const bk=P.querySelector("#shBack");if(bk)bk.onclick=()=>{X.tapv();pickBack();};
   P.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{const k=b.dataset.cv,a=c.c[k]||[0,0,0,0];
     const vs=[0,1,2,3,4,5].filter(v=>a[v]),VN=["Normal","Holo","Full art","Gold","Alt full art","Alt art"],many=vs.length>1;let vi=0;
     overlay(`${many?`<div class="sh-vtabs">${vs.map((v,i)=>`<button class="sh-vt ${i?"":"on"}" data-vt="${i}">${VN[v]} <small>×${a[v]}</small></button>`).join("")}</div>`:""}<div class="sh-vstage" id="shVw">${vs.length?cardHtml(CI(k),"sh-xl","",vs[0],tierOf(c,k)):cardHtml(CI(k),"sh-xl no","",0)}</div>${many?`<div class="sh-varr"><button data-va="-1" aria-label="Previous version">${ic("chevL")}</button><span id="shVi">1 / ${vs.length}</span><button data-va="1" aria-label="Next version">${ic("chevR")}</button></div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${many?" · swipe left or right for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}${(t=>`<br>${t?TIERS[t-1][1]+" border":"Plain border"}${t<3?` · ${TIERS[t][1].toLowerCase()} at ${TIERS[t][0]} copies`:""}`)(tierOf(c,k))}</p>`);
@@ -2274,6 +2277,17 @@ function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DO
   <h4>Good to have</h4><ul><li><b>Damage spells</b> (Firebolt, Lightning) to deal with a big enemy unit.</li><li><b>Guard</b> units to protect a battlefield you hold.</li><li><b>Swift</b> and <b>Ganking</b> units to grab a battlefield right away or switch between them.</li></ul>
   <h4>Playing Grove</h4><p><b>Seedlings</b> start at 1 might and grow by 1 at the start of your next 4 turns (to 5). Buffs stack on top: a Seedling buffed +2 while growing ends at 7. They are strong together: every Seedling gets +1 might for each other Seedling you have, and when one dies the others lose that +1. Moss Boar, Herbalist and Bramblemaw make them for you: play them early so the seedlings have time to grow.</p><p><b>Entangle</b> (Blossom, Thorn Hedge) stops an enemy unit on a battlefield from moving until your next turn. It still fights, but it can't run back to base or go help on the other battlefield.</p>
   <p class="sv-note">In the deck editor, <b>Deck rating</b> grades your deck against these targets and suggests which card to swap for which, using the cards you own.</p></div>`);}
+/* ---------- card backs: the Shards back, or the back of a province whose Elite 4 you beat (its outline in gold) ---------- */
+function provBack(pid){const P=(window.PT_PROV||[]).find(x=>x.id===pid);if(!P)return null;
+  const lat=(P.b[1]+P.b[3])/2,k=Math.cos(lat*Math.PI/180),w=(P.b[2]-P.b[0])*k,h=P.b[3]-P.b[1],sc=250/Math.max(w,h),ox=230-w*sc/2,oy=300-h*sc/2;
+  const d=P.p.map(r=>"M"+r.map(([x,y])=>((x-P.b[0])*k*sc+ox).toFixed(1)+","+((P.b[3]-y)*sc+oy).toFixed(1)).join("L")+"Z").join("");
+  const ac=P.c==="nl"?"#f0a04b":"#e6c36a",nm=P.n.toUpperCase().replace(/&/g,"&amp;").replace(/</g,"&lt;");
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 664"><defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1d2246"/><stop offset="1" stop-color="#0b0d1e"/></radialGradient></defs><rect width="460" height="664" rx="26" fill="url(#g)"/><rect x="16" y="16" width="428" height="632" rx="18" fill="none" stroke="${ac}" stroke-opacity=".55" stroke-width="2"/><rect x="26" y="26" width="408" height="612" rx="12" fill="none" stroke="${ac}" stroke-opacity=".25"/><circle cx="230" cy="300" r="170" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="2"/><path d="${d}" fill="${ac}" fill-opacity=".14" stroke="${ac}" stroke-width="3" stroke-linejoin="round"/><text x="230" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="${nm.length>14?24:32}" letter-spacing="4" fill="${ac}">${nm}</text><text x="230" y="580" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="15" letter-spacing="5" fill="#fff" fill-opacity=".6">ELITE 4 · SHARDS</text></svg>`;
+  return "data:image/svg+xml,"+encodeURIComponent(svg);}
+const myBack=()=>{const c=col();if(c.back&&!window.PT_PROV)loadProv();return c.back&&(c.backs||[]).includes(c.back)&&provBack(c.back)||"sh/x_back.webp";};
+function pickBack(n){if(!window.PT_PROV&&(n||0)<15){loadProv();setTimeout(()=>pickBack((n||0)+1),300);return;}const c=col(),L=[""].concat(c.backs||[]);
+  overlay(`<h3>Card back</h3><p class="sv-note">The back of your cards when you open packs. Beat a province's Elite 4 to get its card back.</p><div class="cb-grid">${L.map(id=>`<button class="cb-o ${(c.back||"")===id?"on":""}" data-cb="${id}"><img src="${id?provBack(id):"sh/x_back.webp"}" alt=""><small>${id?X.esc(((window.PT_PROV||[]).find(x=>x.id===id)||{}).n||id):"Shards"}</small></button>`).join("")}</div>`,
+    o=>o.querySelectorAll("[data-cb]").forEach(b=>b.onclick=()=>{X.tapv();const c2=col();c2.back=b.dataset.cb;saveCol(c2);o.querySelectorAll(".cb-o").forEach(x=>x.classList.toggle("on",x===b));X.toast("Card back set");}));}
 /* ---------- bosses: 8 in every province and an Elite 4, you have to go there ---------- */
 function loadProv(){if(window.PT_PROV||loadProv.ld)return;loadProv.ld=1;const sc=document.createElement("script");sc.src="provinces.js";sc.onload=()=>{if(HOMEV==="boss"&&document.getElementById("shHome"))home("boss");};document.head.appendChild(sc);}
 const hsh=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;};
@@ -2308,7 +2322,7 @@ function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-
     ${list.length>1?`<div class="sd-dms" style="margin:6px 0">${list.map(x=>`<button class="sd-dm ${x===cur?"on":""}" data-pv="${x.id}">${X.esc(x.n)}</button>`).join("")}</div>`:""}
     <div class="sh-mapw" id="shBMapW"><div id="shBMap"></div><button class="sh-mbig" id="shBMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shBMapMe" aria-label="Back to me">◎</button></div>
     <div id="shBList">${lists}</div>
-    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A win gives a badge and a rare card for your collection. ${ic("pin")} shows a boss on the map, ${ic("compass")} gives a route.</p>`;
+    <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A boss win gives a badge and a sealed booster box of the boss's colour. Every Elite 4 win gives a Mixed box, and beating all four gives you the province's own card back (pick it under Cards). ${ic("pin")} shows a boss on the map, ${ic("compass")} gives a route.</p>`;
   P.querySelectorAll("[data-pv]").forEach(x=>x.onclick=()=>{BPROV=x.dataset.pv;stopBossMap();home("boss");});
   wire();
   (async()=>{if(typeof makeGameMap!=="function")return;const box=document.getElementById("shBMap");if(!box)return;
@@ -2338,8 +2352,11 @@ function startBoss(bo){CAMP=bo;X.soloRoom("tcg",bo.n,[2,DL.indexOf(bo.c),DL.inde
 /* after a boss duel: the badge and a card */
 function bossDone(S,me){if(!CAMP||bossDone.n===S.seed)return;bossDone.n=S.seed;if(S.win!==me)return;const c=col(),bo=CAMP;
   if(bo.i<8)c.badges[bo.pr]=(c.badges[bo.pr]||0)|(1<<bo.i);else c.elite[bo.pr]=Math.max(c.elite[bo.pr]||0,bo.i-7);
-  const r=bo.i>=11?"L":"R",id=pullOne(r,bo.c),v=variant(r,id);addCard(c,id,v);saveCol(c);
-  setTimeout(()=>openPack(bo.c,[[id,v]],()=>{}),900);X.toast(bo.i<8?`Badge from ${bo.town}!`:bo.i===11?"You beat the Elite 4!":"Elite win!");}
+  // the reward: a sealed booster box on your shelf (the boss's colour; Mixed for the Elite 4), and the province's card back for beating all of the Elite 4
+  const pid=bo.i<8?bo.c:"X";c.ownN=(c.ownN||0)+1;(c.own=c.own||[]).push({pid,k:newFlags(),s:true,n:c.ownN});
+  const back=bo.i===11&&!(c.backs=c.backs||[]).includes(bo.pr);if(back)c.backs.push(bo.pr);saveCol(c);
+  const bn=PACKS.find(p=>p.id===pid).n.replace(/ pack$/,"");
+  setTimeout(()=>{sx("unlock");if(X.confetti)X.confetti();X.toast(bo.i<8?`Badge from ${bo.town}! A ${bn} box is on your shelf`:bo.i===11?`You beat the Elite 4! A ${bn} box and the ${((window.PT_PROV||[]).find(x=>x.id===bo.pr)||{}).n||"province"} card back are yours`:`Elite win! A ${bn} box is on your shelf`);},900);}
 /* ---------- ranked: anyone with the app, through your own relay ---------- */
 const LOBBY="pt-5a4e1d3c9b7f8a6e2d1c0b9a8f7e6d5c",LADDER="pt-c0ffee5a4e1d3c9b7f8a6e2d1c0b9a8f",RKEY="c2hhcmRzLXJhbmtlZC1sb2JieS1rZXktdjEtMDAwMDA=";
 const rid=()=>{let r=localStorage.getItem("pt-sh-rid");if(!r){r="r"+Math.random().toString(36).slice(2,10);localStorage.setItem("pt-sh-rid",r);}return r;};
@@ -2405,5 +2422,5 @@ function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SF
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
-window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock}};
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack}};
 })();
