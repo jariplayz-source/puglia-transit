@@ -1,4 +1,4 @@
 # Rollback
 
-OutAndBack-288.apk is version **1.75.8.1**: the code of 1.75.8 with a higher version number, so it installs over 1.75.9 without uninstalling (your data stays).
-Use it only if 1.75.9 doesn't work for you.
+OutAndBack-290.apk is version **1.75.9.1**: the code of 1.75.9 with a higher version number, so it installs over 1.75.10 without uninstalling (your data stays).
+Use it only if 1.75.10 doesn't work for you.
