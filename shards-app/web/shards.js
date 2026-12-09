@@ -729,6 +729,9 @@ function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const end=()=>{if(!st)return;st=null;cd.style.transition="transform .7s cubic-bezier(.2,1.6,.4,1)";cd.style.transform="";cd.classList.remove("tl");};
   cd.addEventListener("pointerup",end);cd.addEventListener("pointercancel",end);cd.addEventListener("lostpointercapture",end);
   cd.addEventListener("click",e=>{if(cd.__moved){e.preventDefault();e.stopPropagation();}},true);}
+/* lay a group of units out so every one stays inside its box: more units = more rows and smaller units, with the might number moved inside */
+function fit(n,where){n=Math.max(1,n);const r=where==="bf"?(n<=4?1:n<=10?2:3):(n<=6?1:n<=14?2:3),c=Math.max(where==="bf"?2:1,Math.ceil(n/r));
+  return `fit" style="--c:${c};--r:${r}" data-cmp="${where==="bf"?(n>4?1:0):(c>6||r>1?1:0)}`;}
 function unitHtml(u,cls){const c=C[IDS[u.c]],m=mightOf(u),a=artOf(u.c);
   return `<button class="sd-u ${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
@@ -1362,11 +1365,20 @@ const THEME=`
 .sh.lor .sd-bf .sd-u{height:var(--uh);width:calc(var(--uh)*1.41)}
 .sh.lor .sd-bf .sd-row.them{padding-top:clamp(24px,calc(100cqh*.22),44px)}
 /* up to 4 units per side on a battlefield: they stay in one row and get narrower instead of wrapping out of sight */
-.sh.lor .sd-bf .sd-row{flex-wrap:nowrap;gap:4px}
-.sh.lor .sd-bf .sd-u{flex:none;width:min(calc(var(--uh)*1.41),calc((100cqw - 10px - (var(--n,2) - 1)*4px)/var(--n,2)))}
+.sh.lor .sd-bf .sd-row.fit{flex-wrap:wrap;gap:3px;align-content:center}
+.sh.lor .sd-bf .sd-row.fit .sd-u{flex:none;width:min(calc(var(--uh)*1.41),calc((100cqw - 10px - (var(--c) - 1)*3px)/var(--c)));height:calc((var(--uh) - (var(--r) - 1)*3px)/var(--r))}
 .sh.lor .sd-bf{--uh:clamp(40px,calc((100cqh - 74px)/2),54px)}
-.sh.lor .sd-base{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;scrollbar-width:none}
-.sh.lor .sd-base .sd-u{flex:none}
+.sh.lor .sd-base.fit{container-type:inline-size;flex-wrap:wrap;overflow:visible;justify-content:center;align-content:center;row-gap:6px}
+.sd-base.opp{min-height:44px;opacity:.9}
+.sh.lor .sd-base.fit .sd-u{flex:none;width:min(76px,calc((100cqw - (var(--c) - 1)*8px)/var(--c)));height:54px}
+.sh.lor .sd-base.fit[style*="--r:2"] .sd-u,.sh.lor .sd-base.fit[style*="--r:3"] .sd-u{height:36px}
+.sh.lor .sd-base.fit[style*="--r:2"],.sh.lor .sd-base.fit[style*="--r:3"]{row-gap:4px;padding-top:5px;padding-bottom:5px}
+.sh.lor .sd-base.fit[style*="--r:1"] .sd-u{height:54px}
+/* compact units (many in one box): the might number sits inside the picture, the keyword chip goes */
+.sh.lor [data-cmp="1"] .sd-u b{left:auto;right:1px;bottom:1px;min-width:0;height:15px;padding:0 3px;font-size:10px;line-height:15px;border-radius:4px}
+.sh.lor [data-cmp="1"] .sd-u .k{display:none}
+.sh.lor .sd-bf .sd-row[data-cmp="1"]{position:relative;z-index:3}
+.sh.lor [data-cmp="1"] .sd-u .d{top:0;left:0;font-size:9px;padding:0 3px}
 .sh.lor .sd-acts{position:sticky;bottom:0;z-index:30;padding:6px 0 2px;background:linear-gradient(rgba(8,8,22,0),rgba(8,8,22,.92) 35%)}
 @media (max-height:760px){.sh.lor .lr-hc .sd-c{width:70px;height:98px}.sh.lor .sd-hand.lr-fan{min-height:102px;padding-top:8px}}
 .sh.lor .lr-ohand{height:34px;margin:-2px 0 -2px}
@@ -1446,7 +1458,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const holder=d=>S.ctrl[d-1]<0?"nobody holds it":S.ctrl[d-1]===me?"<span style=\"color:#2fbf71\">●</span> you hold it":`<span style="color:#e0533c">●</span> ${X.esc(S.names[S.ctrl[d-1]])} holds it`;
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
-      <div class="sd-row them" style="--n:${Math.max(2,at(S,d,op).length)}">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row" style="--n:${Math.max(2,at(S,d,me).length)}">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
+      <div class="sd-row them ${fit(at(S,d,op).length,"bf")}">${at(S,d,op).map(u=>unitHtml(u,ucls(u))).join("")}</div><div class="mid"></div><div class="sd-row ${fit(at(S,d,me).length,"bf")}">${at(S,d,me).map(u=>unitHtml(u,ucls(u))).join("")}</div></div>`;
   const ch=CHAMP[S.dom[me]];
   const playable=S.hand[me].filter((ci,i)=>canPlay(i)).length,movable=S.units.filter(canMove).length,abOk=!S.abUsed&&ch.ac<=E&&(ch.tg==null||S.units.some(u=>legal(S,me,[3,u.id])));
   let coach="";
@@ -1461,9 +1473,9 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     coach=st.length?`<b>Your turn</b> · ${ic("zap")}${E}: ${st.join(", ")}. Then <b>End turn</b>.`:`<b>Your turn</b> · nothing left you can do: tap <b>End turn</b>.`;}
   EL.innerHTML=`<div class="sh lor">${tools}
     ${backs(S.hand[op].length)}${hero(op,X.esc(S.names[op]),S.energy[op],`${ic("cards")} ${S.hand[op].length} in hand`,"them")}
-    <div class="sd-base" style="min-height:44px;opacity:.9">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
+    <div class="sd-base opp ${fit(at(S,0,op).length,"base")}">${at(S,0,op).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">their base</small>`}</div>
     <div class="sd-bfs">${bf(1)}${bf(2)}</div>
-    <div class="sd-base ${tgtF.has(0)?"tgt":""}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
+    <div class="sd-base ${tgtF.has(0)?"tgt":""} ${fit(at(S,0,me).length,"base")}" data-f="0">${at(S,0,me).map(u=>unitHtml(u,ucls(u))).join("")||`<small style="opacity:.6;align-self:center">your base: units you play arrive here</small>`}</div>
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
