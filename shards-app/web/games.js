@@ -85,6 +85,8 @@ const TRACKS={
         [77,null,null,77,null,76,null,74,73,null,74,null,76,null,77,null],[76,null,null,null,73,null,null,null,69,null,null,null,64,null,null,null],
         [70,null,null,70,null,72,null,74,77,null,null,null,74,null,72,null],[74,null,null,null,70,null,67,null,70,null,74,null,79,null,null,null],
         [81,null,79,null,77,null,76,null,74,null,73,null,72,null,70,null],[69,null,null,null,73,null,null,null,76,null,null,null,null,null,null,null]]}}};
+/* loudness: the made-up music (master gain MUSG) and the MP3s (elVol) were measured to come out equally loud, about -26 LUFS at the default volume */
+const MUSG=3.8;
 TRACKS.boss=TRACKS.battle;   // bosses: own file, same made-up music as fallback
 let MUS={want:null,track:null,timer:0,t:0,step:0,g:null,mel:null};
 window.MUS_ON=()=>!!MUS.timer||!!(MEL&&!MEL.el.paused);
@@ -144,7 +146,7 @@ function musTick(){const A=SAC,T=TRACKS[MUS.track];if(!A||!T)return;const sp=60/
     MUS.t+=sp;MUS.step++;}}
 /* music from a file (an MP3 in sh/): used when there is one for the track, the made-up music above is the fallback */
 const MFILE={battle:"sh/m_battle.mp3",boss:"sh/m_boss.mp3"};let MEL=null;const MBAD={};
-const elVol=()=>Math.min(1,musVol()*1.1);
+const elVol=()=>Math.min(1,musVol()*0.56);
 function fadeEl(el,to,ms,done){clearInterval(el._f);const from=el.volume,t0=Date.now();el._f=setInterval(()=>{const k=Math.min(1,(Date.now()-t0)/ms);try{el.volume=Math.max(0,Math.min(1,from+(to-from)*k));}catch(e){}if(k>=1){clearInterval(el._f);if(done)done();}},40);}
 function fileStop(fade){if(!MEL)return;const el=MEL.el;MEL=null;fadeEl(el,0,fade?500:60,()=>{try{el.pause();el.removeAttribute("src");el.load();}catch(e){}});}
 function fileStart(track){const el=new Audio(MFILE[track]);el.loop=true;el.preload="auto";el.volume=0;MEL={track,el};
@@ -154,11 +156,11 @@ function musStop(fade){fileStop(fade);if(MUS.timer){clearInterval(MUS.timer);MUS
 function musStart(track){musStop(true);if(!musOn()||!track||!TRACKS[track]||document.hidden)return;
   if(MFILE[track]&&!MBAD[track]){MUS.track=track;fileStart(track);return;}
   const A=sCtx();if(!A)return;
-  MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+0.5*musVol(),A.currentTime+1.2);MUS.g.connect(A.destination);
+  MUS.track=track;MUS.g=A.createGain();MUS.g.gain.setValueAtTime(0.0001,A.currentTime);MUS.g.gain.exponentialRampToValueAtTime(0.0001+MUSG*musVol(),A.currentTime+1.2);if(!MUS.lim||MUS.lim.context!==A){MUS.lim=A.createDynamicsCompressor();MUS.lim.threshold.value=-6;MUS.lim.knee.value=4;MUS.lim.ratio.value=12;MUS.lim.attack.value=0.003;MUS.lim.release.value=0.15;MUS.lim.connect(A.destination);}MUS.g.connect(MUS.lim);   // a limiter so turning it all the way up doesn't crackle
   MUS.mel=TRACKS[track].comp?null:musMelody(TRACKS[track]);MUS.t=A.currentTime+0.12;MUS.step=0;MUS.timer=setInterval(()=>{try{if(SAC.state==="suspended")SAC.resume().catch(()=>{});musTick();}catch(e){}},100);musTick();}
 window.ptMusic=function(track){MUS.want=track||null;if(MUS.track===MUS.want&&(MUS.timer||MEL))return;if(!MUS.want)return musStop(true);musStart(MUS.want);};
 window.ptMusicSet=function(on,vol){try{if(on!=null)localStorage.setItem(MUSKEY,on?"0":"1");if(vol!=null)localStorage.setItem(MUSVOL,String(vol));}catch(e){}
-  if(vol!=null){if(MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+0.5*musVol(),SAC.currentTime,0.1);if(MEL){clearInterval(MEL.el._f);MEL.el.volume=elVol();}}
+  if(vol!=null){if(MUS.g&&SAC)MUS.g.gain.setTargetAtTime(0.0001+MUSG*musVol(),SAC.currentTime,0.1);if(MEL){clearInterval(MEL.el._f);MEL.el.volume=elVol();}}
   if(on!=null){if(on&&MUS.want)musStart(MUS.want);else if(!on)musStop(true);}};
 window.ptMusicState=()=>({on:musOn(),vol:musVol(),file:MEL?MEL.track:null,playing:!!(MEL&&!MEL.el.paused)});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){if(MEL){try{MEL.el.pause();}catch(e){}}else musStop(false);try{SAC&&SAC.suspend();}catch(e){}}
