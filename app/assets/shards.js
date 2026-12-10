@@ -727,7 +727,7 @@ function faStyle(a){const m=/sh\/([acl])_(\w+)\.webp/.exec(a||""),f=m&&FAF[m[1]+
   return `position:absolute;max-width:none;max-height:none;object-fit:fill;width:${(100*z).toFixed(2)}%;height:${H.toFixed(2)}%;left:${L.toFixed(2)}%;top:${T.toFixed(2)}%`;}
 /* alt art (not full): the character comes out of the art window. A cut-out of the character lies exactly on the art; outside the window only the
    cut-out shows, so the head (and paws, wings) break over the frame. KT: how high the character starts in the picture (% of its height) */
-const KTOP=Object.fromEntries("t1:13.2,t10:3.8,t12:27.1,g1:17.8,g10:7.0,g2:12.1,s1:8.7,s11:1.2,s14:13.2,h1:14.7,h14:12.1,h10:29.3,i1:3.3,i10:2.1,i2:5.9,f10:9.9,f13:4.0,f1:11.1,u10:9.4,u12:3.4,u13:11.1,n7:19.5,n2:8.6,e1:12.6,e10:12.6,e14:11.1".split(",").map(x=>{const[k,v]=x.split(":");return[k,+v];}));
+const KTOP=Object.fromEntries("t1:13.2,t10:3.8,t12:27.1,g1:17.8,g10:7.0,g2:12.1,s1:8.7,s11:1.2,s14:2.1,h1:14.7,h14:12.1,h10:29.3,i1:3.3,i10:2.1,i2:5.9,f10:9.9,f13:4.0,f1:11.1,u10:9.4,u12:3.4,u13:11.1,n7:19.5,n2:8.6,e1:12.6,e10:12.6,e14:0".split(",").map(x=>{const[k,v]=x.split(":");return[k,+v];}));
 const KTO={t12:-40};   // hand-placed: the turtle's head would sit under the cost
 const KOV=new Set();   // nothing comes out over the name bar: the pictures weren't made for it
 const ktOf=id=>(KTO[id]??Math.max(-115.35,-(6.5+(KTOP[id]||10)*2.1535))).toFixed(2);
