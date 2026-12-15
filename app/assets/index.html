@@ -501,7 +501,7 @@ body.mode-home #v-dest .sortbar,body.mode-home #dest,body.mode-home #v-dest>p.sm
 body:not(.mode-home) #nlHome{display:none}
 .rain{margin-top:8px;font-size:14px}.rbars{display:flex;align-items:flex-end;gap:3px;height:28px;margin-top:6px}.rbars span{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
 .rlab{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
-.rd{display:grid;grid-template-columns:28px 1fr;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.rd .ri{font-size:18px}
+.rd .rdw{font-weight:600;color:var(--ink,#1d2638)}.rd{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}.rd .ri{font-size:18px}
 .ln{display:inline-block;min-width:22px;text-align:center;padding:0 6px;border-radius:6px;background:var(--chip);font-weight:800;font-size:13px}
 .dep.gone .t,.dep.gone .to{text-decoration:line-through;opacity:.6}
 .sugg{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:4px 0 0 52px;overflow:hidden}
@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.18";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.19";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.19", "Roads near you now says where each message is: the road and the nearest town, plus the distance and direction from you. Tap a message to see it on the map."],
  ["1.75.18", "Search finds far more: shops, restaurants and every address and house, from several sources at once (in the Netherlands also the official address register). Type a kind like supermarkt, apotheek or farmacia to see the nearest ones. Online results appear by themselves while you type. Shards got a balance update."],
  ["1.75.17", "Shards: choose card versions in your decks, borders per version, a notice when a full art is played, better alt arts."],
  ["1.75.16", "Shards: Dragonling and Storm Owl wings spread over the full card."],
@@ -4403,17 +4404,33 @@ function loadNlRoad(){if(!me||curCountry()!=="nl")return;if(!window.AndroidRoad)
     nlRoad.at=now;nlRoad.cached=false;NLC.road={list:nlRoad.list,at:now};saveNLC();renderNlRoad();renderNlSaved();};
   try{window.AndroidRoad.near(JSON.stringify(pts),25,key);}catch(e){nlRoad.busy=false;nlRoad.err="Road info isn't available";renderNlRoad();}}
 var roadAll=false;
-function roadRow(r){const k=ROAD_KIND(r);const len=r.queueLength?` · ${(r.queueLength/1000).toFixed(r.queueLength<10000?1:0)} km`:"";const since=r.overallStartTime?` · since ${hmI(r.overallStartTime)}`:"";
-  return `<div class="rd"><span class="ri">${k[0]}</span><span><b>${r.roadNumber?escH(r.roadNumber)+" · ":""}${k[1]}</b>${len}<br><span class="tr">${r.comment?escH(r.comment):escH(r.roadName||"")}${since} · ${kmTxt(hav([me.lat,me.lon],[r.lat,r.lon]))} away</span></span></div>`;}
+/* where a message is: its road (number or name) and the nearest town, looked up once per spot (Nominatim, one a second) and kept on the phone */
+var ROADPL={};try{ROADPL=JSON.parse(localStorage.getItem("pt-roadpl"))||{};}catch(e){}
+const rpKey=r=>(+r.lat).toFixed(3)+","+(+r.lon).toFixed(3);let rpBusy=false;
+async function roadPlaces(list){if(rpBusy||isOffline())return;rpBusy=true;let n=0;
+  try{for(const r of list){const k=rpKey(r);if(ROADPL[k])continue;if(n++)await nap(1100);
+    try{const j=JSON.parse(await netGet(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=16&namedetails=1&lat=${r.lat}&lon=${r.lon}`,12000)),a=j.address||{},nd=j.namedetails||{};
+      ROADPL[k]={road:nd.ref||a.road||j.name||"",town:a.village||a.town||a.city||a.hamlet||a.suburb||a.municipality||""};}catch(e){if(/internet/i.test(e.message))break;ROADPL[k]={road:"",town:""};}
+    try{const ks=Object.keys(ROADPL);if(ks.length>400)ks.slice(0,ks.length-400).forEach(x=>delete ROADPL[x]);localStorage.setItem("pt-roadpl",JSON.stringify(ROADPL));}catch(e){}
+    renderNlRoad();}}finally{rpBusy=false;}}
+const DIR8=["N","NE","E","SE","S","SW","W","NW"];
+function dirTo(a,b){const t=x=>x*Math.PI/180,y=Math.sin(t(b[1]-a[1]))*Math.cos(t(b[0])),x=Math.cos(t(a[0]))*Math.sin(t(b[0]))-Math.sin(t(a[0]))*Math.cos(t(b[0]))*Math.cos(t(b[1]-a[1]));return DIR8[Math.round(((Math.atan2(y,x)*180/Math.PI)+360)%360/45)%8];}
+function roadRow(r,i){const k=ROAD_KIND(r);const len=r.queueLength?` · ${(r.queueLength/1000).toFixed(r.queueLength<10000?1:0)} km`:"";const since=r.overallStartTime?` · since ${hmI(r.overallStartTime)}`:"";
+  const pl=ROADPL[rpKey(r)]||{},road=r.roadNumber||pl.road||r.roadName||"",town=pl.town?(road?" near ":"Near ")+pl.town:"";
+  return `<div class="rd" data-rdi="${i}" style="cursor:pointer"><span class="ri">${k[0]}</span><span style="flex:1;min-width:0"><b>${k[1]}</b>${len}<br><span class="rdw">${road?escH(road):""}${escH(town)}${!road&&!town?"Location loading…":""}</span><br><span class="tr">${r.comment?escH(r.comment)+" · ":""}${since.replace(/^ · /,"")} · ${kmTxt(hav([me.lat,me.lon],[r.lat,r.lon]))} ${dirTo([me.lat,me.lon],[r.lat,r.lon])}</span></span><span class="ri" style="opacity:.6">🗺</span></div>`;}
 function renderNlRoad(){const b=document.getElementById("nlRoad");if(!b)return;
   const L=nlRoad.list||[],nearL=me?L.filter(r=>hav([me.lat,me.lon],[r.lat,r.lon])<=25):[],imp=nearL.filter(r=>ROAD_KIND(r)[2]<2),works=nearL.filter(r=>ROAD_KIND(r)[2]===2);
   const shown=roadAll?nearL:imp.slice(0,6);segBadge("roads",imp.length);
   b.innerHTML=`<div class="trip-h"><div class="dest">🚗 Roads near you</div>${nlRoad.at&&!nlRoad.busy?`<span class="badge">${hmI(new Date(nlRoad.at).toISOString())}</span>`:""}</div>
     ${!nlRoad.busy&&nlRoad.list?offNote(nlRoad.at,nlRoad.cached):""}${nlRoad.busy?`<div class="small">⏳ Getting live road info…</div>`:nlRoad.err?`<div class="live-err">${escH(nlRoad.err)}</div>`:
       !nlRoad.list?`<div class="small">${me?"":"Waiting for your location…"}</div>`:
-      !imp.length&&!roadAll?`<div class="small" style="padding:4px 0">✅ No jams, accidents or closures within 25 km.${works.length?` ${works.length} roadworks.`:""}</div>`:shown.map(roadRow).join("")}
+      !imp.length&&!roadAll?`<div class="small" style="padding:4px 0">✅ No jams, accidents or closures within 25 km.${works.length?` ${works.length} roadworks.`:""}</div>`:shown.map((r,i)=>roadRow(r,i)).join("")}
     <div class="btns">${nearL.length>shown.length||roadAll?`<button class="btn ghost" id="rdAll">${roadAll?"Show less":`All ${nearL.length} messages (incl. roadworks)`}</button>`:""}<button class="btn ghost" id="rdRef">🔄 Refresh</button></div>`;
-  const a=b.querySelector("#rdAll");if(a)a.onclick=()=>{roadAll=!roadAll;renderNlRoad();};b.querySelector("#rdRef").onclick=loadNlRoad;}
+  const a=b.querySelector("#rdAll");if(a)a.onclick=()=>{roadAll=!roadAll;renderNlRoad();};b.querySelector("#rdRef").onclick=loadNlRoad;
+  // tap a message: it opens on the map
+  b.querySelectorAll("[data-rdi]").forEach(el=>el.onclick=()=>{const r=shown[+el.dataset.rdi];if(!r)return;const pl=ROADPL[rpKey(r)]||{};
+    try{showTab("map");}catch(e){}gmOpen(null,[r.lat,r.lon],ROAD_KIND(r)[1]+(pl.road?" · "+pl.road:""));});
+  if(!nlRoad.busy&&shown.some(r=>!ROADPL[rpKey(r)]))roadPlaces(shown.filter(r=>!ROADPL[rpKey(r)]));}
 
 /* ---------- Departures near me (Transitous) ---------- */
 async function loadNlDep(){if(!me||nlDep.busy)return;
