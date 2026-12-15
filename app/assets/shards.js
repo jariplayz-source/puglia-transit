@@ -370,7 +370,8 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sd-cnt{font:900 18px system-ui;padding:6px 12px;border-radius:12px;background:var(--chip)}.sd-cnt.ok{background:#2e9d5b;color:#fff}
 .sd-pool{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.sd-pc{display:flex;flex-direction:column;align-items:center;gap:4px}
 .sd-c.mini{width:100%;height:auto;aspect-ratio:63/88;container-type:inline-size}.sd-pc.has .sd-c{box-shadow:0 0 0 2px #7cf29a,0 3px 8px rgba(0,0,0,.35)}
-.sd-pm{display:flex;align-items:center;gap:6px}.sd-pm button{width:40px;height:36px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:900 20px system-ui;touch-action:manipulation}.sd-pm button:disabled{opacity:.35}.sd-pm span{font:800 13px system-ui;min-width:28px;text-align:center}
+.sd-pm{display:flex;align-items:center;gap:6px}
+.sd-ver{margin:4px auto 2px;display:block;max-width:100%;padding:3px 8px;border-radius:999px;border:1px solid rgba(127,127,140,.35);background:linear-gradient(115deg,rgba(200,214,255,.25),rgba(255,255,255,.08));color:inherit;font:700 10.5px/1.1 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sd-ver small{opacity:.6;font-weight:600}.sd-pm button{width:40px;height:36px;border:0;border-radius:10px;background:var(--chip);color:var(--ink);font:900 20px system-ui;touch-action:manipulation}.sd-pm button:disabled{opacity:.35}.sd-pm span{font:800 13px system-ui;min-width:28px;text-align:center}
 .sd-edbar{position:sticky;bottom:0;background:var(--bg,var(--card));padding-top:8px;margin-top:6px}.sd-edbar input{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:10px 12px;font:600 15px system-ui;background:var(--chip);color:var(--ink)}
 .sd-u.fz{filter:saturate(.5) brightness(1.15) hue-rotate(-20deg)}.sd-u.fz::after{content:"";background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e6f8ff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 12h20M12 2v20m8-6-4-4 4-4M4 8l4 4-4 4M16 4l-4 4-4-4M8 20l4-4 4 4'/%3E%3C/svg%3E") center/55% no-repeat;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;background:rgba(150,220,255,.35);text-shadow:0 0 8px #fff}
 .sd-u.sh{box-shadow:0 0 0 2px #8fe3ff,0 0 10px #8fe3ff}.sd-u.el{animation:sdel 2.4s ease-in-out infinite}@keyframes sdel{50%{opacity:.72}}
@@ -727,7 +728,7 @@ function faStyle(a){const m=/sh\/([acl])_(\w+)\.webp/.exec(a||""),f=m&&FAF[m[1]+
   return `position:absolute;max-width:none;max-height:none;object-fit:fill;width:${(100*z).toFixed(2)}%;height:${H.toFixed(2)}%;left:${L.toFixed(2)}%;top:${T.toFixed(2)}%`;}
 /* alt art (not full): the character comes out of the art window. A cut-out of the character lies exactly on the art; outside the window only the
    cut-out shows, so the head (and paws, wings) break over the frame. KT: how high the character starts in the picture (% of its height) */
-const KTOP=Object.fromEntries("t1:13.2,t10:3.8,t12:27.1,g1:17.8,g10:7.0,g2:12.1,s1:8.7,s11:1.2,s14:2.1,h1:14.7,h14:12.1,h10:29.3,i1:3.3,i10:2.1,i2:5.9,f10:9.9,f13:4.0,f1:11.1,u10:9.4,u12:3.4,u13:11.1,n7:19.5,n2:8.6,e1:12.6,e10:12.6,e14:0".split(",").map(x=>{const[k,v]=x.split(":");return[k,+v];}));
+const KTOP=Object.fromEntries("t1:13.2,t10:3.1,t12:27.1,g1:17.8,g10:7.0,g2:12.1,s1:8.7,s11:0.9,s14:2.1,h1:14.3,h14:12.1,h10:2.7,i1:3.3,i10:1.8,i2:5.9,f10:9.8,f13:3.4,f1:11.1,u10:9.2,u12:10.2,u13:11.1,n7:19.5,n2:3.0,e1:8.1,e10:12.5,e14:0.0".split(",").map(x=>{const[k,v]=x.split(":");return[k,+v];}));
 const KTO={t12:-40};   // hand-placed: the turtle's head would sit under the cost
 const KOV=new Set();   // nothing comes out over the name bar: the pictures weren't made for it
 const ktOf=id=>(KTO[id]??Math.max(-115.35,-(6.5+(KTOP[id]||10)*2.1535))).toFixed(2);
@@ -783,7 +784,9 @@ function overlay(html,wire){const o=document.createElement("div");o.className="s
   (document.querySelector(".gx")||document.body).appendChild(o);o.querySelectorAll(".sd-big .sd-c,.sd-c.sh-xl").forEach(showcase);const close=()=>o.remove(),t0=Date.now();o.onclick=e=>{if(e.target===o&&Date.now()-t0>500)close();};   /* the finger lifting after a long press must not close it again */o.querySelector("[data-x]").onclick=close;if(wire)wire(o,close);return close;}
 function closeOverlays(){document.querySelectorAll(".sd-ov").forEach(o=>o.remove());}
 /* ---------- animations: short and right on the board, nothing waits for them ---------- */
-const FXCSS=`.gshow{inset:0;z-index:260;background:radial-gradient(circle at 50% 46%,rgba(40,24,0,.55),rgba(5,6,14,.88) 70%)}.gshow.a4{background:radial-gradient(circle at 50% 46%,rgba(30,20,60,.55),rgba(5,6,14,.88) 70%)}.gshow .gc{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);perspective:900px;filter:drop-shadow(0 0 22px rgba(255,210,80,.9)) drop-shadow(0 10px 30px rgba(0,0,0,.6))}
+const FXCSS=`.fanote{left:50%;top:calc(env(safe-area-inset-top,0px) + 64px);z-index:255;display:flex;gap:6px;align-items:center;white-space:nowrap;max-width:92vw;padding:8px 14px;border-radius:999px;font:600 13px/1.2 system-ui;color:#fff;background:rgba(20,16,36,.92);box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(220,230,255,.6)}
+.fanote i{font-style:normal;font-weight:800;font-size:11px;padding:2px 7px;border-radius:999px;background:linear-gradient(115deg,#c9d6ff,#fff,#b9c8ff);color:#1d1740}.fanote.v5{box-shadow:0 6px 22px rgba(0,0,0,.45),inset 0 0 0 1.5px #7ff0d8}.fanote.v5 i{background:linear-gradient(115deg,#7ff0d8,#e3fff8,#7ff0d8)}
+.gshow{inset:0;z-index:260;background:radial-gradient(circle at 50% 46%,rgba(40,24,0,.55),rgba(5,6,14,.88) 70%)}.gshow.a4{background:radial-gradient(circle at 50% 46%,rgba(30,20,60,.55),rgba(5,6,14,.88) 70%)}.gshow .gc{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);perspective:900px;filter:drop-shadow(0 0 22px rgba(255,210,80,.9)) drop-shadow(0 10px 30px rgba(0,0,0,.6))}
 .gshow.a4 .gc{filter:drop-shadow(0 0 22px rgba(210,190,255,.9)) drop-shadow(0 10px 30px rgba(0,0,0,.6))}
 .gshow .gr{position:absolute;left:50%;top:46%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,90,.55) 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 15%,transparent 68%);mask:radial-gradient(circle,#000 15%,transparent 68%);animation:gsr 6s linear infinite}
 .gshow .gr.g2{animation-direction:reverse;opacity:.6;transform:scale(.7)}.gshow.a4 .gr{background:repeating-conic-gradient(rgba(215,195,255,.5) 0 6deg,transparent 6deg 18deg)}
@@ -846,7 +849,11 @@ function colourFx(dom,r,from){if(!r)return;const col=dc(dom),cx=r.left+r.width/2
     default:sparks(r,P[dom]||ic("sparkle","#fff2b0"),6);ring(r,col,90,500);}}
 /* a gold (or alt full art) card being played: the card itself pops up big in the middle for a moment, with rays, rings and a shower of sparkles, then flies to where it lands */
 function shinyShow(S,e,me,r){const v=skinOf(S,e.o,e.c);if(!v)return;const gold=v===3,alt4=v===4,big=gold||alt4,col=gold?"#ffd35a":alt4?"#d8c8ff":v===5?"#7ff0d8":"#e8f0ff";
-  if(!big){if(r){sparks(r,ic("sparkle",col),9);ring(r,col,96,600,60,2);}return;}
+  if(!big){if(r){sparks(r,ic("sparkle",col),9);ring(r,col,96,600,60,2);}
+    if(v>=2){try{X.sfx("pkAlt5");}catch(x){}const n=document.createElement("div");n.className="sdfx fanote v"+v;   // a small notice: someone played a full art / alt art
+      n.innerHTML=`<i>${["","Holo","Full art","Gold","Alt full art","Alt art"][v]}</i><b>${X.esc(e.o===me?"You":(S.names[e.o]||"Opponent"))}</b> played <b>${X.esc(C[IDS[e.c]][1])}</b>`;document.body.appendChild(n);
+      n.animate([{transform:"translate(-50%,-18px)",opacity:0},{transform:"translate(-50%,0)",opacity:1,offset:.12},{transform:"translate(-50%,0)",opacity:1,offset:.85},{transform:"translate(-50%,-10px)",opacity:0}],{duration:2800,fill:"forwards"}).onfinish=()=>n.remove();setTimeout(()=>n.remove(),3300);}
+    return;}
   try{X.sfx(gold?"pkGold":"pkAlt");}catch(x){}
   const w=document.createElement("div");w.className="sdfx gshow"+(gold?" gold":" a4");w.innerHTML=`<i class="gr"></i><i class="gr g2"></i><div class="gc">${cardHtml(e.c,"sh-xl","",v)}</div><b class="gt">${gold?"GOLD":"ALT FULL ART"}</b><small class="gn">${X.esc(S.names[e.o]||"")}</small>`;document.body.appendChild(w);
   flash(gold?"rgba(255,215,90,.95)":"rgba(220,205,255,.95)",.45);
@@ -902,8 +909,9 @@ const DKEY="pt-sh-decks";
 const myDecks=()=>{try{const a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a.filter(d=>d&&deckOk(d.c,d.d2,d.ids||[])||d&&d.draft):[];}catch(e){return [];}};
 const saveDecks=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a.slice(0,12)));}catch(e){}};
 const dname=(c,d2)=>c===d2?`${DOM[c][2]} Mono ${DOM[c][0]}`:`${DOM[c][2]} ${DOM[c][0]} + ${DOM[d2][2]} ${DOM[d2][0]}`;
-function skinAct(ids){const cc=col(),a=[8];[...new Set(ids)].forEach(k=>{const v=bestVar(cc,k);if(v&&a.length<81)a.push(CI(k),v);});return a.length>1?a:null;}
-function sendDeck(R,c,d2,ids){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2));
+const pickV=(cc,k,vs)=>vs&&vs[k]!=null&&(vs[k]===0||((cc.c[k]||[])[vs[k]]))?vs[k]:bestVar(cc,k);   // the version chosen in the deck (if you still own it), else your best
+function skinAct(ids,vs){const cc=col(),a=[8];[...new Set(ids)].forEach(k=>{const v=pickV(cc,k,vs);if(v&&a.length<81)a.push(CI(k),v);});return a;}
+function sendDeck(R,c,d2,ids,vs){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2),vs);
   if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),[5,ci,di,1]];pump(R);}
 /* send the deck a piece at a time: each piece waits until the one before is in */
 function pump(R){const S=R.S,me=R.mySlot();if(!view.q||!view.q.length||!S||S.phase!=="pick"||S.dom[me]!=null){view.q=null;return;}if(R.pending){setTimeout(()=>pump(R),400);return;}
@@ -928,10 +936,10 @@ function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R=
   EL.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{X.tapv();P.d2=b.dataset.pd;re();});
   const q=id=>EL.querySelector(id);
   if(q("#pkGo"))q("#pkGo").onclick=()=>{X.tapv();sendDeck(R,P.c,P.d2,null);re();};
-  if(q("#pkEdit"))q("#pkEdit").onclick=()=>{X.tapv();const own={};Object.assign(P,{mode:"edit",ids:starterIds(P.c,P.d2).filter(k=>{own[k]=(own[k]||0)+1;return own[k]<=owned(cc,k);}),n:"",idx:-1,f:"all"});re();};
-  q("#pkNew").onclick=()=>{X.tapv();const op=ownPair(cc),c=P.c||op[0],d2=P.d2&&P.d2!==c?P.d2:(op[1]!==c?op[1]:op[0]);Object.assign(P,{mode:"edit",c,d2,ids:[],n:"",idx:-1,f:"all"});re();};
-  EL.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.dp];sendDeck(R,d.c,d.d2,d.ids);re();});
-  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
+  if(q("#pkEdit"))q("#pkEdit").onclick=()=>{X.tapv();const own={};Object.assign(P,{mode:"edit",vs:{},ids:starterIds(P.c,P.d2).filter(k=>{own[k]=(own[k]||0)+1;return own[k]<=owned(cc,k);}),n:"",idx:-1,f:"all"});re();};
+  q("#pkNew").onclick=()=>{X.tapv();const op=ownPair(cc),c=P.c||op[0],d2=P.d2&&P.d2!==c?P.d2:(op[1]!==c?op[1]:op[0]);Object.assign(P,{mode:"edit",c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
+  EL.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.dp];sendDeck(R,d.c,d.d2,d.ids,d.vs);re();});
+  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
 /* ---------- deck rating: scores a deck against the ready-made decks and suggests concrete changes ----------
    Targets come from the 56 ready-made decks; PWR is each card's win rate (%) in 20,000 computer-vs-computer
    test games (Dec 2026). Cards that were not in those games count as 50. */
@@ -979,7 +987,7 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
     <div class="sd-sec">Champion</div><div class="sd-dms">${DL.split("").map(d=>`<button class="sd-dm ${P.c===d?"on":""}" data-ec="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>
     <div class="sd-sec">Second colour</div><div class="sd-dms sd-wrap"><button class="sd-dm ${P.d2===P.c?"on":""}" data-ed="${P.c}">None</button>${DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-ed="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>${P.d2===P.c?`<p class="sv-note" style="margin:4px 0 0">One colour: up to 3 of every ${DOM[P.c][0]} card, so you draw your best cards more often. You give up a second colour to cover weak spots.</p>`:""}
     <div class="sd-dms" style="margin-top:6px">${[...new Set(["all",P.c,P.d2,"N"])].map(f=>`<button class="sd-dm ${P.f===f?"on":""}" data-ef="${f}">${f==="all"?"All":DOM[f][2]+" "+DOM[f][0]}</button>`).join("")}</div>
-    <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${cardHtml(ci,"mini",`data-ei="${ci}"`,bestVar(cc,k),tierOf(cc,k))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
+    <div class="sd-pool">${pool.map(k=>{const c=C[k],ci=CI(k),m=cnt[k]||0;return `<div class="sd-pc ${m?"has":""} ${owned(cc,k)?"":"no"}">${(v=>cardHtml(ci,"mini",`data-ei="${ci}"`,v,tierOf(cc,k,v)))(pickV(cc,k,P.vs))}${(o=>o.length>1?`<button class="sd-ver" data-ev="${k}">${VNAME[pickV(cc,k,P.vs)]} <small>${o.indexOf(pickV(cc,k,P.vs))+1}/${o.length}</small></button>`:"")([0,1,2,3,4,5].filter(v=>(cc.c[k]||[])[v]))}<div class="sd-pm"><button data-em="${k}" ${m?"":"disabled"}>−</button><span>${m}/${max(k)}</span><button data-ep="${k}" ${m>=max(k)||n>=DECK?"disabled":""}>+</button></div></div>`;}).join("")}</div>
     <div class="sd-edbar"><input id="edN" maxlength="24" placeholder="${dname(P.c,P.d2).replace(/<[^>]*>/g,"").replace(/[^\w +]/g,"").trim()}" value="${X.esc(P.n||"")}">
       <div class="gm-row2"><button class="tl-act ghost" id="edBack">Back</button><button class="tl-act ghost" id="edFill" ${n>=DECK?"disabled":""}>Fill up</button><button class="tl-act ghost" id="edSave">Save</button><button class="tl-act" id="edPlay" ${ok||P.solo?"":"disabled"}>${P.solo?"Done":"Play"}</button></div>
       ${P.idx>=0?`<button class="sd-mini" id="edDel" style="margin:0 auto;display:block">${ic("trash")} Delete this deck</button>`:""}</div></div>`;
@@ -989,16 +997,17 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   EL.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{X.tapv();setDom(P.c,b.dataset.ed);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
   EL.querySelectorAll("[data-ef]").forEach(b=>b.onclick=()=>{X.tapv();P.f=b.dataset.ef;lift();});
   EL.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>{X.tapv();P.ids.push(b.dataset.ep);lift();});
+  EL.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{X.tapv();const k=b.dataset.ev,o=[0,1,2,3,4,5].filter(v=>(cc.c[k]||[])[v]);P.vs=P.vs||{};P.vs[k]=o[(o.indexOf(pickV(cc,k,P.vs))+1)%o.length];lift();});   // tap: the next version you own
   EL.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{X.tapv();const i=P.ids.lastIndexOf(b.dataset.em);if(i>=0)P.ids.splice(i,1);lift();});
   EL.querySelectorAll("[data-ei]").forEach(b=>b.onclick=()=>{const ci=+b.dataset.ei;inspectUnit(R.S,ci,null,R.mySlot());});
   {const g=EL.querySelector("#dkG");if(g)g.onclick=()=>{X.tapv();deckGuide();};
    const ap=EL.querySelector("#dkApply");if(ap)ap.onclick=()=>{X.tapv();const t=deckTips(P)[0];if(!t)return;if(t.cut){const i=P.ids.indexOf(t.cut);if(i>=0)P.ids.splice(i,1);}P.ids.push(t.add);lift();};}
-  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ids:P.ids.slice(),draft:!deckOk(P.c,P.d2,P.ids)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
+  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ids:P.ids.slice(),vs:{...(P.vs||{})},draft:!deckOk(P.c,P.d2,P.ids)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
   EL.querySelector("#edBack").onclick=()=>{X.tapv();P.mode="list";re();};
   EL.querySelector("#edFill").onclick=()=>{X.tapv();const c2={};P.ids.forEach(k=>c2[k]=(c2[k]||0)+1);
     for(const k of starterIds(P.c,P.d2).concat(IDS.filter(k=>[P.c,P.d2,"N"].includes(C[k][0])))){if(P.ids.length>=DECK)break;if((c2[k]||0)<max(k)){P.ids.push(k);c2[k]=(c2[k]||0)+1;}}lift();};
   EL.querySelector("#edSave").onclick=()=>{X.tapv();save();X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);lift();};
-  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice());re();};
+  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice(),P.vs);re();};
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
@@ -1554,7 +1563,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,skinOf(S,me,ci)||(myCol?bestVar(myCol,IDS[ci]):0),tierOf(myCol,IDS[ci]))}</div>`;}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,(v=>v)(S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)),tierOf(myCol,IDS[ci],S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:"")+`<button class="tl-act ghost" id="shMenu">Main menu</button>`:react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`);
   wireTools();
   if(S.flash)view.fl=R.log.length;
@@ -1572,7 +1581,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
     const need=TARGET[c[7]],afford=c[4]<=E,why=react&&c[3]!=="s"?"During a battle you can only cast spells.":!act?"It's not your turn.":!afford?`Needs ${c[4]} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
     const kws=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
-    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",skinOf(S,me,ci)||(myCol?bestVar(myCol,IDS[ci]):0))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
+    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))&&!freeUnit(S,me,c)?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))||freeUnit(S,me,c)){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
@@ -1643,7 +1652,9 @@ const packsLeft=c=>(isWknd()?(c.wf||0):(c.fp||0))+(c.sp||0);
 const owned=(c,id)=>(c.c[id]||[0,0,0,0]).reduce((a,b)=>a+b,0);
 /* collect copies of one card to upgrade its border: 10 bronze, 50 silver, 100 prismatic */
 const TIERS=[[10,"Bronze"],[50,"Silver"],[100,"Prismatic"]];
-const tierOf=(c,id)=>{const n=c?owned(c,id):0;return n>=100?3:n>=50?2:n>=10?1:0;};
+const VNAME=["Normal","Holo","Full art","Gold","Alt full art","Alt art"];
+const tierOf=(c,id,v)=>{const n=c?(v==null?owned(c,id):((c.c[id]||[])[v]||0)):0;   // the border counts the copies of that one version: 13 normal + 1 full art = a bronze normal, a plain full art
+  return n>=100?3:n>=50?2:n>=10?1:0;};
 const bestVar=(c,id)=>{const a=c.c[id];if(!a)return 0;for(const v of [4,3,2,5,1])if(a[v])return v;return 0;};
 function addCard(c,id,v){const a=c.c[id]=c.c[id]||[0,0,0,0];a[v]=(a[v]||0)+1;}
 function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0)+1;return Object.keys(n).every(k=>owned(c,k)>=n[k]);}
@@ -1677,7 +1688,7 @@ function boxOf(c,pid){c.bx=c.bx||{};let b=c.bx[pid];if(!b||!b.k.length){b=c.bx[p
 function rollPack(c,dom,pid,leg){if(leg===undefined){const b=boxOf(c,pid||dom||"X");b.s=false;leg=b.k.pop()===1;}
   const rs=["C","C","C",Math.random()<0.15?"R":"U"];const r5=leg||Math.random()<LEGX?"L":Math.random()<0.674?"R":"U";
   rs.push(r5);const out=rs.map(r=>{const id=pullOne(r,dom);return [id,variant(r,id)];});
-  for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id);o.isNew=!owned(c,id);o.vNew=v>0&&!((c.c[id]||[0,0,0,0])[v]);addCard(c,id,v);const t1=tierOf(c,id);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
+  for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id,v);o.isNew=!owned(c,id);o.vNew=v>0&&!((c.c[id]||[0,0,0,0])[v]);addCard(c,id,v);const t1=tierOf(c,id,v);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
 /* what a box can give: its Legendaries and Rares (each also as Holo, Full art, Gold and Alt full art) and its Alt art cards */
 function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter(k=>rarOf(k)===r&&(!dom||C[k][0]===dom)),a5=ALT5.filter(k=>!dom||C[k][0]===dom);
   const tile=(k,v,tag)=>{const ci=CI(k),has=((c.c[k]||[])[v]||0)>0;return `<div class="bh-t ${has?"":"miss"}">${cardHtml(ci,"bh-c","",v)}<small>${tag}${has?" · owned":""}</small></div>`;};
@@ -2395,16 +2406,16 @@ let CF="all";
 function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
   P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]||a[4]||a[5]).length} shiny · ${c.n||0} packs opened</small><button class="cb-btn" id="shBack">Card back</button></div>
     <div class="sd-dms" style="margin:6px 0">${["all","own",...DL.split(""),"N"].map(f=>`<button class="sd-dm ${CF===f?"on":""}" data-cf="${f}" ${f.length===1?`style="--dc:${dc(f)}"`:""}>${f==="all"?"All":f==="own"?"Mine":`<i class="dd"></i>${DOM[f][0]}`}</button>`).join("")}</div>
-    <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k),tierOf(c,k))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}${(c.c[k]||[])[5]?`<i class="vt a">ALT</i>`:""}${(c.c[k]||[])[4]?`<i class="vt a">ALT FULL</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
+    <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k),tierOf(c,k,bestVar(c,k)))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}${(c.c[k]||[])[5]?`<i class="vt a">ALT</i>`:""}${(c.c[k]||[])[4]?`<i class="vt a">ALT FULL</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">${sxi("deck")}My decks</button></div>`;
   P.querySelectorAll("[data-cf]").forEach(b=>b.onclick=()=>{X.tapv();CF=b.dataset.cf;home("col");});
   if(c.back)myBack();const bk=P.querySelector("#shBack");if(bk)bk.onclick=()=>{X.tapv();pickBack();};
   P.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{const k=b.dataset.cv,a=c.c[k]||[0,0,0,0];
     const vs=[0,1,2,3,4,5].filter(v=>a[v]),VN=["Normal","Holo","Full art","Gold","Alt full art","Alt art"],many=vs.length>1;let vi=0;
-    overlay(`${many?`<div class="sh-vtabs">${vs.map((v,i)=>`<button class="sh-vt ${i?"":"on"}" data-vt="${i}">${VN[v]} <small>×${a[v]}</small></button>`).join("")}</div>`:""}<div class="sh-vstage" id="shVw">${vs.length?cardHtml(CI(k),"sh-xl","",vs[0],tierOf(c,k)):cardHtml(CI(k),"sh-xl no","",0)}</div>${many?`<div class="sh-varr"><button data-va="-1" aria-label="Previous version">${ic("chevL")}</button><span id="shVi">1 / ${vs.length}</span><button data-va="1" aria-label="Next version">${ic("chevR")}</button></div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${many?" · swipe left or right for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}${(t=>`<br>${t?TIERS[t-1][1]+" border":"Plain border"}${t<3?` · ${TIERS[t][1].toLowerCase()} at ${TIERS[t][0]} copies`:""}`)(tierOf(c,k))}</p>`);
+    overlay(`${many?`<div class="sh-vtabs">${vs.map((v,i)=>`<button class="sh-vt ${i?"":"on"}" data-vt="${i}">${VN[v]} <small>×${a[v]}</small></button>`).join("")}</div>`:""}<div class="sh-vstage" id="shVw">${vs.length?cardHtml(CI(k),"sh-xl","",vs[0],tierOf(c,k,vs[0])):cardHtml(CI(k),"sh-xl no","",0)}</div>${many?`<div class="sh-varr"><button data-va="-1" aria-label="Previous version">${ic("chevL")}</button><span id="shVi">1 / ${vs.length}</span><button data-va="1" aria-label="Next version">${ic("chevR")}</button></div>`:""}<p class="sv-note" style="text-align:center;margin:0">Drag the card to tilt it and catch the shine${many?" · swipe left or right for your other versions":""}</p><p class="sv-note" style="text-align:center">${RAR[rarOf(k)][1]} ${RAR[rarOf(k)][0]} · you have ${owned(c,k)}${a[1]?` · ${a[1]} holo`:""}${a[2]?` · ${a[2]} full art`:""}${a[3]?` · ${a[3]} gold`:""}${(t=>`<br>${t?TIERS[t-1][1]+" border":"Plain border"}${t<3?` · ${TIERS[t][1].toLowerCase()} at ${TIERS[t][0]} copies`:""} of ${VN[vs[0]||0].toLowerCase()}`)(tierOf(c,k,vs[0]||0))}<br><small>Each version gets its own border.</small></p>`);
     const vw=document.getElementById("shVw");if(!vw||!many)return;
     const go=(i,dir)=>{i=(i+vs.length)%vs.length;if(i===vi)return;vi=i;X.tapv();if(X.sfx)X.sfx("flip");
-      vw.innerHTML=cardHtml(CI(k),"sh-xl","",vs[vi],tierOf(col(),k));const cd=vw.firstElementChild;showcase(cd);
+      vw.innerHTML=cardHtml(CI(k),"sh-xl","",vs[vi],tierOf(col(),k,vs[vi]));const cd=vw.firstElementChild;showcase(cd);
       cd.animate([{transform:`translateX(${dir*70}px) rotateY(${dir*-25}deg) scale(.92)`,opacity:.2},{transform:"none",opacity:1}],{duration:260,easing:"cubic-bezier(.2,.9,.3,1)"});
       document.querySelectorAll(".sh-vt").forEach((t,j)=>t.classList.toggle("on",j===vi));const n=document.getElementById("shVi");if(n)n.textContent=`${vi+1} / ${vs.length}`;};
     document.querySelectorAll(".sh-vt").forEach(t=>t.onclick=()=>{const j=+t.dataset.vt;go(j,j>vi?1:-1);});
@@ -2426,9 +2437,9 @@ function decksHome(EL){const P=decksHome.P=decksHome.P||{mode:"list",solo:true},
     ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
       :`<ol class="dk-steps"><li>Tap <b>New deck</b> and pick a champion: its colour is your main colour.</li><li>Pick a second colour.</li><li>Add ${DECK} cards, or tap <b>Fill up</b> to start from the ready-made deck and swap cards from there.</li></ol>`}
     <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion.</p></div>`;
-  EL.querySelector("#dkNew").onclick=()=>{X.tapv();const [c,d2]=ownPair(cc);Object.assign(P,{mode:"edit",c,d2,ids:[],n:"",idx:-1,f:"all"});re();};
+  EL.querySelector("#dkNew").onclick=()=>{X.tapv();const [c,d2]=ownPair(cc);Object.assign(P,{mode:"edit",c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
   EL.querySelector("#dkGuide").onclick=()=>{X.tapv();deckGuide();};
-  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
+  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
 /* ---------- beginner guide to deck building ----------
    The numbers come from the ready-made decks and from 20,000 computer-vs-computer test games (balance pass, Dec 2026). */
 function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DOM[d][0]}</b>: ${DOM[d][3]} <small>Champion power: <i>${CHAMP[d].ab}</i>, ${CHAMP[d].at.charAt(0).toLowerCase()+CHAMP[d].at.slice(1)}</small></li>`;
