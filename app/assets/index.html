@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.21";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.22";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.22", "Shards: players on different rule versions no longer get matched into one game."],
  ["1.75.21", "Paste a Google Maps link (or the whole shared text, or coordinates) into any search box and it finds that place. Links that open a Google consent page work too."],
  ["1.75.20", "Search shows results as soon as the first source answers instead of waiting for all of them, matches names word by word (Dungeon mini finds Dungeon Freak Minis), and tells you how to add a place from a Google Maps link when the open maps don't have it."],
  ["1.75.19", "Roads near you now says where each message is: the road and the nearest town, plus the distance and direction from you. Tap a message to see it on the map."],
