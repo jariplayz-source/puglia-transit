@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.19";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.20";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.20", "Search shows results as soon as the first source answers instead of waiting for all of them, matches names word by word (Dungeon mini finds Dungeon Freak Minis), and tells you how to add a place from a Google Maps link when the open maps don't have it."],
  ["1.75.19", "Roads near you now says where each message is: the road and the nearest town, plus the distance and direction from you. Tap a message to see it on the map."],
  ["1.75.18", "Search finds far more: shops, restaurants and every address and house, from several sources at once (in the Netherlands also the official address register). Type a kind like supermarkt, apotheek or farmacia to see the nearest ones. Online results appear by themselves while you type. Shards got a balance update."],
  ["1.75.17", "Shards: choose card versions in your decks, borders per version, a notice when a full art is played, better alt arts."],
@@ -3704,11 +3705,13 @@ async function gmOnline(auto){
   const c=me?[me.lat,me.lon]:(PT[hereTown||"Brindisi"]||[52.99,6.56]);
   const slot=()=>{let el=document.getElementById("gmOnl");if(!el){el=document.createElement("div");el.id="gmOnl";res.appendChild(el);}return el;};
   slot().innerHTML=`<div class="h">⏳ Searching online…</div>`;if(!auto)res.querySelectorAll('[data-gmonline]').forEach(e=>e.remove());
-  const r=await gmFind(q,c,()=>seq!==gmOnSeq);if(!r)return;const {fs,kind,failed,err}=r;window._gmOnline=fs;
-  slot().innerHTML=fs.length?`<div class="h">${kind?kind[2]+" nearby and more":"Online"}</div>`+fs.map((r,i)=>`<div class="r" data-gmo="${i}"><span class="i">${r.ic}</span><span style="flex:1;min-width:0"><div class="n">${escH(r.name)}</div><div class="s">${escH(r.sub)}${" · "+walkTxt(r.d)}</div></span></div>`).join("")
+  const show=r=>{const {fs,kind,failed,err,partial}=r;window._gmOnline=fs;
+  slot().innerHTML=fs.length?`<div class="h">${kind?kind[2]+" nearby and more":"Online"}${partial?" · more coming…":""}</div>`+fs.map((r,i)=>`<div class="r" data-gmo="${i}"><span class="i">${r.ic}</span><span style="flex:1;min-width:0"><div class="n">${escH(r.name)}</div><div class="s">${escH(r.sub)}${" · "+walkTxt(r.d)}</div></span></div>`).join("")
     :`<div class="h">${failed?"⚠ "+escH(err):"Nothing found online for “"+escH(q)+"”"}</div>`;
+  if(!partial&&!failed)slot().insertAdjacentHTML("beforeend",`<div class="h" style="font-weight:400;line-height:1.35">Not the place you mean? Small shops are sometimes missing from the open maps this uses. In Google Maps tap Share, copy the link and paste it under My places → Link.</div>`);};
+  const r=await gmFind(q,c,()=>seq!==gmOnSeq,show);if(r)show(r);
 }
-async function gmFind(q,c,stale){const nl=c[0]>50.7&&c[0]<53.7&&c[1]>3.2&&c[1]<7.3;
+async function gmFind(q,c,stale,onPart){const nl=c[0]>50.7&&c[0]<53.7&&c[1]>3.2&&c[1]<7.3;
   const out=[],add=(name,ll,sub,ic,w)=>{if(!ll||isNaN(ll[0]))return;out.push({name,ll,sub:sub||"",ic:ic||"📍",w:w||0});};
   const ql=q.toLowerCase().trim(),kind=GM_KINDS.find(k=>k[0].test(ql)),esc=t=>t.replace(/[\\"]/g,"").replace(/[.*+?^${}()|[\]]/g,"\\$&");
   const box=d=>`${c[1]-d},${c[0]+d},${c[1]+d},${c[0]-d}`;
@@ -3723,13 +3726,18 @@ async function gmFind(q,c,stale){const nl=c[0]>50.7&&c[0]<53.7&&c[1]>3.2&&c[1]<7
   // the Netherlands: every address and house from PDOK (the official address register)
   if(nl)jobs.push(netGet(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=${encodeURIComponent(q)}&rows=10&lat=${c[0]}&lon=${c[1]}&fl=weergavenaam,centroide_ll,type`,12000).then(t=>{for(const d of ((JSON.parse(t).response||{}).docs||[])){const m=/POINT\(([-\d.]+) ([-\d.]+)\)/.exec(d.centroide_ll||"");if(m)add(d.weergavenaam.split(",")[0],[+m[2],+m[1]],d.weergavenaam.split(",").slice(1).join(",").trim()+(d.type&&d.type!=="adres"?" · "+d.type:""),d.type==="adres"?"🏠":"📍",1);}}));
   // shops and places nearby: by kind ("supermarkt") or by name ("Jumbo", "Lidl", "Bar Roma")
-  if(ql.length>=3)jobs.push(overpassGet(`[out:json][timeout:20];(${kind?`nwr${kind[1]}(around:6000,${c[0]},${c[1]});`:`nwr["name"~"${esc(q)}",i](around:15000,${c[0]},${c[1]});nwr["brand"~"${esc(q)}",i](around:15000,${c[0]},${c[1]});`});out center tags 60;`).then(j=>{for(const e of j.elements||[]){const t=e.tags||{},ll=[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)];if(ll[0]==null)continue;
+  const words=ql.split(/[\s,]+/).filter(w=>w.length>=2).slice(0,4).map(esc),nm=k=>words.map(w=>`["${k}"~"${w}",i]`).join("");
+  const opq=`[out:json][timeout:12];(${kind?`nwr${kind[1]}(around:6000,${c[0]},${c[1]});`:`nwr${nm("name")}(around:20000,${c[0]},${c[1]});nwr${nm("brand")}(around:20000,${c[0]},${c[1]});`});out center tags 60;`;
+  const opGet=async()=>{let e1;for(const srv of OVERPASS.slice(0,2)){try{const t=await netGet(srv+"?data="+encodeURIComponent(opq),13000);if(/^\s*\{/.test(t))return JSON.parse(t);e1=new Error("busy server");}catch(e){e1=e;if(/internet/i.test(e.message))break;}}throw e1;};
+  if(ql.length>=3&&words.length)jobs.push(opGet().then(j=>{for(const e of j.elements||[]){const t=e.tags||{},ll=[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)];if(ll[0]==null)continue;
       add(t.name||t.brand||(kind?kind[2]:q),ll,[[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" "),t["addr:city"]||"",(t.shop||t.amenity||t.tourism||"").replace(/_/g," ")].filter(Boolean).join(", ")+(t.opening_hours?" · 🕘 "+t.opening_hours:""),t.shop?"🛒":"📍",kind?3:2);}}));
-  const done=await Promise.allSettled(jobs);if(stale())return null;
-  // merge: the same place from two sources once; nearest first, with exact name matches and a found kind ahead
-  const qt=normT(q),seen=[];for(const r of out){r.d=hav(c,r.ll);const nt=normT(r.name),ft=normT(r.name+" "+r.sub);r.s=r.w+(qt.length&&qt.every(t=>ft.some(w=>w.startsWith(t)))?2:0)+(qt.length&&qt.every(t=>nt.some(w=>w.startsWith(t)))?1:0)-Math.log10(1+r.d);
+  // results show as each source answers; the slow ones add to the list later
+  const merge=()=>{const qt=normT(q),seen=[];for(const r0 of out){const r=Object.assign({},r0);r.d=hav(c,r.ll);const nt=normT(r.name),ft=normT(r.name+" "+r.sub);r.s=r.w+(qt.length&&qt.every(t=>ft.some(w=>w.startsWith(t)))?2:0)+(qt.length&&qt.every(t=>nt.some(w=>w.startsWith(t)))?1:0)-Math.log10(1+r.d);
     const dup=seen.find(x=>hav(x.ll,r.ll)<0.08&&(normT(x.name).join(" ")===nt.join(" ")||x.sub===r.sub&&r.sub));if(dup){if(r.s>dup.s)Object.assign(dup,r);continue;}seen.push(r);}
-  const fs=seen.sort((a,b)=>b.s-a.s).slice(0,30),failed=done.every(d=>d.status==="rejected");
+    return seen.sort((a,b)=>b.s-a.s).slice(0,30);};
+  let left=jobs.length;jobs.forEach(j=>j.catch(()=>{}).finally(()=>{left--;if(onPart&&!stale()&&left>0&&out.length)onPart({fs:merge(),kind,partial:true});}));
+  const done=await Promise.allSettled(jobs);if(stale())return null;
+  const fs=merge(),failed=done.every(d=>d.status==="rejected");
   return {fs,kind,failed,err:failed?((done[0].reason||{}).message||"No answer"):""};}
 let gmAutoT=0;
 function gmOpen(id,ll,name){
