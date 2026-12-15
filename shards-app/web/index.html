@@ -40,6 +40,7 @@ button{font:inherit;color:inherit}
 .fr-tx{flex:1;min-width:0;display:flex;flex-direction:column}.fr-tx small{color:var(--muted)}
 .fr-row button{border:0;border-radius:12px;padding:8px 12px;background:var(--chip);color:var(--ink);font-weight:700}
 .fr-row button.go{background:var(--tc);color:#fff}
+.fr-row button.alt{padding:6px 8px;font-size:11px;font-weight:600;opacity:.85}.fr-row{gap:8px}
 .fr-code{font:800 15px ui-monospace,monospace;word-break:break-all;padding:12px;border-radius:14px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line);user-select:all}
 .fr-btns{display:flex;gap:8px;margin-top:10px}
 /* on the Shards home screen the back arrow would close the app: Android's own back button does that */
@@ -55,9 +56,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.17",APP_TEST=false;
+const APP_VERSION="1.25.18",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.18", "Deck builder: tap the version chip under a card to choose which version you play (normal, holo, full art, gold, alt art). Borders now count per version: 13 normal and 1 full art gives a bronze normal and a plain full art. A small notice shows when someone plays a full art or alt art. All alt arts got better cut-outs, so wings and paws reach the card edges. Friends: Play invites in the Shards app; Out & Back is a second button."],
  ["1.25.17", "Dragonling and Storm Owl alt arts: their wings now spread over the full width of the card."],
  ["1.25.16", "Alt art characters can now stretch to the edges of the card (wings, tails), the Old Turtle's head is no longer hidden behind the cost, and Odo's full arts are framed better."],
  ["1.25.15", "Full art, gold and alt full art cards are framed like real TCG full arts: the face sits nicely in the upper part, sharper pictures. Alt art cards now pop out of their frame: heads, ears and wings break over the border. Box hits show the whole cards."],
@@ -258,10 +260,12 @@ SHARDS_APP.friends=function(EL,back){
     for(const G of direct)for(const [id,m] of Object.entries(G.members))if(id!==G.me.id){(m.al||[]).forEach(a=>alias.add(a));names.add(lc(m.name));}
     for(const G of direct.concat(real.filter(g=>g.circle)))for(const [id,m] of Object.entries(G.members)){if(id===G.me.id||people.some(p=>p.id===id))continue;
       if(G.circle&&(alias.has(id)||names.has(lc(m.name)))){   // same person: Play and Trade go to whichever app they used last (cross-play)
-        const p=people.find(x=>!x.G.circle&&((x.m.al||[]).includes(id)||lc(x.m.name)===lc(m.name)));if(p&&(m.seen||0)>(p.m.seen||0)){p.ref=G.id+"|"+id;p.ob=true;}continue;}
+        // Play and Trade stay in this app; only someone who hasn't opened the Shards app for two weeks (but is active in Out & Back) gets invited there by default. Both stay possible
+        const p=people.find(x=>!x.G.circle&&((x.m.al||[]).includes(id)||lc(x.m.name)===lc(m.name)));
+        if(p){p.obRef=G.id+"|"+id;if((m.seen||0)>(p.m.seen||0)&&Date.now()-(p.m.seen||0)>14*864e5){p.ref=p.obRef;p.obRef=p.G.id;p.ob=true;}}continue;}
       people.push({G,id,m,ref:G.circle?G.id+"|"+id:G.id});}
     EL.innerHTML=`<div class="tl-sec">Your name</div><div class="tl-add"><input id="frName" maxlength="24" placeholder="How friends see you" value="${escH(nm)}"><button id="frNameOk">Save</button></div>
-      <div class="tl-sec">Friends</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref,ob})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${G.circle?`circle ${escH(G.name||"")}${m.seen?" · ":""}`:""}${m.seen?"seen "+ago(m.seen):""}${ob?" · plays in Out &amp; Back":""}</small></div><button class="go" data-fi="${ref}">Play</button><button data-ft="${ref}">Trade</button>${G.circle?"":`<button data-fx="${G.id}">✕</button>`}</div>`).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
+      <div class="tl-sec">Friends</div>${people.length?`<div class="fr-list">${people.map(({G,id,m,ref,ob,obRef})=>`<div class="fr-row"><div class="fr-av" style="background:${avc(id)}">${escH((m.name||"?")[0].toUpperCase())}</div><div class="fr-tx"><b>${escH(m.name||"Friend")}</b><small>${G.circle?`circle ${escH(G.name||"")}${m.seen?" · ":""}`:""}${m.seen?"seen "+ago(m.seen):""}${ob?" · plays in Out &amp; Back":""}</small></div><button class="go" data-fi="${ref}">Play</button>${obRef?`<button class="alt" data-fi="${obRef}" title="${ob?"Invite in the Shards app":"Invite in Out &amp; Back"}">${ob?"In Shards":"Via O&amp;B"}</button>`:""}<button data-ft="${ref}">Trade</button>${G.circle?"":`<button data-fx="${G.id}">✕</button>`}</div>`).join("")}</div>`:`<p class="sv-note">No friends yet. Add one below: one of you shows a code, the other enters it.</p>`}
       ${pending.length?`<div class="tl-sec">Waiting</div><div class="fr-list">${pending.map(G=>`<div class="fr-row"><div class="fr-tx"><small>${G.made?"Code made "+ago(G.made):"Code entered "+ago(G.since)+": waiting for their phone to answer"}</small></div>${G.made?`<button data-fs="${G.id}">Show</button>`:""}<button data-fx="${G.id}">✕</button></div>`).join("")}</div>`:""}
       ${people.length&&SHARDS_APP.tradeListHtml?`<div class="tl-sec">Trades</div><div id="frTr">${SHARDS_APP.tradeListHtml()}</div>`:""}
       <div class="tl-sec">Add a friend</div>
