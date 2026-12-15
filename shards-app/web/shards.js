@@ -96,34 +96,54 @@ const C={
  /* 1.40: 54 more cards */
  e10:["E", "Ember Goblin", "", "u", 2, 2, "", "dmg1", "When played: deal 1 damage to an enemy unit."],e11:["E", "Magma Golem", "", "u", 5, 6, "", "", ""],e12:["E", "Salamander", "", "u", 2, 2, "swift gank", "", ""],e13:["E", "Battle Horn", "", "s", 1, 0, "", "pump2", "One of your units gets +2 might this turn."],e14:["E", "Dragonling", "", "u", 3, 4, "swift", "", ""],e15:["E", "Wildfire", "", "s", 3, 0, "", "dmgAll1", "Deal 1 damage to every enemy unit."],t10:["T", "Crab Knight", "", "u", 2, 3, "guard", "", ""],t11:["T", "Pearl Diver", "", "u", 2, 1, "", "draw1", "When played: draw a card."],t12:["T", "Old Turtle", "", "u", 4, 5, "guard", "", ""],t13:["T", "Reef Shark", "", "u", 4, 4, "swift", "", ""],t14:["T", "Rip Current", "", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],t15:["T", "Hook and Line", "", "s", 3, 0, "", "bounce", "Return a unit to its owner's hand."],g10:["G", "Hedgehog", "", "u", 1, 2, "guard", "", ""],g11:["G", "Pine Warden", "", "u", 3, 4, "guard", "", ""],g12:["G","Herbalist","","u",2,1,"","seedling","When played: a Seedling sprouts at your base."],g13:["G", "Thunderhorn", "", "u", 5, 6, "", "", ""],g14:["G","Blossom","","s",1,0,"","root","An enemy unit on a battlefield can't move until your next turn."],g15:["G","Bee Swarm","","u",2,2,"swift","dmg1","When played: deal 1 damage to an enemy unit."],s10:["S", "Wind Kite", "", "u", 1, 2, "swift gank", "", ""],s11:["S", "Storm Parrot", "", "u", 3, 3, "swift gank", "dmg1", "Swift. When played: deal 1 damage to an enemy unit."],s12:["S", "Twister", "", "s", 3, 0, "", "dmgAt2", "Deal 2 damage to every enemy unit at one battlefield."],s13:["S", "Gust", "", "s", 1, 0, "", "toBase", "Send an enemy unit back to its base."],s14:["S", "Storm Owl", "", "u", 4, 5, "swift gank", "", ""],s15:["S", "Conductor", "", "u", 3, 4, "", "", ""],h10:["H", "Night Bat", "", "u", 1, 1, "swift elusive", "", ""],h11:["H", "Widow", "", "u", 2, 2, "elusive", "dmg1", "Elusive. When played: deal 1 damage to an enemy unit."],h12:["H", "Bone Knight", "", "u", 4, 6, "", "", ""],h13:["H", "Dread", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],h14:["H", "Black Cat", "", "u", 2, 3, "elusive", "", ""],h15:["H", "Ghoul", "", "u", 3, 4, "", "", ""],i10:["I", "Tinker", "", "u", 2, 1, "", "shieldOne", "When played: give one of your units a Shield."],i11:["I", "Helmet Drop", "", "s", 1, 0, "", "plate", "Give one of your units a Shield and +1 might for good."],i12:["I", "Siege Tractor", "", "u", 4, 5, "shield", "", ""],i13:["I", "Magnetize", "", "s", 2, 0, "", "toBase", "Send an enemy unit back to its base."],i14:["I", "Anchor Guard", "", "u", 4, 5, "guard", "", ""],i15:["I", "Chain Lock", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],f10:["F", "Penguin", "", "u", 1, 2, "guard", "", ""],f11:["F", "Snow Sentinel", "", "u", 3, 4, "guard", "", ""],f12:["F", "Ice Shard", "", "s", 1, 0, "", "dmg1fz", "Deal 1 damage to a unit and freeze it."],f13:["F", "Ice Seal", "", "u", 2, 2, "swift", "", ""],f14:["F", "Old Mammoth", "", "u", 6, 7, "guard", "", ""],f15:["F", "Snowfall", "", "s", 2, 0, "", "weakAt1", "Enemy units at one battlefield get −1 might this turn."],u10:["U", "Dawn Rooster", "", "u", 1, 1, "", "draw1", "When played: draw a card."],u11:["U", "Sunrise", "", "s", 2, 0, "", "buffAll2", "Your units get +2 might this turn."],u12:["U", "Cherub", "", "u", 2, 2, "swift", "", ""],u13:["U", "Sun Tiger", "", "u", 4, 5, "", "", ""],u14:["U", "Vigil", "", "s", 3, 0, "", "revive", "The last of your units that was destroyed comes back to your base."],u15:["U", "Coronation", "", "s", 3, 0, "", "buff3", "Give a unit +3 might for good."],n7:["N", "Field Mouse", "", "u", 1, 1, "swift", "", ""],n8:["N", "War Horse", "", "u", 3, 3, "swift", "", ""],n9:["N", "Elephant", "", "u", 5, 6, "guard", "", ""],n10:["N", "Crystal Ball", "", "s", 3, 0, "", "draw2", "Draw 2 cards."],n11:["N", "Hourglass", "", "s", 1, 0, "", "energy2", "Get 2 extra energy this turn."],n12:["N", "Smith", "", "u", 2, 2, "", "shieldOne", "When played: give one of your units a Shield."]
 };
+/* set 2, Riftfall: 10 more cards per colour (numbers 16-25, neutral 13-22). They come after set 1, so set 1 keeps its numbers */
+Object.assign(C,{e16:["E", "Ember Imp", "", "u", 1, 2, "fury", "", ""],e17:["E", "Lava Hound", "", "u", 2, 3, "swift", "", ""],e18:["E", "Pyre Acolyte", "", "u", 3, 2, "", "dmgAt1", "When played: deal 1 damage to every enemy unit at one battlefield."],e19:["E", "Scorch", "", "s", 1, 0, "", "dmg2", "Deal 2 damage to a unit."],e20:["E", "Ashfang Raider", "", "u", 3, 3, "fury gank", "", ""],e21:["E", "Cinder Berserker", "", "u", 3, 2, "fury swift", "", ""],e22:["E", "Eruption", "", "s", 4, 0, "", "dmgAt3", "Deal 3 damage to every enemy unit at one battlefield."],e23:["E", "Firestorm Drake", "", "u", 5, 5, "fury", "dmgAll1", "When played: deal 1 damage to every enemy unit."],e24:["E", "Volcanic Titan", "", "u", 6, 6, "fury", "conqDmgOther2", "When it conquers: deal 2 damage to every enemy unit at the other battlefield."],e25:["E", "Ignar, the Ashen Crown", "", "u", 5, 5, "fury", "buffAll1", "Champion. When played: your units get +1 might this turn."],t16:["T", "Tide Pool Crab", "", "u", 1, 2, "ebb", "", ""],t17:["T", "Kelp Lurker", "", "u", 2, 2, "guard ebb", "", ""],t18:["T", "Wave Rider", "", "u", 2, 2, "swift gank", "", ""],t19:["T", "Current", "", "s", 2, 0, "", "bounceOwnDraw", "Return one of your units to your hand and draw a card."],t20:["T", "Coral Sentinel", "", "u", 3, 4, "guard", "", ""],t21:["T", "Siren", "", "u", 3, 2, "ebb", "bounce2", "When played: return an enemy unit with 2 might or less to its owner's hand."],t22:["T", "Whirlpool", "", "s", 2, 0, "", "bounceAt2", "Return every enemy unit with 2 might or less at one battlefield to its owner's hand."],t23:["T", "Tidal Serpent", "", "u", 5, 5, "swift ebb", "", ""],t24:["T", "Abyssal Kraken", "", "u", 7, 7, "guard", "bounceFoe", "When played: return an enemy unit to its owner's hand."],t25:["T", "Nerissa, Tide Queen", "", "u", 4, 4, "ebb", "conqDraw", "Champion. When she conquers: draw a card."],g16:["G", "Sprout Sentry", "", "u", 1, 2, "guard thorns", "", ""],g17:["G", "Vine Lasher", "", "u", 2, 2, "", "root", "When played: an enemy unit on a battlefield can't move until your next turn."],g18:["G", "Mossback Tortoise", "", "u", 3, 4, "thorns", "", ""],g19:["G", "Sapling Swarm", "", "s", 3, 0, "", "seed2", "Two Seedlings sprout at your base."],g20:["G", "Thornback Boar", "", "u", 3, 3, "thorns", "", ""],g21:["G", "Bloomkeeper Druid", "", "u", 4, 3, "", "seedling", "When played: a Seedling sprouts at your base."],g22:["G", "Rootbind", "", "s", 1, 0, "", "root", "An enemy unit on a battlefield can't move until your next turn."],g23:["G", "Elder Treant", "", "u", 5, 6, "guard thorns", "", ""],g24:["G", "Verdant Colossus", "", "u", 7, 5, "", "colossus", "Gets +1 might for every Seedling you have."],g25:["G", "Sylva, Heart of the Wild", "", "u", 5, 5, "thorns", "seedPerm1", "Champion. When played: your Seedlings get +1 might for good."],s16:["S", "Spark Wisp", "", "u", 1, 1, "swift surge", "", ""],s17:["S", "Squall", "", "s", 1, 0, "", "pump1draw", "One of your units gets +1 might this turn. Draw a card."],s18:["S", "Cloud Runner", "", "u", 2, 2, "swift gank surge", "", ""],s19:["S", "Static Shock", "", "s", 1, 0, "", "dmg1draw", "Deal 1 damage to a unit and draw a card."],s20:["S", "Gale Hawk", "", "u", 3, 3, "swift", "", ""],s21:["S", "Thunder Monk", "", "u", 3, 3, "surge", "draw1", "When played: draw a card."],s22:["S", "Thunderclap", "", "s", 3, 0, "", "dmgAt2", "Deal 2 damage to every enemy unit at one battlefield."],s23:["S", "Tempest Roc", "", "u", 5, 4, "swift gank surge", "", ""],s24:["S", "Storm Caller", "", "u", 4, 4, "surge", "raiseSpell", "When played: a random spell from your graveyard goes back to your hand."],s25:["S", "Raiju, Thunder Fang", "", "u", 4, 4, "swift gank surge", "conqDmgAll1", "Champion. When he conquers: deal 1 damage to every enemy unit."],h16:["H", "Wisp of Dread", "", "u", 1, 2, "haunt", "", ""],h17:["H", "Crypt Bat", "", "u", 2, 2, "swift elusive", "", ""],h18:["H", "Hexer", "", "u", 2, 2, "haunt", "weaken1", "When played: an enemy unit gets −1 might this turn."],h19:["H", "Dark Pact", "", "s", 1, 0, "", "pact", "Draw 2 cards, then discard a random card."],h20:["H", "Barrow Ghoul", "", "u", 3, 4, "haunt", "", ""],h21:["H", "Phantom Assassin", "", "u", 3, 4, "elusive gank", "", ""],h22:["H", "Night Terror", "", "s", 2, 0, "", "discard2", "Your opponent discards 2 random cards."],h23:["H", "Wraith Lord", "", "u", 5, 5, "elusive haunt", "", ""],h24:["H", "Soul Harvester", "", "u", 4, 4, "haunt", "kill2", "When played: destroy an enemy unit with 2 might or less."],h25:["H", "Morrigan, Raven Witch", "", "u", 5, 4, "elusive haunt", "discDraw", "Champion. When played: your opponent discards a random card and you draw one."],i16:["I", "Bolt Drone", "", "u", 1, 1, "fortify", "", ""],i17:["I", "Gear Sentry", "", "u", 2, 2, "guard fortify", "", ""],i18:["I", "Scrap Mech", "", "u", 3, 3, "fortify", "", ""],i19:["I", "Repair Kit", "", "s", 1, 0, "", "shieldDraw", "Give one of your units a Shield and draw a card."],i20:["I", "Piston Brute", "", "u", 4, 5, "", "", ""],i21:["I", "Field Engineer", "", "u", 3, 2, "", "shieldOne", "When played: give one of your units a Shield."],i22:["I", "Steel Wall", "", "s", 3, 0, "", "shieldAll", "Your units get a Shield."],i23:["I", "Siege Engine", "", "u", 5, 6, "guard", "", ""],i24:["I", "Iron Colossus", "", "u", 7, 8, "guard shield", "", ""],i25:["I", "Valka, Iron Engineer", "", "u", 4, 4, "shield fortify", "shield2", "Champion. When played: your two strongest other units get a Shield."],f16:["F", "Frost Sprite", "", "u", 1, 1, "rime", "", ""],f17:["F", "Icicle Bat", "", "u", 2, 2, "swift", "", ""],f18:["F", "Glacial Guard", "", "u", 2, 4, "guard", "", ""],f19:["F", "Flash Freeze", "", "s", 1, 0, "", "freeze", "Freeze an enemy unit."],f20:["F", "Rime Wolf", "", "u", 3, 3, "rime", "", ""],f21:["F", "Ice Elemental", "", "u", 4, 4, "", "freeze", "When played: freeze an enemy unit."],f22:["F", "Cold Snap", "", "s", 2, 0, "", "coldSnap", "Deal 1 damage to every frozen enemy unit and draw a card."],f23:["F", "Frost Giant", "", "u", 5, 5, "rime", "", ""],f24:["F", "Permafrost Behemoth", "", "u", 7, 7, "guard rime", "", ""],f25:["F", "Kael, Frost Warden", "", "u", 5, 5, "rime", "conqShatter", "Champion. When he conquers: destroy a frozen enemy unit."],u16:["U", "Lantern Bearer", "", "u", 1, 1, "radiant", "", ""],u17:["U", "Dawn Lancer", "", "u", 2, 3, "", "", ""],u18:["U", "Halo Knight", "", "u", 3, 3, "radiant", "", ""],u19:["U", "Blessing", "", "s", 1, 0, "", "grow1", "Give one of your units +1 might for good."],u20:["U", "Sunwing Eagle", "", "u", 3, 3, "swift", "", ""],u21:["U", "Cleric of Light", "", "u", 3, 2, "", "revive", "When played: the last of your units that was destroyed comes back to your base."],u22:["U", "Daybreak", "", "s", 5, 0, "", "buffAllPerm1", "Your units get +1 might for good."],u23:["U", "Seraph", "", "u", 5, 4, "swift radiant", "", ""],u24:["U", "Solar Titan", "", "u", 6, 6, "guard radiant", "", ""],u25:["U", "Lumen, Sun Paladin", "", "u", 5, 5, "guard radiant", "raise", "Champion. When played: a random unit from your graveyard goes back to your hand."],n13:["N", "Traveling Merchant", "", "u", 2, 1, "", "draw1", "When played: draw a card."],n14:["N", "Rift Hound", "", "u", 2, 2, "swift", "", ""],n15:["N", "Militia", "", "u", 2, 3, "", "", ""],n16:["N", "Crystal Sentinel", "", "u", 3, 4, "guard", "", ""],n17:["N", "Rift Spark", "", "s", 1, 0, "", "dmg1", "Deal 1 damage to an enemy unit."],n18:["N", "Wandering Knight", "", "u", 4, 4, "gank", "", ""],n19:["N", "Rift Gate", "", "s", 2, 0, "", "again", "One of your units may move again this turn."],n20:["N", "Crystal Golem", "", "u", 5, 6, "", "", ""],n21:["N", "Prism Dragon", "", "u", 7, 6, "swift", "draw1", "When played: draw a card."],n22:["N", "Riftwalker", "", "u", 4, 3, "swift gank elusive", "", ""]});
 for(const k in C)C[k][2]=DOM[C[k][0]]?DOM[C[k][0]][2]:ic("gem");
+const isS2=id=>{const n=+String(id).slice(1);return id[0]==="n"?n>=13:n>=16;},setOf=id=>isS2(id)?2:1;
 const IDS=Object.keys(C),CI=id=>IDS.indexOf(id);
+const S1IDS=IDS.filter(k=>!isS2(k)),S2IDS=IDS.filter(isS2),SEEN=()=>IDS.filter(k=>SET2ON()||!isS2(k));   // SEEN: the cards the app shows (set 2 once it is out)
 const CHAMPU={E:"e5",T:"t5",G:"g5",S:"s5",H:"h5",I:"i5",F:"f5",U:"u5"};
+/* set 2: a second champion per colour. A deck picks which one leads it (its power); the other can still be in the deck as a card */
+const CHAMP2={E:{n:"Ignar, the Ashen Crown",ab:"Kindle",ac:1,at:"One of your units gets +2 might this turn.",tg:"mine",eff:"pump2"},
+  T:{n:"Nerissa, Tide Queen",ab:"Low Tide",ac:2,at:"Bring one of your units on a battlefield back to your base.",tg:"mine",eff:"recall"},
+  G:{n:"Sylva, Heart of the Wild",ab:"Sprout",ac:4,at:"A Seedling sprouts at your base.",tg:null,eff:"seedling"},
+  S:{n:"Raiju, Thunder Fang",ab:"Overcharge",ac:2,at:"Deal 1 damage to a unit and draw a card.",tg:"unit",eff:"dmg1draw"},
+  H:{n:"Morrigan, Raven Witch",ab:"Curse",ac:2,at:"An enemy unit gets −2 might this turn.",tg:"enemy",eff:"weaken2"},
+  I:{n:"Valka, Iron Engineer",ab:"Overhaul",ac:3,at:"Give one of your units a Shield and +1 might for good.",tg:"mine",eff:"plate"},
+  F:{n:"Kael, Frost Warden",ab:"Frostbite",ac:3,at:"Deal 1 damage to a unit and freeze it.",tg:"unit",eff:"dmg1fz"},
+  U:{n:"Lumen, Sun Paladin",ab:"Bless",ac:3,at:"Give one of your units +1 might for good.",tg:"mine",eff:"grow1"}};
+const CHAMPU2={E:"e25",T:"t25",G:"g25",S:"s25",H:"h25",I:"i25",F:"f25",U:"u25"};
+const chOf=(S,k)=>((S.ch&&S.ch[k])?CHAMP2:CHAMP)[S.dom[k]],chU=(S,k)=>((S.ch&&S.ch[k])?CHAMPU2:CHAMPU)[S.dom[k]];
+/* set 2 shows up once its art is in the app (ART2), or in a test build */
+const ART2=new Set(["e16", "e17", "e18", "e19", "e20", "e21", "e22", "e23", "t16", "t17", "t18", "t19", "t20", "t21", "t22", "t23", "g16", "g17", "g18", "g19", "g20", "g21", "g22", "g23", "s16", "s17", "s18", "s19", "s20", "s21", "s22", "s23", "h16", "h17", "h18", "h19", "h20", "h21", "h22", "h23", "i16", "i17", "i18", "i19", "i20", "i21", "i22", "i23", "f16", "f17", "f18", "f19", "f20", "f21", "f22", "f23", "u16", "u17", "u18", "u19", "u20", "u21", "u22", "u23", "n13", "n14", "n15", "n16", "n17", "n18", "n19", "n20", "e24", "e25", "t24", "t25", "g24", "g25", "s24", "s25", "h24", "h25", "i24", "i25", "f24", "f25", "u24", "u25", "n21", "n22"]);
+const SET2ON=()=>{try{if(typeof APP_TEST!=="undefined"&&APP_TEST)return true;}catch(e){}return ART2.size>=90;};
 const KW={swift:"Swift: can move to a battlefield the same turn you play it.",guard:"Guard: in a battle, enemy damage hits this unit first.",
   elusive:"Elusive: enemy spells and abilities can't target it.",gank:"Ganking ⇄: can move from one battlefield straight to the other. Other units first go back to base.",shield:"Shield: the first damage it would take is blocked, then the shield breaks.",
   frozen:"Frozen: can't move and deals no damage in battles until its owner's next turn is over.",
   rooted:"Entangled: can't move until its owner's next turn is over. It still fights.",grows:"Grows: at the start of your next 4 turns it gets +1 might for good. Buffs stack on top."};
 /* decks: 30 cards from two domains (your champion's and one more) plus neutral cards, at most 3 of a card and 1 of a champion */
-const DECK=30,isChampCard=id=>Object.values(CHAMPU).includes(id);
-const BASE=k=>+k.slice(1)<=9;
+const DECK=30,isChampCard=id=>Object.values(CHAMPU).includes(id)||Object.values(CHAMPU2).includes(id);
+const BASE=k=>+k.slice(1)<=9&&!isS2(k);
 function starterIds(c,d2){const L=[];IDS.filter(k=>C[k][0]===c&&BASE(k)).forEach(k=>{L.push(k);if(!isChampCard(k))L.push(k);});IDS.filter(k=>C[k][0]===d2&&!isChampCard(k)&&BASE(k)).forEach(k=>L.push(k));
   for(const k of ["n3","n5","n2","n4","n1","n6"]){if(L.length>=DECK)break;L.push(k);}while(L.length<DECK)L.push("n2");return L.slice(0,DECK);}
 /* rarity: champions are legendary, big cards rare */
 const RAR={C:["Common","●"],U:["Uncommon","◆"],R:["Rare",""],L:["Legendary",""]};
-const RARE_X=["e7","f7","h9","i4","t4","g9","s4","u8"];
-const rarOf=id=>!C[id]?"C":isChampCard(id)?"L":C[id][4]>=5||RARE_X.includes(id)?"R":C[id][4]>=3?"U":"C";
+const RSET=["e11","e4","e14","t4","t12","t13","g9","g13","g4","s4","s14","s3","h12","h4","h3","i4","i12","i14","f4","f14","f9","u13","u4","u3","n9"];   // Rares: the strong, pricey units (3 per colour)
+const GOLDP=["e11","t4","g9","s4","h12","i4","f4","u13","n9"];   // besides the Legendaries only these come in Gold (2 per colour)
+const rarOf=id=>!C[id]?"C":isS2(id)?(n=>n<=5?"C":n<=8?"U":n===9||id[0]==="n"?"R":"L")(+id.slice(1)-(id[0]==="n"?12:15)):isChampCard(id)?"L":RSET.includes(id)?"R":C[id][4]>=3?"U":"C";
 function deckOk(c,d2,ids){if(ids.length!==DECK)return false;const n={};for(const k of ids){const x=C[k];if(!x||![c,d2,"N"].includes(x[0]))return false;n[k]=(n[k]||0)+1;if(n[k]>(isChampCard(k)?1:3))return false;}return true;}
 const TARGET={dmg1:"enemy",dmg2:"unit",dmg3:"unit",toBase:"enemyField",bounce2:"enemySmall",bounce:"unit",buff2:"unit",buff3:"unit",buff1draw:"unit",recall:"mineField",dmgAt2:"field",weakAt1:"field",
   drain1:"enemy",dmg2draw:"unit",pump2:"mine",pump3:"mine",kill3:"enemyLe3",shieldOne:"mine",plate:"mine",shieldAt:"field",freeze:"enemy",freezeAt:"field",dmg1fz:"unit",shatter:"enemyFrozen",
-  buffAt2:"field",protect:"mine",bless:"mine",spark:"unit",grow1:"mine",again:"mine",chill:"enemyStrict",root:"enemyField"};
+  buffAt2:"field",protect:"mine",bless:"mine",spark:"unit",grow1:"mine",again:"mine",chill:"enemyStrict",root:"enemyField",
+  dmgAt1:"field",dmgAt3:"field",bounceOwnDraw:"mine",bounceAt2:"field",bounceFoe:"enemy",pump1draw:"mine",dmg1draw:"unit",weaken1:"enemy",weaken2:"enemyStrict",kill2:"enemyLe2",shieldDraw:"mine"};
 /* what a card does to its target, for the computer player and the effects */
-const HARM=/^(dmg|drain|kill|freeze|chill|shatter|toBase|bounce|weak|spark|root)/;
+const HARM=/^(dmg|drain|kill|freeze|chill|shatter|toBase|bounce(?!Own)|weak|spark|root)/;
 const rngf=window.__rng,shuffle=window.__shuffle;
 const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
 /* ver: bump it whenever the rules or the cards change, so phones with different rules don't start a game together (Out & Back and the Shards app share it) */
-const DEF={ver:"s8",min:2,max:2,aiDelay:750,sync:true,
+const DEF={ver:"s9",min:2,max:2,aiDelay:750,sync:true,
   /* opts: [mode] · mode 1 ranked: [1, rating of seat 0 (2 bytes), rating of seat 1 (2 bytes)] · mode 2 boss: [2, colour, second colour, level] */
   init(pl,seed,opts){const R=rngf(seed),o=opts||[],mode=o[0]||0;return {seed,mode,boss:mode===2?{c:DL[o[1]],d:DL[o[2]],lv:o[3]||1,k:1}:null,rr:mode===1?[(o[1]<<8)|o[2],(o[3]<<8)|o[4]]:null,names:pl.map(p=>p.name),n:2,R,phase:"pick",dom:[null,null],dom2:[null,null],dk:[[[],[],[]],[[],[],[]]],gy:[[],[]],deck:[[],[]],hand:[[],[]],units:[],uid:1,energy:[0,0],extra:[0,0],turnNo:[0,0],
     pts:[0,0],ctrl:[-1,-1],turn:Math.floor(R()*2),abUsed:false,win:-1,log:[],ev:[],conqThisTurn:[false,false],fx:[],fxn:0};},
@@ -132,13 +152,13 @@ const DEF={ver:"s8",min:2,max:2,aiDelay:750,sync:true,
   apply(S,k,a){if(!legal(S,k,a))return false;doAct(S,k,a);tidy(S);return true;},
   ai(S,k){return aiMove(S,k);}};
 const U=(S,id)=>S.units.find(u=>u.id===id);
-const mightOf=u=>Math.max(0,u.m+u.tmp+(u.sg||0));   // sg: Seedlings are strong together (see tidy)
+const mightOf=u=>Math.max(0,u.m+u.tmp+(u.sg||0)+(u.ra||0)+(u.fury&&u.moved&&u.loc>0?2:0));   // Fury: +2 on a battlefield the turn it moved there   // sg: Seedlings are strong together (see tidy)
 const at=(S,loc,owner)=>S.units.filter(u=>u.loc===loc&&(owner==null||u.o===owner));   // loc: 0 = base, 1 and 2 = battlefields
 function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
   if(S.phase==="pick"){if(S.dom[k]!=null)return false;
     if(t===7)return a.length===12&&a[1]<3&&a.slice(2).every(x=>x<IDS.length);   // a third of your own deck
     if(t===8)return a.length%2===1&&a.length<=81&&a.slice(1).every((x,i)=>i%2?x>=1&&x<=5:x<IDS.length);   // which of your cards are shiny (only the look)
-    if(t!==5||a.length<3||a[1]>=DL.length||a[2]>=DL.length||(a[1]===a[2]&&!a[3]))return false;   // one colour only for your own decks
+    if(t!==5||a.length<3||a.length>5||a[1]>=DL.length||a[2]>=DL.length||(a[1]===a[2]&&!a[3])||(a[4]!=null&&a[4]!==0&&a[4]!==1))return false;   // one colour only for your own decks
     return !a[3]||deckOk(DL[a[1]],DL[a[2]],[].concat(...S.dk[k]).map(i=>IDS[i]));}
   if(S.bt){if(k!==S.bt.pr)return false;if(t===6)return true;   // pass
     if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(c[3]!=="s"||c[4]>S.energy[k]+S.extra[k])return false;return targetOk(S,k,c[7],a[2]);}
@@ -149,7 +169,7 @@ function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
   if(t===2){const u=U(S,a[1]),d=a[2];if(!u||u.o!==k||d>2||d===u.loc)return false;if(u.moved>=u.moves)return false;if(u.fresh&&!u.swift)return false;
     if(u.loc>0&&d>0&&!u.gank)return false;   // battlefield to battlefield: only units with Ganking
     if(u.fz||u.rt)return false;if(d>0&&at(S,d,k).length>=4)return false;return true;}
-  if(t===3){if(S.abUsed)return false;const ch=CHAMP[S.dom[k]];if(ch.ac>S.energy[k]+S.extra[k])return false;return ch.tg==null||targetOk(S,k,ch.eff,a[1]);}
+  if(t===3){if(S.abUsed)return false;const ch=chOf(S,k);if(ch.ac>S.energy[k]+S.extra[k])return false;return ch.tg==null||targetOk(S,k,ch.eff,a[1]);}
   return false;}
 // a unit whose "when played" effect has nothing to aim at can still be played: the effect just does nothing
 function freeUnit(S,k,c){const need=TARGET[c[7]];return c[3]==="u"&&!!need&&need!=="field"&&!S.units.some(u=>targetOk(S,k,c[7],u.id));}
@@ -157,34 +177,39 @@ function targetOk(S,k,eff,t){const need=TARGET[eff];if(!need)return true;
   if(need==="field")return t===1||t===2;
   const u=U(S,t);if(!u)return need==="enemy"&&!S.units.some(x=>x.o!==k&&!x.el);   // "deal 1 to an enemy" with nothing to hit: allowed, does nothing
   if(u.o!==k&&u.el)return false;   // elusive: enemy spells and abilities can't touch it
-  if(need==="enemy"||need==="enemyStrict")return u.o!==k;if(need==="enemyLe3")return u.o!==k&&mightOf(u)<=3;if(need==="enemyFrozen")return u.o!==k&&!!u.fz;if(need==="enemyField")return u.o!==k&&u.loc>0;if(need==="enemySmall")return u.o!==k&&mightOf(u)<=2;
+  if(need==="enemy"||need==="enemyStrict")return u.o!==k;if(need==="enemyLe3")return u.o!==k&&mightOf(u)<=3;if(need==="enemyLe2")return u.o!==k&&mightOf(u)<=2;if(need==="enemyFrozen")return u.o!==k&&!!u.fz;if(need==="enemyField")return u.o!==k&&u.loc>0;if(need==="enemySmall")return u.o!==k&&mightOf(u)<=2;
   if(need==="mine")return u.o===k;if(need==="mineField")return u.o===k&&u.loc>0;return true;}
 function spend(S,k,c){let x=c;const e=Math.min(S.extra[k],x);S.extra[k]-=e;x-=e;S.energy[k]-=x;}
 function draw(S,k,n){for(let i=0;i<n;i++){if(!S.deck[k].length)return;const c=S.deck[k].pop();if(S.hand[k].length<9)S.hand[k].push(c);}}
 function say(S,t){S.ev.push(t);if(S.ev.length>14)S.ev.shift();}
 // what happened, for the 3D scenes (part of the shared state, so every phone sees the same)
 function fx(S,e){S.fxn=(S.fxn||0)+1;e.n=S.fxn;(S.fx=S.fx||[]).push(e);if(S.fx.length>8)S.fx.shift();}
-function damage(S,u,n){if(n<=0||u.pr)return;if(u.sh){u.sh=false;return;}u.dmg=(u.dmg||0)+n;if(u.dmg>=mightOf(u))die(S,u);}
+function damage(S,u,n){if(n<=0||u.pr)return;if(u.sh){u.sh=false;return;}u.dmg=(u.dmg||0)+n;const loc=u.loc;if(u.dmg>=mightOf(u))die(S,u);if(u.thorns)thorns(S,u,loc);}
+// Thorns: damaged, it hits the strongest enemy on its battlefield back for 1 (that hit doesn't bounce again)
+function thorns(S,u,loc){if(S._th||!(loc>0))return;const f=at(S,loc,1-u.o).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(!f)return;S._th=1;try{damage(S,f,1);}finally{S._th=0;}}
+// back to base from a battlefield, or back to the hand: Ebb draws its owner a card
+function toBaseU(S,u){const was=u.loc;u.loc=0;if(was>0&&u.ebb)draw(S,u.o,1);}
+function toHand(S,u){removeUnit(S,u);if(S.hand[u.o].length<9)S.hand[u.o].push(u.c);if(u.ebb)draw(S,u.o,1);}
 // destroyed: off the board and into its owner's graveyard (a phoenix comes back once)
 function die(S,u){if(u.fx==="rebirth"&&!u.rb){u.rb=1;u.loc=0;u.dmg=0;u.tmp=0;u.fz=0;fx(S,{k:"reb",id:u.id,c:u.c});return;}
-  S.units=S.units.filter(x=>x!==u);const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);}
+  S.units=S.units.filter(x=>x!==u);const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);if(u.haunt)discard(S,1-u.o);}   // Haunt: its owner's opponent discards
 function removeUnit(S,u){S.units=S.units.filter(x=>x!==u);}
 /* the graveyard you can look at: everything that left play, newest last. Display only; the rules keep using S.gy (units) */
 function yd(S,k,ci){(S.yd||(S.yd=[[],[]]))[k].push(ci);}
 function ydOut(S,k,ci){const y=S.yd&&S.yd[k];if(!y)return;const i=y.lastIndexOf(ci);if(i>=0)y.splice(i,1);}
 function discard(S,p){const h=S.hand[p];if(!h.length)return;const i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];yd(S,p,c);say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
-function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
+function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fury:c[6].includes("fury"),ebb:c[6].includes("ebb"),thorns:c[6].includes("thorns"),surge:c[6].includes("surge"),haunt:c[6].includes("haunt"),fortify:c[6].includes("fortify"),rime:c[6].includes("rime"),radiant:c[6].includes("radiant"),fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
   S.units.push(u);if(S.uid>250)S.uid=1;return u;}
 function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
   switch(eff){
     case "dmg1":if(u)damage(S,u,1);break;case "dmg2":if(u)damage(S,u,2);break;case "dmg3":if(u)damage(S,u,3);break;
     case "dmgAt2":at(S,t,1-k).forEach(x=>damage(S,x,2));break;case "dmgAll1":S.units.filter(x=>x.o!==k).forEach(x=>damage(S,x,1));break;
     case "buffAll2":S.units.filter(x=>x.o===k).forEach(x=>x.tmp+=2);break;case "weakAt1":at(S,t,1-k).forEach(x=>{x.tmp-=1;if((x.dmg||0)>=mightOf(x))die(S,x);});break;
-    case "toBase":if(u){u.loc=0;}break;case "bounce2":case "bounce":if(u){removeUnit(S,u);if(S.hand[u.o].length<9)S.hand[u.o].push(u.c);}break;
+    case "toBase":if(u)toBaseU(S,u);break;case "bounce2":case "bounce":case "bounceFoe":if(u)toHand(S,u);break;
     case "buff2":if(u)u.m+=2;break;case "buff3":if(u)u.m+=3;break;case "buff1draw":if(u)u.m+=1;draw(S,k,1);break;
     case "draw1":draw(S,k,1);break;case "draw2":draw(S,k,2);break;case "energy2":S.extra[k]+=2;break;
     case "rally":S.units.filter(x=>x.o===k).forEach(x=>{if(x.moved>=x.moves)x.moves=x.moved+1;});break;
-    case "recall":if(u&&u.o===k)u.loc=0;break;
+    case "recall":if(u&&u.o===k)toBaseU(S,u);break;
     case "spark":if(u)damage(S,u,1);break;case "grow1":if(u)u.m+=1;break;case "again":if(u)u.moves=u.moved+1;break;
     case "discard1":discard(S,1-k);break;case "drain1":if(u)damage(S,u,1);if(src)src.m+=1;break;
     case "dmg2draw":if(u){damage(S,u,2);if(!S.units.includes(u))draw(S,k,1);}break;case "pump2":if(u)u.tmp+=2;break;case "pump3":if(u)u.tmp+=3;break;
@@ -193,6 +218,19 @@ function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
     case "freezeAll":S.units.filter(x=>x.o!==k).forEach(x=>x.fz=2);break;case "dmg1fz":if(u){damage(S,u,1);if(S.units.includes(u))u.fz=2;}break;
     case "shatter":if(u&&u.fz)die(S,u);break;case "buffAt2":at(S,t,k).forEach(x=>x.tmp+=2);break;case "protect":if(u)u.pr=true;break;
     case "revive":{const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u"){const ci=g.splice(i,1)[0];ydOut(S,k,ci);newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});break;}break;}
+    // set 2
+    case "dmgAt1":at(S,t,1-k).forEach(x=>damage(S,x,1));break;case "dmgAt3":at(S,t,1-k).forEach(x=>damage(S,x,3));break;
+    case "buffAll1":S.units.filter(x=>x.o===k).forEach(x=>x.tmp+=1);break;case "buffAllPerm1":S.units.filter(x=>x.o===k).forEach(x=>x.m+=1);break;
+    case "bounceOwnDraw":if(u&&u.o===k){toHand(S,u);draw(S,k,1);}break;case "bounceAt2":at(S,t,1-k).filter(x=>mightOf(x)<=2&&!x.el).forEach(x=>toHand(S,x));break;
+    case "seed2":for(let i=0;i<2;i++){newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}break;
+    case "seedPerm1":S.units.filter(x=>x.o===k&&x.c===CI("g1")).forEach(x=>x.m+=1);break;
+    case "pump1draw":if(u)u.tmp+=1;draw(S,k,1);break;case "dmg1draw":if(u)damage(S,u,1);draw(S,k,1);break;
+    case "weaken1":case "weaken2":if(u){u.tmp-=eff==="weaken2"?2:1;if((u.dmg||0)>=mightOf(u))die(S,u);}break;
+    case "kill2":if(u&&mightOf(u)<=2)die(S,u);break;case "pact":draw(S,k,2);discard(S,k);break;case "discard2":discard(S,1-k);discard(S,1-k);break;
+    case "discDraw":discard(S,1-k);draw(S,k,1);break;case "shieldDraw":if(u)u.sh=true;draw(S,k,1);break;case "shieldAll":S.units.filter(x=>x.o===k).forEach(x=>x.sh=true);break;
+    case "shield2":S.units.filter(x=>x.o===k&&x!==src&&!x.sh).sort((a,b)=>mightOf(b)-mightOf(a)).slice(0,2).forEach(x=>x.sh=true);break;
+    case "coldSnap":S.units.filter(x=>x.o!==k&&x.fz).forEach(x=>damage(S,x,1));draw(S,k,1);break;
+    case "raiseSpell":{const y=(S.yd&&S.yd[k])||[],sp=y.map((c,i)=>i).filter(i=>C[IDS[y[i]]][3]==="s");if(sp.length&&S.hand[k].length<9){const ci=y[sp[Math.floor(S.R()*sp.length)]];ydOut(S,k,ci);S.hand[k].push(ci);}break;}
     case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)],ci=g.splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}break;}}}
 // a battle waits for reactions: the defender, then the attacker, may cast spells; when both pass, it's fought
 function spellOk(S,k,i){const c=C[IDS[S.hand[k][i]]];if(c[3]!=="s"||c[4]>S.energy[k]+S.extra[k])return false;const need=TARGET[c[7]];if(!need||need==="field")return true;
@@ -205,37 +243,38 @@ function btResolve(S){const {d,att}=S.bt;S.bt=null;const mine=at(S,d,att),foes=a
   else say(S,"The attack fizzled out");}
 function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(S.bt){if(t===6){say(S,`${nm} passes`);S.bt.passes++;if(S.bt.passes>=2)btResolve(S);else btNext(S);return;}
-    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);say(S,`${nm} reacts with ${c[1]}`);
+    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);say(S,`${nm} reacts with ${c[1]}`);surge(S,k);
     const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
   if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)m[a[i]]=a[i+1];S.sk[k]=m;return;}
-  if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
+  if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.ch=S.ch||[0,0];S.ch[k]=a[4]?1:0;S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
     S.deck[k]=(a[3]?[].concat(...S.dk[k]):starterIds(S.dom[k],S.dom2[k]).map(CI)).slice();S.dk[k]=[[],[],[]];
-    say(S,`${nm} picks ${CHAMP[S.dom[k]].n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
+    say(S,`${nm} picks ${chOf(S,k).n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
     if(S.dom[0]&&S.dom[1]){for(const p of [0,1]){S.deck[p]=shuffle(S.deck[p],S.R);draw(S,p,4+(p!==S.turn?1:0)+(S.boss&&S.boss.k===p?(S.boss.lv>=9?2:S.boss.lv>=3?1:0):0));}S.first=S.turn;S.phase="play";startTurn(S);}return;}
   if(t===4){endTurn(S);return;}
   if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);
     if(c[3]==="u"){const u=newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:u.id});
-      say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise","seedling"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
-    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
+      say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise","seedling","dmgAll1","revive","buffAll1","seedPerm1","raiseSpell","discDraw","shield2"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
+    else{say(S,`${nm} casts ${c[1]}`);surge(S,k);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
     return;}
-  if(t===3){const ch=CHAMP[S.dom[k]];spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
-    say(S,`${nm} uses ${ch.ab}${un?" on "+un:""}`);effect(S,k,ch.eff,a[1]);fx(S,{k:"spl",c:CI(CHAMPU[S.dom[k]]),o:k,tc:u?u.c:-1,tid:u?u.id:-1,kill:!!(u&&!S.units.includes(u)),fd:0,ab:1});return;}
-  if(t===2){const u=U(S,a[1]),d=a[2];u.loc=d;u.moved++;if(d===0){say(S,`${nm} pulls ${C[IDS[u.c]][1]} back to base`);return;}
+  if(t===3){const ch=chOf(S,k);spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
+    say(S,`${nm} uses ${ch.ab}${un?" on "+un:""}`);effect(S,k,ch.eff,a[1]);fx(S,{k:"spl",c:CI(chU(S,k)),o:k,tc:u?u.c:-1,tid:u?u.id:-1,kill:!!(u&&!S.units.includes(u)),fd:0,ab:1});return;}
+  if(t===2){const u=U(S,a[1]),d=a[2];if(d===0){toBaseU(S,u);u.moved++;say(S,`${nm} pulls ${C[IDS[u.c]][1]} back to base`);return;}u.loc=d;u.moved++;
+    if(u.rime){const f=at(S,d,1-k).filter(x=>!x.fz&&!x.el).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(f){f.fz=2;say(S,`${C[IDS[u.c]][1]} freezes ${C[IDS[f.c]][1]}`);}}   // Rime
     const foes=at(S,d,1-k);if(foes.length){S.bt={d,att:k,pr:k,passes:0};say(S,`⚔ ${nm} attacks ${BFN[d-1]}: ${S.names[1-k]} may respond`);btNext(S);}else{const had=S.ctrl[d-1];conquer(S,k,d,u);if(had!==k)fx(S,{k:"con",c:u.c,o:k,d});}}}
 // all your units at the battlefield against all of theirs; damage goes to guards first, then the weakest
 function fight(S,k,d){const mine=at(S,d,k),foes=at(S,d,1-k),sum=l=>l.filter(u=>!u.fz).reduce((s,u)=>s+mightOf(u)-(u.dmg||0),0);let my=sum(mine),their=sum(foes);   // frozen units don't hit
   say(S,`⚔ Battle at ${BFN[d-1]}: ${my} against ${their}`);
   const hit=(list,n)=>{const q=list.slice().sort((a,b)=>(b.guard-a.guard)||((mightOf(a)-(a.dmg||0))-(mightOf(b)-(b.dmg||0))));for(const u of q){if(n<=0)break;const hp=mightOf(u)-(u.dmg||0);const x=Math.min(n,hp);
     if(u.pr){n-=x;continue;}if(u.sh){u.sh=false;n-=x;continue;}   // protected or shielded: soaks the blow
-    u.dmg=(u.dmg||0)+x;n-=x;if(u.dmg>=mightOf(u))die(S,u);}};
+    u.dmg=(u.dmg||0)+x;n-=x;if(u.thorns)th.push(u);if(u.dmg>=mightOf(u))die(S,u);}};const th=[];
   const best=l=>l.slice().sort((a,b)=>mightOf(b)-mightOf(a))[0];const bm=best(mine),bf=best(foes);
-  hit(foes,my);hit(mine,their);
+  hit(foes,my);hit(mine,their);for(const u of th)thorns(S,u,d);
   const mineLeft=at(S,d,k),foesLeft=at(S,d,1-k);   // (a phoenix that came back is in its base now)
   fx(S,{k:"bat",dead:mine.concat(foes).filter(u=>!S.units.includes(u)).map(u=>[u.id,u.c]),o:k,d,mc:bm.c,fc:bf.c,my,their,nm:mine.length,nf:foes.length,ml:mineLeft.length,fl:foesLeft.length,bmDead:!S.units.includes(bm),bfDead:!S.units.includes(bf)});
   if(mineLeft.length&&!foesLeft.length)conquer(S,k,d,mineLeft[0]);
-  else if(mineLeft.length&&foesLeft.length){mineLeft.forEach(u=>{if(u.moved)u.loc=0;});say(S,"Both sides hold: the attackers fall back");}}
+  else if(mineLeft.length&&foesLeft.length){mineLeft.forEach(u=>{if(u.moved)toBaseU(S,u);});say(S,"Both sides hold: the attackers fall back");}}
 function conquer(S,k,d,u){if(S.ctrl[d-1]===k)return;S.ctrl[d-1]=k;S.cq=S.cq||[0,0];
   if(S.cq[d-1]){say(S,`🏳 ${S.names[k]} takes ${BFN[d-1]} back (no point: it already scored this turn)`);return;}   // once per battlefield per turn
   // a unit scores at most 2 points a turn (holding and conquering together), so a Ganking unit can't run back and forth for points
@@ -244,13 +283,17 @@ function conquer(S,k,d,u){if(S.ctrl[d-1]===k)return;S.ctrl[d-1]=k;S.cq=S.cq||[0,
   if(who)who.sc=(who.sc||0)+1;
   S.cq[d-1]=1;S.pts[k]++;say(S,`🏳 ${S.names[k]} conquers ${BFN[d-1]} (+1)`);S.flash=[d,k];
   for(const x of at(S,d,k)){if(x.fx==="conqDmg2"){const foes=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(a)-mightOf(b));if(foes[0])damage(S,foes[0],2);}if(x.fx==="conqDraw")draw(S,k,1);if(x.fx==="conqSeed"){newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}
-    if(x.fx==="conqDisc"){discard(S,1-k);draw(S,k,1);}if(x.fx==="conqFreeze"){const f=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(f)f.fz=2;}}
+    if(x.fx==="conqDisc"){discard(S,1-k);draw(S,k,1);}if(x.fx==="conqFreeze"){const f=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(f)f.fz=2;}
+    if(x.fx==="conqDmgOther2")at(S,3-d,1-k).forEach(y=>damage(S,y,2));if(x.fx==="conqDmgAll1")S.units.filter(y=>y.o!==k).forEach(y=>damage(S,y,1));
+    if(x.fx==="conqShatter"){const f=S.units.filter(y=>y.o!==k&&y.fz).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(f)die(S,f);}}
   if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);}}
 // a battlefield with none of its holder's units on it is held by nobody
 function tidy(S){for(const d of [1,2]){const h=S.ctrl[d-1];if(h>=0&&!at(S,d,h).length)S.ctrl[d-1]=-1;}seedAura(S);}
 /* Seedlings, strong together: every Seedling gets +1 might for each other Seedling of the same player, wherever it stands.
    When one dies the rest lose that +1 at once. Worked out again after every action and after every fight. */
-function seedAura(S){const g=CI("g1"),n=[0,0];for(const u of S.units)if(u.c===g)n[u.o]++;for(const u of S.units)u.sg=u.c===g?Math.max(0,n[u.o]-1):0;}
+function seedAura(S){const g=CI("g1"),n=[0,0];for(const u of S.units)if(u.c===g)n[u.o]++;for(const u of S.units)u.sg=u.c===g?Math.max(0,n[u.o]-1):u.fx==="colossus"?n[u.o]:0;
+  for(const u of S.units)u.ra=u.loc>0?S.units.filter(x=>x!==u&&x.radiant&&x.o===u.o&&x.loc===u.loc).length:0;}   // Radiant: +1 to your other units on its battlefield
+function surge(S,k){S.units.filter(x=>x.o===k&&x.surge).forEach(x=>x.tmp+=1);}
 const SCMAX=2;
 function startTurn(S){const k=S.turn;S.cq=[0,0];for(const u of S.units)if(u.o===k)u.sc=0;S.turnNo[k]++;S.energy[k]=Math.min(8,S.turnNo[k]+1);S.extra[k]=S.boss&&S.boss.k===k?(S.boss.lv>=11?2:S.boss.lv>=6?1:0):0;if(S.first!=null&&k!==S.first&&S.turnNo[k]===1)S.extra[k]+=1;   // going second: +1 energy on your first turn
   S.units.filter(u=>u.o===k&&u.fx==="sprout"&&(u.gr||0)<4).forEach(u=>{u.m++;u.gr=(u.gr||0)+1;});   // Grove seedlings grow 4 times, buffs or not
@@ -260,17 +303,18 @@ function startTurn(S){const k=S.turn;S.cq=[0,0];for(const u of S.units)if(u.o===
   if(S.units.some(u=>u.o===k&&u.fx==="upkeepDraw"))draw(S,k,1);
   if(S.units.some(u=>u.o===k&&u.fx==="dawn"))S.units.filter(u=>u.o===k).forEach(u=>u.tmp+=1);
   if(!(S.first===k&&S.turnNo[k]===1))draw(S,k,1);}   // going first: no draw on your very first turn
-function endTurn(S){for(const u of S.units){u.tmp=0;u.dmg=0;u.fresh=false;u.moved=0;u.moves=1;u.pr=false;if(u.fz)u.fz--;if(u.rt)u.rt--;}S.turn=1-S.turn;startTurn(S);}
+function endTurn(S){for(const u of S.units)if(u.o===S.turn&&u.fortify&&!u.moved)u.sh=true;
+  for(const u of S.units){u.tmp=0;u.dmg=0;u.fresh=false;u.moved=0;u.moves=1;u.pr=false;if(u.fz)u.fz--;if(u.rt)u.rt--;}S.turn=1-S.turn;startTurn(S);}
 
 /* ---------------- the computer player ---------------- */
 function aiMove(S,k){if(S.bt){const a=aiReact(S,k);return legal(S,k,a)?a:[6];}const a=aiPick(S,k);return legal(S,k,a)?a:[4];}
 /* the best target for an effect, or -1 if it isn't worth it now. fight: we're in a battle at that battlefield */
 function aiTarget(S,k,eff,fight){const need=TARGET[eff];if(!need)return eff==="discard1"?(S.hand[1-k].length?0:-1):eff==="revive"||eff==="raise"?(S.gy[k].some(c=>C[IDS[c]][3]==="u")?0:-1):0;
   const val=u=>C[IDS[u.c]][4]*2+mightOf(u),foes=S.units.filter(u=>u.o!==k),mine=S.units.filter(u=>u.o===k);
-  if(need==="field"){if(/^(dmgAt|weakAt|freezeAt)/.test(eff)){const f=fight?[fight]:[1,2];const b=f.sort((x,y)=>at(S,y,1-k).length-at(S,x,1-k).length)[0];return at(S,b,1-k).length?b:-1;}
+  if(need==="field"){if(/^(dmgAt|weakAt|freezeAt|bounceAt)/.test(eff)){const f=fight?[fight]:[1,2];const b=f.sort((x,y)=>at(S,y,1-k).length-at(S,x,1-k).length)[0];return at(S,b,1-k).length?b:-1;}
     const f=fight?[fight]:[1,2].filter(d=>at(S,d,k).length&&at(S,d,1-k).length);return f.length&&at(S,f[0],k).length?f[0]:-1;}   // own-side boosts: only where a fight is on
   const ok=S.units.filter(u=>targetOk(S,k,eff,u.id));
-  if(HARM.test(eff)||need==="enemyLe3"||need==="enemyFrozen"||eff==="toBase"){const dmg={dmg1:1,spark:1,dmg2:2,dmg2draw:2,dmg3:3,dmg1fz:1,drain1:1}[eff];
+  if(HARM.test(eff)||need==="enemyLe3"||need==="enemyFrozen"||eff==="toBase"){const dmg={dmg1:1,spark:1,dmg2:2,dmg2draw:2,dmg3:3,dmg1fz:1,drain1:1,dmg1draw:1}[eff];
     let L=ok.filter(u=>u.o!==k&&(!fight||u.loc===fight));if(dmg&&!/fz|drain/.test(eff))L=L.filter(u=>!u.sh&&mightOf(u)-(u.dmg||0)<=dmg);
     if(/freeze|chill|dmg1fz/.test(eff))L=L.filter(u=>!u.fz);if(eff==="root")L=L.filter(u=>!u.rt&&!u.fz&&u.loc>0);L.sort((x,y)=>val(y)-val(x));
     if(L[0])return L[0].id;return need==="enemy"&&!foes.some(u=>!u.el)?0:-1;}
@@ -290,9 +334,10 @@ function aiPick(S,k){if(S.phase==="pick"&&S.boss&&S.boss.k===k)return [5,DL.inde
   // 1. play the most expensive card that does something
   for(const h of hand.filter(h=>h.c[4]<=E).sort((a,b)=>b.c[4]-a.c[4])){if(h.c[7]==="buffAll2"&&!mine.some(u=>u.loc>0))continue;if(h.c[7]==="rally"||h.c[7]==="energy2"&&E<3)continue;
     if(h.c[3]==="s"&&/^(pump|protect|buffAt|shieldAt)/.test(h.c[7]))continue;   // keep tricks for battles
+    if(h.c[7]==="bounceOwnDraw"||h.c[7]==="pact"&&S.hand[k].length<3)continue;
     let t=aiTarget(S,k,h.c[7],0);if(t<0&&h.c[3]==="u")t=0;if(t<0)continue;if(legal(S,k,[1,h.i,t]))return [1,h.i,t];if(h.c[3]==="u"&&legal(S,k,[1,h.i,0]))return [1,h.i,0];}
   // 2. champion ability
-  const ch=CHAMP[S.dom[k]];if(!S.abUsed&&ch.ac<=E){const t=ch.tg?aiTarget(S,k,ch.eff,0):0;if(t>=0&&legal(S,k,[3,t]))return [3,t];}
+  const ch=chOf(S,k);if(!S.abUsed&&ch.ac<=E){const t=ch.tg?aiTarget(S,k,ch.eff,0):0;if(t>=0&&legal(S,k,[3,t]))return [3,t];}
   void foes;
   // 3. move: take empty battlefields, attack where we're stronger
   const ready=mine.filter(u=>u.loc===0&&u.moved<u.moves&&(!u.fresh||u.swift)&&!u.fz);
@@ -336,7 +381,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sd-c:is(.v2,.v3) .art{top:0;left:0;right:0;height:100%;border-radius:12px;background:radial-gradient(circle at 50% 38%,var(--dc),#0b0a16 78%)}
 .sd-c:is(.v2,.v3) .art img{object-fit:cover;object-position:50% clamp(0%,calc(var(--fy,.3)*140% - 10%),100%);box-shadow:none}.sd-c:is(.v2,.v3) .fa{position:absolute;inset:0;background:radial-gradient(1.5px 1.5px at 20% 25%,#fff,transparent),radial-gradient(1.5px 1.5px at 75% 15%,#fff,transparent),radial-gradient(2px 2px at 85% 55%,#fff,transparent),radial-gradient(1.5px 1.5px at 30% 60%,#fff,transparent)}
 .sd-c:is(.v2,.v3) .tx,.sd-c:is(.v2,.v3) .ty{background:rgba(8,8,20,.55);backdrop-filter:blur(3px)}.sd-c:is(.v2,.v3) .tx{border-radius:0 0 8px 8px}.sd-c:is(.v2,.v3) .ty{padding:2px 3px 0;border-radius:6px 6px 0 0}
-.sd-c.v3{background:linear-gradient(160deg,#fff2b0,#d4a017 40%,#7a5200)}.sd-c.v3 .fr{box-shadow:inset 0 0 0 3px #ffe58a,inset 0 0 16px rgba(255,229,138,.8)}.sd-c.v3 .sh{background:linear-gradient(115deg,transparent 25%,rgba(255,250,200,.8) 45%,transparent 65%);background-size:250% 250%}
+.sd-c.v3{background:linear-gradient(160deg,#fff2b0,#d4a017 40%,#7a5200)}.sd-c.v3 .tx,.sd-c.v3 .ty{background:linear-gradient(180deg,rgba(120,80,6,.55),rgba(80,50,2,.6))!important;color:#fff6d0}.sd-c.v3 .ty>*,.sd-c.v3 .kd,.sd-c.v3 .kc,.sd-c.v3 .kp{background:linear-gradient(135deg,#fff1a8,#d9a520 55%,#9a6a08)!important;color:#3a2400!important;border-color:#ffe58a!important}.sd-c.v3 .dmi{filter:sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1)}.sd-c.v3 .nm{color:#fff3c0;text-shadow:0 1px 0 #6b4500,0 0 6px rgba(255,210,80,.8)}.sd-c.v3 .fr{box-shadow:inset 0 0 0 3px #ffe58a,inset 0 0 16px rgba(255,229,138,.8)}.sd-c.v3 .sh{background:linear-gradient(115deg,transparent 25%,rgba(255,250,200,.8) 45%,transparent 65%);background-size:250% 250%}
 .sd-c .fr{position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 3px var(--dc)}
 .sd-c .nm{position:absolute;left:6px;right:24px;top:5px;font:800 10.5px/1.15 system-ui;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sd-c .co{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#f2b233 55%,#a5700a);color:#3a2600;display:flex;align-items:center;justify-content:center;font:900 12px system-ui}
@@ -702,27 +747,34 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 let X=null;
 const dc=d=>DOM[d][1];
 /* card art: 3D creature art (Microsoft Fluent Emoji, MIT licence) until the real card paintings are in */
-const ALT=["e5","t5","g5","s5","h5","i5","f5","u5"];   // legendaries have an alternative art on their full art and gold versions
+const ALT=["e24","e25","t24","t25","g24","g25","s24","s25","h24","h25","i24","i25","f24","f25","u24","u25","n21","n22","e5","t5","g5","s5","h5","i5","f5","u5"];   // legendaries have an alternative art on their full art and gold versions
 /* where the subject sits in each picture (% from the top): the crop keeps faces and creatures in view instead of one fixed position for every card */
-const FY=Object.fromEntries("a_e5:20,a_f5:25,a_g5:32,a_h5:22,a_i5:25,a_s5:22,a_t5:20,a_u5:20,c_e1:42,c_e10:35,c_e11:38,c_e12:40,c_e13:38,c_e14:45,c_e15:50,c_e2:28,c_e3:30,c_e4:33,c_e5:22,c_e6:55,c_e7:48,c_e8:30,c_e9:30,c_f1:38,c_f10:40,c_f11:30,c_f12:25,c_f13:50,c_f14:38,c_f15:25,c_f2:25,c_f3:22,c_f4:35,c_f5:27,c_f6:22,c_f7:42,c_f8:35,c_f9:35,c_g1:40,c_g10:45,c_g11:30,c_g12:25,c_g13:42,c_g14:22,c_g15:35,c_g2:42,c_g3:22,c_g4:40,c_g5:38,c_g6:35,c_g7:45,c_g8:35,c_g9:35,c_h1:30,c_h10:35,c_h11:32,c_h12:25,c_h13:28,c_h14:32,c_h15:28,c_h2:25,c_h3:25,c_h4:30,c_h5:22,c_h6:25,c_h7:33,c_h8:33,c_h9:32,c_i1:30,c_i10:30,c_i11:42,c_i12:40,c_i13:30,c_i14:25,c_i15:25,c_i2:30,c_i3:30,c_i4:33,c_i5:32,c_i6:25,c_i7:22,c_i8:28,c_i9:30,c_n1:25,c_n10:25,c_n11:45,c_n12:33,c_n2:38,c_n3:40,c_n4:32,c_n5:22,c_n6:30,c_n7:30,c_n8:33,c_n9:32,c_s1:40,c_s10:32,c_s11:32,c_s12:45,c_s13:42,c_s14:33,c_s15:26,c_s2:35,c_s3:42,c_s4:42,c_s5:25,c_s6:38,c_s7:50,c_s8:25,c_s9:30,c_t1:25,c_t10:30,c_t11:28,c_t12:35,c_t13:33,c_t14:40,c_t15:50,c_t2:30,c_t3:25,c_t4:35,c_t5:25,c_t6:40,c_t7:25,c_t8:38,c_t9:42,c_u1:22,c_u10:35,c_u11:25,c_u12:25,c_u13:30,c_u14:25,c_u15:25,c_u2:22,c_u3:30,c_u4:42,c_u5:20,c_u6:22,c_u7:42,c_u8:35,c_u9:50".split(",").map(x=>{const[k,v]=x.split(":");return[k,v/100];}));
+const FY=Object.fromEntries("c_e16:22,c_e17:21,c_e18:22,c_e19:26,c_e20:18,c_e21:24,c_e22:22,c_e23:26,c_t16:24,c_t17:20,c_t18:30,c_t19:41,c_t20:16,c_t21:31,c_t22:30,c_t23:23,c_g16:53,c_g17:23,c_g18:34,c_g19:39,c_g20:25,c_g21:21,c_g22:30,c_g23:29,c_s16:50,c_s17:23,c_s18:19,c_s19:52,c_s20:32,c_s21:36,c_s22:14,c_s23:28,c_h16:28,c_h17:14,c_h18:21,c_h19:26,c_h20:25,c_h21:22,c_h22:31,c_h23:22,c_i16:19,c_i17:21,c_i18:15,c_i19:25,c_i20:13,c_i21:14,c_i22:19,c_i23:24,c_f16:23,c_f17:29,c_f18:26,c_f19:46,c_f20:21,c_f21:19,c_f22:50,c_f23:20,c_u16:24,c_u17:19,c_u18:26,c_u19:85,c_u20:18,c_u21:21,c_u22:58,c_u23:25,c_n13:27,c_n14:24,c_n15:11,c_n16:27,c_n17:22,c_n18:51,c_n19:30,c_n20:39,c_e24:16,a_e24:25,g_e24:24,l_e24:21,c_e25:23,a_e25:22,g_e25:34,l_e25:27,c_t24:23,a_t24:20,g_t24:19,l_t24:18,c_t25:21,a_t25:20,g_t25:25,l_t25:26,c_g24:25,a_g24:26,g_g24:32,l_g24:16,c_g25:25,a_g25:22,g_g25:30,l_g25:38,c_s24:18,a_s24:21,g_s24:19,l_s24:17,c_s25:21,a_s25:19,g_s25:43,l_s25:12,c_h24:19,a_h24:28,g_h24:20,l_h24:22,c_h25:31,a_h25:28,g_h25:19,l_h25:26,c_i24:22,a_i24:20,g_i24:25,l_i24:20,c_i25:14,a_i25:33,g_i25:17,l_i25:28,c_f24:14,a_f24:30,g_f24:27,l_f24:19,c_f25:17,a_f25:28,g_f25:24,l_f25:25,c_u24:25,a_u24:29,g_u24:16,l_u24:35,c_u25:28,a_u25:21,g_u25:22,l_u25:27,c_n21:25,a_n21:16,g_n21:23,l_n21:18,c_n22:26,a_n22:25,g_n22:29,l_n22:28,a_e5:20,a_f5:25,a_g5:32,a_h5:22,a_i5:25,a_s5:22,a_t5:20,a_u5:20,c_e1:42,c_e10:35,c_e11:38,c_e12:40,c_e13:38,c_e14:45,c_e15:50,c_e2:28,c_e3:30,c_e4:33,c_e5:22,c_e6:55,c_e7:48,c_e8:30,c_e9:30,c_f1:38,c_f10:40,c_f11:30,c_f12:25,c_f13:50,c_f14:38,c_f15:25,c_f2:25,c_f3:22,c_f4:35,c_f5:27,c_f6:22,c_f7:42,c_f8:35,c_f9:35,c_g1:40,c_g10:45,c_g11:30,c_g12:25,c_g13:42,c_g14:22,c_g15:35,c_g2:42,c_g3:22,c_g4:40,c_g5:38,c_g6:35,c_g7:45,c_g8:35,c_g9:35,c_h1:30,c_h10:35,c_h11:32,c_h12:25,c_h13:28,c_h14:32,c_h15:28,c_h2:25,c_h3:25,c_h4:30,c_h5:22,c_h6:25,c_h7:33,c_h8:33,c_h9:32,c_i1:30,c_i10:30,c_i11:42,c_i12:40,c_i13:30,c_i14:25,c_i15:25,c_i2:30,c_i3:30,c_i4:33,c_i5:32,c_i6:25,c_i7:22,c_i8:28,c_i9:30,c_n1:25,c_n10:25,c_n11:45,c_n12:33,c_n2:38,c_n3:40,c_n4:32,c_n5:22,c_n6:30,c_n7:30,c_n8:33,c_n9:32,c_s1:40,c_s10:32,c_s11:32,c_s12:45,c_s13:42,c_s14:33,c_s15:26,c_s2:35,c_s3:42,c_s4:42,c_s5:25,c_s6:38,c_s7:50,c_s8:25,c_s9:30,c_t1:25,c_t10:30,c_t11:28,c_t12:35,c_t13:33,c_t14:40,c_t15:50,c_t2:30,c_t3:25,c_t4:35,c_t5:25,c_t6:40,c_t7:25,c_t8:38,c_t9:42,c_u1:22,c_u10:35,c_u11:25,c_u12:25,c_u13:30,c_u14:25,c_u15:25,c_u2:22,c_u3:30,c_u4:42,c_u5:20,c_u6:22,c_u7:42,c_u8:35,c_u9:50".split(",").map(x=>{const[k,v]=x.split(":");return[k,v/100];}));
 const fyOf=a=>FY[a.slice(3,-5)]??.3;
-const ALT4=["t4","g9","s4","h9","i4","f4","f7","f9","u8","e7","e11","g13","f14","n9","e5","t5","g5","s5","i5","f5","u5","h5"];   // cards with a second, rarer alt art (version 4); more get added as their art arrives
+const ALT4=["e24","e25","t24","t25","g24","g25","s24","s25","h24","h25","i24","i25","f24","f25","u24","u25","n21","n22","t4","g9","s4","h9","i4","f4","f7","f9","u8","e7","e11","g13","f14","n9","e5","t5","g5","s5","i5","f5","u5","h5","e14","t12","s14","h3","u13","e4","t13","g4","s3","h4","h12","i12","i14","u4","u3"];   // cards with a second, rarer alt art (version 4); more get added as their art arrives
 const ALT5=["t1","t10","t12","g1","g10","g2","s1","s11","s14","h1","h14","h10","i1","i10","i2","f10","f13","f1","u10","u12","u13","n7","n2","e1","e10","e14"];   // cards with an alt art in the normal frame (version 5): a less rare fun pull
-const artOf=(ci,v)=>IDS[ci]?(v===5&&ALT5.includes(IDS[ci])?`sh/k_${IDS[ci]}.webp`:v===4&&ALT4.includes(IDS[ci])?`sh/l_${IDS[ci]}.webp`:v>=2&&ALT.includes(IDS[ci])?`sh/a_${IDS[ci]}.webp`:`sh/c_${IDS[ci]}.webp`):null;
-function kwText(c){const k=[];if(c[6].includes("swift"))k.push("Swift");if(c[6].includes("gank"))k.push("Ganking");if(c[6].includes("guard"))k.push("Guard");if(c[6].includes("elusive"))k.push("Elusive");if(c[6].includes("shield"))k.push("Shield");return k.join(" · ");}
+const QSET=new Set(["a_e25","a_f25","a_g24","a_g25","a_h24","a_i24","a_i25","a_s24","a_s25","a_t25","a_u24","a_u25","g_e24","g_e25","g_f24","g_f25","g_g24","g_g25","g_h24","g_h25","g_i24","g_i25","g_n22","g_s24","g_s25","g_t24","g_t25","g_u24","g_u25","l_e24","l_e25","l_f24","l_f25","l_g24","l_g25","l_h24","l_h25","l_i24","l_i25","l_n21","l_n22","l_s24","l_s25","l_t24","l_t25","l_u24","l_u25","a_e5", "g_e5", "l_e5", "a_t5", "g_t5", "l_t5", "a_g5", "g_g5", "l_g5", "a_s5", "g_s5", "l_s5", "a_h5", "g_h5", "l_h5", "a_i5", "g_i5", "l_i5", "a_f5", "g_f5", "l_f5", "a_u5", "g_u5", "l_u5", "c_e11", "g_e11", "l_e11", "c_e4", "c_e14", "l_e14", "c_t4", "g_t4", "l_t4", "c_t12", "l_t12", "c_t13", "c_g9", "g_g9", "l_g9", "c_g13", "l_g13", "c_g4", "c_s4", "g_s4", "l_s4", "c_s14", "l_s14", "c_s3", "c_h12", "g_h12", "c_h4", "c_h3", "l_h3", "c_i4", "g_i4", "l_i4", "c_i12", "c_i14", "c_f4", "g_f4", "l_f4", "c_f14", "l_f14", "c_f9", "l_f9", "c_u13", "g_u13", "l_u13", "c_u4", "c_u3", "c_n9", "g_n9", "l_n9", "l_e4", "l_t13", "l_g4", "l_s3", "l_h4", "l_h12", "l_i12", "l_i14", "l_u3"]);   // full art / gold / alt full art pictures that have a cut-out (sh/q_…): the character pops in front of the frame
+const GOLD=["e24","e25","t24","t25","g24","g25","s24","s25","h24","h25","i24","i25","f24","f25","u24","u25","n21","n22","e5","e7","t4","t5","g5","g9","s4","s5","h5","h9","i4","i5","f4","f5","f7","f9","u5","u8","e11","g13","f14","n9","h12","u13"];   // gold cards have their own picture
+const artOf=(ci,v)=>IDS[ci]?(isS2(IDS[ci])&&!ART2.has(IDS[ci])?"":v===3&&GOLD.includes(IDS[ci])?`sh/g_${IDS[ci]}.webp`:v===5&&ALT5.includes(IDS[ci])?`sh/k_${IDS[ci]}.webp`:v===4&&ALT4.includes(IDS[ci])?`sh/l_${IDS[ci]}.webp`:v>=2&&ALT.includes(IDS[ci])?`sh/a_${IDS[ci]}.webp`:`sh/c_${IDS[ci]}.webp`):null;
+const KWL=["swift","gank","guard","elusive","shield","fury","ebb","thorns","surge","haunt","fortify","rime","radiant"],KWN={swift:"Swift",gank:"Ganking",guard:"Guard",elusive:"Elusive",shield:"Shield",fury:"Fury",ebb:"Ebb",thorns:"Thorns",surge:"Surge",haunt:"Haunt",fortify:"Fortify",rime:"Rime",radiant:"Radiant"};
+function kwText(c){return KWL.filter(w=>c[6].split(" ").includes(w)).map(w=>KWN[w]).join(" · ");const k=[];if(c[6].includes("swift"))k.push("Swift");if(c[6].includes("gank"))k.push("Ganking");if(c[6].includes("guard"))k.push("Guard");if(c[6].includes("elusive"))k.push("Elusive");if(c[6].includes("shield"))k.push("Shield");return k.join(" · ");}
 /* what the rules box says: the card's own effect; for champions also the ability they give you as leader; keyword-only units explain every keyword */
-const KWS={swift:"Can move the turn you play it.",gank:"Can move from one battlefield straight to the other.",guard:"Takes hits first in a battle.",elusive:"Enemy spells can't target it.",shield:"Blocks the first damage it would take."};
-const FLAVOR={e4:"It doesn't knock. It goes through.",g1:"Small today. A forest tomorrow.",g2:"Covered in moss and in a bad mood.",g4:"The grove's oldest guard naps with one eye open.",f9:"Its footprints are the only map of the high passes.",u1:"First to rise, last to fall asleep.",n1:"Every road leads somewhere. It walks them all.",n2:"A living sliver of the first crystal.",n4:"Shaped from rubble where the rift tore open.",e11:"Its heart still flows like the day it was born.",g13:"When it charges, the ground answers.",s15:"Lightning finds it, and it doesn't mind.",h12:"Its oath outlived its flesh.",h15:"Always hungry, never in a hurry.",u13:"Its stripes catch the morning light."};
+const KWS={swift:"Can move the turn you play it.",gank:"Can move from one battlefield straight to the other.",guard:"Takes hits first in a battle.",elusive:"Enemy spells can't target it.",shield:"Blocks the first damage it would take.",
+  fury:"+2 might on a battlefield the turn it moved there.",ebb:"When it goes back to your base or hand, draw a card.",thorns:"When it takes damage, the strongest enemy on its battlefield takes 1.",
+  surge:"+1 might this turn for every spell you play.",haunt:"When it's destroyed, your opponent discards a random card.",fortify:"End of your turn: if it didn't move, it gets a Shield.",
+  rime:"When it moves to a battlefield, the weakest enemy there is frozen.",radiant:"Your other units on its battlefield get +1 might."};
+for(const w of ["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"])KW[w]=w[0].toUpperCase()+w.slice(1)+": "+KWS[w].charAt(0).toLowerCase()+KWS[w].slice(1);
+const FLAVOR={e4:"It doesn't knock. It goes through.",g1:"Small today. A forest tomorrow.",g2:"Covered in moss and in a bad mood.",g4:"The grove's oldest guard naps with one eye open.",f9:"Its footprints are the only map of the high passes.",u1:"First to rise, last to fall asleep.",n1:"Every road leads somewhere. It walks them all.",n2:"A living sliver of the first crystal.",n4:"Shaped from rubble where the rift tore open.",e11:"Its heart still flows like the day it was born.",g13:"When it charges, the ground answers.",s15:"Lightning finds it, and it doesn't mind.",h12:"Its oath outlived its flesh.",h15:"Always hungry, never in a hurry.",u13:"Its stripes catch the morning light.",i20:"Two fists, eight pistons, zero patience.",u17:"She rides out before the sun is fully up.",n15:"Farmers by day. Today is not a farming day.",n20:"It hums when it is happy. It is always happy."};
 function cardText(c){let t=c[8]||"";const champ=/^Champion\./.test(t);
   t=t.replace(/^Champion\.\s*/,"").replace(/^(Swift|Guard|Elusive|Shield)\.\s*/,"");
-  if(champ){const ch=Object.values(CHAMP).find(x=>x.n===c[1]);return `Champion.${t?" "+t:""}${ch?` As your leader: ${ch.ab} (${ch.ac} energy): ${ch.at}`:""}`;}
-  if(c[3]==="u"&&!t)t=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KWS[w]).join(" ");return t;}
+  if(champ){const ch=Object.values(CHAMP).concat(Object.values(CHAMP2)).find(x=>x.n===c[1]);return `Champion.${t?" "+t:""}${ch?` As your leader: ${ch.ab} (${ch.ac} energy): ${ch.at}`:""}`;}
+  if(c[3]==="u"&&!t)t=KWL.filter(w=>c[6].includes(w)).map(w=>KWS[w]).join(" ");return t;}
 const flavorOf=(id,c)=>c[3]==="u"&&!c[8]&&!c[6].trim()?FLAVOR[id]||"":"";
 /* v: 0 normal, 1 holo, 2 full art, 3 gold (only cards from your own collection; ready-made decks are always plain) */
 /* full art framing, like the full arts of real TCGs: the face sits in the upper third with little headroom.
    Per picture: where the head is (x, y in % of the picture) and how tall it is (0 = a big creature or a scene: no zoom, just the focus) */
-const FAF=Object.fromEntries("ae5:53/16/13,ce7:50/40/0,ct4:60/30/0,at5:50/17/14,ag5:45/33/0,cg9:38/32/0,cs4:50/18/0,as5:48/15/15,ah5:50/22/17,ch9:50/40/0,ci4:45/18/0,ai5:50/17/16/1.3/20,cf4:62/32/0,af5:52/22/20,cf7:48/40/0,cf9:40/25/0,au5:52/17/15,cu8:50/30/0,ce11:45/18/0,cg13:40/32/0,cf14:50/25/0,cn9:45/28/0,le5:58/20/15,le7:50/40/0,lt4:40/35/0,lt5:47/13/15,lg5:48/33/0,lg9:42/25/0,ls4:50/20/0,ls5:54/11/12,lh5:52/19/15,lh9:50/30/0,li4:50/20/0,li5:50/21/16/1.3/19,lf4:65/30/0,lf5:55/12/15,lf7:40/25/0,lf9:48/18/0,lu5:50/20/14,lu8:50/38/0,le11:47/18/0,lg13:62/35/0,lf14:50/22/0,ln9:45/25/0".split(",").map(x=>{const[k,v]=x.split(":");return[k,v.split("/").map(Number)];}));
-function faStyle(a){const m=/sh\/([acl])_(\w+)\.webp/.exec(a||""),f=m&&FAF[m[1]+m[2]];if(!f)return "";const[fx,fy,h,zo,to]=f;   // zo, to: a fixed zoom and head height for pictures with a drawn border to crop away
+const FAF=Object.fromEntries("ae24:50/25/0,ge24:51/24/10,le24:64/21/0,ae25:60/22/0,ge25:51/34/12,le25:50/27/0,at24:49/20/0,gt24:41/19/0,lt24:57/18/0,at25:56/20/9,gt25:66/25/19,lt25:57/26/17,ag24:36/26/0,gg24:62/32/0,lg24:26/16/0,ag25:46/22/0,gg25:61/30/16,lg25:49/38/24,as24:50/21/0,gs24:51/19/0,ls24:47/17/0,as25:45/19/0,gs25:53/43/0,ls25:44/12/0,ah24:41/28/0,gh24:49/20/0,lh24:49/22/0,ah25:48/28/17,gh25:51/19/10,lh25:50/26/15,ai24:52/20/0,gi24:44/25/0,li24:57/20/0,ai25:55/33/35,gi25:51/17/14,li25:54/28/33,af24:48/30/0,gf24:51/27/0,lf24:55/19/0,af25:50/28/0,gf25:44/24/0,lf25:58/25/0,au24:52/29/0,gu24:55/16/0,lu24:52/35/0,au25:50/21/0,gu25:48/22/0,lu25:44/27/0,an21:56/16/0,gn21:42/23/0,ln21:48/18/0,an22:51/25/26,gn22:50/29/7,ln22:55/28/25,ge5:50/11/9,ge7:50/30/0,gt4:45/35/0,gt5:42/13/10,gg5:45/30/0,gg9:40/25/0,gs4:45/25/0,gs5:47/11/9,gh5:52/13/10,gh9:48/38/0,gi4:50/25/0,gi5:45/22/16/1.35/22,gf4:60/25/0,gf5:50/17/10,gf7:50/40/0,gf9:45/25/0,gu5:45/10/9,gu8:50/30/0,ge11:50/25/0,gg13:40/30/0,gf14:45/25/0,gn9:40/25/0,ae5:53/16/13,ce7:50/40/0,ct4:60/30/0,at5:50/17/14,ag5:45/33/0,cg9:38/32/0,cs4:50/18/0,as5:48/15/15,ah5:50/22/17,ch9:50/40/0,ci4:45/18/0,ai5:50/17/16/1.3/20,cf4:62/32/0,af5:52/22/20,cf7:48/40/0,cf9:40/25/0,au5:52/17/15,cu8:50/30/0,ce11:45/18/0,cg13:40/32/0,cf14:50/25/0,cn9:45/28/0,le5:58/20/15,le7:50/40/0,lt4:40/35/0,lt5:47/13/15,lg5:48/33/0,lg9:42/25/0,ls4:50/20/0,ls5:54/11/12,lh5:52/19/15,lh9:50/30/0,li4:50/20/0,li5:50/21/16/1.3/19,lf4:65/30/0,lf5:55/12/15,lf7:40/25/0,lf9:48/18/0,lu5:50/20/14,lu8:50/38/0,le11:47/18/0,lg13:62/35/0,lf14:50/22/0,ln9:45/25/0".split(",").map(x=>{const[k,v]=x.split(":");return[k,v.split("/").map(Number)];}));
+function faStyle(a){const m=/sh\/([acgl])_(\w+)\.webp/.exec(a||""),f=m&&FAF[m[1]+m[2]];if(!f)return "";const[fx,fy,h,zo,to]=f;   // zo, to: a fixed zoom and head height for pictures with a drawn border to crop away
   const z=zo||(h?Math.min(1.55,Math.max(1,21/(h*1.0743))):1),H=107.43*z,ty=to||(h?26:35),
     L=Math.min(0,Math.max(100-100*z,50-fx*z)),T=Math.min(0,Math.max(100-H,ty-fy/100*H));
   return `position:absolute;max-width:none;max-height:none;object-fit:fill;width:${(100*z).toFixed(2)}%;height:${H.toFixed(2)}%;left:${L.toFixed(2)}%;top:${T.toFixed(2)}%`;}
@@ -734,8 +786,8 @@ const KOV=new Set();   // nothing comes out over the name bar: the pictures were
 const ktOf=id=>(KTO[id]??Math.max(-115.35,-(6.5+(KTOP[id]||10)*2.1535))).toFixed(2);
 function cardHtml(ci,cls,extra,v,t){v=v||0;t=t||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=4||v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
   /* a classic card face: black border, art window, cost circle, might box, type line, name banner in the colour of its domain, light rules box, small print at the bottom */
-  const tags=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
-  return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?(v===4?"v2 v4":"v"+v):""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}${v===5&&KTOP[id]!=null&&a&&a.includes("/k_")?`<span class="art k5a"><span class="kc"><img class="k5" src="${a}" alt="" style="--kt:${ktOf(id)}%"></span></span><span class="art k5b${KOV.has(id)?" ov":""}" style="--nx:${Math.min(96,12+c[1].length*5.1).toFixed(1)}%"><img class="kp" src="sh/p_${id}.webp" alt="" style="--kt:${ktOf(id)}%"></span>`:`<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)};${v>=2&&v<=4?faStyle(a):""}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>`}${v>=2?`<span class="fa"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?X.esc(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>SHD · ${String(ci+1).padStart(3,"0")}/${IDS.length}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
+  const tags=KWL.filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
+  return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?(v===4?"v2 v4":"v"+v):""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}${v===5&&KTOP[id]!=null&&a&&a.includes("/k_")?`<span class="art k5a"><span class="kc"><img class="k5" src="${a}" alt="" style="--kt:${ktOf(id)}%"></span></span><span class="art k5b${KOV.has(id)?" ov":""}" style="--nx:${Math.min(96,12+c[1].length*5.1).toFixed(1)}%"><img class="kp" src="sh/p_${id}.webp" alt="" style="--kt:${ktOf(id)}%"></span>`:`<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)};${v>=2&&v<=4?faStyle(a):""}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>`}${v>=2?`<span class="fa"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?X.esc(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>${isS2(id)?`RFL · ${String(S2IDS.indexOf(id)+1).padStart(3,"0")}/${S2IDS.length}`:`SHD · ${String(ci+1).padStart(3,"0")}/${S1IDS.length}`}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const put=e=>{const r=st.r,x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),cl=v=>Math.max(-28,Math.min(28,v));
@@ -767,7 +819,7 @@ const HELP=`<h3>How to play Shards</h3>
   <li><b>Champion ability</b>: the button next to End turn. Once per turn, costs energy. Tap a player's name (ⓘ) to read their champion.</li>
   <li><b>End turn</b> when you're done. Damage heals and units can move again next turn.</li></ol>
   <h4>Your deck</h4><p>Pick a <b>champion</b> (your first colour and your ability) and a <b>second colour</b>. Play the ready deck, or build your own: ${DECK} cards from those two colours plus neutral cards, at most 3 of a card and 1 champion card.</p>
-  <h4>Champions and their abilities</h4><ul>${DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CHAMP[d].n}</b>: <i>${CHAMP[d].ab}</i> (${CHAMP[d].ac}${ic("zap")}): ${CHAMP[d].at}</li>`).join("")}</ul>
+  <h4>Champions and their abilities</h4><ul>${[CHAMP].concat(SET2ON()?[CHAMP2]:[]).map(CH=>DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CH[d].n}</b>: <i>${CH[d].ab}</i> (${CH[d].ac}${ic("zap")}): ${CH[d].at}</li>`).join("")).join("")}</ul>${SET2ON()?`<h4>Riftfall keywords</h4><ul>${["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"].map(w=>`<li><b>${KWN[w]}</b>: ${KWS[w]}</li>`).join("")}</ul><p>In the deck builder, pick which of your colour's two champions leads the deck (you need to own the Riftfall one).</p>`:""}
   <h4>Battlefields and points</h4><ul>
   <li>Move onto a battlefield nobody holds, or beat everyone there: you <b>conquer</b> it, <b>+1 point</b>.</li>
   <li>Still holding it (with a unit there) at the start of your next turn: <b>+1 point</b> again.</li>
@@ -902,7 +954,7 @@ function playFx(R,S,me,EL,prev){if(!S.fx)return;if(view.fxR!==R){view.fxR=R;view
 function fxStop(){document.querySelectorAll(".sdfx").forEach(e=>e.remove());const c=document.getElementById("sdfxCss");if(c)c.remove();}
 function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?me:o,ci):0;
   const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${X.esc(cardText(c))}</p>
-    ${["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>`<span class="sd-kw">${KW[w]}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
+    ${KWL.filter(w=>c[6].includes(w)).map(w=>`<span class="sd-kw">${KW[w]}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
   overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",v)}<div>${html}</div></div>`);}
 /* ---------- choosing a deck, and building your own ---------- */
 const DKEY="pt-sh-decks";
@@ -911,20 +963,20 @@ const saveDecks=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a.slice(0,12)))
 const dname=(c,d2)=>c===d2?`${DOM[c][2]} Mono ${DOM[c][0]}`:`${DOM[c][2]} ${DOM[c][0]} + ${DOM[d2][2]} ${DOM[d2][0]}`;
 const pickV=(cc,k,vs)=>vs&&vs[k]!=null&&(vs[k]===0||((cc.c[k]||[])[vs[k]]))?vs[k]:bestVar(cc,k);   // the version chosen in the deck (if you still own it), else your best
 function skinAct(ids,vs){const cc=col(),a=[8];[...new Set(ids)].forEach(k=>{const v=pickV(cc,k,vs);if(v&&a.length<81)a.push(CI(k),v);});return a;}
-function sendDeck(R,c,d2,ids,vs){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2),vs);
-  if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),[5,ci,di,1]];pump(R);}
+function sendDeck(R,c,d2,ids,vs,ch){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2),vs);
+  if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),ch?[5,ci,di,1,1]:[5,ci,di,1]];pump(R);}
 /* send the deck a piece at a time: each piece waits until the one before is in */
 function pump(R){const S=R.S,me=R.mySlot();if(!view.q||!view.q.length||!S||S.phase!=="pick"||S.dom[me]!=null){view.q=null;return;}if(R.pending){setTimeout(()=>pump(R),400);return;}
   const a=view.q.shift();if(!R.act(a)&&!R.pending&&a[0]!==8){view.q=null;X.toast("That deck couldn't be sent");return;}if(view.q&&view.q.length)setTimeout(()=>pump(R),R.host?0:300);else view.q=null;}
 function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R===R?view.pk:{R,mode:"list",c:null,d2:null};const op=1-me,re=()=>{view.key=null;view(R);};
   if(view.q&&(!view.q.length||S.dom[me]!=null))view.q=null;   // a finished send from the last game
-  if(S.dom[me]!=null||view.q){EL.innerHTML=`${tools}<div class="gm-big">${view.q?"Sending your deck…":"Deck chosen"}</div><p class="sv-note" style="text-align:center">${S.dom[me]?`${CHAMP[S.dom[me]].n} · ${dname(S.dom[me],S.dom2[me])}. `:""}Waiting for ${X.esc(S.names[op])} to choose…</p>`;wireTools();return;}
+  if(S.dom[me]!=null||view.q){EL.innerHTML=`${tools}<div class="gm-big">${view.q?"Sending your deck…":"Deck chosen"}</div><p class="sv-note" style="text-align:center">${S.dom[me]?`${chOf(S,me).n} · ${dname(S.dom[me],S.dom2[me])}. `:""}Waiting for ${X.esc(S.names[op])} to choose…</p>`;wireTools();return;}
   if(P.mode==="edit"){deckEditor(R,P,EL,re);return;}
   const champs=DL.split("").map(d=>`<button class="sd-ch ${P.c===d?"on":""}" data-pc="${d}" style="--dc:${dc(d)}"><img class="e" src="sh/a_${d.toLowerCase()}5.webp" alt="" style="--fy:${fyOf("sh/a_"+d.toLowerCase()+"5.webp")}"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("");
   const twos=P.c?DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-pd="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join(""):"";
   const md=myDecks(),cc=col(),okD=d=>deckOk(d.c,d.d2,d.ids)&&deckOwned(d.ids,cc),casual=!S.mode;
   EL.innerHTML=`${tools}<div class="gm-big">Choose your deck</div>${casual?"":`<p class="sv-note" style="text-align:center">${S.mode===1?"Ranked":"Boss duel"}: only decks made of cards you own.</p>`}
-    ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
+    ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${(d.ch?CHAMP2:CHAMP)[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
       <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${deckOk(d.c,d.d2,d.ids)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
     ${casual?`<div class="sd-sec">Or a ready-made deck · 1 · Champion: decides your first colour and your ability</div>`:`<div class="sd-sec">Build a deck from your cards · champion</div>`}<div class="sd-chs">${champs}</div>
     ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms sd-wrap">${twos}</div>`:""}
@@ -936,10 +988,10 @@ function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R=
   EL.querySelectorAll("[data-pd]").forEach(b=>b.onclick=()=>{X.tapv();P.d2=b.dataset.pd;re();});
   const q=id=>EL.querySelector(id);
   if(q("#pkGo"))q("#pkGo").onclick=()=>{X.tapv();sendDeck(R,P.c,P.d2,null);re();};
-  if(q("#pkEdit"))q("#pkEdit").onclick=()=>{X.tapv();const own={};Object.assign(P,{mode:"edit",vs:{},ids:starterIds(P.c,P.d2).filter(k=>{own[k]=(own[k]||0)+1;return own[k]<=owned(cc,k);}),n:"",idx:-1,f:"all"});re();};
-  q("#pkNew").onclick=()=>{X.tapv();const op=ownPair(cc),c=P.c||op[0],d2=P.d2&&P.d2!==c?P.d2:(op[1]!==c?op[1]:op[0]);Object.assign(P,{mode:"edit",c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
-  EL.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.dp];sendDeck(R,d.c,d.d2,d.ids,d.vs);re();});
-  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
+  if(q("#pkEdit"))q("#pkEdit").onclick=()=>{X.tapv();const own={};Object.assign(P,{mode:"edit",ch:0,vs:{},ids:starterIds(P.c,P.d2).filter(k=>{own[k]=(own[k]||0)+1;return own[k]<=owned(cc,k);}),n:"",idx:-1,f:"all"});re();};
+  q("#pkNew").onclick=()=>{X.tapv();const op=ownPair(cc),c=P.c||op[0],d2=P.d2&&P.d2!==c?P.d2:(op[1]!==c?op[1]:op[0]);Object.assign(P,{mode:"edit",ch:0,c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
+  EL.querySelectorAll("[data-dp]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.dp];sendDeck(R,d.c,d.d2,d.ids,d.vs,d.ch&&owned(col(),CHAMPU2[d.c])?1:0);re();});
+  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",ch:d.ch||0,c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
 /* ---------- deck rating: scores a deck against the ready-made decks and suggests concrete changes ----------
    Targets come from the 56 ready-made decks; PWR is each card's win rate (%) in 20,000 computer-vs-computer
    test games (Dec 2026). Cards that were not in those games count as 50. */
@@ -954,7 +1006,7 @@ function deckRate(ids){const n=ids.length,sc=n/DECK,b=[0,0,0,0],cnt={};let U=0,A
   return {n,b,U,A,dist,T,raw,score,grade:score>=88?"A":score>=75?"B":score>=60?"C":score>=45?"D":"E"};}
 const WHY={cheap:"a cheaper start",c3:"a smoother curve",c4:"a smoother curve",c5:"fewer expensive cards",units:"more units to hold battlefields",ans:"an answer to big enemy units",dist:"more consistent draws",pwr:"stronger in test games"};
 function deckTips(P){const cc=col(),lim=k=>Math.min(isChampCard(k)?1:3,owned(cc,k)),ids=P.ids.slice(),out=[];
-  const pool=IDS.filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&lim(k)>0);
+  const pool=SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&lim(k)>0);
   const why=(r0,r1)=>{let best="pwr",d=-1e9;for(const k in r0.T){const g=r0.T[k]-r1.T[k];if(g>d+.01){d=g;best=k;}}return WHY[best];};
   for(let step=0;step<3;step++){const r0=deckRate(ids),cnt={};ids.forEach(k=>cnt[k]=(cnt[k]||0)+1);const can=pool.filter(k=>(cnt[k]||0)<lim(k));let best=null;
     if(ids.length<DECK){   // adding: fill the biggest gap towards a full deck, best card first
@@ -980,10 +1032,11 @@ function deckCheck(P){const r=deckRate(P.ids),tips=deckTips(P),n=r.n,sc=n/DECK;
     ${tips.length?`<div class="dk-sg"><b>${n<DECK?"Add next":"Suggested changes"}</b>${tips.map((t,i)=>`<div class="dk-row">${t.cut?`${chip(t.cut)}<span class="ar">→</span>`:`<span class="ar">＋</span>`}${chip(t.add)}${i===0?`<button class="sd-mini" id="dkApply">${t.cut?"Swap":"Add"}</button>`:""}<small>${t.why}</small></div>`).join("")}</div>`:`<p class="dk-done">${n>=DECK?"No changes to suggest with the cards you own. Open packs for more options.":`You have put in every card you own for ${P.d2===P.c?"this colour":"these colours"}. Open packs for more cards${P.d2===P.c?", or add a second colour":""}.`}</p>`}
     <button class="sd-mini" id="dkG">${sxi("guide")} Deck guide</button></div>`;}
 function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+1);const ok=deckOk(P.c,P.d2,P.ids),n=P.ids.length;
-  const pool=IDS.filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&(P.f==="all"||C[k][0]===P.f));
+  const pool=SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&(P.f==="all"||C[k][0]===P.f));
   const cc=col();pool.sort((a,b)=>(owned(cc,b)?1:0)-(owned(cc,a)?1:0)||C[a][4]-C[b][4]);const max=k=>Math.min(isChampCard(k)?1:3,owned(cc,k));   // only cards you own
-  EL.innerHTML=`<div class="sd-ed"><div class="sd-edtop"><div><b>${dname(P.c,P.d2)}</b><small>Champion: ${CHAMP[P.c].n}</small></div><span class="sd-cnt ${ok?"ok":""}">${n}/${DECK}</span></div>
+  EL.innerHTML=`<div class="sd-ed"><div class="sd-edtop"><div><b>${dname(P.c,P.d2)}</b><small>Champion: ${(P.ch?CHAMP2:CHAMP)[P.c].n}</small></div><span class="sd-cnt ${ok?"ok":""}">${n}/${DECK}</span></div>
     ${deckCheck(P)}
+    ${SET2ON()?`<div class="sd-sec">Leader</div><div class="sd-dms sd-wrap">${[CHAMP,CHAMP2].map((X2,i)=>{const has=i===0||owned(col(),CHAMPU2[P.c])>0;return `<button class="sd-dm ${(P.ch||0)===i?"on":""}" data-elc="${i}" ${has?"":"disabled"} style="--dc:${dc(P.c)}">${X.esc(X2[P.c].n.split(",")[0])}${has?"":" · not found yet"}</button>`;}).join("")}</div><p class="sv-note" style="margin:4px 0 0"><b>${(P.ch?CHAMP2:CHAMP)[P.c].ab}</b> (${(P.ch?CHAMP2:CHAMP)[P.c].ac}${ic("zap")}): ${(P.ch?CHAMP2:CHAMP)[P.c].at}</p>`:""}
     <div class="sd-sec">Champion</div><div class="sd-dms">${DL.split("").map(d=>`<button class="sd-dm ${P.c===d?"on":""}" data-ec="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>
     <div class="sd-sec">Second colour</div><div class="sd-dms sd-wrap"><button class="sd-dm ${P.d2===P.c?"on":""}" data-ed="${P.c}">None</button>${DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-ed="${d}" style="--dc:${dc(d)}">${DOM[d][2]}</button>`).join("")}</div>${P.d2===P.c?`<p class="sv-note" style="margin:4px 0 0">One colour: up to 3 of every ${DOM[P.c][0]} card, so you draw your best cards more often. You give up a second colour to cover weak spots.</p>`:""}
     <div class="sd-dms" style="margin-top:6px">${[...new Set(["all",P.c,P.d2,"N"])].map(f=>`<button class="sd-dm ${P.f===f?"on":""}" data-ef="${f}">${f==="all"?"All":DOM[f][2]+" "+DOM[f][0]}</button>`).join("")}</div>
@@ -996,18 +1049,19 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   EL.querySelectorAll("[data-ec]").forEach(b=>b.onclick=()=>{X.tapv();const c=b.dataset.ec;setDom(c,P.d2===P.c?c:P.d2===c?P.c:P.d2);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
   EL.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{X.tapv();setDom(P.c,b.dataset.ed);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
   EL.querySelectorAll("[data-ef]").forEach(b=>b.onclick=()=>{X.tapv();P.f=b.dataset.ef;lift();});
+  EL.querySelectorAll("[data-elc]").forEach(b=>b.onclick=()=>{X.tapv();P.ch=+b.dataset.elc;lift();});
   EL.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>{X.tapv();P.ids.push(b.dataset.ep);lift();});
   EL.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{X.tapv();const k=b.dataset.ev,o=[0,1,2,3,4,5].filter(v=>(cc.c[k]||[])[v]);P.vs=P.vs||{};P.vs[k]=o[(o.indexOf(pickV(cc,k,P.vs))+1)%o.length];lift();});   // tap: the next version you own
   EL.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{X.tapv();const i=P.ids.lastIndexOf(b.dataset.em);if(i>=0)P.ids.splice(i,1);lift();});
   EL.querySelectorAll("[data-ei]").forEach(b=>b.onclick=()=>{const ci=+b.dataset.ei;inspectUnit(R.S,ci,null,R.mySlot());});
   {const g=EL.querySelector("#dkG");if(g)g.onclick=()=>{X.tapv();deckGuide();};
    const ap=EL.querySelector("#dkApply");if(ap)ap.onclick=()=>{X.tapv();const t=deckTips(P)[0];if(!t)return;if(t.cut){const i=P.ids.indexOf(t.cut);if(i>=0)P.ids.splice(i,1);}P.ids.push(t.add);lift();};}
-  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ids:P.ids.slice(),vs:{...(P.vs||{})},draft:!deckOk(P.c,P.d2,P.ids)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
+  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ch:P.ch||0,ids:P.ids.slice(),vs:{...(P.vs||{})},draft:!deckOk(P.c,P.d2,P.ids)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
   EL.querySelector("#edBack").onclick=()=>{X.tapv();P.mode="list";re();};
   EL.querySelector("#edFill").onclick=()=>{X.tapv();const c2={};P.ids.forEach(k=>c2[k]=(c2[k]||0)+1);
-    for(const k of starterIds(P.c,P.d2).concat(IDS.filter(k=>[P.c,P.d2,"N"].includes(C[k][0])))){if(P.ids.length>=DECK)break;if((c2[k]||0)<max(k)){P.ids.push(k);c2[k]=(c2[k]||0)+1;}}lift();};
+    for(const k of starterIds(P.c,P.d2).concat(SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])))){if(P.ids.length>=DECK)break;if((c2[k]||0)<max(k)){P.ids.push(k);c2[k]=(c2[k]||0)+1;}}lift();};
   EL.querySelector("#edSave").onclick=()=>{X.tapv();save();X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);lift();};
-  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice(),P.vs);re();};
+  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice(),P.vs,P.ch&&owned(col(),CHAMPU2[P.c])?1:0);re();};
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
@@ -1363,6 +1417,7 @@ const THEME=`
 .sh-shelf::after{content:"";position:absolute;left:50%;top:44%;width:calc(var(--pw)*1.6);height:calc(var(--pw)*1.6);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--dc,#7a5cf0) 40%,transparent),transparent 65%);pointer-events:none;z-index:0}
 .sh-car{position:relative;z-index:1}
 .sh-tap{text-align:center;margin:0;font:600 14px system-ui;opacity:.55;letter-spacing:.02em;position:relative;z-index:1}
+.sh-sets{position:relative;z-index:2;display:flex;justify-content:center;gap:6px;margin:4px auto 6px;padding:3px;border-radius:999px;background:rgba(127,127,140,.14);width:max-content}.sh-sets button{border:0;border-radius:999px;padding:7px 14px;background:none;color:inherit;font:700 13px system-ui;opacity:.7}.sh-sets button.on{background:var(--dc,#3a7);color:#fff;opacity:1}.sh-sets small{font-weight:600;opacity:.8}
 .sh-pkname{margin-top:-6px;position:relative;z-index:1}.sh-pkname b{font-size:22px}
 .sh-shelf .sh-rates,.sh-shelf .sh-dots,.sh-shelf .sh-openbtn,.sh-shelf .sh-moreb{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){.sh-slot.on .sh-pf::after{animation:none;opacity:0}}
@@ -1485,7 +1540,7 @@ const THEME=`
 .sd-c.rf2.rf2:is(.v2,.v3) .nm b{color:#fff}
 .sd-c.rf2.rf2:is(.v2,.v3) .tx{left:6cqw;right:6cqw;top:91.6cqw;bottom:11.4cqw;border-radius:1.2cqw;background:rgba(12,14,24,.66);color:#f3efe6;box-shadow:inset 0 .4cqw 0 rgba(226,189,103,.8);backdrop-filter:blur(1.5px);-webkit-backdrop-filter:blur(1.5px)}
 .sd-c.rf2.rf2:is(.v2,.v3) .ft{left:7cqw;right:7cqw;bottom:4cqw;color:#f6eedb}
-.sd-c.rf2.rf2.v3 .fa{border-color:#ffd96b;box-shadow:0 0 2cqw rgba(255,214,90,.55),inset 0 0 1.6cqw rgba(255,214,90,.35)}
+.sd-c.rf2.rf2 .art.fp{z-index:4!important;background:none!important;box-shadow:none!important;pointer-events:none;transform:translate(calc((var(--mx,50%) - 50%)*-.05),calc((var(--my,50%) - 50%)*-.05));-webkit-mask-image:linear-gradient(to bottom,#000 52%,transparent 68%);mask-image:linear-gradient(to bottom,#000 52%,transparent 68%)}.sd-c.rf2.rf2 .art.fp::after,.sd-c.rf2.rf2 .art.fp::before{content:none!important}.sd-c.rf2.rf2 .art.fp img{filter:drop-shadow(0 .6cqw 1cqw rgba(0,0,0,.6))}.sd-c.rf2.rf2:has(.fp) :is(.co,.mt,.ty,.nm,.tx,.ft){z-index:6!important}.sd-c.rf2.rf2.v3 .fa{border-color:#ffd96b;box-shadow:0 0 2cqw rgba(255,214,90,.55),inset 0 0 1.6cqw rgba(255,214,90,.35)}
 .sd-c.rf2.rf2.v3 .nm{background:linear-gradient(90deg,#8a5f12,#c99227)}
 .sd-c.rf2.rf2.v3 .nm b{color:#fff5d0}
 .sd-c.rf2.rf2.v3 .tx{background:rgba(40,28,4,.62);color:#fff5dc}
@@ -1535,7 +1590,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   /* their hand: card backs you can count, peeking down from the top edge */
   const backs=n=>`<div class="lr-ohand" aria-label="${n} cards in their hand">${Array.from({length:n},(_,i)=>{const o=i-(n-1)/2;return `<i style="--r:${(-o*Math.min(6,30/Math.max(n,1))).toFixed(1)}deg;--y:${(-o*o*1.2).toFixed(1)}px;z-index:${i+1}"></i>`;}).join("")}</div>`;
   const hero=(k,nm,en,extra,cls)=>{const d=S.dom[k],pc=Math.round(S.pts[k]/WIN*100);
-    return `<div class="lr-hero ${cls}"><button class="lr-por" data-ch="${k}" aria-label="Champion of ${nm}" style="--dc:${dc(d)};--pc:${pc}%"><span class="ring"></span><img src="sh/a_${d.toLowerCase()}5.webp" alt=""><span class="sc">${S.pts[k]}</span></button>
+    return `<div class="lr-hero ${cls}"><button class="lr-por" data-ch="${k}" aria-label="Champion of ${nm}" style="--dc:${dc(d)};--pc:${pc}%"><span class="ring"></span><img src="${S.ch&&S.ch[k]&&ART2.has(chU(S,k))?artOf(CI(chU(S,k))):`sh/a_${d.toLowerCase()}5.webp`}" alt=""><span class="sc">${S.pts[k]}</span></button>
       <div class="lr-info"><b>${nm}<i>${DOM[d][2]}${S.dom2[k]?DOM[S.dom2[k]][2]:""}</i></b>${pts(k)}</div>
       <div class="lr-mana"><button class="lr-gy" data-gy="${k}" aria-label="Graveyard of ${nm}">${ic("grave")}<b>${(S.yd&&S.yd[k]||[]).length}</b></button><span class="gems">${Array.from({length:Math.min(en,10)},()=>`<i></i>`).join("")||`<i class="off"></i>`}</span><span class="n">${en}${ic("zap")}</span><small>${extra}</small></div></div>`;};
   const ucls=u=>(sel&&sel.id===u.id?"sel ":"")+(tgtU.has(u.id)?"tgt ":"")+(u.o===me&&mine?(canMove(u)?"ready ":"tired "):"");
@@ -1543,7 +1598,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   const amb=d=>fxOn()?`<span class="amb" style="--pc:${d===1?"#ff9a4a":"#7fd8ff"}">${[0,1,2,3,4,5,6].map(i=>`<i style="left:${8+i*13}%;--t:${5+((i*7+d*3)%5)}s;--d:${-((i*13+d*5)%9)}s;--x:${((i*37+d*11)%41)-20}px"></i>`).join("")}</span>`:"";
   const bf=d=>`<div class="sd-bf ${tgtF.has(d)?"tgt":""} ${S.bt&&S.bt.d===d?"clash":""} ${S.ctrl[d-1]>=0&&fxOn()?"held":""} ${S.flash&&S.flash[0]===d&&view.fl!==R.log.length?"sd-flash":""}" data-f="${d}" style="${S.ctrl[d-1]>=0?`--hc:${dc(S.dom[S.ctrl[d-1]])}`:""}">${amb(d)}<h4>${BFN[d-1]}</h4><div class="who">${holder(d)}</div>
       <div class="sd-row them ${fit(at(S,d,op).length,"bf")}">${at(S,d,op).map(u=>unitHtml(u,ucls(u),S)).join("")}</div><div class="mid"></div><div class="sd-row ${fit(at(S,d,me).length,"bf")}">${at(S,d,me).map(u=>unitHtml(u,ucls(u),S)).join("")}</div></div>`;
-  const ch=CHAMP[S.dom[me]];
+  const ch=chOf(S,me);
   const playable=S.hand[me].filter((ci,i)=>canPlay(i)).length,movable=S.units.filter(canMove).length,abOk=!S.abUsed&&ch.ac<=E&&(ch.tg==null||S.units.some(u=>legal(S,me,[3,u.id])));
   let coach="";
   const bt=S.bt,btTxt=bt?(()=>{const a=at(S,bt.d,bt.att),f=at(S,bt.d,1-bt.att),sm=l=>l.reduce((x,u)=>x+mightOf(u),0);return `${ic("swords")} <b>Battle at ${BFN[bt.d-1]}</b>: ${bt.att===me?"you attack":X.esc(S.names[bt.att])+" attacks"} with ${sm(a)} might against ${sm(f)}.`;})():"";
@@ -1572,7 +1627,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   if(S.win>=0&&view.won!==R.log.length){view.won=R.log.length;if(S.win===me)X.confetti();else X.sfx&&X.sfx("lose");}
   playFx(R,S,me,EL,prev);
   const go=a=>{view.sel=null;view.arm=0;closeOverlays();R.act(a);};const reselect=s=>{view.sel=s;view.arm=0;view(R);};
-  EL.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{X.tapv();const k=+b.dataset.ch,d=S.dom[k],c=CHAMP[d];
+  EL.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{X.tapv();const k=+b.dataset.ch,d=S.dom[k],c=chOf(S,k);
     overlay(`<h3>${DOM[d][2]} ${X.esc(c.n)}</h3><p>${k===me?"Your":X.esc(S.names[k])+"'s"} champion · deck ${dname(d,S.dom2[k]||d)}</p><p class="sv-note">${DOM[d][0]}: ${DOM[d][3]}${S.dom2[k]&&S.dom2[k]!==d?`<br>${DOM[S.dom2[k]][0]}: ${DOM[S.dom2[k]][3]}`:""}</p>
       <h4>Ability: ${c.ab}</h4><p><b>${c.at}</b></p><p class="sv-note">Costs ${c.ac}${ic("zap")}, once per turn, on your own turn. Use it with the ${c.ab} button next to End turn${c.tg?", then tap the unit":""}.</p>`);});
   EL.querySelector("#shLog").onclick=()=>overlay(`<h3>What happened</h3><ul>${S.ev.slice().reverse().map(t=>`<li>${X.esc(noEmo(t))}</li>`).join("")}</ul>`);
@@ -1580,7 +1635,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   EL.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{X.tapv();const i=+b.dataset.h,ci=S.hand[me][i],c=C[IDS[ci]];
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
     const need=TARGET[c[7]],afford=c[4]<=E,why=react&&c[3]!=="s"?"During a battle you can only cast spells.":!act?"It's not your turn.":!afford?`Needs ${c[4]} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
-    const kws=["swift","gank","guard","elusive","shield"].filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
+    const kws=KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
     overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))&&!freeUnit(S,me,c)?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))||freeUnit(S,me,c)){go([1,i,0]);return;}reselect({kind:"card",i});};
@@ -1662,11 +1717,15 @@ function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0
    Legendaries: every box of 24 has exactly 2 packs with a guaranteed Legendary, and every other pack still has a 3% chance of one.
    Shiny versions: holo, full art and (very rarely) gold. */
 const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:ic("gem")}]);
-function pullOne(r,dom){let L=IDS.filter(k=>rarOf(k)===r);if(dom&&(r==="R"||r==="L")){const d=L.filter(k=>C[k][0]===dom);if(d.length)return d[Math.floor(Math.random()*d.length)];}if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
-function variant(r,id){let x=Math.random();if((r==="R"||r==="L")&&ALT4.includes(id)){if(x<0.003)return 4;x=(x-0.003)/0.997;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.006)return 3;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
+function pullOne(r,dom,set){let L=IDS.filter(k=>rarOf(k)===r&&setOf(k)===(set||1));if(dom&&(r==="R"||r==="L")){const d=L.filter(k=>C[k][0]===dom);if(d.length)return d[Math.floor(Math.random()*d.length)];}if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
+const canGold=id=>rarOf(id)==="L"||GOLDP.includes(id)||isS2(id)&&rarOf(id)==="R";
+function variant(r,id){let x=Math.random();if((r==="R"||r==="L")&&ALT4.includes(id)){if(x<0.003)return 4;x=(x-0.003)/0.997;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.006)return canGold(id)?3:2;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
 /* booster boxes: every pack type comes from a box of 24 packs with exactly 2 Legendaries in it.
    c.bx[pid] = {k: what's left (1 = a Legendary pack), s: still sealed, n: box number} */
 const BOX=24,BOXL=2,LEGX=.03,BOXP=2000;
+/* which set the pack shelf shows: Shards (1) or Riftfall (2, once it is out). A set 2 box is stored and shared as its letter + "2" */
+const PSET=()=>{if(!SET2ON())return 1;try{return localStorage.getItem("pt-sh-pset")==="2"?2:1;}catch(e){return 1;}};
+const bk=(pid,set)=>pid+((set||PSET())===2?"2":"");
 /* shared boxes: the relay keeps one box per pack type for every player together, so when a friend opens a Storm pack
    your Storm box has one pack less too. SHB = what the relay said last {pid:{n,left,legs}}. Without the relay (offline,
    or a relay without the box part) packs come from a box of your own on the phone (c.bx), as before. */
@@ -1675,28 +1734,29 @@ const SHARED=()=>{try{return localStorage.getItem("pt-sh-shbok")==="1";}catch(e)
 const saveSHB=()=>{try{localStorage.setItem("pt-sh-shb",JSON.stringify(SHB));localStorage.setItem("pt-sh-shbok","1");}catch(e){}};
 const shNet=()=>typeof netGet==="function"&&typeof RELAY2!=="undefined"&&!(typeof isOffline==="function"&&isOffline());
 async function fetchBoxes(){if(!shNet())return false;try{const o=JSON.parse(await netGet(RELAY2+"shards/boxes",8000));if(!o||typeof o!=="object"||Array.isArray(o))return false;
-  for(const p of PACKS)SHB[p.id]=o[p.id]&&o[p.id].left?o[p.id]:{n:1,left:BOX,legs:BOXL};SHBT=Date.now();saveSHB();return true;}catch(e){return false;}}
+  for(const p of PACKS)for(const key of [p.id,p.id+"2"])SHB[key]=o[key]&&o[key].left?o[key]:{n:1,left:BOX,legs:BOXL};SHBT=Date.now();saveSHB();return true;}catch(e){return false;}}
 async function pullShared(pid){if(!shNet())return null;for(let t=0;t<2;t++){try{const r=JSON.parse(await netGet(RELAY2+"shards/pull/"+pid+"?r="+Math.random().toString(36).slice(2),8000));
   if(r&&typeof r.leg==="boolean"){SHB[pid]=r.emptied?r.next:{n:r.n,left:r.left,legs:r.legs};saveSHB();return r;}}catch(e){if(/404|unknown/.test(e.message||""))return null;}}return null;}
 const newFlags=()=>{const k=Array(BOX).fill(0);for(let i=0;i<BOXL;i++)k[i]=1;for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;};
 /* what a shelf slot shows: the shared box, a box you bought (own), or your phone's own box when there's no relay */
 function bview(c,sl){if(sl.own!=null){const b=(c.own||[])[sl.own];return b?{k:b.k,s:b.s,n:b.n,own:true}:null;}
-  if(SHARED()){const v=SHB[sl.id]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
-  return (c.bx||{})[sl.id]||null;}
+  if(SHARED()){const v=SHB[bk(sl.id,sl.set)]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
+  return (c.bx||{})[bk(sl.id,sl.set)]||null;}
 function boxOf(c,pid){c.bx=c.bx||{};let b=c.bx[pid];if(!b||!b.k.length){b=c.bx[pid]={k:newFlags(),s:true,n:(b?b.n:0)+1};}return b;}
 /* leg: true/false when the box (shared or bought) already decided; left out: take the pack from the phone's own box */
-function rollPack(c,dom,pid,leg){if(leg===undefined){const b=boxOf(c,pid||dom||"X");b.s=false;leg=b.k.pop()===1;}
+function rollPack(c,dom,pid,leg,set){set=set||1;if(leg===undefined){const b=boxOf(c,bk(pid||dom||"X",set));b.s=false;leg=b.k.pop()===1;}
   const rs=["C","C","C",Math.random()<0.15?"R":"U"];const r5=leg||Math.random()<LEGX?"L":Math.random()<0.674?"R":"U";
-  rs.push(r5);const out=rs.map(r=>{const id=pullOne(r,dom);return [id,variant(r,id)];});
+  rs.push(r5);const out=rs.map(r=>{const id=pullOne(r,dom,set);return [id,variant(r,id)];});
   for(const [id,v] of out){const o=out.find(o=>o[0]===id&&o[1]===v),t0=tierOf(c,id,v);o.isNew=!owned(c,id);o.vNew=v>0&&!((c.c[id]||[0,0,0,0])[v]);addCard(c,id,v);const t1=tierOf(c,id,v);if(t1>t0)o.up=t1;o.t=t1;}c.n=(c.n||0)+1;return out;}
 /* what a box can give: its Legendaries and Rares (each also as Holo, Full art, Gold and Alt full art) and its Alt art cards */
-function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter(k=>rarOf(k)===r&&(!dom||C[k][0]===dom)),a5=ALT5.filter(k=>!dom||C[k][0]===dom);
+function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter(k=>rarOf(k)===r&&setOf(k)===PSET()&&(!dom||C[k][0]===dom)),a5=PSET()===2?[]:ALT5.filter(k=>!dom||C[k][0]===dom);
   const tile=(k,v,tag)=>{const ci=CI(k),has=((c.c[k]||[])[v]||0)>0;return `<div class="bh-t ${has?"":"miss"}">${cardHtml(ci,"bh-c","",v)}<small>${tag}${has?" · owned":""}</small></div>`;};
   const sec=(t,note,L)=>L.length?`<h4 class="bh-h">${t}</h4>${note?`<p class="sv-note">${note}</p>`:""}<div class="bh-g">${L.join("")}</div>`:"";
   overlay(`<h3>Hits in a ${X.esc(name.replace(/ pack$/,""))} box</h3><p class="sv-note">${dom?`Every Rare and Legendary in this box is ${X.esc(DOM[dom][0])}. Other colours only come from Mixed boxes.`:"A Mixed box can give any card of any colour."} A box has ${BOX} packs, ${BOXL} of them with a Legendary for sure, and every other pack has a ${Math.round(LEGX*100)}% chance of one.</p>
     ${sec("Legendary","",of("L").map(k=>tile(k,2,"Champion")))}
     ${sec("Rare","",of("R").map(k=>tile(k,0,"Rare")))}
-    <p class="sv-note">Every Legendary and Rare can also come as Holo (12%), Full art (3.4%), Gold (0.6%) or Alt full art (0.3%):</p>
+    <p class="sv-note">Every Legendary and Rare can also come as Holo (12%) or Full art (3.4%). The Legendary and one Rare can come in Gold (0.6%), some in Alt full art (0.3%):</p>
+    ${sec("Gold","",of("L").concat(of("R")).filter(canGold).map(k=>tile(k,3,"Gold")))}
     ${sec("Alt full art","",of("L").concat(of("R")).filter(k=>ALT4.includes(k)).map(k=>tile(k,4,"Alt full art")))}
     ${sec("Alt art","3% for each of these cards whenever you pull them.",a5.map(k=>tile(k,5,"Alt art")))}`,()=>{});}
 /* ---------- one Shards save for Out & Back and the Shards app ----------
@@ -1768,7 +1828,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   o.innerHTML=`<div class="sp-rays"></div><div class="sp-glow"></div><img class="sp-logo" src="sh/x_logo.webp" alt="Shards"><div class="sp-bar"><i id="spBar"></i></div><div class="sp-tip" id="spTip">Polishing the shards…</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);try{navigator.vibrate&&navigator.vibrate([10,40,20]);}catch(e){}
   // what the screens need first: the pack faces, the logo, icons, bosses, then every card picture
-  const L=["sh/x_logo.webp","sh/x_mark.webp","sh/x_back.webp"].concat(DL.split("").map(packArt),IDS.map(k=>`sh/c_${k}.webp`));
+  const L=["sh/x_logo.webp","sh/x_mark.webp","sh/x_back.webp"].concat(DL.split("").map(packArt),S1IDS.concat([...ART2]).map(k=>`sh/c_${k}.webp`));
   const tips=["Polishing the shards…","Shuffling the decks…","Waking the bosses…","Charging the packs…"];
   let done=0,ok=false;const bar=o.querySelector("#spBar"),tip=o.querySelector("#spTip"),t0=Date.now();
   const step=()=>{done++;bar.style.width=Math.round(done/L.length*100)+"%";tip.textContent=tips[Math.min(tips.length-1,Math.floor(done/L.length*tips.length))];};
@@ -1782,8 +1842,8 @@ function home(tab){if(tab)HOMEV=tab;if(!window.SHARDS_APP)syncMake();syncSoon();
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
   EL.querySelectorAll("[data-ht]").forEach(b=>b.onclick=()=>{X.tapv();if(HOMEV==="packs"&&b.dataset.ht!=="packs")stopSpots();home(b.dataset.ht);});
   const P=EL.querySelector("#shHome");({play:homePlay,packs:homePacks,col:homeCol,boss:homeBoss,rank:homeRank,decks:homeDecks})[HOMEV](P,c);}
-function homePlay(P,c){const n=IDS.filter(k=>owned(c,k)).length;
-  P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
+function homePlay(P,c){const n=SEEN().filter(k=>owned(c,k)).length;
+  P.innerHTML=`<img class="sh-logo" src="sh/x_logo.webp" alt="Shards"><div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${SEEN().length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/SEEN().length*100)}%"></i></div><small>${packsLeft(c)?`${packsLeft(c)} pack${packsLeft(c)>1?"s":""} ready to open`:`Next free pack in ${hms(nextIn(c))} · or play a battle`}</small></div>
     ${lvCard(c)}
     <div class="sx-h">Battle</div>
     <div class="gm-how"><button data-p="casual"><i class="mi">${sxi("casual")}</i><span><b>Casual</b><small>Against the phone, over Bluetooth or online with ${window.SHARDS_APP?"a friend":"your circle"}. Ready-made decks or your own.</small></span>${sxi("chev","ch")}</button>${window.SHARDS_APP?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends</b><small>Add friends with a code and challenge them to a match, wherever they are.</small></span>${sxi("chev","ch")}</button>`:window.SHARDS_OB?`<button data-p="friends"><i class="mi">${sxi("friends")}</i><span><b>Friends and trades</b><small>Everyone in your circles: challenge them or trade cards.</small></span>${sxi("chev","ch")}</button>`:""}
@@ -1967,7 +2027,8 @@ function starterPick(){const EL=X.EL();let ch=null,d2=null;const draw=()=>{
 /* ---------- packs ---------- */
 /* ---------- the pack screen: packs on a turning shelf, a glowing Open button and the hourglass for the next free pack ---------- */
 const PKART={E:"e14",T:"t4",G:"g9",S:"s4",H:"h3",I:"i4",F:"f4",U:"u4",N:"n2"};   // the cover card of each booster
-const packArt=d=>`sh/c_${PKART[d]||"n2"}.webp`;
+const PKART2={E:"e24",T:"t24",G:"g24",S:"s24",H:"h24",I:"i24",F:"f24",U:"u24",N:"n21"};
+const packArt=d=>`sh/c_${(PSET()===2?PKART2:PKART)[d]||"n2"}.webp`;
 /* a booster box, seen from the front and a little from above. Sealed: wrapped in plastic with the lid shut.
    Open: the lid stands up behind it and the packs that are left peek out over the front. */
 /* the back of a pack: what's in it */
@@ -2060,20 +2121,21 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const art=`<img class="pf-bg" src="${x?"sh/c_n2.webp":packArt(pid)}" alt="">`;
-  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
+  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null,PKLOAD=false;
 let SWAPS=[];   // shelf slots whose box just ran out: the empty box is swiped away and the next one slides in
 function homePacks(P,c){const left=packsLeft(c);
-  const SL=PACKS.map(p=>Object.assign({key:p.id},p)).concat((c.own||[]).map((b,i)=>{const pk=PACKS.find(x=>x.id===b.pid)||PACKS[PACKS.length-1];return Object.assign({},pk,{key:"o"+b.n,own:i,n:`Your ${pk.n.replace(/ pack$/,"")} box`});}));
+  const PS=PSET();const SL=PACKS.map(p=>Object.assign({},p,{key:bk(p.id,PS),set:PS})).concat((c.own||[]).map((b,i)=>{const pk=PACKS.find(x=>x.id===b.pid)||PACKS[PACKS.length-1];return Object.assign({},pk,{key:"o"+b.n,own:i,set:b.set||1,n:`Your ${pk.n.replace(/ pack$/,"")} box`});}).filter(x=>x.set===PS));
   let cur=Math.max(0,SL.findIndex(p=>p.key===(localStorage.getItem("pt-sh-lastpk")||"X")));
   // a shared box that has a new number since you last looked: someone (maybe you) took its last pack
   if(SHARED()){let seen={};try{seen=JSON.parse(localStorage.getItem("pt-sh-seenbx"))||{};}catch(e){}
-    for(const p of PACKS){const v=SHB[p.id];if(v&&seen[p.id]&&v.n>seen[p.id]&&!SWAPS.some(w=>w.key===p.id))SWAPS.push({key:p.id,n:seen[p.id]});if(v)seen[p.id]=v.n;}
+    for(const p of PACKS){const key=bk(p.id,PS),v=SHB[key];if(v&&seen[key]&&v.n>seen[key]&&!SWAPS.some(w=>w.key===key))SWAPS.push({key,n:seen[key]});if(v)seen[key]=v.n;}
     try{localStorage.setItem("pt-sh-seenbx",JSON.stringify(seen));}catch(e){}}
   (c.own||[]).forEach((b,i)=>{if(!b.k.length&&!SWAPS.some(w=>w.key==="o"+b.n))SWAPS.push({key:"o"+b.n,own:true});});
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
+      ${SET2ON()?`<div class="sh-sets"><button class="${PS===1?"on":""}" data-pset="1">Shards</button><button class="${PS===2?"on":""}" data-pset="2">Riftfall <small>set 2</small></button></div>`:""}
       <p class="sh-tap">Tap a box to look at it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${SL.map((p,i)=>{const w=SWAPS.find(x=>x.key===p.key);return `<div class="sh-slot" data-i="${i}">${p.own!=null?`<span class="sh-mine">Yours</span>`:""}${boxFace(p.id,w?{k:[],s:false,n:w.n,empty:true}:bview(c,p))}</div>`;}).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><span class="sh-rbtns"><button class="sh-rates" id="shHits">✦ Hits in this box</button><button class="sh-rates" id="shRates">ⓘ Pull rates</button></span>
       <div class="sh-dots">${SL.map((p,i)=>`<i data-i="${i}" class="${p.own!=null?"mine":""}"></i>`).join("")}</div>
@@ -2111,19 +2173,20 @@ function homePacks(P,c){const left=packsLeft(c);
       ld.classList.add("out");car.classList.remove("wait");car.classList.add("enter");buzzS(8);setTimeout(()=>ld.remove(),500);setTimeout(()=>car.classList.remove("enter"),1100);});}
   else setTimeout(()=>car.classList.remove("enter"),1100);
   dots.forEach((d,i)=>d.onclick=()=>go(i));
+  P.querySelectorAll("[data-pset]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-pset",b.dataset.pset);}catch(e){}PKLOAD=false;home("packs");});
   slots.forEach((el,i)=>el.onclick=()=>{if(i!==cur){go(i);return;}X.tapv();boxViewer(SL[cur].id,SL[cur].n,open,bview(col(),SL[cur]));});
   let opening=false;const open=async()=>{if(opening)return;const sl=SL[cur],own=sl.own!=null,c0=col();if(!own&&!packsLeft(c0)){X.toast(`Next free pack in ${hms(nextIn(c0))}`);P.querySelector("#shHg").animate([{transform:"scale(1)"},{transform:"scale(1.25)"},{transform:"scale(1)"}],{duration:400});return;}
-    opening=true;X.tapv();buzzS([10,30,20]);stopPkTimer();const id=sl.id,ob=P.querySelector("#shOpen");let leg,wasSealed,after,emptied=false;
+    opening=true;X.tapv();buzzS([10,30,20]);stopPkTimer();const id=sl.id,key=bk(id,sl.set),ob=P.querySelector("#shOpen");let leg,wasSealed,after,emptied=false;
     if(own){const b=c0.own[sl.own];wasSealed=b.s;}
     else{wasSealed=(bview(c0,sl)||{s:true}).s;
       // a pack from the shared box: ask the relay which one you get (the box decides if it holds a Legendary)
-      if(SHARED()||shNet()){if(ob){ob.textContent="Taking a pack…";ob.classList.add("off");}const r=await pullShared(id);
+      if(SHARED()||shNet()){if(ob){ob.textContent="Taking a pack…";ob.classList.add("off");}const r=await pullShared(key);
         if(r){leg=r.leg;wasSealed=r.left===BOX-1;after=r.left;emptied=r.emptied;}}}
     const c2=col();let cards;
-    if(own){const b=c2.own[sl.own];b.s=false;cards=rollPack(c2,id==="X"?null:id,id,b.k.pop()===1);after=b.k.length;emptied=!after;}
-    else{usePack(c2);cards=rollPack(c2,id==="X"?null:id,id,leg);if(leg===undefined){after=c2.bx[id].k.length;wasSealed=after===BOX-1;}}
-    saveCol(c2);if(emptied&&!own)SWAPS.push({key:sl.key,n:(SHB[id]||{n:2}).n-1});
-    if(SHARED()&&!own){try{const seen=JSON.parse(localStorage.getItem("pt-sh-seenbx"))||{};seen[id]=(SHB[id]||{}).n;localStorage.setItem("pt-sh-seenbx",JSON.stringify(seen));}catch(e){}}
+    if(own){const b=c2.own[sl.own];b.s=false;cards=rollPack(c2,id==="X"?null:id,id,b.k.pop()===1,sl.set);after=b.k.length;emptied=!after;}
+    else{usePack(c2);cards=rollPack(c2,id==="X"?null:id,id,leg,sl.set);if(leg===undefined){after=c2.bx[key].k.length;wasSealed=after===BOX-1;}}
+    saveCol(c2);if(emptied&&!own)SWAPS.push({key:sl.key,n:(SHB[key]||{n:2}).n-1});
+    if(SHARED()&&!own){try{const seen=JSON.parse(localStorage.getItem("pt-sh-seenbx"))||{};seen[key]=(SHB[key]||{}).n;localStorage.setItem("pt-sh-seenbx",JSON.stringify(seen));}catch(e){}}
     const bx=slots[cur].querySelector(".bx"),cube=bx.querySelector(".bx-c"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
     const takeOut=()=>{const out=document.createElement("div");out.className="bx-out";out.innerHTML=packFace(id);cube.appendChild(out);
       {const left=after,ps=[...cube.querySelectorAll(".p")];[0,1].forEach(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl),keep=cl?Math.floor(left/2):Math.ceil(left/2);L.slice(keep).forEach(e=>e.remove());const t=L[keep-1];if(t&&!t.firstChild)t.innerHTML=packFace(id);});}
@@ -2154,7 +2217,7 @@ function homePacks(P,c){const left=packsLeft(c);
       o.querySelectorAll("[data-bt]").forEach(b=>b.onclick=()=>{X.tapv();pid=b.dataset.bt;o.querySelectorAll("[data-bt]").forEach(x=>x.classList.toggle("on",x===b));paint();});
       const u=o.querySelector("#bbU");if(u)u.oninput=()=>{use=+u.value;paint();};paint();
       o.querySelector("#bbGo").onclick=()=>{const c4=col(),cost=BOXP-use*PRICE;if(c4.coins<cost||packsLeft(c4)<use)return;c4.coins-=cost;for(let i=0;i<use;i++){usePack(c4);c4.opened--;}
-        c4.ownN=(c4.ownN||0)+1;(c4.own=c4.own||[]).push({pid,k:newFlags(),s:true,n:c4.ownN});saveCol(c4);sx("coin");buzzS([10,40,20]);close();
+        c4.ownN=(c4.ownN||0)+1;(c4.own=c4.own||[]).push({pid,set:PSET(),k:newFlags(),s:true,n:c4.ownN});saveCol(c4);sx("coin");buzzS([10,40,20]);close();
         try{localStorage.setItem("pt-sh-lastpk","o"+c4.ownN);}catch(e){}X.toast(`Your ${PACKS.find(p=>p.id===pid).n.replace(/ pack$/,"")} box is on the shelf`);stopPkTimer();home("packs");};});};
   /* a box that ran out: the empty one is swiped off the shelf, the next sealed box slides into its place (a bought box just goes) */
   const runSwaps=()=>{const todo=SWAPS.splice(0);for(const w of todo){const i=SL.findIndex(x=>x.key===w.key);if(i<0)continue;const el=slots[i],old=el.querySelector(".bx");if(!old||!el.isConnected)continue;
@@ -2273,7 +2336,7 @@ function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)
     snd("done");o.querySelector("#shDone").onclick=()=>{X.tapv();o.remove();const L=cards.filter(c=>c.isNew||c.vNew);if(L.length)dexUnlock(L,done);else done&&done();};};}
 /* ---------- new cards go into the card dex: each one flies into the dex bar and the count goes up.
    Legendaries and first Full art / Gold versions get their own big moment first. ---------- */
-function dexUnlock(list,done){css();const total=IDS.length,c=col(),found=IDS.filter(k=>owned(c,k)>0).length,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function dexUnlock(list,done){css();const total=SEEN().length,c=col(),found=SEEN().filter(k=>owned(c,k)>0).length,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   const special=x=>rarOf(x[0])==="L"||x[1]>=2;const L=list.slice().sort((a,b)=>(special(a)?1:0)-(special(b)?1:0));
   let n=found-list.filter(x=>x.isNew).length,i=0,fast=false;
   const o=document.createElement("div");o.className="dx";o.innerHTML=`<div class="dx-top"><b>Card dex</b><div class="dx-bar"><i style="width:${n/total*100}%"></i></div><span class="dx-n">${n} / ${total}</span></div><div class="dx-stage"></div><p class="dx-tip">Tap to speed up</p>`;
@@ -2403,8 +2466,8 @@ function startSpots(){if(typeof gameGps==="function")gameGps();loadProv();let bu
   stopSpots();if(typeof gameGps==="function")gameGps();SPOTS_TICK=tick;SPT=setInterval(tick,4000);tick();}
 /* ---------- your collection ---------- */
 let CF="all";
-function homeCol(P,c){const ord=(DL+"N"),ids=IDS.filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
-  P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${IDS.length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/IDS.length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]||a[4]||a[5]).length} shiny · ${c.n||0} packs opened</small><button class="cb-btn" id="shBack">Card back</button></div>
+function homeCol(P,c){const ord=(DL+"N"),ids=SEEN().filter(k=>CF==="all"||C[k][0]===CF||(CF==="own"&&owned(c,k))).sort((a,b)=>ord.indexOf(C[a][0])-ord.indexOf(C[b][0])||C[a][4]-C[b][4]||a.localeCompare(b)),n=IDS.filter(k=>owned(c,k)).length,tot=IDS.reduce((a,k)=>a+owned(c,k),0);
+  P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Collection</b><span>${n}<small> / ${SEEN().length}</small></span></div><div class="pbar"><i style="width:${Math.round(n/SEEN().length*100)}%"></i></div><small>${tot} cards in all · ${Object.values(c.c).filter(a=>a[1]||a[2]||a[3]||a[4]||a[5]).length} shiny · ${c.n||0} packs opened</small><button class="cb-btn" id="shBack">Card back</button></div>
     <div class="sd-dms" style="margin:6px 0">${["all","own",...DL.split(""),"N"].map(f=>`<button class="sd-dm ${CF===f?"on":""}" data-cf="${f}" ${f.length===1?`style="--dc:${dc(f)}"`:""}>${f==="all"?"All":f==="own"?"Mine":`<i class="dd"></i>${DOM[f][0]}`}</button>`).join("")}</div>
     <div class="sd-pool">${ids.map(k=>{const m=owned(c,k);return `<div class="sd-pc ${m?"":"no"}">${cardHtml(CI(k),"mini",`data-cv="${k}"`,bestVar(c,k),tierOf(c,k,bestVar(c,k)))}<div class="sh-cn">${m?`×${m}${(c.c[k]||[])[1]?`<i class="vt">HOLO</i>`:""}${(c.c[k]||[])[2]?`<i class="vt f">FULL</i>`:""}${(c.c[k]||[])[3]?`<i class="vt g">GOLD</i>`:""}${(c.c[k]||[])[5]?`<i class="vt a">ALT</i>`:""}${(c.c[k]||[])[4]?`<i class="vt a">ALT FULL</i>`:""}`:"not yet"}</div></div>`;}).join("")}</div>
     <div class="gm-row2"><button class="tl-act ghost" id="shDecks">${sxi("deck")}My decks</button></div>`;
@@ -2434,12 +2497,12 @@ function decksHome(EL){const P=decksHome.P=decksHome.P||{mode:"list",solo:true},
   const md=myDecks(),cc=col();
   EL.innerHTML=`<div class="sh-dkh"><div class="dk-hero"><div><b>Your decks</b><small>Build a deck from the cards you own. You pick it before a match, in every mode.</small></div><button class="tl-act" id="dkNew">＋ New deck</button></div>
     <div class="gm-how" style="margin-bottom:12px"><button id="dkGuide"><i class="mi">${sxi("guide")}</i><span><b>How to build a strong deck</b><small>Five steps for beginners: colours, energy, units and spells.</small></span>${sxi("chev","ch")}</button></div>
-    ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${CHAMP[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
+    ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${(d.ch?CHAMP2:CHAMP)[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
       :`<ol class="dk-steps"><li>Tap <b>New deck</b> and pick a champion: its colour is your main colour.</li><li>Pick a second colour.</li><li>Add ${DECK} cards, or tap <b>Fill up</b> to start from the ready-made deck and swap cards from there.</li></ol>`}
     <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion.</p></div>`;
-  EL.querySelector("#dkNew").onclick=()=>{X.tapv();const [c,d2]=ownPair(cc);Object.assign(P,{mode:"edit",c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
+  EL.querySelector("#dkNew").onclick=()=>{X.tapv();const [c,d2]=ownPair(cc);Object.assign(P,{mode:"edit",ch:0,c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
   EL.querySelector("#dkGuide").onclick=()=>{X.tapv();deckGuide();};
-  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
+  EL.querySelectorAll("[data-de]").forEach(b=>b.onclick=()=>{X.tapv();const d=md[+b.dataset.de];Object.assign(P,{mode:"edit",ch:d.ch||0,c:d.c,d2:d.d2,ids:d.ids.slice(),vs:{...(d.vs||{})},n:d.n||"",idx:+b.dataset.de,f:"all"});re();});}
 /* ---------- beginner guide to deck building ----------
    The numbers come from the ready-made decks and from 20,000 computer-vs-computer test games (balance pass, Dec 2026). */
 function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DOM[d][0]}</b>: ${DOM[d][3]} <small>Champion power: <i>${CHAMP[d].ab}</i>, ${CHAMP[d].at.charAt(0).toLowerCase()+CHAMP[d].at.slice(1)}</small></li>`;
@@ -2602,7 +2665,7 @@ function rankDone(S,me){if(S.mode!==1||rankDone.n===S.seed||S.win<0)return;rankD
 /* sounds for each move (also the other player's): the effects list says what happened */
 let SFXN=0;const ABS={spark:"fire",chill:"freeze",protect:"shield",shieldOne:"shield",grow1:"heal",draw1:"draw",again:"magic",discard1:"zap"};
 function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SFXN=0;const F=(S.fx||[]).filter(f=>f.n>SFXN);SFXN=n;const out=[];
-  for(const f of F){if(f.k==="sum")out.push("play");else if(f.k==="spl"){out.push(f.ab?(ABS[CHAMP[S.dom[f.o]]&&CHAMP[S.dom[f.o]].eff]||"magic"):"magic");if(f.kill)out.push("die");else if(f.tid>0&&f.o!==undefined&&!f.ab&&!f.fd)out.push(null);}
+  for(const f of F){if(f.k==="sum")out.push("play");else if(f.k==="spl"){out.push(f.ab?(ABS[chOf(S,f.o)&&chOf(S,f.o).eff]||"magic"):"magic");if(f.kill)out.push("die");else if(f.tid>0&&f.o!==undefined&&!f.ab&&!f.fd)out.push(null);}
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
