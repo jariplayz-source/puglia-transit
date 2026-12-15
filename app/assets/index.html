@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.20";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.21";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.21", "Paste a Google Maps link (or the whole shared text, or coordinates) into any search box and it finds that place. Links that open a Google consent page work too."],
  ["1.75.20", "Search shows results as soon as the first source answers instead of waiting for all of them, matches names word by word (Dungeon mini finds Dungeon Freak Minis), and tells you how to add a place from a Google Maps link when the open maps don't have it."],
  ["1.75.19", "Roads near you now says where each message is: the road and the nearest town, plus the distance and direction from you. Tap a message to see it on the map."],
  ["1.75.18", "Search finds far more: shops, restaurants and every address and house, from several sources at once (in the Netherlands also the official address register). Type a kind like supermarkt, apotheek or farmacia to see the nearest ones. Online results appear by themselves while you type. Shards got a balance update."],
@@ -3560,13 +3561,23 @@ function addMine(name,lat,lon,home,note){
   const id="my:"+Date.now()+Math.floor(Math.random()*1000);MYP.push({id,name:name||"My place",lat:+lat,lon:+lon,home:!!home,note:note||""});saveMYP();return id;}
 function distTxt(ll){if(!me)return "";const k=hav([me.lat,me.lon],ll);return k<1?Math.round(k*1000)+" m":k.toFixed(1)+" km";}
 function parseLink(t){
-  t=(t||"").trim();let m;
+  t=(t||"").trim();let m;try{for(let i=0;i<2&&/%[0-9A-F]{2}/i.test(t);i++)t=decodeURIComponent(t);}catch(e){}   // a consent page wraps the real link in ?continue=…
   const name=(/\/place\/([^\/@?]+)/.exec(t)||[])[1];
   const nm=name?decodeURIComponent(name.replace(/\+/g," ")):"";
   for(const re of [/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,/@(-?\d+\.\d+),(-?\d+\.\d+)/,/[?&](?:q|query|ll|destination|center)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i,/^geo:(-?\d+\.\d+),(-?\d+\.\d+)/i,/^\s*(-?\d{1,2}\.\d+)\s*[,; ]\s*(-?\d{1,3}\.\d+)\s*$/])
     if((m=re.exec(t)))return {lat:+m[1],lon:+m[2],name:nm};
   return null;
 }
+/* a pasted Google Maps link (also the whole shared text: "Name\nhttps://maps.app.goo.gl/…") or coordinates, in any search box */
+const looksLink=t=>/https?:\/\/|goo\.gl|maps\.app|^geo:|^\s*-?\d{1,2}\.\d+\s*[,; ]\s*-?\d{1,3}\.\d+\s*$/i.test(t||"");
+async function linkPlace(t,c){const url=((/https?:\/\/\S+/.exec(t)||[])[0])||t.trim(),said=t.replace(url,"").split("\n").map(x=>x.trim()).filter(Boolean)[0]||"";
+  let r=parseLink(url),full=url;
+  if(!r&&/goo\.gl|g\.co|maps\.app/i.test(url)){full=await netResolve(url);r=parseLink(full);}
+  if(r)return Object.assign(r,{name:said||r.name||"Place from link"});
+  // a link with only a name or an address in it: look that up
+  try{full=decodeURIComponent(full);}catch(e){}
+  const nm=((/\/place\/([^\/@?]+)/.exec(full)||[])[1]||(/[?&](?:q|query)=([^&]+)/.exec(full)||[])[1]||said||"").replace(/\+/g," ").trim();
+  if(!nm)return null;const f=await gmFind(nm,c,()=>false);const x=f&&f.fs[0];return x?{lat:x.ll[0],lon:x.ll[1],name:said||nm}:null;}
 let myEdit=null;
 function renamePlace(id,name){setTimeout(gCfg,100);const m=myById(id);name=(name||"").trim();if(m&&name){m.name=name;saveMYP();toast(`Renamed to “${name}”`);}
   myEdit=null;myMsg="";renderMyBox();refreshPickerTowns&&refreshPickerTowns();syncPicker&&syncPicker();if(mlReady)ml.getSource("mine").setData(mineGeo());drawMap();updatePanel();
@@ -3619,6 +3630,9 @@ function endTripQuiet(){if(activeTrip!=null){activeTrip=null;renderTripBar();}}
 async function doSearch(){
   const q=(document.getElementById("mySearch").value||"").trim();if(!q)return;
   const c=searchCentre();myMsg="🔎 Searching…";myResults=[];renderMyBox();document.getElementById("mySearch").value=q;
+  if(looksLink(q)){try{const p=await linkPlace(q,c);myResults=p?[{name:p.name,lat:p.lat,lon:p.lon,info:"From your link"}]:[];
+      myMsg=p?"Tap ＋ to save, 🏠 to make it Home, 🧭 to go there.":"⚠ Couldn't find a place in that link. In Google Maps use Share → Copy link.";}catch(e){myMsg="⚠ Links need internet ("+e.message+").";}
+    renderMyBox();const si=document.getElementById("mySearch");if(si)si.value=q;return;}
   try{const r=await gmFind(q,c,()=>false);if(r.failed)throw new Error(r.err);
     myResults=r.fs.slice(0,15).map(x=>({name:x.name,lat:x.ll[0],lon:x.ll[1],info:x.sub}));
     myMsg=myResults.length?"Tap ＋ to save, 🏠 to make it Home, 🧭 to go there.":"Nothing found. Try adding the town, e.g. “B&B Lucia Brindisi”.";}
@@ -3639,7 +3653,7 @@ async function doNearby(i){
 async function doLink(){
   let t=(document.getElementById("myLink").value||"").trim(),nm=(document.getElementById("myLinkName").value||"").trim();if(!t)return;
   let r=parseLink(t);
-  if(!r&&/goo\.gl|g\.co|maps\.app/i.test(t)){myMsg="🔗 Opening the short link…";renderMyBox();try{t=await netResolve(t);r=parseLink(t);}catch(e){myMsg="⚠ Short links need internet ("+e.message+").";renderMyBox();return;}}
+  if(!r){myMsg="🔗 Opening the link…";renderMyBox();try{r=await linkPlace(t,searchCentre());}catch(e){myMsg="⚠ Links need internet ("+e.message+").";renderMyBox();return;}}
   if(!r){myMsg="⚠ Couldn't find a location in that link. Try “Share → Copy link” in Google Maps, or paste coordinates like 40.63, 17.94.";renderMyBox();return;}
   const name=nm||r.name||"Place from link";const nid=addMine(name,r.lat,r.lon,false);myMsg=nm||r.name?`✅ Saved “${name}”.`:"✅ Saved. Give it a name:";if(!nm&&!r.name)myEdit=nid;renderMyBox();
 }
@@ -3708,7 +3722,8 @@ async function gmOnline(auto){
   const show=r=>{const {fs,kind,failed,err,partial}=r;window._gmOnline=fs;
   slot().innerHTML=fs.length?`<div class="h">${kind?kind[2]+" nearby and more":"Online"}${partial?" · more coming…":""}</div>`+fs.map((r,i)=>`<div class="r" data-gmo="${i}"><span class="i">${r.ic}</span><span style="flex:1;min-width:0"><div class="n">${escH(r.name)}</div><div class="s">${escH(r.sub)}${" · "+walkTxt(r.d)}</div></span></div>`).join("")
     :`<div class="h">${failed?"⚠ "+escH(err):"Nothing found online for “"+escH(q)+"”"}</div>`;
-  if(!partial&&!failed)slot().insertAdjacentHTML("beforeend",`<div class="h" style="font-weight:400;line-height:1.35">Not the place you mean? Small shops are sometimes missing from the open maps this uses. In Google Maps tap Share, copy the link and paste it under My places → Link.</div>`);};
+  if(!partial&&!failed&&!(fs[0]&&fs[0].ic==="🔗"))slot().insertAdjacentHTML("beforeend",`<div class="h" style="font-weight:400;line-height:1.35">Not the place you mean? Small shops are sometimes missing from the open maps this uses. In Google Maps tap Share, copy the link and paste it under My places → Link.</div>`);};
+  if(looksLink(q)){try{const p=await linkPlace(q,c);if(seq!==gmOnSeq)return;show({fs:p?[{name:p.name,ll:[p.lat,p.lon],sub:"From your link",ic:"🔗",d:hav(c,[p.lat,p.lon])}]:[],kind:null,failed:!p,err:"Couldn't find a place in that link"});}catch(e){show({fs:[],failed:true,err:e.message});}return;}
   const r=await gmFind(q,c,()=>seq!==gmOnSeq,show);if(r)show(r);
 }
 async function gmFind(q,c,stale,onPart){const nl=c[0]>50.7&&c[0]<53.7&&c[1]>3.2&&c[1]<7.3;
