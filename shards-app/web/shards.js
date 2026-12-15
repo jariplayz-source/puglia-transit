@@ -2099,14 +2099,16 @@ const BOXART={E:{t:["e3","e11","e12"],l:"e2",r:"e4",d:"a_e5"},T:{t:["t13","t10",
   S:{t:["s3","s14","s11"],l:"s2",r:"s15",d:"a_s5"},H:{t:["h12","h11","h15"],l:"h2",r:"h4",d:"a_h5"},I:{t:["i3","i12","i9"],l:"i2",r:"i10",d:"a_i5"},
   F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:"n12"}};
 const BOXMORE={E:["e1","e10","e8"],T:["t1","t2","t9"],G:["g2","g10","g15"],S:["s1","s10","s12"],H:["h1","h10","h14"],I:["i1","i14","i8"],F:["f1","f10","f13"],U:["u1","u10","u6"],X:["n7","n5","n10"]};
+const BOXART2={E:{t:["e21","e22","e23"],l:"e17",r:"e19",d:"a_e25"},T:{t:["t21","t22","t23"],l:"t17",r:"t19",d:"a_t25"},G:{t:["g21","g22","g23"],l:"g17",r:"g19",d:"a_g25"},S:{t:["s21","s22","s23"],l:"s17",r:"s19",d:"a_s25"},H:{t:["h21","h22","h23"],l:"h17",r:"h19",d:"a_h25"},I:{t:["i21","i22","i23"],l:"i17",r:"i19",d:"a_i25"},F:{t:["f21","f22","f23"],l:"f17",r:"f19",d:"a_f25"},U:{t:["u21","u22","u23"],l:"u17",r:"u19",d:"a_u25"},X:{t:["n18","n19","n20"],l:"n14",r:"n16",d:"a_n22"}};
+const BOXMORE2={E:["e16","e18","e20"],T:["t16","t18","t20"],G:["g16","g18","g20"],S:["s16","s18","s20"],H:["h16","h18","h20"],I:["i16","i18","i20"],F:["f16","f18","f20"],U:["u16","u18","u20"],X:["n13","n15","n17"]};
 const boxImg=k=>`url(${k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`})`;
 /* the logo block on a box: the Shards emblem big, then the set name on a coloured plate */
 const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?"MIXED":DOM[pid][0].toUpperCase()}</b></div>`;
 /* layout after real booster boxes: a plain printed box with framed character panels left and right, the logo big in the middle;
    the display flap has three framed panels with the champion in the middle and a shaped top */
 function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&(b.k.length||b.empty)),left=open?b.k.length:BOX;
-  const url=x?"sh/c_n2.webp":packArt(pid),n=Math.ceil(left/2),A=BOXART[pid]||BOXART.X;
-  const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid):""}</i>`).join("");}).join(""),M=BOXMORE[pid]||BOXMORE.X;
+  const S2=((b&&b.set)||PSET())===2,BA=S2?BOXART2:BOXART,BM=S2?BOXMORE2:BOXMORE,url=x?(S2?"sh/c_n21.webp":"sh/c_n2.webp"):packArt(pid),n=Math.ceil(left/2),A=BA[pid]||BA.X;
+  const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid):""}</i>`).join("");}).join(""),M=BM[pid]||BM.X;
   const pop=(c,img)=>`<div class="pp ${c}"><i class="ff" style="background-image:${boxImg(img)}"></i><i class="bb"></i></div>`;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="background-image:${boxImg(A.t[0])}"></i><i class="pnl c" style="background-image:${boxImg(A.d)}"></i><i class="pnl b" style="background-image:${boxImg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
   return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
@@ -2120,7 +2122,7 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
       <div class="lb"><div class="o"><div class="ol">${dsp("flat")}</div><i class="wr"></i></div><div class="i"><div class="flip">${boxLogo(pid,"sm")}</div></div></div></div>
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
-  const art=`<img class="pf-bg" src="${x?"sh/c_n2.webp":packArt(pid)}" alt="">`;
+  const art=`<img class="pf-bg" src="${x?(PSET()===2?"sh/c_n21.webp":"sh/c_n2.webp"):packArt(pid)}" alt="">`;
   return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null,PKLOAD=false;
@@ -2669,5 +2671,5 @@ function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SF
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
-window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack}};
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack,boxFace,packFace}};
 })();
