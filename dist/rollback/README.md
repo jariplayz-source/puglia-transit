@@ -1,4 +1,4 @@
 # Rollback
 
-OutAndBack-304.apk is version **1.75.16.1**: the code of 1.75.16 with a higher version number, so it installs over 1.75.17 without uninstalling (your data stays).
-Use it only if 1.75.17 doesn't work for you.
+OutAndBack-306.apk is version **1.75.17.1**: the code of 1.75.17 with a higher version number, so it installs over 1.75.18 without uninstalling (your data stays).
+Use it only if 1.75.18 doesn't work for you.

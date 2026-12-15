@@ -1883,9 +1883,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.17";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.18";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.18", "Search finds far more: shops, restaurants and every address and house, from several sources at once (in the Netherlands also the official address register). Type a kind like supermarkt, apotheek or farmacia to see the nearest ones. Online results appear by themselves while you type. Shards got a balance update."],
  ["1.75.17", "Shards: choose card versions in your decks, borders per version, a notice when a full art is played, better alt arts."],
  ["1.75.16", "Shards: Dragonling and Storm Owl wings spread over the full card."],
  ["1.75.15", "Shards: wider alt art pop-out, Old Turtle and Odo framing fixed."],
@@ -3616,9 +3617,8 @@ function endTripQuiet(){if(activeTrip!=null){activeTrip=null;renderTripBar();}}
 async function doSearch(){
   const q=(document.getElementById("mySearch").value||"").trim();if(!q)return;
   const c=searchCentre();myMsg="🔎 Searching…";myResults=[];renderMyBox();document.getElementById("mySearch").value=q;
-  try{const txt=await netGet(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=8&lat=${c[0]}&lon=${c[1]}${inPuglia(c)?"&bbox=15.3,38.8,19.8,42.2":""}`);
-    const j=JSON.parse(txt);myResults=(j.features||[]).map(f=>{const p=f.properties||{};const street=[p.street,p.housenumber].filter(Boolean).join(" ");
-      return {name:p.name||street||q,lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],info:[p.name?street:"",p.city||p.county||"",p.osm_value&&p.osm_value!=="yes"?p.osm_value.replace(/_/g," "):""].filter(Boolean).join(", ")};});
+  try{const r=await gmFind(q,c,()=>false);if(r.failed)throw new Error(r.err);
+    myResults=r.fs.slice(0,15).map(x=>({name:x.name,lat:x.ll[0],lon:x.ll[1],info:x.sub}));
     myMsg=myResults.length?"Tap ＋ to save, 🏠 to make it Home, 🧭 to go there.":"Nothing found. Try adding the town, e.g. “B&B Lucia Brindisi”.";}
   catch(e){myMsg="⚠ Search needs internet ("+e.message+").";}
   renderMyBox();const si=document.getElementById("mySearch");if(si)si.value=q;
@@ -3672,8 +3672,9 @@ function gmSearch(){
     .filter(Boolean).sort((a,b)=>b.s-a.s||gmDist(a.r)-gmDist(b.r)).slice(0,25).map(x=>x.r);
   res.innerHTML=(hits.length?hits.map(gmRow).join(""):`<div class="h">Nothing in the app for “${q}”</div>`)
     +(window.AndroidNet&&isOffline()?`<div class="h">📴 Offline: searching saved places only</div>`:"")
-    +(window.AndroidNet&&!isOffline()?`<div class="r" data-gmonline="1"><span class="i">🌐</span><span><div class="n">Search “${q}” online</div><div class="s">Any address, shop or restaurant (needs internet)</div></span></div>`:"");
-  res.classList.add("on");
+    +(window.AndroidNet&&!isOffline()&&q.length<3?`<div class="r" data-gmonline="1"><span class="i">🌐</span><span><div class="n">Search “${q}” online</div><div class="s">Any address, shop or restaurant (needs internet)</div></span></div>`:"");
+  res.classList.add("on");clearTimeout(gmAutoT);gmOnSeq++;
+  if(window.AndroidNet&&!isOffline()&&q.length>=3)gmAutoT=setTimeout(()=>gmOnline(true),650);
 }
 function gmShowCat(){
   const res=document.getElementById("gmRes"),c=GM_CATS.find(x=>x[0]===gmCat);
@@ -3681,16 +3682,55 @@ function gmShowCat(){
   list=list.sort((a,b)=>gmDist(a)-gmDist(b)).slice(0,30);
   res.innerHTML=`<div class="h">${c[1]} · closest first</div>`+(list.length?list.map(gmRow).join(""):`<div class="h">None loaded yet</div>`);res.classList.add("on");
 }
-async function gmOnline(){
-  const q=document.getElementById("gmQ").value.trim(),res=document.getElementById("gmRes");if(!q)return;
-  res.innerHTML=`<div class="h">⏳ Searching online…</div>`;
-  const c=me?[me.lat,me.lon]:PT[hereTown||"Brindisi"];
-  try{const j=JSON.parse(await netGet(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=12&lat=${c[0]}&lon=${c[1]}${inPuglia(c)?"&bbox=15.3,39.3,19.2,42.0":""}`,15000));
-    const fs=(j.features||[]).map(f=>{const p=f.properties||{};return {name:p.name||p.street||q,sub:[p.street&&p.housenumber?p.street+" "+p.housenumber:p.street,p.city||p.town||p.village].filter(Boolean).join(", ")||"",ll:[f.geometry.coordinates[1],f.geometry.coordinates[0]]};});
-    window._gmOnline=fs;
-    res.innerHTML=fs.length?`<div class="h">Online results</div>`+fs.map((r,i)=>`<div class="r" data-gmo="${i}"><span class="i">📍</span><span style="flex:1;min-width:0"><div class="n">${r.name}</div><div class="s">${r.sub}${me?" · "+walkTxt(hav([me.lat,me.lon],r.ll)):""}</div></span></div>`).join(""):`<div class="h">Nothing found online</div>`;
-  }catch(e){res.innerHTML=`<div class="h">⚠ ${e.message}</div>`;}
+/* online search: every source at once and merged, nearest first. Photon + Nominatim (any place, street, house number), PDOK in the Netherlands
+   (every address), and OpenStreetMap shops nearby by name or by kind ("supermarket", "apotheek", "farmacia", "Albert Heijn") */
+const GM_KINDS=[[/^(super ?markt|supermarket|supermercat[oi]|boodschappen|groceries)$/,'["shop"~"^(supermarket|convenience)$"]',"Supermarket"],
+  [/^(apotheek|pharmacy|farmacia|chemist)$/,'["amenity"="pharmacy"]',"Pharmacy"],[/^(drogist|drugstore|drogheria)$/,'["shop"="chemist"]',"Drugstore"],
+  [/^(bakker|bakkerij|bakery|panificio|panetteria|forno)$/,'["shop"~"^(bakery|pastry)$"]',"Bakery"],[/^(slager|butcher|macelleria)$/,'["shop"="butcher"]',"Butcher"],
+  [/^(tankstation|benzine|gas station|petrol|fuel|benzinaio|distributore)$/,'["amenity"="fuel"]',"Fuel"],[/^(pinautomaat|geldautomaat|atm|bancomat|cash)$/,'["amenity"="atm"]',"ATM"],
+  [/^(restaurant|ristorante|trattoria|eten|food)$/,'["amenity"="restaurant"]',"Restaurant"],[/^(pizza|pizzeria)$/,'["cuisine"~"pizza"]',"Pizza"],
+  [/^(cafe|café|koffie|coffee|bar|kroeg|pub)$/,'["amenity"~"^(cafe|bar|pub)$"]',"Café / bar"],[/^(ijs|ijssalon|gelato|gelateria|ice cream)$/,'["amenity"="ice_cream"]',"Ice cream"],
+  [/^(snackbar|friet|fast food|kebab|doner)$/,'["amenity"="fast_food"]',"Fast food"],[/^(kapper|hairdresser|parrucchiere|barbiere)$/,'["shop"="hairdresser"]',"Hairdresser"],
+  [/^(bouwmarkt|hardware|ferramenta|doe het zelf)$/,'["shop"~"^(doityourself|hardware)$"]',"Hardware"],[/^(kleding|clothes|abbigliamento)$/,'["shop"="clothes"]',"Clothes"],
+  [/^(huisarts|dokter|doctor|medico)$/,'["amenity"~"^(doctors|clinic)$"]',"Doctor"],[/^(ziekenhuis|hospital|ospedale|spoed)$/,'["amenity"="hospital"]',"Hospital"],
+  [/^(tandarts|dentist|dentista)$/,'["amenity"="dentist"]',"Dentist"],[/^(post|postkantoor|post office|poste|pakketpunt)$/,'["amenity"~"^(post_office|parcel_locker)$"]',"Post"],
+  [/^(wc|toilet|toiletten|bagno)$/,'["amenity"="toilets"]',"Toilet"],[/^(parkeren|parking|parcheggio)$/,'["amenity"="parking"]',"Parking"],
+  [/^(laadpaal|charging|ricarica)$/,'["amenity"="charging_station"]',"Charging"],[/^(hotel|albergo|b ?& ?b|bnb)$/,'["tourism"~"^(hotel|guest_house)$"]',"Hotel"],
+  [/^(bank|banca)$/,'["amenity"="bank"]',"Bank"],[/^(winkel|shop|shops|negozi|winkels)$/,'["shop"]',"Shop"]];
+let gmOnSeq=0,gmNomT=0;
+async function gmOnline(auto){
+  const q=document.getElementById("gmQ").value.trim(),res=document.getElementById("gmRes");if(!q)return;const seq=++gmOnSeq;
+  const c=me?[me.lat,me.lon]:(PT[hereTown||"Brindisi"]||[52.99,6.56]);
+  const slot=()=>{let el=document.getElementById("gmOnl");if(!el){el=document.createElement("div");el.id="gmOnl";res.appendChild(el);}return el;};
+  slot().innerHTML=`<div class="h">⏳ Searching online…</div>`;if(!auto)res.querySelectorAll('[data-gmonline]').forEach(e=>e.remove());
+  const r=await gmFind(q,c,()=>seq!==gmOnSeq);if(!r)return;const {fs,kind,failed,err}=r;window._gmOnline=fs;
+  slot().innerHTML=fs.length?`<div class="h">${kind?kind[2]+" nearby and more":"Online"}</div>`+fs.map((r,i)=>`<div class="r" data-gmo="${i}"><span class="i">${r.ic}</span><span style="flex:1;min-width:0"><div class="n">${escH(r.name)}</div><div class="s">${escH(r.sub)}${" · "+walkTxt(r.d)}</div></span></div>`).join("")
+    :`<div class="h">${failed?"⚠ "+escH(err):"Nothing found online for “"+escH(q)+"”"}</div>`;
 }
+async function gmFind(q,c,stale){const nl=c[0]>50.7&&c[0]<53.7&&c[1]>3.2&&c[1]<7.3;
+  const out=[],add=(name,ll,sub,ic,w)=>{if(!ll||isNaN(ll[0]))return;out.push({name,ll,sub:sub||"",ic:ic||"📍",w:w||0});};
+  const ql=q.toLowerCase().trim(),kind=GM_KINDS.find(k=>k[0].test(ql)),esc=t=>t.replace(/[\\"]/g,"").replace(/[.*+?^${}()|[\]]/g,"\\$&");
+  const box=d=>`${c[1]-d},${c[0]+d},${c[1]+d},${c[0]-d}`;
+  const jobs=[
+    // Photon: places, streets, shops, house numbers; biased to where you are
+    netGet(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=15&lat=${c[0]}&lon=${c[1]}&location_bias_scale=0.4`,12000).then(t=>{for(const f of JSON.parse(t).features||[]){const p=f.properties||{},st=[p.street,p.housenumber].filter(Boolean).join(" ");
+      add(p.name||st||q,[f.geometry.coordinates[1],f.geometry.coordinates[0]],[p.name?st:"",p.city||p.town||p.village||p.county||"",p.osm_value&&p.osm_value!=="yes"?p.osm_value.replace(/_/g," "):""].filter(Boolean).join(", "),p.housenumber?"🏠":"📍",1);}}),
+    // Nominatim: addresses and shops (once a second at most, as its rules ask)
+    (async()=>{const wait=1100-(Date.now()-gmNomT);if(wait>0)await nap(wait);if(stale())return;gmNomT=Date.now();
+      const t=await netGet(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=10&addressdetails=1&viewbox=${box(0.4)}`,12000);
+      for(const r of JSON.parse(t)){const a=r.address||{},st=[a.road,a.house_number].filter(Boolean).join(" ");add(r.name||st||r.display_name.split(",")[0],[+r.lat,+r.lon],[r.name?st:"",a.city||a.town||a.village||a.municipality||""].filter(Boolean).join(", ")+(r.type&&r.type!=="yes"&&r.type!=="house"?" · "+r.type.replace(/_/g," "):""),a.house_number?"🏠":"📍",1);}})()];
+  // the Netherlands: every address and house from PDOK (the official address register)
+  if(nl)jobs.push(netGet(`https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=${encodeURIComponent(q)}&rows=10&lat=${c[0]}&lon=${c[1]}&fl=weergavenaam,centroide_ll,type`,12000).then(t=>{for(const d of ((JSON.parse(t).response||{}).docs||[])){const m=/POINT\(([-\d.]+) ([-\d.]+)\)/.exec(d.centroide_ll||"");if(m)add(d.weergavenaam.split(",")[0],[+m[2],+m[1]],d.weergavenaam.split(",").slice(1).join(",").trim()+(d.type&&d.type!=="adres"?" · "+d.type:""),d.type==="adres"?"🏠":"📍",1);}}));
+  // shops and places nearby: by kind ("supermarkt") or by name ("Jumbo", "Lidl", "Bar Roma")
+  if(ql.length>=3)jobs.push(overpassGet(`[out:json][timeout:20];(${kind?`nwr${kind[1]}(around:6000,${c[0]},${c[1]});`:`nwr["name"~"${esc(q)}",i](around:15000,${c[0]},${c[1]});nwr["brand"~"${esc(q)}",i](around:15000,${c[0]},${c[1]});`});out center tags 60;`).then(j=>{for(const e of j.elements||[]){const t=e.tags||{},ll=[e.lat??(e.center&&e.center.lat),e.lon??(e.center&&e.center.lon)];if(ll[0]==null)continue;
+      add(t.name||t.brand||(kind?kind[2]:q),ll,[[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" "),t["addr:city"]||"",(t.shop||t.amenity||t.tourism||"").replace(/_/g," ")].filter(Boolean).join(", ")+(t.opening_hours?" · 🕘 "+t.opening_hours:""),t.shop?"🛒":"📍",kind?3:2);}}));
+  const done=await Promise.allSettled(jobs);if(stale())return null;
+  // merge: the same place from two sources once; nearest first, with exact name matches and a found kind ahead
+  const qt=normT(q),seen=[];for(const r of out){r.d=hav(c,r.ll);const nt=normT(r.name),ft=normT(r.name+" "+r.sub);r.s=r.w+(qt.length&&qt.every(t=>ft.some(w=>w.startsWith(t)))?2:0)+(qt.length&&qt.every(t=>nt.some(w=>w.startsWith(t)))?1:0)-Math.log10(1+r.d);
+    const dup=seen.find(x=>hav(x.ll,r.ll)<0.08&&(normT(x.name).join(" ")===nt.join(" ")||x.sub===r.sub&&r.sub));if(dup){if(r.s>dup.s)Object.assign(dup,r);continue;}seen.push(r);}
+  const fs=seen.sort((a,b)=>b.s-a.s).slice(0,30),failed=done.every(d=>d.status==="rejected");
+  return {fs,kind,failed,err:failed?((done[0].reason||{}).message||"No answer"):""};}
+let gmAutoT=0;
 function gmOpen(id,ll,name){
   document.getElementById("gmRes").classList.remove("on");document.getElementById("gmQ").blur();
   if(id){gmRecent=[id,...gmRecent.filter(x=>x!==id)].slice(0,8);try{localStorage.setItem("pt-recent",JSON.stringify(gmRecent));}catch(e){}}
