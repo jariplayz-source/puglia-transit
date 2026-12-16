@@ -132,7 +132,10 @@ const RSET=["e11","e4","e14","t4","t12","t13","g9","g13","g4","s4","s14","s3","h
 const GOLDP=["e11","t4","g9","s4","h12","i4","f4","u13","n9"];   // besides the Legendaries only these come in Gold (2 per colour)
 const RARB={"e3":"U","e4":"R","e5":"L","e7":"U","t3":"U","t4":"R","t5":"L","t9":"U","g2":"U","g3":"U","g4":"R","g5":"L","g9":"R","s3":"R","s4":"R","s5":"L","h3":"R","h4":"R","h5":"L","i3":"U","i4":"R","i5":"L","i9":"U","f3":"U","f4":"R","f5":"L","f7":"U","f9":"R","u3":"R","u4":"R","u5":"L","u9":"U","n3":"U","n4":"U","e11":"R","e14":"R","e15":"U","t12":"R","t13":"R","t15":"U","g11":"U","g13":"R","s11":"U","s12":"U","s14":"R","s15":"U","h12":"R","h15":"U","i12":"R","i14":"R","f11":"U","f14":"R","u13":"R","u14":"U","u15":"U","n8":"U","n9":"R","n10":"U","e21":"U","e22":"U","e23":"U","e24":"R","e25":"L","t21":"U","t22":"U","t23":"U","t24":"R","t25":"L","g21":"U","g22":"U","g23":"U","g24":"R","g25":"L","s21":"U","s22":"U","s23":"U","s24":"R","s25":"L","h21":"U","h22":"U","h23":"U","h24":"R","h25":"L","i21":"U","i22":"U","i23":"U","i24":"R","i25":"L","f21":"U","f22":"U","f23":"U","f24":"R","f25":"L","u21":"U","u22":"U","u23":"U","u24":"R","u25":"L","n18":"U","n19":"U","n20":"U","n21":"R","n22":"R"};   // base set rarities, fixed (they used to follow the cost)
 const rarOf=id=>!C[id]?"C":isS2(id)?(n=>n<=5?"C":n<=8?"U":n===9||id[0]==="n"?"R":"L")(+id.slice(1)-(id[0]==="n"?12:15)):RARB[id]||"C";
-function deckOk(c,d2,ids){if(ids.length!==DECK)return false;const n={};for(const k of ids){const x=C[k];if(!x||![c,d2,"N"].includes(x[0]))return false;n[k]=(n[k]||0)+1;if(n[k]>(isChampCard(k)?1:3))return false;}return true;}
+function deckOk(c,d2,ids,ch){if(ids.length!==DECK)return false;const n={};for(const k of ids){const x=C[k];if(!x||![c,d2,"N"].includes(x[0]))return false;n[k]=(n[k]||0)+1;if(n[k]>(isChampCard(k)?1:3))return false;}return !champWrong(c,ids,ch);}
+/* at most one Champion card in a deck, and only your leader: the right one for your main colour and the leader you picked */
+const leaderOf=(c,ch)=>(ch?CHAMPU2:CHAMPU)[c];
+const champWrong=(c,ids,ch)=>ids.some(k=>isChampCard(k)&&k!==leaderOf(c,ch));
 const TARGET={dmg1:"enemy",dmg2:"unit",dmg3:"unit",toBase:"enemyField",bounce2:"enemySmall",bounce:"unit",buff2:"unit",buff3:"unit",buff1draw:"unit",recall:"mineField",dmgAt2:"field",weakAt1:"field",
   drain1:"enemy",dmg2draw:"unit",pump2:"mine",pump3:"mine",kill3:"enemyLe3",shieldOne:"mine",plate:"mine",shieldAt:"field",freeze:"enemy",freezeAt:"field",rootAt:"field",dmg1fz:"unit",shatter:"enemyFrozen",
   buffAt2:"field",protect:"mine",bless:"mine",spark:"unit",grow1:"mine",again:"mine",chill:"enemyStrict",root:"enemyField",
@@ -537,7 +540,7 @@ function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
     if(t===7)return a.length===12&&a[1]<3&&a.slice(2).every(x=>x<IDS.length);   // a third of your own deck
     if(t===8)return a.length%2===1&&a.length<=81&&a.slice(1).every((x,i)=>i%2?x>=1&&x<=5:x<IDS.length);   // which of your cards are shiny (only the look)
     if(t!==5||a.length<3||a.length>5||a[1]>=DL.length||a[2]>=DL.length||(a[1]===a[2]&&!a[3])||(a[4]!=null&&a[4]!==0&&a[4]!==1))return false;   // one colour only for your own decks
-    return !a[3]||deckOk(DL[a[1]],DL[a[2]],[].concat(...S.dk[k]).map(i=>IDS[i]));}
+    return !a[3]||deckOk(DL[a[1]],DL[a[2]],[].concat(...S.dk[k]).map(i=>IDS[i]),a[4]?1:0);}
   if(S.bt){if(k!==S.bt.pr)return false;if(t===6)return true;   // pass
     if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(costOf(S,k,c)>S.energy[k]+S.extra[k])return false;if(c[3]==="u")return c[6].includes("ambush")&&at(S,S.bt.d,k).length<4;return targetOk(S,k,c[7],a[2]);}
     return false;}
@@ -1383,7 +1386,7 @@ function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?
   overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",v)}<div>${html}</div></div>`);}
 /* ---------- choosing a deck, and building your own ---------- */
 const DKEY="pt-sh-decks";
-const myDecks=()=>{try{const a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a.filter(d=>d&&deckOk(d.c,d.d2,d.ids||[])||d&&d.draft):[];}catch(e){return [];}};
+const myDecks=()=>{try{const a=JSON.parse(localStorage.getItem(DKEY)||"[]");return Array.isArray(a)?a.filter(d=>d&&Array.isArray(d.ids)&&d.c&&d.d2):[];}catch(e){return [];}};
 const saveDecks=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a.slice(0,12)));}catch(e){}};
 const dname=(c,d2)=>c===d2?`${DOM[c][2]} Mono ${DOM[c][0]}`:`${DOM[c][2]} ${DOM[c][0]} + ${DOM[d2][2]} ${DOM[d2][0]}`;
 const pickV=(cc,k,vs)=>vs&&vs[k]!=null&&(vs[k]===0||((cc.c[k]||[])[vs[k]]))?vs[k]:bestVar(cc,k);   // the version chosen in the deck (if you still own it), else your best
@@ -1403,10 +1406,10 @@ function pickView(R,S,me,EL,tools,wireTools){const P=view.pk=view.pk&&view.pk.R=
   if(P.mode==="edit"){deckEditor(R,P,EL,re);return;}
   const champs=DL.split("").map(d=>`<button class="sd-ch ${P.c===d?"on":""}" data-pc="${d}" style="--dc:${dc(d)}"><img class="e" src="sh/a_${d.toLowerCase()}5.webp" alt="" style="--fy:${fyOf("sh/a_"+d.toLowerCase()+"5.webp")}"><b>${DOM[d][2]} ${DOM[d][0]}</b><small>${X.esc(CHAMP[d].n)}</small></button>`).join("");
   const twos=P.c?DL.split("").filter(d=>d!==P.c).map(d=>`<button class="sd-dm ${P.d2===d?"on":""}" data-pd="${d}" style="--dc:${dc(d)}">${DOM[d][2]} ${DOM[d][0]}</button>`).join(""):"";
-  const md=myDecks(),cc=col(),okD=d=>deckOk(d.c,d.d2,d.ids)&&deckOwned(d.ids,cc),casual=!S.mode;
+  const md=myDecks(),cc=col(),okD=d=>deckOk(d.c,d.d2,d.ids,d.ch)&&deckOwned(d.ids,cc),casual=!S.mode;
   EL.innerHTML=`${tools}<div class="gm-big">Choose your deck</div>${casual?"":`<p class="sv-note" style="text-align:center">${S.mode===1?"Ranked":"Boss duel"}: only decks made of cards you own.</p>`}
     ${md.length?`<div class="sd-sec">My decks</div><div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${(d.ch?CHAMP2:CHAMP)[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}</small></div>
-      <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${deckOk(d.c,d.d2,d.ids)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
+      <button class="sd-mini" data-de="${i}">Edit</button><button class="sd-mini go" data-dp="${i}" ${okD(d)?"":"disabled"}>Play</button></div>${champWrong(d.c,d.ids,d.ch)?`<small class="sv-note" style="display:block;color:#e0533c">Only your leader can be the Champion card: tap Edit.</small>`:""}${deckOk(d.c,d.d2,d.ids,d.ch)&&!deckOwned(d.ids,cc)?`<small class="sv-note" style="margin:-2px 0 4px 12px;display:block">Uses cards you don't own yet</small>`:""}`).join("")}</div>`:""}
     ${casual?`<div class="sd-sec">Or a ready-made deck · 1 · Champion: decides your first colour and your ability</div>`:`<div class="sd-sec">Build a deck from your cards · champion</div>`}<div class="sd-chs">${champs}</div>
     ${P.c?`<p class="sv-note" style="margin:2px 2px 0"><b>${CHAMP[P.c].ab}</b> (${CHAMP[P.c].ac}${ic("zap")}): ${CHAMP[P.c].at}</p><div class="sd-sec">2 · Second colour</div><div class="sd-dms sd-wrap">${twos}</div>`:""}
     ${P.c&&P.d2?`<p class="sv-note">${DOM[P.c][0]}: ${DOM[P.c][3]}<br>${DOM[P.d2][0]}: ${DOM[P.d2][3]}</p><div class="gm-row2"><button class="tl-act ghost" id="pkEdit">${ic("pencil")} Build my own</button>${casual?`<button class="tl-act" id="pkGo">Play the ready deck</button>`:""}</div>`:""}
@@ -1434,7 +1437,7 @@ function deckRate(ids){const n=ids.length,sc=n/DECK,b=[0,0,0,0],cnt={};let U=0,A
   const raw=100-Object.values(T).reduce((a,v)=>a+v,0),score=Math.max(0,Math.min(100,Math.round(raw)));
   return {n,b,U,A,dist,T,raw,score,grade:score>=88?"A":score>=75?"B":score>=60?"C":score>=45?"D":"E"};}
 const WHY={cheap:"a cheaper start",c3:"a smoother curve",c4:"a smoother curve",c5:"fewer expensive cards",units:"more units to hold battlefields",ans:"an answer to big enemy units",dist:"more consistent draws",pwr:"stronger in test games"};
-function deckTips(P){const cc=col(),lim=k=>Math.min(isChampCard(k)?1:3,owned(cc,k)),ids=P.ids.slice(),out=[];
+function deckTips(P){const cc=col(),lim=k=>Math.min(isChampCard(k)?(k===leaderOf(P.c,P.ch)?1:0):3,owned(cc,k)),ids=P.ids.slice(),out=[];
   const pool=SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&lim(k)>0);
   const why=(r0,r1)=>{let best="pwr",d=-1e9;for(const k in r0.T){const g=r0.T[k]-r1.T[k];if(g>d+.01){d=g;best=k;}}return WHY[best];};
   for(let step=0;step<3;step++){const r0=deckRate(ids),cnt={};ids.forEach(k=>cnt[k]=(cnt[k]||0)+1);const can=pool.filter(k=>(cnt[k]||0)<lim(k));let best=null;
@@ -1460,9 +1463,9 @@ function deckCheck(P){const r=deckRate(P.ids),tips=deckTips(P),n=r.n,sc=n/DECK;
     ${n?`<div class="dk-cv">${r.b.map((v,i)=>`<div><span class="bd" style="bottom:${tg[i][0]*sc/mx*100}%;height:${(tg[i][1]-tg[i][0])*sc/mx*100}%"></span><i style="height:${v/mx*100}%;background:${v<tg[i][0]*sc-.5||v>tg[i][1]*sc+.5?"#e0a21a":"var(--tc)"}"></i><b>${v}</b><small>${["1–2","3","4","5+"][i]}</small></div>`).join("")}</div><p class="dk-cap">Cards per energy cost. Shaded: the target.</p>`:""}
     ${tips.length?`<div class="dk-sg"><b>${n<DECK?"Add next":"Suggested changes"}</b>${tips.map((t,i)=>`<div class="dk-row">${t.cut?`${chip(t.cut)}<span class="ar">→</span>`:`<span class="ar">＋</span>`}${chip(t.add)}${i===0?`<button class="sd-mini" id="dkApply">${t.cut?"Swap":"Add"}</button>`:""}<small>${t.why}</small></div>`).join("")}</div>`:`<p class="dk-done">${n>=DECK?"No changes to suggest with the cards you own. Open packs for more options.":`You have put in every card you own for ${P.d2===P.c?"this colour":"these colours"}. Open packs for more cards${P.d2===P.c?", or add a second colour":""}.`}</p>`}
     <button class="sd-mini" id="dkG">${sxi("guide")} Deck guide</button></div>`;}
-function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+1);const ok=deckOk(P.c,P.d2,P.ids),n=P.ids.length;
+function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+1);const ok=deckOk(P.c,P.d2,P.ids,P.ch),n=P.ids.length;
   const pool=SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])&&(P.f==="all"||C[k][0]===P.f));
-  const cc=col();pool.sort((a,b)=>(owned(cc,b)?1:0)-(owned(cc,a)?1:0)||C[a][4]-C[b][4]);const max=k=>Math.min(isChampCard(k)?1:3,owned(cc,k));   // only cards you own
+  const cc=col();pool.sort((a,b)=>(owned(cc,b)?1:0)-(owned(cc,a)?1:0)||C[a][4]-C[b][4]);const max=k=>Math.min(isChampCard(k)?(k===leaderOf(P.c,P.ch)?1:0):3,owned(cc,k));   // only cards you own; of the Champions only your leader
   EL.innerHTML=`<div class="sd-ed"><div class="sd-edtop"><div><b>${dname(P.c,P.d2)}</b><small>Champion: ${(P.ch?CHAMP2:CHAMP)[P.c].n}</small></div><span class="sd-cnt ${ok?"ok":""}">${n}/${DECK}</span></div>
     ${deckCheck(P)}
     ${SET2ON()?`<div class="sd-sec">Leader</div><div class="sd-dms sd-wrap">${[CHAMP,CHAMP2].map((X2,i)=>{const has=i===0||owned(col(),CHAMPU2[P.c])>0;return `<button class="sd-dm ${(P.ch||0)===i?"on":""}" data-elc="${i}" ${has?"":"disabled"} style="--dc:${dc(P.c)}">${X.esc(X2[P.c].n.split(",")[0])}${has?"":" · not found yet"}</button>`;}).join("")}</div><p class="sv-note" style="margin:4px 0 0"><b>${(P.ch?CHAMP2:CHAMP)[P.c].ab}</b> (${(P.ch?CHAMP2:CHAMP)[P.c].ac}${ic("zap")}): ${(P.ch?CHAMP2:CHAMP)[P.c].at}</p>`:""}
@@ -1478,19 +1481,19 @@ function deckEditor(R,P,EL,re){const cnt={};P.ids.forEach(k=>cnt[k]=(cnt[k]||0)+
   EL.querySelectorAll("[data-ec]").forEach(b=>b.onclick=()=>{X.tapv();const c=b.dataset.ec;setDom(c,P.d2===P.c?c:P.d2===c?P.c:P.d2);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
   EL.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>{X.tapv();setDom(P.c,b.dataset.ed);if(P.f!=="all"&&P.f!=="N"&&![P.c,P.d2].includes(P.f))P.f="all";lift();});
   EL.querySelectorAll("[data-ef]").forEach(b=>b.onclick=()=>{X.tapv();P.f=b.dataset.ef;lift();});
-  EL.querySelectorAll("[data-elc]").forEach(b=>b.onclick=()=>{X.tapv();P.ch=+b.dataset.elc;lift();});
+  EL.querySelectorAll("[data-elc]").forEach(b=>b.onclick=()=>{X.tapv();const old=leaderOf(P.c,P.ch);P.ch=+b.dataset.elc;const nw=leaderOf(P.c,P.ch);P.ids=P.ids.map(k=>k===old&&owned(col(),nw)?nw:k).filter(k=>!isChampCard(k)||k===nw);lift();});
   EL.querySelectorAll("[data-ep]").forEach(b=>b.onclick=()=>{X.tapv();P.ids.push(b.dataset.ep);lift();});
   EL.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>{X.tapv();const k=b.dataset.ev,o=[0,1,2,3,4,5].filter(v=>(cc.c[k]||[])[v]);P.vs=P.vs||{};P.vs[k]=o[(o.indexOf(pickV(cc,k,P.vs))+1)%o.length];lift();});   // tap: the next version you own
   EL.querySelectorAll("[data-em]").forEach(b=>b.onclick=()=>{X.tapv();const i=P.ids.lastIndexOf(b.dataset.em);if(i>=0)P.ids.splice(i,1);lift();});
   EL.querySelectorAll("[data-ei]").forEach(b=>b.onclick=()=>{const ci=+b.dataset.ei;inspectUnit(R.S,ci,null,R.mySlot());});
   {const g=EL.querySelector("#dkG");if(g)g.onclick=()=>{X.tapv();deckGuide();};
    const ap=EL.querySelector("#dkApply");if(ap)ap.onclick=()=>{X.tapv();const t=deckTips(P)[0];if(!t)return;if(t.cut){const i=P.ids.indexOf(t.cut);if(i>=0)P.ids.splice(i,1);}P.ids.push(t.add);lift();};}
-  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ch:P.ch||0,ids:P.ids.slice(),vs:{...(P.vs||{})},draft:!deckOk(P.c,P.d2,P.ids)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
+  const save=()=>{keep();const a=myDecks(),d={n:P.n,c:P.c,d2:P.d2,ch:P.ch||0,ids:P.ids.slice(),vs:{...(P.vs||{})},draft:!deckOk(P.c,P.d2,P.ids,P.ch)};if(P.idx>=0&&a[P.idx])a[P.idx]=d;else{a.unshift(d);P.idx=0;}saveDecks(a);};
   EL.querySelector("#edBack").onclick=()=>{X.tapv();P.mode="list";re();};
   EL.querySelector("#edFill").onclick=()=>{X.tapv();const c2={};P.ids.forEach(k=>c2[k]=(c2[k]||0)+1);
     for(const k of starterIds(P.c,P.d2).concat(SEEN().filter(k=>[P.c,P.d2,"N"].includes(C[k][0])))){if(P.ids.length>=DECK)break;if((c2[k]||0)<max(k)){P.ids.push(k);c2[k]=(c2[k]||0)+1;}}lift();};
-  EL.querySelector("#edSave").onclick=()=>{X.tapv();save();X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);lift();};
-  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids)?"Deck saved":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`);re();return;}sendDeck(R,P.c,P.d2,P.ids.slice(),P.vs,P.ch&&owned(col(),CHAMPU2[P.c])?1:0);re();};
+  EL.querySelector("#edSave").onclick=()=>{X.tapv();save();X.toast(deckOk(P.c,P.d2,P.ids,P.ch)?"Deck saved":(champWrong(P.c,P.ids,P.ch)?"Saved: only your leader can be the Champion card in this deck":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`));lift();};
+  EL.querySelector("#edPlay").onclick=()=>{X.tapv();save();P.mode="list";if(P.solo){X.toast(deckOk(P.c,P.d2,P.ids,P.ch)?"Deck saved":(champWrong(P.c,P.ids,P.ch)?"Saved: only your leader can be the Champion card in this deck":`Saved: ${DECK-P.ids.length} cards still to add before you can play it`));re();return;}sendDeck(R,P.c,P.d2,P.ids.slice(),P.vs,P.ch&&owned(col(),CHAMPU2[P.c])?1:0);re();};
   const del=EL.querySelector("#edDel");if(del)del.onclick=()=>{X.tapv();const a=myDecks();a.splice(P.idx,1);saveDecks(a);P.mode="list";X.toast("Deck deleted");re();};}
 
 /* ===== Pocket-style look: calm light surfaces, crisp hairlines, a bottom navigation bar, one teal accent, no emoji in the chrome ===== */
@@ -2939,7 +2942,7 @@ function decksHome(EL){const P=decksHome.P=decksHome.P||{mode:"list",solo:true},
   const md=myDecks(),cc=col();
   EL.innerHTML=`<div class="sh-dkh"><div class="dk-hero"><div><b>Your decks</b><small>Build a deck from the cards you own. You pick it before a match, in every mode.</small></div><button class="tl-act" id="dkNew">＋ New deck</button></div>
     <div class="gm-how" style="margin-bottom:12px"><button id="dkGuide"><i class="mi">${sxi("guide")}</i><span><b>How to build a strong deck</b><small>Five steps for beginners: colours, energy, units and spells.</small></span>${sxi("chev","ch")}</button></div>
-    ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${(d.ch?CHAMP2:CHAMP)[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
+    ${md.length?`<div class="sd-decks">${md.map((d,i)=>`<div class="sd-dk" style="--dc:${dc(d.c)};--dc2:${dc(d.d2)}"><div><b>${(d.n?X.esc(d.n):dname(d.c,d.d2))}</b><small>${(d.ch?CHAMP2:CHAMP)[d.c].n} · ${dname(d.c,d.d2)} · ${d.ids.length}/${DECK}${deckOk(d.c,d.d2,d.ids,d.ch)?(deckOwned(d.ids,cc)?"":" · uses cards you don't own yet"):champWrong(d.c,d.ids,d.ch)?" · only your leader can be its Champion: edit it":" · not finished"}</small></div><button class="sd-mini" data-de="${i}">Edit</button></div>`).join("")}</div>`
       :`<ol class="dk-steps"><li>Tap <b>New deck</b> and pick a champion: its colour is your main colour.</li><li>Pick a second colour.</li><li>Add ${DECK} cards, or tap <b>Fill up</b> to start from the ready-made deck and swap cards from there.</li></ol>`}
     <p class="sv-note">A deck is ${DECK} cards from your two colours plus neutral cards: at most 3 of a card and 1 champion.</p></div>`;
   EL.querySelector("#dkNew").onclick=()=>{X.tapv();const [c,d2]=ownPair(cc);Object.assign(P,{mode:"edit",ch:0,c,d2,ids:[],vs:{},n:"",idx:-1,f:"all"});re();};
@@ -3094,7 +3097,7 @@ const lobbyG=t=>({id:"rk",name:"Ranked",topic:t,key:RKEY,me:{id:rid(),name:(type
 async function lobbyRead(G,since){if(typeof netGet!=="function"||typeof RELAY2==="undefined")return [];const txt=await netGet(`${RELAY2}${G.topic}/json?poll=1&since=${since}`,8000);const out=[];
   for(const line of txt.split("\n")){if(!line.trim())continue;let o;try{o=JSON.parse(line);}catch(e){continue;}if(o.event!=="message")continue;G.last=o.id;const env=typeof gDec==="function"?gDec(o.message,G):null;if(env)out.push(env);}return out;}
 let SEEK=null;
-function homeRank(P,c){const ok=myDecks().some(d=>deckOk(d.c,d.d2,d.ids)&&deckOwned(d.ids,c));const r=c.rk;
+function homeRank(P,c){const ok=myDecks().some(d=>deckOk(d.c,d.d2,d.ids,d.ch)&&deckOwned(d.ids,c));const r=c.rk;
   P.innerHTML=`<div class="sh-hero"><div class="hx"><b>Rating</b><span>${r.r}</span></div><small>${r.w} won · ${r.l} lost · ${rankName(r.r)}</small></div>
     ${SEEK?`<div class="gm-big">Looking for an opponent…</div><p class="sv-note" style="text-align:center">${SEEK.msg||""}</p><div class="gm-row2"><button class="tl-act ghost" id="rkStop">Stop looking</button></div>`
       :`<div class="gm-row2"><button class="tl-act" id="rkGo" ${ok?"":"disabled"}>${sxi("play")}Find a ranked match</button></div>${ok?"":`<p class="sv-note">You need a deck of ${DECK} cards that you own: build one under Cards → My decks.</p>`}`}
