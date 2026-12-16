@@ -352,6 +352,7 @@ body.tab-map main{padding-top:0}
 .seg{display:flex;background:var(--chip);border-radius:22px;padding:3px;gap:3px;margin-top:8px}
 .seg button{flex:1;border:0;background:transparent;color:var(--ink);border-radius:20px;padding:9px 6px;font-size:14px;font-weight:600}
 .seg button.on{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+.fu .fp{align-self:center;font:800 16px system-ui;padding:4px 8px;border-radius:10px;background:var(--chip);white-space:nowrap}.fu .fp.low{background:#2fbf71;color:#fff}.fu-avg{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--chip)}.fu-avg b{font:800 22px system-ui}.fu-avg small{color:var(--muted)}
 html[data-theme="dark"] .seg button.on{background:var(--accent-soft)}
 details.adv>summary{cursor:pointer;color:var(--muted);font-weight:600;padding:8px 2px;list-style:none}
 details.adv>summary::-webkit-details-marker{display:none}
@@ -1172,11 +1173,12 @@ html:not([data-theme="dark"]) .pv[data-pv="float"]{--pv-bg:hsl(var(--pvh,150) 12
     <div class="kit" id="kitStrip"><div><b>Guides &amp; tools</b><small>First aid, survival, compass, torch · offline</small></div>
       <div class="kit-q"><button data-tool="compass" style="--tc:var(--skin-tc,#e4572e)" aria-label="Compass"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2.2 5-4.8 2 2.2-5z"/></svg></button><button data-tool="torch" style="--tc:var(--skin-tc,#c99a10)" aria-label="Torch"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h8l-1.5 5h-5zM9.5 8h5v11.5a1.5 1.5 0 0 1-1.5 1.5h-2a1.5 1.5 0 0 1-1.5-1.5z"/><path d="M12 12.5v2"/></svg></button><button data-tool="where" style="--tc:var(--skin-tc,#3d8fd6)" aria-label="Where am I"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-6.5-6.2-6.5-11.2a6.5 6.5 0 0 1 13 0C18.5 14.8 12 21 12 21z"/><circle cx="12" cy="9.8" r="2.4"/></svg></button></div>
       <button class="kit-all" data-svopen>All</button></div>
-    <div class="seg hseg" id="hSegT"><button data-hseg="today" class="on">Today</button><button data-hseg="trains">Trains &amp; buses</button></div>
-    <div class="seg hseg" id="hSegH"><button data-hseg="now" class="on">Now</button><button data-hseg="ov">Transit</button><button data-hseg="roads">Roads</button></div>
+    <div class="seg hseg" id="hSegT"><button data-hseg="today" class="on">Today</button><button data-hseg="trains">Trains &amp; buses</button><button data-hseg="fuel">Fuel</button></div>
+    <div class="seg hseg" id="hSegH"><button data-hseg="now" class="on">Now</button><button data-hseg="ov">Transit</button><button data-hseg="roads">Roads</button><button data-hseg="fuel">Fuel</button></div>
     <div id="nlHome"></div>
     <div data-hp="today"><div class="card" id="hereBox" style="display:none"></div>
     <div class="card back" id="backBox"></div></div>
+    <div data-hp="fuel" hidden><div class="card" id="fuelBox"></div></div>
     <div data-hp="trains" hidden><div class="seg" id="tmSeg" style="margin:10px 0 2px"><button data-tmode="rail" class="on">Train</button><button data-tmode="bus">Bus</button><button data-tmode="all">All</button></div><div class="card" id="depBox"></div><div class="card" id="itPlan" hidden></div></div>
   </section>
 
@@ -1883,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.42";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.43";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.43", "New Fuel tab: prices per station in Italy, the national average and nearby stations in the Netherlands."],
  ["1.75.42", "Shards: one Champion card per deck."],
  ["1.75.41", "Shards: every copy keeps its own version (gold, alt art)."],
  ["1.75.40", "Shards: tap a keyword to read what it means; shiny cards only as many as you own."],
@@ -4338,12 +4341,80 @@ document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#se
   if(c.dataset.mset){SET_MODE=c.dataset.mset;try{localStorage.setItem("pt-appmode",SET_MODE);}catch(x){}}
   appliedKey="";applyCountry();renderSet();});
 
+/* ---------- Fuel: prices near you ----------
+   Italy: every station with its own prices (MIMIT open data, IODL 2.0: what each station reported, as it stood at 8:00 on the day of the file; refreshed once a day).
+   Netherlands: no open per-station prices exist, so the national average of the day (CBS open data, CC BY 4.0) and the stations near you (OpenStreetMap).
+   Everything is kept on the phone, so the last prices still show without internet. */
+var FUELT="benzina",FUELS="price",FUEL={};try{FUELT=localStorage.getItem("pt-fuelt")||"benzina";FUELS=localStorage.getItem("pt-fuels")||"price";FUEL=JSON.parse(localStorage.getItem("pt-fuel"))||{};}catch(e){}
+const FUELN={benzina:"Petrol",diesel:"Diesel",gpl:"LPG"},fuelBusy={};
+const saveFuel=()=>{try{localStorage.setItem("pt-fuel",JSON.stringify(FUEL));}catch(e){}};
+const fuelMine=()=>me?[me.lat,me.lon]:null;
+function fuelStale(c,maxH,km){const p=fuelMine();return !c||Date.now()-c.at>maxH*36e5||(p&&c.c&&hav(p,c.c)>km);}
+/* Italy: the two daily files, about 4 MB each; only the stations within 30 km are kept */
+async function loadFuelIt(force){const p=fuelMine();if(!p||fuelBusy.it)return;const c=FUEL.it;if(!force&&!fuelStale(c,10,15))return;if(isOffline()){if(c)c.cached=true;return renderFuel();}
+  fuelBusy.it=true;FUEL.err="";renderFuel();
+  try{const A=await netGet("https://www.mimit.gov.it/images/exportCSV/anagrafica_impianti_attivi.csv",90000),st={},near=[];
+    const L=A.split("\n");for(let i=2;i<L.length;i++){const f=L[i].split("|");if(f.length<10)continue;const lat=+f[8],lon=+f[9];if(!lat||!lon)continue;const d=hav(p,[lat,lon]);if(d>30)continue;
+      const s={id:f[0],br:(f[2]||"").trim(),nm:(f[4]||"").replace(/\s+/g," ").trim(),ad:(f[5]||"").replace(/\s+/g," ").trim(),tw:(f[6]||"").trim(),lat,lon,hw:/autostrad/i.test(f[3]||""),pr:{}};st[s.id]=s;near.push(s);}
+    const P=await netGet("https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv",90000),PL=P.split("\n"),day=((PL[0]||"").match(/\d{4}-\d\d-\d\d/)||[""])[0];
+    for(let i=2;i<PL.length;i++){const f=PL[i].split("|"),s=st[f[0]];if(!s)continue;const t=(f[1]||"").trim(),k=t==="Benzina"?"benzina":t==="Gasolio"?"diesel":t==="GPL"?"gpl":null;if(!k)continue;
+      const v=+f[2];if(!(v>0.3&&v<5))continue;const self=f[3]==="1"?0:1,a=s.pr[k]=s.pr[k]||[null,null];if(a[self]==null||v<a[self])a[self]=v;}
+    FUEL.it={at:Date.now(),c:p,day,st:near.filter(s=>Object.keys(s.pr).length).map(s=>[s.br,s.nm,s.ad,s.tw,+s.lat.toFixed(5),+s.lon.toFixed(5),s.hw?1:0,s.pr])};saveFuel();}
+  catch(e){FUEL.err=/internet/i.test(e.message)?"📴 No internet: fuel prices need a connection.":"Fuel prices didn't load ("+e.message+")";if(c)c.cached=true;}
+  finally{fuelBusy.it=false;renderFuel();}}
+/* Netherlands: today's national average and the stations around you */
+async function loadFuelNl(force){const p=fuelMine();if(fuelBusy.nl)return;const c=FUEL.nl||{};if(isOffline()){c.cached=true;FUEL.nl=c;return renderFuel();}
+  const needAvg=force||!c.avg||Date.now()-c.avgAt>6*36e5,needSt=p&&(force||!c.st||Date.now()-c.stAt>7*864e5||hav(p,c.c)>4);if(!needAvg&&!needSt)return;
+  fuelBusy.nl=true;FUEL.err="";renderFuel();
+  try{if(needAvg){const d=new Date(Date.now()-21*864e5),q=`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,"0")}${String(d.getDate()).padStart(2,"0")}`;
+      const j=JSON.parse(await netGet(`https://opendata.cbs.nl/ODataApi/odata/80416ned/TypedDataSet?$filter=Perioden%20ge%20%27${q}%27`,30000)),v=(j.value||[]).filter(r=>r.BenzineEuro95_1).sort((a,b)=>a.Perioden<b.Perioden?1:-1)[0];
+      if(v){c.avg={day:v.Perioden,benzina:v.BenzineEuro95_1,diesel:v.Diesel_2,gpl:v.Lpg_3};c.avgAt=Date.now();}}
+    if(needSt){const j=await overpassGet(`[out:json][timeout:25];nwr["amenity"="fuel"](around:8000,${p[0]},${p[1]});out center tags 80;`);
+      c.st=(j.elements||[]).map(e=>{const t=e.tags||{},lat=e.lat||(e.center&&e.center.lat),lon=e.lon||(e.center&&e.center.lon);return lat?[t.brand||t.operator||"",t.name||"",[t["addr:street"],t["addr:housenumber"]].filter(Boolean).join(" "),t["addr:city"]||"",+lat.toFixed(5),+lon.toFixed(5),/motorway/.test(t.highway||"")?1:0,{},t.fuel_lpg==="yes"?1:0,t.automated==="yes"||t.self_service==="only"?1:0]:null;}).filter(Boolean);
+      c.stAt=Date.now();c.c=p;}
+    c.cached=false;FUEL.nl=c;saveFuel();}
+  catch(e){FUEL.err=/internet/i.test(e.message)?"📴 No internet: fuel prices need a connection.":"Fuel info didn't load ("+e.message+")";c.cached=true;FUEL.nl=c;}
+  finally{fuelBusy.nl=false;renderFuel();}}
+function loadFuel(force){const cc=curCountry();if(cc==="it")return loadFuelIt(force);if(cc==="nl")return loadFuelNl(force);renderFuel();}
+const euro=v=>v==null?"–":"€"+v.toFixed(3).replace(".",",");
+const ddmm=s=>{const m=String(s||"").match(/(\d{4})-?(\d\d)-?(\d\d)/);return m?new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString("en-GB",{day:"numeric",month:"short"}):"";};
+var fuelAll=false;
+function renderFuel(){const b=document.getElementById("fuelBox");if(!b)return;const cc=curCountry(),p=fuelMine(),t=FUELT;
+  const seg=`<div class="seg" style="margin-top:6px">${Object.entries(FUELN).map(([k,l])=>`<button data-fuelt="${k}" class="${t===k?"on":""}">${l}</button>`).join("")}</div>`;
+  let body="",note="";
+  if(cc==="it"){const c=FUEL.it,busy=fuelBusy.it;
+    if(!p)body=`<div class="small">Waiting for your location…</div>`;
+    else if(!c)body=busy?`<div class="small">⏳ Getting today's prices (about 8 MB, once a day)…</div>`:FUEL.err?`<div class="live-err">${escH(FUEL.err)}</div>`:`<div class="small">…</div>`;
+    else{const L=c.st.map(s=>{const a=s[7][t];return a?{s,self:a[0],serv:a[1],best:a[0]!=null?a[0]:a[1],d:hav(p,[s[4],s[5]])}:null;}).filter(Boolean);
+      const within=L.filter(x=>x.d<=(fuelAll?30:12));within.sort((x,y)=>FUELS==="price"?x.best-y.best||x.d-y.d:x.d-y.d);const low=within.length?Math.min(...within.map(x=>x.best)):0;
+      const shown=within.slice(0,fuelAll?40:10);
+      body=(busy?`<div class="small">⏳ Updating…</div>`:"")+(FUEL.err?`<div class="live-err">${escH(FUEL.err)}</div>`:"")+offNote(c.at,c.cached)+
+        `<div class="seg" style="margin-top:6px"><button data-fuels="price" class="${FUELS==="price"?"on":""}">Cheapest</button><button data-fuels="dist" class="${FUELS==="dist"?"on":""}">Nearest</button></div>`+
+        (shown.length?shown.map((x,i)=>{const s=x.s,nm=s[0]&&s[0]!=="Pompe Bianche"?s[0]:s[1]||"Station";return `<div class="rd fu" data-fui="${i}" style="cursor:pointer"><span class="ri">⛽</span><span style="flex:1;min-width:0"><b>${escH(nm)}</b>${s[6]?` <span class="badge">motorway</span>`:""}<br><span class="rdw">${escH([s[2].replace(/\b\d{5}\b/g,"").replace(/\s+/g," ").trim(),s[3]].filter(Boolean).join(", ").toLowerCase().replace(/(^|[\s,'])\S/g,m=>m.toUpperCase()))}</span><br><span class="tr">${kmTxt(x.d)} ${dirTo(p,[s[4],s[5]])}${x.self!=null&&x.serv!=null?` · served ${euro(x.serv)}`:x.self==null?" · served only":""}</span></span><span class="fp${x.best===low?" low":""}">${euro(x.best)}</span></div>`;}).join(""):`<div class="small">No ${FUELN[t].toLowerCase()} prices within ${fuelAll?30:12} km.</div>`)+
+        `<div class="btns">${L.length>shown.length||fuelAll?`<button class="btn ghost" id="fuAll">${fuelAll?"Show less":"More, up to 30 km"}</button>`:""}<button class="btn ghost" id="fuRef">🔄 Refresh</button></div>`;
+      note=`Self-service price per litre, as each station reported it to the Italian ministry (MIMIT open data)${c.day?`, at 8:00 on ${ddmm(c.day)}`:""}. Prices can have changed since.`;
+      b._fu=shown;}}
+  else if(cc==="nl"){const c=FUEL.nl||{},busy=fuelBusy.nl,a=c.avg;
+    const near=p&&c.st?c.st.map(s=>({s,d:hav(p,[s[4],s[5]])})).filter(x=>t!=="gpl"||x.s[8]).sort((x,y)=>x.d-y.d).slice(0,fuelAll?40:10):[];
+    body=(busy?`<div class="small">⏳ Getting fuel info…</div>`:"")+(FUEL.err?`<div class="live-err">${escH(FUEL.err)}</div>`:"")+offNote(c.avgAt,c.cached)+
+      (a?`<div class="fu-avg"><span>Average in the Netherlands<br><small>${ddmm(a.day)} · CBS</small></span><b>${euro(a[t])}</b></div>`:busy?"":`<div class="small">No average price yet.</div>`)+
+      (near.length?`<div class="small" style="margin:8px 0 2px">Stations near you${t==="gpl"?" with LPG":""}</div>`+near.map((x,i)=>{const s=x.s,nm=s[0]||s[1]||"Fuel station";return `<div class="rd fu" data-fui="${i}" style="cursor:pointer"><span class="ri">⛽</span><span style="flex:1;min-width:0"><b>${escH(nm)}</b>${s[9]?` <span class="badge">unmanned</span>`:""}${s[6]?` <span class="badge">motorway</span>`:""}<br><span class="rdw">${escH([s[1]!==nm?s[1]:"",s[2],s[3]].filter(Boolean).join(", "))}</span></span><span class="tr" style="align-self:center">${kmTxt(x.d)} ${dirTo(p,[s[4],s[5]])}</span></div>`;}).join(""):"")+
+      `<div class="btns">${c.st&&c.st.length>near.length||fuelAll?`<button class="btn ghost" id="fuAll">${fuelAll?"Show less":"All stations nearby"}</button>`:""}<button class="btn ghost" id="fuRef">🔄 Refresh</button></div>`;
+    note=`Stations in the Netherlands don't share their prices openly yet, so there's no price per station here. Unmanned stations and those away from the motorway are usually cheapest. Average: CBS open data. Stations: © OpenStreetMap.`;
+    b._fu=near.map(x=>x);}
+  else body=`<div class="small">Fuel prices work in Italy (per station) and the Netherlands (national average).</div>`;
+  b.innerHTML=`<div class="trip-h"><div class="dest">⛽ Fuel near you</div></div>${seg}${body}${note?`<p class="small" style="margin-top:8px">${note}</p>`:""}`;
+  b.querySelectorAll("[data-fuelt]").forEach(x=>x.onclick=()=>{FUELT=x.dataset.fuelt;try{localStorage.setItem("pt-fuelt",FUELT);}catch(e){}renderFuel();});
+  b.querySelectorAll("[data-fuels]").forEach(x=>x.onclick=()=>{FUELS=x.dataset.fuels;try{localStorage.setItem("pt-fuels",FUELS);}catch(e){}renderFuel();});
+  const al=b.querySelector("#fuAll");if(al)al.onclick=()=>{fuelAll=!fuelAll;renderFuel();};const rf=b.querySelector("#fuRef");if(rf)rf.onclick=()=>loadFuel(true);
+  b.querySelectorAll("[data-fui]").forEach(el=>el.onclick=()=>{const x=(b._fu||[])[+el.dataset.fui];if(!x)return;const s=x.s;try{showTab("map");}catch(e){}gmOpen(null,[s[4],s[5]],"⛽ "+(s[0]||s[1]||"Fuel"));});}
+
 /* ---------- Home sections (Today / Trains / Day trips, or Now / Transit / Roads at home) ---------- */
 var HPANE={travel:"today",home:"now"};try{Object.assign(HPANE,JSON.parse(localStorage.getItem("pt-hpane"))||{});}catch(e){}
-function homePane(k){const home=["now","ov","roads"].includes(k);HPANE[home?"home":"travel"]=k;try{localStorage.setItem("pt-hpane",JSON.stringify(HPANE));}catch(e){}applyPane();}
+function homePane(k){const home=k==="fuel"?appMode()==="home":["now","ov","roads"].includes(k);HPANE[home?"home":"travel"]=k;try{localStorage.setItem("pt-hpane",JSON.stringify(HPANE));}catch(e){}applyPane();}
 function applyPane(){let k=HPANE[appMode()==="home"?"home":"travel"];if(k==="trips")k="today";if(k==="roads"&&curCountry()!=="nl")k="now";
   document.querySelectorAll("#v-dest [data-hp]").forEach(p=>p.hidden=p.dataset.hp!==k);
-  document.querySelectorAll("[data-hseg]").forEach(b=>b.classList.toggle("on",b.dataset.hseg===k));if(k==="trains")try{applyTrainsMode();}catch(e){}}
+  document.querySelectorAll("[data-hseg]").forEach(b=>b.classList.toggle("on",b.dataset.hseg===k));if(k==="trains")try{applyTrainsMode();}catch(e){}if(k==="fuel")try{renderFuel();loadFuel();}catch(e){}}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-hseg]");if(!b)return;homePane(b.dataset.hseg);window.scrollTo({top:0});});
 function segBadge(k,n){const b=document.querySelector(`[data-hseg="${k}"]`);if(!b)return;let s=b.querySelector(".n");if(!n){if(s)s.remove();return;}if(!s){s=document.createElement("span");s.className="n";b.appendChild(s);}s.textContent=n;}
 
