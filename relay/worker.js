@@ -22,7 +22,7 @@ const newId = () => { const a = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTU
    GET /shards/boxes        -> {"E":{"n":3,"left":17,"legs":1}, ...}   (a pack type that was never opened is missing: a new sealed box)
    GET /shards/pull/<type>  -> takes the next pack: {"n","leg","left","legs","emptied","next":{"n","left","legs"}}
    When the last pack is taken, the next box (n + 1) is put in its place straight away. */
-const BOX = 24, BOXL = 2, PTYPE = /^[ETGSHIFUX]$/;
+const BOX = 24, BOXL = 2, PTYPE = /^[ETGSHIFUX]2?$/;   // a "2" after the letter: the Riftfall (set 2) box
 let shReady = false;
 const newBox = () => { const k = Array(BOX).fill("0"); for (let i = 0; i < BOXL; i++) k[i] = "1";
   for (let i = k.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [k[i], k[j]] = [k[j], k[i]]; } return k.join(""); };
