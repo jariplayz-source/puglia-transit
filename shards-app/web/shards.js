@@ -1742,6 +1742,7 @@ async function pullShared(pid){if(!shNet())return null;for(let t=0;t<2;t++){try{
 const newFlags=()=>{const k=Array(BOX).fill(0);for(let i=0;i<BOXL;i++)k[i]=1;for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;};
 /* what a shelf slot shows: the shared box, a box you bought (own), or your phone's own box when there's no relay */
 function bview(c,sl){if(sl.own!=null){const b=(c.own||[])[sl.own];return b?{k:b.k,s:b.s,n:b.n,own:true}:null;}
+  {const k=bk(sl.id,sl.set),lb=(c.bx||{})[k],v=SHB[k];if(SHARED()&&lb&&!lb.s&&lb.k.length&&(!v||v.left>=BOX)&&!shbNo(k))shbNo(k,1);}
   if(SHARED()&&!shbNo(bk(sl.id,sl.set))){const v=SHB[bk(sl.id,sl.set)]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
   return (c.bx||{})[bk(sl.id,sl.set)]||null;}
 function boxOf(c,pid){c.bx=c.bx||{};let b=c.bx[pid];if(!b||!b.k.length){b=c.bx[pid]={k:newFlags(),s:true,n:(b?b.n:0)+1};}return b;}
