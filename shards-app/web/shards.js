@@ -130,12 +130,390 @@ function starterIds(c,d2){const L=[];IDS.filter(k=>C[k][0]===c&&BASE(k)).forEach
 const RAR={C:["Common","●"],U:["Uncommon","◆"],R:["Rare",""],L:["Legendary",""]};
 const RSET=["e11","e4","e14","t4","t12","t13","g9","g13","g4","s4","s14","s3","h12","h4","h3","i4","i12","i14","f4","f14","f9","u13","u4","u3","n9"];   // Rares: the strong, pricey units (3 per colour)
 const GOLDP=["e11","t4","g9","s4","h12","i4","f4","u13","n9"];   // besides the Legendaries only these come in Gold (2 per colour)
-const rarOf=id=>!C[id]?"C":isS2(id)?(n=>n<=5?"C":n<=8?"U":n===9||id[0]==="n"?"R":"L")(+id.slice(1)-(id[0]==="n"?12:15)):isChampCard(id)?"L":RSET.includes(id)?"R":C[id][4]>=3?"U":"C";
+const RARB={"e3":"U","e4":"R","e5":"L","e7":"U","t3":"U","t4":"R","t5":"L","t9":"U","g2":"U","g3":"U","g4":"R","g5":"L","g9":"R","s3":"R","s4":"R","s5":"L","h3":"R","h4":"R","h5":"L","i3":"U","i4":"R","i5":"L","i9":"U","f3":"U","f4":"R","f5":"L","f7":"U","f9":"R","u3":"R","u4":"R","u5":"L","u9":"U","n3":"U","n4":"U","e11":"R","e14":"R","e15":"U","t12":"R","t13":"R","t15":"U","g11":"U","g13":"R","s11":"U","s12":"U","s14":"R","s15":"U","h12":"R","h15":"U","i12":"R","i14":"R","f11":"U","f14":"R","u13":"R","u14":"U","u15":"U","n8":"U","n9":"R","n10":"U","e21":"U","e22":"U","e23":"U","e24":"R","e25":"L","t21":"U","t22":"U","t23":"U","t24":"R","t25":"L","g21":"U","g22":"U","g23":"U","g24":"R","g25":"L","s21":"U","s22":"U","s23":"U","s24":"R","s25":"L","h21":"U","h22":"U","h23":"U","h24":"R","h25":"L","i21":"U","i22":"U","i23":"U","i24":"R","i25":"L","f21":"U","f22":"U","f23":"U","f24":"R","f25":"L","u21":"U","u22":"U","u23":"U","u24":"R","u25":"L","n18":"U","n19":"U","n20":"U","n21":"R","n22":"R"};   // base set rarities, fixed (they used to follow the cost)
+const rarOf=id=>!C[id]?"C":isS2(id)?(n=>n<=5?"C":n<=8?"U":n===9||id[0]==="n"?"R":"L")(+id.slice(1)-(id[0]==="n"?12:15)):RARB[id]||"C";
 function deckOk(c,d2,ids){if(ids.length!==DECK)return false;const n={};for(const k of ids){const x=C[k];if(!x||![c,d2,"N"].includes(x[0]))return false;n[k]=(n[k]||0)+1;if(n[k]>(isChampCard(k)?1:3))return false;}return true;}
 const TARGET={dmg1:"enemy",dmg2:"unit",dmg3:"unit",toBase:"enemyField",bounce2:"enemySmall",bounce:"unit",buff2:"unit",buff3:"unit",buff1draw:"unit",recall:"mineField",dmgAt2:"field",weakAt1:"field",
   drain1:"enemy",dmg2draw:"unit",pump2:"mine",pump3:"mine",kill3:"enemyLe3",shieldOne:"mine",plate:"mine",shieldAt:"field",freeze:"enemy",freezeAt:"field",rootAt:"field",dmg1fz:"unit",shatter:"enemyFrozen",
   buffAt2:"field",protect:"mine",bless:"mine",spark:"unit",grow1:"mine",again:"mine",chill:"enemyStrict",root:"enemyField",
   dmgAt1:"field",dmgAt3:"field",bounceOwnDraw:"mine",bounceAt2:"field",bounceFoe:"enemy",pump1draw:"mine",dmg1draw:"unit",weaken1:"enemy",weaken2:"enemyStrict",kill2:"enemyLe2",shieldDraw:"mine"};
+/* ---------------- Rules s11: every card does its own thing ----------------
+   [cost, might, keywords, effect key, rules text]. The effect key is an old shared effect (dmg3, freeze…) when a card does exactly that,
+   else the card's own id: its "when played / cast" part lives in CFX[id].play. Triggers (Legacy, Combo, when it moves, attacks, conquers…)
+   live in CFX by card id and work through u.k. Names, art, domains and rarities stay. */
+const RW={
+ e1:[1,2,"swift","","Legacy: deal 1 damage to a random enemy unit."],
+ e2:[2,3,"fury gank","",""],
+ e3:[3,3,"","e3","When played: deal 2 damage to an enemy unit at a battlefield."],
+ e4:[4,4,"fury","","Whenever an enemy unit is destroyed, it gets +1 might for good."],
+ e5:[5,4,"swift gank","conqDmg2","Champion. When she conquers: deal 2 damage to the weakest enemy unit."],
+ e6:[1,0,"","e6","Deal 2 damage to a unit and Burn 1 it."],
+ e7:[2,0,"","e7","Deal 1 damage to every enemy unit at one battlefield, then Burn 1 each of them."],
+ e8:[2,0,"","e8","Your units at battlefields get +1 might this turn. Units with Fury get +2."],
+ e9:[1,0,"","e9","One of your units at a battlefield goes back to your base. It may move again this turn."],
+ e10:[2,1,"","e10","When played: deal 1 damage to an enemy unit. Combo: 2 damage instead."],
+ e11:[5,5,"guard","","Legacy: deal 3 damage to every enemy unit at its battlefield."],
+ e12:[2,2,"swift","","When it moves to a battlefield: Burn 1 the strongest enemy unit there."],
+ e13:[1,0,"","e13","One of your units gets +2 might and Fury this turn."],
+ e14:[3,3,"swift","","Whenever you cast a spell: deal 1 damage to a random enemy unit."],
+ e15:[2,0,"","e15","Burn 2 every enemy unit."],
+ e16:[1,1,"fury","","Legacy: Burn 2 the strongest enemy unit at its battlefield."],
+ e17:[2,2,"swift","","When it conquers: Burn 1 every enemy unit."],
+ e18:[3,3,"","dmgAt1","When played: deal 1 damage to every enemy unit at one battlefield."],
+ e19:[0,0,"","e19","Deal 1 damage to a unit, or 3 if it's Burning."],
+ e20:[3,3,"fury","","When it attacks: Burn 1 every enemy unit in the battle."],
+ e21:[3,3,"fury swift","","Whenever an enemy unit is destroyed, it gets +1 might this turn."],
+ e22:[3,0,"","e22","Deal 3 damage to every unit at one battlefield, yours too."],
+ e23:[5,5,"fury","e23","When played: Burn 1 every enemy unit."],
+ e24:[6,6,"fury","conqDmgOther2","When it conquers: deal 2 damage to every enemy unit at the other battlefield."],
+ e25:[5,5,"fury","","Champion. Your other units with Fury get +1 might."],
+
+ t1:[1,1,"","t1","When played: draw a card if you have 3 or fewer cards in hand."],
+ t2:[2,3,"guard ebb","",""],
+ t3:[3,3,"","bounce2","When played: return an enemy unit with 2 might or less to its owner's hand."],
+ t4:[6,6,"guard","t4","When played: return every enemy unit with 2 might or less to its owner's hand."],
+ t5:[5,5,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
+ t6:[1,0,"","toBase","Send an enemy unit at a battlefield back to its base."],
+ t7:[2,0,"","draw2","Draw 2 cards."],
+ t8:[2,0,"","bounce","Return a unit to its owner's hand."],
+ t9:[3,3,"guard elusive","",""],
+ t10:[2,3,"guard","","When an enemy attacks its battlefield: draw a card."],
+ t11:[2,2,"ebb","t11","When played: draw a card if you hold a battlefield."],
+ t12:[4,4,"guard brace","","At the start of your turn, if it's at a battlefield: draw a card."],
+ t13:[4,4,"swift","","When it conquers: return an enemy unit with 3 might or less to its owner's hand."],
+ t14:[1,0,"","t14","Send an enemy unit at a battlefield back to its base. Combo: draw a card."],
+ t15:[3,0,"","t15","Return an enemy unit with 4 might or less to its owner's hand. Draw a card."],
+ t16:[1,2,"ebb","",""],
+ t17:[2,2,"ambush ebb","",""],
+ t18:[2,2,"swift gank","","When it goes back to your base from a battlefield: +1 might for good."],
+ t19:[1,0,"","bounceOwnDraw","Return one of your units to your hand and draw a card."],
+ t20:[3,3,"guard","","Whenever an enemy unit goes back to its base or hand, it gets +1 might for good."],
+ t21:[3,3,"ebb","t21","When played: send an enemy unit at a battlefield back to its base. It's Entangled."],
+ t22:[1,0,"","bounceAt2","Return every enemy unit with 2 might or less at one battlefield to its owner's hand."],
+ t23:[5,5,"swift ebb","","When it attacks: the weakest enemy unit in the battle goes back to its base."],
+ t24:[7,7,"guard","bounceFoe","When played: return an enemy unit to its owner's hand."],
+ t25:[4,4,"ebb","conqDraw","Champion. When she conquers: draw a card."],
+
+ g2:[3,3,"","","Legacy: a Seedling sprouts at your base."],
+ g3:[4,3,"","g3","When played: Entangle an enemy at a battlefield and deal it 1 damage per Seedling you have."],
+ g4:[4,4,"","","At the start of your turn: it gets +1 might for good (3 times at most)."],
+ g5:[6,6,"guard","conqSeed","Champion. When it conquers: a Seedling sprouts at your base."],
+ g6:[2,0,"","buff2","Give a unit +2 might for good."],
+ g7:[1,0,"","energy2","Get 2 extra energy this turn."],
+ g8:[2,2,"guard","root","When played: Entangle an enemy unit at a battlefield."],
+ g9:[6,5,"swift","","Your other units with 5 or more might have Swift."],
+ g10:[1,2,"thorns","",""],
+ g11:[3,3,"guard brace thorns","",""],
+ g12:[3,1,"","seedling","When played: a Seedling sprouts at your base."],
+ g13:[5,5,"","","When it conquers: your other units get +1 might for good."],
+ g14:[1,0,"","g14","Give one of your units +1 might for good, or +2 if it's a Seedling."],
+ g15:[2,1,"swift","","Legacy: deal 1 damage to every enemy unit at its battlefield."],
+ g16:[1,2,"guard thorns","",""],
+ g17:[2,2,"gank","","When it moves to a battlefield: Entangle the strongest enemy unit there."],
+ g18:[3,2,"thorns brace","",""],
+ g19:[3,0,"","seed2","Two Seedlings sprout at your base."],
+ g20:[3,3,"thorns","","When it attacks: +1 might this turn for each Seedling you have."],
+ g21:[4,3,"","","At the start of your turn: if you have no Seedling, one sprouts at your base."],
+ g22:[2,0,"","rootAt","Enemy units at one battlefield can't move until your next turn."],
+ g23:[6,5,"guard thorns","","Legacy: two Seedlings sprout at your base."],
+ g24:[7,5,"","colossus","Gets +1 might for every Seedling you have."],
+ g25:[5,5,"thorns","seedPerm1","Champion. When played: your Seedlings get +1 might for good."],
+
+ s1:[1,1,"swift","s1","When played, Combo: draw a card."],
+ s2:[2,1,"swift","","The first time it moves to a battlefield: draw a card."],
+ s3:[3,3,"swift gank","","When it moves between battlefields: deal 1 damage to the weakest enemy unit at its new one."],
+ s4:[5,5,"swift surge","","Your spells cost 1 less."],
+ s5:[4,5,"swift gank","","Champion. When she moves between battlefields: draw a card."],
+ s6:[1,0,"","dmg3","Deal 3 damage to a unit."],
+ s7:[1,0,"","rally","Your units that already moved this turn may move again."],
+ s8:[2,0,"","dmgAll1","Deal 1 damage to every enemy unit."],
+ s9:[1,0,"","weakAt1","Enemy units at one battlefield get −1 might this turn."],
+ s10:[1,1,"swift gank","",""],
+ s11:[2,2,"swift","","Whenever you cast a spell, it gets +1 might for good."],
+ s12:[2,0,"","s12","Send every enemy unit at one battlefield back to its base."],
+ s13:[1,0,"","s13","One of your units may move again this turn and gets +1 might this turn."],
+ s14:[4,4,"swift elusive","s14","When played, Combo: deal 2 damage to a unit."],
+ s15:[3,3,"","","Your spells that deal damage deal 1 more."],
+ s16:[1,1,"swift surge","",""],
+ s17:[1,0,"","pump1draw","One of your units gets +1 might this turn. Draw a card."],
+ s18:[2,3,"swift gank surge","",""],
+ s19:[1,0,"","dmg1draw","Deal 1 damage to a unit and draw a card."],
+ s20:[3,3,"swift","s20","When played: one of your other units may move again this turn."],
+ s21:[3,4,"surge","","Whenever you cast your second spell in a turn: draw a card."],
+ s22:[2,0,"","dmgAt2","Deal 2 damage to every enemy unit at one battlefield."],
+ s23:[5,5,"swift surge","s23","When played, Combo: deal 1 damage to every enemy unit."],
+ s24:[4,5,"surge","raiseSpell","When played: a random spell from your graveyard goes back to your hand."],
+ s25:[4,4,"swift gank surge","conqDmgAll1","Champion. When he conquers: deal 1 damage to every enemy unit."],
+
+ h1:[1,1,"elusive haunt","",""],
+ h2:[2,2,"","discard1","When played: your opponent discards a random card."],
+ h3:[3,4,"elusive","","When it attacks: destroy an enemy unit in the battle with 2 might or less."],
+ h4:[4,2,"","h4","When played: +1 might for good for every unit in your graveyard (4 at most)."],
+ h5:[5,6,"elusive","conqDisc","Champion. When she conquers: your opponent discards a random card and you draw one."],
+ h6:[1,0,"","dmg2draw","Deal 2 damage to a unit. If it's destroyed, draw a card."],
+ h7:[1,0,"","h7","Your opponent discards a random spell (a random card if they have no spells)."],
+ h8:[1,0,"","h8","One of your units gets +2 might and Haunt this turn."],
+ h9:[2,0,"","kill3","Destroy an enemy unit with 3 might or less."],
+ h10:[1,1,"ambush elusive","",""],
+ h11:[2,2,"elusive","h11","When played: an enemy unit gets −1 might for good."],
+ h12:[5,5,"guard","","Legacy: a random other unit from your graveyard comes back to your base."],
+ h13:[2,0,"","h13","An enemy unit gets −3 might this turn."],
+ h14:[2,2,"elusive","","Legacy: the strongest enemy unit gets −2 might for good."],
+ h15:[3,2,"","","Whenever another unit is destroyed, it gets +1 might for good."],
+ h16:[1,1,"haunt","",""],
+ h17:[2,2,"swift haunt","",""],
+ h18:[2,2,"haunt","weaken1","When played: an enemy unit gets −1 might this turn."],
+ h19:[1,0,"","pact","Draw 2 cards, then discard a random card."],
+ h20:[3,3,"haunt","","Gets +2 might while your opponent has 2 or fewer cards in hand."],
+ h21:[3,4,"elusive gank","","When it conquers: your opponent discards a random card."],
+ h22:[2,0,"","discard2","Your opponent discards 2 random cards."],
+ h23:[5,5,"elusive","","Your other units have Haunt."],
+ h24:[4,4,"haunt","kill2","When played: destroy an enemy unit with 2 might or less."],
+ h25:[5,4,"elusive haunt","discDraw","Champion. When played: your opponent discards a random card and you draw one."],
+
+ i1:[1,1,"shield","",""],
+ i2:[2,2,"shield brace","",""],
+ i3:[3,2,"shield","","When its Shield breaks: +2 might for good."],
+ i4:[5,5,"guard shield fortify","",""],
+ i5:[4,4,"shield","shieldOne","Champion. When played: give one of your units a Shield."],
+ i6:[2,0,"","plate","Give one of your units a Shield and +1 might for good."],
+ i7:[2,0,"","pump3","One of your units gets +3 might this turn."],
+ i8:[2,0,"","shieldAt","Your units at one battlefield get a Shield."],
+ i9:[3,3,"guard shield","",""],
+ i10:[2,1,"","i10","When played: a Bolt Drone appears at your base."],
+ i11:[1,0,"","i11","Give one of your units a Shield. If it already had one, +1 might for good instead."],
+ i12:[4,3,"shield","","When it conquers: your units at that battlefield get a Shield."],
+ i13:[3,0,"","i13","Break an enemy unit's Shield, then deal 2 damage to it."],
+ i14:[4,3,"guard brace","","Your other units at its battlefield have Brace."],
+ i15:[1,0,"","i15","Entangle an enemy unit at a battlefield. It gets −1 might this turn."],
+ i16:[1,1,"fortify","",""],
+ i17:[2,2,"guard fortify","",""],
+ i18:[3,3,"fortify","","Legacy: a Bolt Drone appears at your base."],
+ i19:[1,0,"","shieldDraw","Give one of your units a Shield and draw a card."],
+ i20:[4,4,"","","Gets +2 might while it has a Shield."],
+ i21:[3,2,"","","At the end of your turn: one of your units without a Shield gets one."],
+ i22:[3,0,"","shieldAll","Your units get a Shield."],
+ i23:[5,5,"","","When it attacks: deal 2 damage to the strongest enemy unit in the battle."],
+ i24:[7,7,"guard shield","","Your other units with a Shield get +1 might."],
+ i25:[4,4,"shield fortify","shield2","Champion. When played: your two strongest other units get a Shield."],
+
+ f1:[1,1,"swift rime","",""],
+ f2:[2,2,"guard","","Frozen enemy units at its battlefield get −1 might."],
+ f3:[3,2,"","freeze","When played: freeze an enemy unit."],
+ f4:[6,6,"","freezeAt","When played: freeze every enemy unit at one battlefield."],
+ f5:[4,4,"","conqFreeze","Champion. When she conquers: freeze the strongest enemy unit."],
+ f6:[1,0,"","dmg1fz","Deal 1 damage to a unit and freeze it."],
+ f7:[5,0,"","freezeAll","Freeze every enemy unit."],
+ f8:[2,0,"","shatter","Destroy a frozen enemy unit."],
+ f9:[5,4,"brace","","Gets +2 might while a frozen unit is at its battlefield."],
+ f10:[1,1,"guard","","Gets +1 might for every frozen enemy unit."],
+ f11:[3,3,"guard","","When an enemy attacks its battlefield: freeze the weakest attacker."],
+ f12:[0,0,"","f12","Deal 2 damage to a frozen or Entangled enemy unit."],
+ f13:[2,2,"swift ebb","",""],
+ f14:[6,6,"guard","f14","When played: freeze every enemy unit with 2 might or less."],
+ f15:[2,0,"","f15","Freeze an enemy unit at a battlefield and draw a card."],
+ f16:[1,1,"rime","",""],
+ f17:[2,1,"ambush","","Legacy: freeze the strongest enemy unit at its battlefield."],
+ f18:[2,3,"guard brace","",""],
+ f19:[0,0,"","freeze","Freeze an enemy unit."],
+ f20:[3,3,"rime gank","",""],
+ f21:[4,3,"","f21","When played: freeze an enemy unit. If it was already frozen or Entangled, destroy it."],
+ f22:[2,0,"","coldSnap","Deal 1 damage to every frozen enemy unit and draw a card."],
+ f23:[6,5,"rime","","Frozen enemy units don't thaw while it's at a battlefield."],
+ f24:[7,7,"guard rime","",""],
+ f25:[5,5,"rime","conqShatter","Champion. When he conquers: destroy a frozen enemy unit."],
+
+ u1:[1,1,"valor","",""],
+ u2:[2,2,"","u2","When played: the last of your units that was destroyed goes back to your hand."],
+ u3:[3,3,"guard radiant valor","",""],
+ u4:[4,4,"swift gank","rebirth","The first time it would be destroyed, it goes back to your base instead."],
+ u5:[5,6,"guard","dawn","Champion. At the start of your turn: your units get +1 might this turn."],
+ u6:[2,0,"","buffAt2","Your units at one battlefield get +2 might this turn."],
+ u7:[1,0,"","protect","One of your units can't be damaged this turn."],
+ u8:[2,0,"","revive","The last of your units that was destroyed comes back to your base."],
+ u9:[3,3,"valor","dmg1","When played: deal 1 damage to an enemy unit."],
+ u10:[1,1,"radiant","buffAll1","When played: your units get +1 might this turn."],
+ u11:[2,0,"","buffAll2","Your units get +2 might this turn."],
+ u12:[2,1,"swift","","Legacy: one of your units gets +1 might for good."],
+ u13:[4,4,"valor radiant","",""],
+ u14:[3,0,"","u14","Your units at one battlefield can't be damaged this turn."],
+ u15:[3,0,"","buff3","Give a unit +3 might for good."],
+ u16:[1,1,"radiant","",""],
+ u17:[2,1,"valor","","When it attacks: +2 might this turn."],
+ u18:[3,3,"radiant shield","",""],
+ u19:[1,0,"","grow1","Give one of your units +1 might for good."],
+ u20:[3,2,"swift radiant","",""],
+ u21:[3,2,"","","Legacy: the last other unit of yours that was destroyed comes back to your base."],
+ u22:[4,0,"","buffAllPerm1","Your units get +1 might for good."],
+ u23:[5,5,"swift radiant","","When it conquers: the last of your units that was destroyed comes back to your base."],
+ u24:[6,6,"guard radiant shield","",""],
+ u25:[5,5,"guard radiant","raise","Champion. When played: a random unit from your graveyard goes back to your hand."],
+
+ n1:[1,1,"","","Gets +2 might while it's alone at its battlefield."],
+ n2:[2,1,"","","Legacy: draw a card."],
+ n3:[3,3,"guard valor","",""],
+ n4:[4,3,"","n4","When played, Combo: +2 might for good."],
+ n5:[2,0,"","buff1draw","Give a unit +1 might for good and draw a card."],
+ n6:[0,0,"","recall","Bring one of your units back to your base."],
+ n7:[1,1,"swift","",""],
+ n8:[3,3,"swift","","When it moves from your base to a battlefield: your weakest unit at base comes along."],
+ n9:[5,5,"guard brace valor","",""],
+ n10:[2,0,"","n10","Draw a card, plus one for each battlefield you hold."],
+ n11:[0,0,"","n11","Get 1 extra energy this turn. Combo: 2 instead."],
+ n12:[2,2,"","shieldOne","When played: give one of your units a Shield."],
+ n13:[2,1,"","draw1","When played: draw a card."],
+ n14:[2,2,"swift valor","",""],
+ n15:[2,2,"","","Gets +1 might for each other unit of yours at its battlefield."],
+ n16:[3,3,"guard","","Gets +2 might while it's at a battlefield you hold."],
+ n17:[0,0,"","dmg1","Deal 1 damage to an enemy unit."],
+ n18:[4,4,"gank valor","",""],
+ n19:[2,0,"","again","One of your units may move again this turn."],
+ n20:[5,5,"shield valor","",""],
+ n21:[7,6,"swift","draw2","When played: draw 2 cards."],
+ n22:[4,3,"swift gank elusive","",""]};
+for(const id in RW){const r=RW[id];if(!C[id])continue;C[id][4]=r[0];C[id][5]=r[1];C[id][6]=r[2];C[id][7]=r[3];C[id][8]=r[4];}
+
+/* ---- what each card does beyond its keywords: CFX[card id] = {play, conq, death, move, attack, defend, start, end, spell, kill, self, aura}
+   play(S,k,t,src): when played / cast (t: target unit id or battlefield) · conq(S,u,d): when it conquers · death(S,u,loc): Legacy
+   move(S,u,d,from) · attack(S,u,d): it starts a battle · defend(S,u,d): an enemy attacks its battlefield · start/end(S,u): its owner's turn
+   spell(S,u): its owner cast a spell · kill(S,u,dead): another unit was destroyed · self(S,u): extra might · aura(S,src,u): extra might it gives u */
+const foesOf=(S,k)=>S.units.filter(x=>x.o!==k),hp=u=>mightOf(u)-(u.dmg||0);
+const top=(L,f)=>L.slice().sort((a,b)=>f(b)-f(a))[0];
+const pickR=(S,L)=>L.length?L[Math.floor(S.R()*L.length)]:null;
+function burn(S,u,n){if(u&&S.units.includes(u))u.bn=(u.bn||0)+n;}
+function sprout(S,k){if(S.units.filter(x=>x.o===k&&x.loc===0).length>=9)return;newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}
+function drone(S,k){newUnit(S,k,CI("i16"),0);fx(S,{k:"sum",c:CI("i16"),o:k,id:S.uid-1});}
+function lastLost(S,k){const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u")return i;return -1;}
+function reviveLast(S,k){const i=lastLost(S,k);if(i<0)return;const ci=S.gy[k].splice(i,1)[0];ydOut(S,k,ci);newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});}
+function permDown(S,u,n){u.m-=n;if((u.dmg||0)>=mightOf(u)||mightOf(u)<=0&&u.m<=0)die(S,u);}
+function breakShield(S,u){u.sh=false;if(u.k==="i3")u.m+=2;}
+const held=u=>!!(u.fz||u.rt);
+const combo=(S,k)=>(S.pl||[0,0])[k]>0;
+const CFX={
+ e1:{death:(S,u)=>{const f=pickR(S,foesOf(S,u.o));if(f)damage(S,f,1);}},
+ e3:{play:(S,k,t)=>{const u=U(S,t);if(u)damage(S,u,2);}},
+ e4:{kill:(S,u,d)=>{if(d.o!==u.o)u.m+=1;}},
+ e6:{play:(S,k,t)=>{const u=U(S,t);if(u){damage(S,u,2);burn(S,u,1);}}},
+ e7:{play:(S,k,t)=>{const L=at(S,t,1-k);L.forEach(x=>damage(S,x,1));L.forEach(x=>burn(S,x,1));}},
+ e8:{play:(S,k)=>S.units.filter(x=>x.o===k&&x.loc>0).forEach(x=>x.tmp+=x.fury||x.fT?2:1)},
+ e9:{play:(S,k,t)=>{const u=U(S,t);if(u&&u.o===k&&u.loc>0){toBaseU(S,u);u.moves=u.moved+1;}}},
+ e10:{play:(S,k,t)=>{const u=U(S,t);if(u)damage(S,u,combo(S,k)?2:1);}},
+ e11:{death:(S,u,loc)=>{if(loc>0)at(S,loc,1-u.o).forEach(x=>damage(S,x,3));}},
+ e12:{move:(S,u,d)=>{if(d>0)burn(S,top(at(S,d,1-u.o),mightOf),1);}},
+ e13:{play:(S,k,t)=>{const u=U(S,t);if(u){u.tmp+=2;u.fT=1;}}},
+ e14:{spell:(S,u)=>{const f=pickR(S,foesOf(S,u.o));if(f)damage(S,f,1);}},
+ e15:{play:(S,k)=>foesOf(S,k).forEach(x=>burn(S,x,2))},
+ e16:{death:(S,u,loc)=>{if(loc>0)burn(S,top(at(S,loc,1-u.o),mightOf),2);}},
+ e17:{conq:(S,u)=>foesOf(S,u.o).forEach(x=>burn(S,x,1))},
+ e19:{play:(S,k,t)=>{const u=U(S,t);if(u)damage(S,u,u.bn?3:1);}},
+ e20:{attack:(S,u,d)=>at(S,d,1-u.o).forEach(x=>burn(S,x,1))},
+ e21:{kill:(S,u,d)=>{if(d.o!==u.o)u.tmp+=1;}},
+ e22:{play:(S,k,t)=>at(S,t).forEach(x=>damage(S,x,3))},
+ e23:{play:(S,k)=>foesOf(S,k).forEach(x=>burn(S,x,1))},
+ e25:{aura:(S,s,u)=>u!==s&&u.o===s.o&&(u.fury||u.fT)?1:0},
+
+ t1:{play:(S,k)=>{if(S.hand[k].length<=3)draw(S,k,1);}},
+ t4:{play:(S,k)=>foesOf(S,k).filter(x=>mightOf(x)<=2).forEach(x=>toHand(S,x))},
+ t10:{defend:(S,u)=>draw(S,u.o,1)},
+ t11:{play:(S,k)=>{if(S.ctrl.includes(k))draw(S,k,1);}},
+ t12:{start:(S,u)=>{if(u.loc>0)draw(S,u.o,1);}},
+ t13:{conq:(S,u)=>{const f=top(foesOf(S,u.o).filter(x=>mightOf(x)<=3&&!x.el),mightOf);if(f)toHand(S,f);}},
+ t14:{play:(S,k,t)=>{const u=U(S,t);if(u)toBaseU(S,u);if(combo(S,k))draw(S,k,1);}},
+ t15:{play:(S,k,t)=>{const u=U(S,t);if(u)toHand(S,u);draw(S,k,1);}},
+ t18:{home:(S,u)=>{u.m+=1;}},
+ t20:{leave:(S,u,x)=>{if(x.o!==u.o)u.m+=1;}},
+ t21:{play:(S,k,t)=>{const u=U(S,t);if(u){toBaseU(S,u);u.rt=2;}}},
+ t23:{attack:(S,u,d)=>{const f=at(S,d,1-u.o).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(f)toBaseU(S,f);}},
+
+ g2:{death:(S,u)=>sprout(S,u.o)},
+ g3:{play:(S,k,t)=>{const u=U(S,t);if(!u)return;u.rt=2;const n=S.units.filter(x=>x.o===k&&x.c===CI("g1")).length;if(n)damage(S,u,n);}},
+ g4:{start:(S,u)=>{if((u.gr||0)<3){u.m++;u.gr=(u.gr||0)+1;}}},
+ g9:{swift:(S,s,u)=>u!==s&&u.o===s.o&&mightOf(u)>=5},
+ g13:{conq:(S,u)=>S.units.filter(x=>x.o===u.o&&x!==u).forEach(x=>x.m+=1)},
+ g14:{play:(S,k,t)=>{const u=U(S,t);if(u)u.m+=u.c===CI("g1")?2:1;}},
+ g15:{death:(S,u,loc)=>{if(loc>0)at(S,loc,1-u.o).forEach(x=>damage(S,x,1));}},
+ g17:{move:(S,u,d)=>{if(d>0){const f=top(at(S,d,1-u.o).filter(x=>!x.rt),mightOf);if(f)f.rt=2;}}},
+ g20:{attack:(S,u)=>{u.tmp+=S.units.filter(x=>x.o===u.o&&x.c===CI("g1")).length;}},
+ g21:{start:(S,u)=>{if(!S.units.some(x=>x.o===u.o&&x.c===CI("g1")))sprout(S,u.o);}},
+ g23:{death:(S,u)=>{sprout(S,u.o);sprout(S,u.o);}},
+
+ s1:{play:(S,k)=>{if(combo(S,k))draw(S,k,1);}},
+ s2:{move:(S,u,d)=>{if(d>0&&!u.mv1){u.mv1=1;draw(S,u.o,1);}}},
+ s3:{move:(S,u,d,from)=>{if(d>0&&from>0){const f=at(S,d,1-u.o).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(f)damage(S,f,1);}}},
+ s5:{move:(S,u,d,from)=>{if(d>0&&from>0)draw(S,u.o,1);}},
+ s11:{spell:(S,u)=>{u.m+=1;}},
+ s12:{play:(S,k,t)=>at(S,t,1-k).forEach(x=>toBaseU(S,x))},
+ s13:{play:(S,k,t)=>{const u=U(S,t);if(u){u.moves=u.moved+1;u.tmp+=1;}}},
+ s14:{play:(S,k,t)=>{const u=U(S,t);if(u&&combo(S,k))damage(S,u,2);}},
+ s20:{play:(S,k,t,src)=>{const u=U(S,t);if(u&&u!==src)u.moves=u.moved+1;}},
+ s21:{spell:(S,u)=>{if((S.sp||[0,0])[u.o]===2)draw(S,u.o,1);}},
+ s23:{play:(S,k)=>{if(combo(S,k))foesOf(S,k).forEach(x=>damage(S,x,1));}},
+
+ h3:{attack:(S,u,d)=>{const f=top(at(S,d,1-u.o).filter(x=>mightOf(x)<=2),mightOf);if(f)die(S,f);}},
+ h4:{play:(S,k,t,src)=>{if(src)src.m+=Math.min(4,S.gy[k].filter(c=>C[IDS[c]][3]==="u").length);}},
+ h7:{play:(S,k)=>{const h=S.hand[1-k],sp=h.map((c,i)=>i).filter(i=>C[IDS[h[i]]][3]==="s");if(!sp.length){discard(S,1-k);return;}const i=sp[Math.floor(S.R()*sp.length)],c=h.splice(i,1)[0];yd(S,1-k,c);say(S,`${S.names[1-k]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:1-k,c});}},
+ h8:{play:(S,k,t)=>{const u=U(S,t);if(u){u.tmp+=2;u.hT=1;}}},
+ h11:{play:(S,k,t)=>{const u=U(S,t);if(u)permDown(S,u,1);}},
+ h12:{death:(S,u)=>{const g=S.gy[u.o],L=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(!L.length)return;const i=L[Math.floor(S.R()*L.length)],ci=g.splice(i,1)[0];ydOut(S,u.o,ci);newUnit(S,u.o,ci,0);fx(S,{k:"sum",c:ci,o:u.o,id:S.uid-1});}},
+ h13:{play:(S,k,t)=>{const u=U(S,t);if(u){u.tmp-=3;if((u.dmg||0)>=mightOf(u))die(S,u);}}},
+ h14:{death:(S,u)=>{const f=top(foesOf(S,u.o),mightOf);if(f)permDown(S,f,2);}},
+ h15:{kill:(S,u)=>{u.m+=1;}},
+ h20:{self:(S,u)=>S.hand[1-u.o].length<=2?2:0},
+ h21:{conq:(S,u)=>discard(S,1-u.o)},
+ h23:{haunt:(S,s,u)=>u!==s&&u.o===s.o},
+
+ i3:{},
+ i10:{play:(S,k)=>drone(S,k)},
+ i11:{play:(S,k,t)=>{const u=U(S,t);if(!u)return;if(u.sh)u.m+=1;else u.sh=true;}},
+ i12:{conq:(S,u,d)=>at(S,d,u.o).forEach(x=>x.sh=true)},
+ i13:{play:(S,k,t)=>{const u=U(S,t);if(!u)return;if(u.sh)breakShield(S,u);damage(S,u,2);}},
+ i14:{brace:(S,s,u)=>u!==s&&u.o===s.o&&s.loc>0&&u.loc===s.loc},
+ i15:{play:(S,k,t)=>{const u=U(S,t);if(u){u.rt=2;u.tmp-=1;if((u.dmg||0)>=mightOf(u))die(S,u);}}},
+ i18:{death:(S,u)=>drone(S,u.o)},
+ i20:{self:(S,u)=>u.sh?2:0},
+ i21:{end:(S,u)=>{const L=S.units.filter(x=>x.o===u.o&&!x.sh);const x=pickR(S,L);if(x)x.sh=true;}},
+ i23:{attack:(S,u,d)=>{const f=top(at(S,d,1-u.o),mightOf);if(f)damage(S,f,2);}},
+ i24:{aura:(S,s,u)=>u!==s&&u.o===s.o&&u.sh?1:0},
+
+ f2:{aura:(S,s,u)=>u.o!==s.o&&s.loc>0&&u.loc===s.loc&&u.fz?-1:0},
+ f9:{self:(S,u)=>u.loc>0&&S.units.some(x=>x.loc===u.loc&&x.fz)?2:0},
+ f10:{self:(S,u)=>S.units.filter(x=>x.o!==u.o&&x.fz).length},
+ f11:{defend:(S,u,d)=>{const f=at(S,d,1-u.o).filter(x=>!x.fz).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(f)f.fz=2;}},
+ f12:{play:(S,k,t)=>{const u=U(S,t);if(u)damage(S,u,2);}},
+ f14:{play:(S,k)=>foesOf(S,k).filter(x=>mightOf(x)<=2).forEach(x=>x.fz=2)},
+ f15:{play:(S,k,t)=>{const u=U(S,t);if(u)u.fz=2;draw(S,k,1);}},
+ f17:{death:(S,u,loc)=>{if(loc>0){const f=top(at(S,loc,1-u.o).filter(x=>!x.fz),mightOf);if(f)f.fz=2;}}},
+ f21:{play:(S,k,t)=>{const u=U(S,t);if(!u)return;if(held(u))die(S,u);else u.fz=2;}},
+
+ u2:{play:(S,k)=>{const i=lastLost(S,k);if(i<0||S.hand[k].length>=9)return;const ci=S.gy[k].splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}},
+ u12:{death:(S,u)=>{const x=pickR(S,S.units.filter(y=>y.o===u.o));if(x)x.m+=1;}},
+ u14:{play:(S,k,t)=>at(S,t,k).forEach(x=>x.pr=true)},
+ u17:{attack:(S,u)=>{u.tmp+=2;}},
+ u21:{death:(S,u)=>reviveLast(S,u.o)},
+ u23:{conq:(S,u)=>reviveLast(S,u.o)},
+
+ n1:{self:(S,u)=>u.loc>0&&at(S,u.loc,u.o).length===1?2:0},
+ n2:{death:(S,u)=>draw(S,u.o,1)},
+ n4:{play:(S,k,t,src)=>{if(src&&combo(S,k))src.m+=2;}},
+ n8:{move:(S,u,d,from)=>{if(from!==0||d===0||at(S,d,u.o).length>=4)return;const x=at(S,0,u.o).filter(y=>y!==u&&!y.fz&&!y.rt).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(x){x.loc=d;x.moved++;}}},
+ n10:{play:(S,k)=>draw(S,k,1+S.ctrl.filter(o=>o===k).length)},
+ n11:{play:(S,k)=>{S.extra[k]+=combo(S,k)?2:1;}},
+ n15:{self:(S,u)=>u.loc>0?at(S,u.loc,u.o).length-1:0},
+ n16:{self:(S,u)=>u.loc>0&&S.ctrl[u.loc-1]===u.o?2:0}};
+/* targets of the cards' own effects, and which old effect the computer player treats them like */
+Object.assign(TARGET,{e3:"enemyField",e6:"unit",e7:"field",e9:"mineField",e10:"enemy",e13:"mine",e19:"unit",e22:"field",t14:"enemyField",t15:"enemyLe4",t21:"enemyField",
+  g3:"enemyField",g14:"mine",s12:"field",s13:"mine",s14:"unit",s20:"mine",h8:"mine",h11:"enemy",h13:"enemyStrict",i11:"mine",i13:"enemy",i15:"enemyField",f12:"enemyHeld",f15:"enemyField",f21:"enemy",u14:"field"});
+const AIAS={e3:"dmg2",e6:"dmg2",e7:"dmgAt1",e8:"buffAll2",e9:"skip",e10:"dmg1",e13:"pump2",e15:"dmgAll1",e19:"dmg1",e22:"dmgAt3",e23:"dmgAll1",t1:"draw1",t11:"draw1",t14:"toBase",t15:"bounceFoe",t21:"toBase",
+  g3:"root",g14:"grow1",s1:"draw1",s12:"dmgAt2",s13:"again",s14:"dmg2",s20:"again",s23:"dmgAll1",h7:"discard1",h8:"pump2",h11:"weaken1",h13:"weaken2",i10:"draw1",i11:"shieldOne",i13:"dmg2",i15:"root",
+  f12:"dmg2",f14:"freezeAll",f15:"freeze",f21:"freeze",u2:"raise",u14:"buffAt2",n4:"draw1",n10:"draw2",n11:"energy2",t4:"dmgAll1",h4:"draw1"};
+const aiK=c=>AIAS[c[7]]||c[7];
+/* the words on cards that aren't keywords, explained when you open a card */
+const TXTKW=[[/Legacy/,"Legacy: happens when this unit is destroyed."],[/Combo/,"Combo: only if you already played another card this turn."],[/Burn/,"Burn N: at the start of its owner's next turn it takes N damage."],
+  [/Entangle/,"Entangled: can't move until its owner's next turn is over. It still fights."],[/[Ff]rozen|[Ff]reeze/,"Frozen: can't move and deals no damage in battles until its owner's next turn is over."],[/Seedling/,"Seedling: a 1-might Grove unit that grows for 4 turns and gets +1 might for every other Seedling you have."],[/Bolt Drone/,"Bolt Drone: a 1-might unit with Fortify."]];
+const txtKw=c=>TXTKW.filter(x=>x[0].test(c[8]||"")).map(x=>x[1]);
+/* spells cost 1 less with a Storm Giant on your side */
+const costOf=(S,k,c)=>c[3]==="s"&&S&&S.units&&S.units.some(u=>u.o===k&&u.k==="s4")?Math.max(0,c[4]-1):c[4];
+
 /* what a card does to its target, for the computer player and the effects */
 const HARM=/^(dmg|drain|kill|freeze|chill|shatter|toBase|bounce(?!Own)|weak|spark|root)/;
 const rngf=window.__rng,shuffle=window.__shuffle;
@@ -143,7 +521,7 @@ const WIN=10,BFN=["Ember Rift","Crystal Sanctum"];
 
 /* ---------------- the rules ---------------- */
 /* ver: bump it whenever the rules or the cards change, so phones with different rules don't start a game together (Out & Back and the Shards app share it) */
-const DEF={ver:"s10",min:2,max:2,aiDelay:750,sync:true,
+const DEF={ver:"s11",min:2,max:2,aiDelay:750,sync:true,
   /* opts: [mode] · mode 1 ranked: [1, rating of seat 0 (2 bytes), rating of seat 1 (2 bytes)] · mode 2 boss: [2, colour, second colour, level] */
   init(pl,seed,opts){const R=rngf(seed),o=opts||[],mode=o[0]||0;return {seed,mode,boss:mode===2?{c:DL[o[1]],d:DL[o[2]],lv:o[3]||1,k:1}:null,rr:mode===1?[(o[1]<<8)|o[2],(o[3]<<8)|o[4]]:null,names:pl.map(p=>p.name),n:2,R,phase:"pick",dom:[null,null],dom2:[null,null],dk:[[[],[],[]],[[],[],[]]],gy:[[],[]],deck:[[],[]],hand:[[],[]],units:[],uid:1,energy:[0,0],extra:[0,0],turnNo:[0,0],
     pts:[0,0],ctrl:[-1,-1],turn:Math.floor(R()*2),abUsed:false,win:-1,log:[],ev:[],conqThisTurn:[false,false],fx:[],fxn:0};},
@@ -152,7 +530,7 @@ const DEF={ver:"s10",min:2,max:2,aiDelay:750,sync:true,
   apply(S,k,a){if(!legal(S,k,a))return false;doAct(S,k,a);tidy(S);return true;},
   ai(S,k){return aiMove(S,k);}};
 const U=(S,id)=>S.units.find(u=>u.id===id);
-const mightOf=u=>Math.max(0,u.m+u.tmp+(u.sg||0)+(u.ra||0)+(u.fury&&u.moved&&u.loc>0?2:0));   // Fury: +2 on a battlefield the turn it moved there   // sg: Seedlings are strong together (see tidy)
+const mightOf=u=>Math.max(0,u.m+u.tmp+(u.sg||0)+(u.ra||0)+(u.am||0)+((u.fury||u.fT)&&u.moved&&u.loc>0?2:0));   // Fury: +2 on a battlefield the turn it moved there   // sg: Seedlings are strong together (see tidy)
 const at=(S,loc,owner)=>S.units.filter(u=>u.loc===loc&&(owner==null||u.o===owner));   // loc: 0 = base, 1 and 2 = battlefields
 function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
   if(S.phase==="pick"){if(S.dom[k]!=null)return false;
@@ -161,12 +539,12 @@ function legal(S,k,a){if(S.win>=0)return false;const t=a[0];
     if(t!==5||a.length<3||a.length>5||a[1]>=DL.length||a[2]>=DL.length||(a[1]===a[2]&&!a[3])||(a[4]!=null&&a[4]!==0&&a[4]!==1))return false;   // one colour only for your own decks
     return !a[3]||deckOk(DL[a[1]],DL[a[2]],[].concat(...S.dk[k]).map(i=>IDS[i]));}
   if(S.bt){if(k!==S.bt.pr)return false;if(t===6)return true;   // pass
-    if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(c[3]!=="s"||c[4]>S.energy[k]+S.extra[k])return false;return targetOk(S,k,c[7],a[2]);}
+    if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(costOf(S,k,c)>S.energy[k]+S.extra[k])return false;if(c[3]==="u")return c[6].includes("ambush")&&at(S,S.bt.d,k).length<4;return targetOk(S,k,c[7],a[2]);}
     return false;}
   if(k!==S.turn)return false;
   if(t===4)return true;   // end turn
-  if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(c[4]>S.energy[k]+S.extra[k])return false;return targetOk(S,k,c[7],a[2])||(!a[2]&&freeUnit(S,k,c));}
-  if(t===2){const u=U(S,a[1]),d=a[2];if(!u||u.o!==k||d>2||d===u.loc)return false;if(u.moved>=u.moves)return false;if(u.fresh&&!u.swift)return false;
+  if(t===1){const hi=a[1];if(hi>=S.hand[k].length)return false;const c=C[IDS[S.hand[k][hi]]];if(costOf(S,k,c)>S.energy[k]+S.extra[k])return false;return targetOk(S,k,c[7],a[2])||(!a[2]&&freeUnit(S,k,c));}
+  if(t===2){const u=U(S,a[1]),d=a[2];if(!u||u.o!==k||d>2||d===u.loc)return false;if(u.moved>=u.moves)return false;if(u.fresh&&!u.swift&&!u.swA)return false;
     if(u.loc>0&&d>0&&!u.gank)return false;   // battlefield to battlefield: only units with Ganking
     if(u.fz||u.rt)return false;if(d>0&&at(S,d,k).length>=4)return false;return true;}
   if(t===3){if(S.abUsed)return false;const ch=chOf(S,k);if(ch.ac>S.energy[k]+S.extra[k])return false;return ch.tg==null||targetOk(S,k,ch.eff,a[1]);}
@@ -178,27 +556,33 @@ function targetOk(S,k,eff,t){const need=TARGET[eff];if(!need)return true;
   const u=U(S,t);if(!u)return need==="enemy"&&!S.units.some(x=>x.o!==k&&!x.el);   // "deal 1 to an enemy" with nothing to hit: allowed, does nothing
   if(u.o!==k&&u.el)return false;   // elusive: enemy spells and abilities can't touch it
   if(need==="enemy"||need==="enemyStrict")return u.o!==k;if(need==="enemyLe3")return u.o!==k&&mightOf(u)<=3;if(need==="enemyLe2")return u.o!==k&&mightOf(u)<=2;if(need==="enemyFrozen")return u.o!==k&&!!u.fz;if(need==="enemyField")return u.o!==k&&u.loc>0;if(need==="enemySmall")return u.o!==k&&mightOf(u)<=2;
+  if(need==="enemyLe4")return u.o!==k&&mightOf(u)<=4;if(need==="enemyHeld")return u.o!==k&&!!(u.fz||u.rt);
   if(need==="mine")return u.o===k;if(need==="mineField")return u.o===k&&u.loc>0;return true;}
 function spend(S,k,c){let x=c;const e=Math.min(S.extra[k],x);S.extra[k]-=e;x-=e;S.energy[k]-=x;}
 function draw(S,k,n){for(let i=0;i<n;i++){if(!S.deck[k].length)return;const c=S.deck[k].pop();if(S.hand[k].length<9)S.hand[k].push(c);}}
 function say(S,t){S.ev.push(t);if(S.ev.length>14)S.ev.shift();}
 // what happened, for the 3D scenes (part of the shared state, so every phone sees the same)
 function fx(S,e){S.fxn=(S.fxn||0)+1;e.n=S.fxn;(S.fx=S.fx||[]).push(e);if(S.fx.length>8)S.fx.shift();}
-function damage(S,u,n){if(n<=0||u.pr)return;if(u.sh){u.sh=false;return;}u.dmg=(u.dmg||0)+n;const loc=u.loc;if(u.dmg>=mightOf(u))die(S,u);if(u.thorns)thorns(S,u,loc);}
+function damage(S,u,n){if(n>0&&S._sdb)n+=S._sdb;if(n<=0||u.pr||!S.units.includes(u))return;if(u.sh){breakShield(S,u);return;}u.dmg=(u.dmg||0)+n;const loc=u.loc;if(u.dmg>=mightOf(u))die(S,u);if(u.thorns)thorns(S,u,loc);}
 // Thorns: damaged, it hits the strongest enemy on its battlefield back for 1 (that hit doesn't bounce again)
 function thorns(S,u,loc){if(S._th||!(loc>0))return;const f=at(S,loc,1-u.o).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(!f)return;S._th=1;try{damage(S,f,1);}finally{S._th=0;}}
 // back to base from a battlefield, or back to the hand: Ebb draws its owner a card
-function toBaseU(S,u){const was=u.loc;u.loc=0;if(was>0&&u.ebb)draw(S,u.o,1);}
-function toHand(S,u){removeUnit(S,u);if(S.hand[u.o].length<9)S.hand[u.o].push(u.c);if(u.ebb)draw(S,u.o,1);}
+function toBaseU(S,u){const was=u.loc;u.loc=0;if(was>0){if(u.ebb)draw(S,u.o,1);trig(S,u,"home");leftFx(S,u);}}
+function leftFx(S,u){for(const x of S.units)if(x!==u&&CFX[x.k]&&CFX[x.k].leave)CFX[x.k].leave(S,x,u);}
+function toHand(S,u){removeUnit(S,u);if(S.hand[u.o].length<9)S.hand[u.o].push(u.c);if(u.ebb)draw(S,u.o,1);leftFx(S,u);}
 // destroyed: off the board and into its owner's graveyard (a phoenix comes back once)
-function die(S,u){if(u.fx==="rebirth"&&!u.rb){u.rb=1;u.loc=0;u.dmg=0;u.tmp=0;u.fz=0;fx(S,{k:"reb",id:u.id,c:u.c});return;}
-  S.units=S.units.filter(x=>x!==u);const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);if(u.haunt)discard(S,1-u.o);}   // Haunt: its owner's opponent discards
+function die(S,u){if(!S.units.includes(u))return;if(u.fx==="rebirth"&&!u.rb){u.rb=1;u.loc=0;u.dmg=0;u.tmp=0;u.fz=0;u.bn=0;fx(S,{k:"reb",id:u.id,c:u.c});return;}
+  const loc=u.loc,hn=u.haunt||u.hT||u.hA;S.units=S.units.filter(x=>x!==u);if(CFX[u.k]&&CFX[u.k].death)CFX[u.k].death(S,u,loc);   // Legacy
+  const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);if(hn)discard(S,1-u.o);
+  for(const x of S.units.slice())if(S.units.includes(x)&&CFX[x.k]&&CFX[x.k].kill)CFX[x.k].kill(S,x,u);}
+/* a card's own trigger, if it has one */
+function trig(S,u,h,a,b){const f=CFX[u.k];if(f&&f[h]&&S.units.includes(u))f[h](S,u,a,b);}   // Haunt: its owner's opponent discards
 function removeUnit(S,u){S.units=S.units.filter(x=>x!==u);}
 /* the graveyard you can look at: everything that left play, newest last. Display only; the rules keep using S.gy (units) */
 function yd(S,k,ci){(S.yd||(S.yd=[[],[]]))[k].push(ci);}
 function ydOut(S,k,ci){const y=S.yd&&S.yd[k];if(!y)return;const i=y.lastIndexOf(ci);if(i>=0)y.splice(i,1);}
 function discard(S,p){const h=S.hand[p];if(!h.length)return;const i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];yd(S,p,c);say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
-function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fury:c[6].includes("fury"),ebb:c[6].includes("ebb"),thorns:c[6].includes("thorns"),surge:c[6].includes("surge"),haunt:c[6].includes("haunt"),fortify:c[6].includes("fortify"),rime:c[6].includes("rime"),radiant:c[6].includes("radiant"),fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
+function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fury:c[6].includes("fury"),ebb:c[6].includes("ebb"),thorns:c[6].includes("thorns"),surge:c[6].includes("surge"),haunt:c[6].includes("haunt"),fortify:c[6].includes("fortify"),rime:c[6].includes("rime"),radiant:c[6].includes("radiant"),brace:c[6].includes("brace"),valor:c[6].includes("valor"),k:IDS[ci],fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
   S.units.push(u);if(S.uid>250)S.uid=1;return u;}
 function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
   switch(eff){
@@ -231,20 +615,24 @@ function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
     case "shield2":S.units.filter(x=>x.o===k&&x!==src&&!x.sh).sort((a,b)=>mightOf(b)-mightOf(a)).slice(0,2).forEach(x=>x.sh=true);break;
     case "coldSnap":S.units.filter(x=>x.o!==k&&x.fz).forEach(x=>damage(S,x,1));draw(S,k,1);break;
     case "raiseSpell":{const y=(S.yd&&S.yd[k])||[],sp=y.map((c,i)=>i).filter(i=>C[IDS[y[i]]][3]==="s");if(sp.length&&S.hand[k].length<9){const ci=y[sp[Math.floor(S.R()*sp.length)]];ydOut(S,k,ci);S.hand[k].push(ci);}break;}
+    default:if(CFX[eff]&&CFX[eff].play)CFX[eff].play(S,k,t,src);break;
     case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)],ci=g.splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}break;}}}
 // a battle waits for reactions: the defender, then the attacker, may cast spells; when both pass, it's fought
-function spellOk(S,k,i){const c=C[IDS[S.hand[k][i]]];if(c[3]!=="s"||c[4]>S.energy[k]+S.extra[k])return false;const need=TARGET[c[7]];if(!need||need==="field")return true;
+function spellOk(S,k,i){const c=C[IDS[S.hand[k][i]]];if(costOf(S,k,c)>S.energy[k]+S.extra[k])return false;if(c[3]==="u")return !!S.bt&&c[6].includes("ambush")&&at(S,S.bt.d,k).length<4;const need=TARGET[c[7]];if(!need||need==="field")return true;
   if(targetOk(S,k,c[7],0))return true;return S.units.some(u=>targetOk(S,k,c[7],u.id));}
 const canReact=(S,k)=>S.hand[k].some((ci,i)=>spellOk(S,k,i));
 function btNext(S){for(let n=0;n<2&&S.bt;n++){S.bt.pr=1-S.bt.pr;if(canReact(S,S.bt.pr))return;S.bt.passes++;if(S.bt.passes>=2){btResolve(S);return;}}}
-function btResolve(S){const {d,att}=S.bt;S.bt=null;const mine=at(S,d,att),foes=at(S,d,1-att);
+function btResolve(S){const {d,att}=S.bt;S.bt=null;for(const x of at(S,d,1-att))if(x.brace||x.brA)x.tmp+=2;   // Brace: +2 when defending
+  const mine=at(S,d,att),foes=at(S,d,1-att);
   if(mine.length&&foes.length)fight(S,att,d);
   else if(mine.length){const had=S.ctrl[d-1];conquer(S,att,d,mine[0]);if(had!==att)fx(S,{k:"con",c:mine[0].c,o:att,d});}
   else say(S,"The attack fizzled out");}
 function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(S.bt){if(t===6){say(S,`${nm} passes`);S.bt.passes++;if(S.bt.passes>=2)btResolve(S);else btNext(S);return;}
-    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);say(S,`${nm} reacts with ${c[1]}`);surge(S,k);
-    const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
+    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
+    if(c[3]==="u"){const u=newUnit(S,k,ci,S.bt.d);u.fresh=true;fx(S,{k:"sum",c:ci,o:k,id:u.id});say(S,`${nm} ambushes with ${c[1]}`);if(c[7])effect(S,k,c[7],a[2],u);played(S,k);S.bt.passes=0;btNext(S);return;}   // Ambush: it joins the battle
+    say(S,`${nm} reacts with ${c[1]}`);
+    const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
   if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)m[a[i]]=a[i+1];S.sk[k]=m;return;}
@@ -253,21 +641,23 @@ function doAct(S,k,a){const t=a[0],nm=S.names[k];
     say(S,`${nm} picks ${chOf(S,k).n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
     if(S.dom[0]&&S.dom[1]){for(const p of [0,1]){S.deck[p]=shuffle(S.deck[p],S.R);draw(S,p,4+(p!==S.turn?1:0)+(S.boss&&S.boss.k===p?(S.boss.lv>=9?2:S.boss.lv>=3?1:0):0));}S.first=S.turn;S.phase="play";startTurn(S);}return;}
   if(t===4){endTurn(S);return;}
-  if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,c[4]);
+  if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
     if(c[3]==="u"){const u=newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:u.id});
-      say(S,`${nm} plays ${c[1]}`);if(c[7]&&TARGET[c[7]]!==undefined||["draw1","discard1","raise","seedling","dmgAll1","revive","buffAll1","seedPerm1","raiseSpell","discDraw","shield2"].includes(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}}
-    else{say(S,`${nm} casts ${c[1]}`);surge(S,k);const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
+      say(S,`${nm} plays ${c[1]}`);if(c[7]&&!PASSIVE.test(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}played(S,k);}
+    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
     return;}
   if(t===3){const ch=chOf(S,k);spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
     say(S,`${nm} uses ${ch.ab}${un?" on "+un:""}`);effect(S,k,ch.eff,a[1]);fx(S,{k:"spl",c:CI(chU(S,k)),o:k,tc:u?u.c:-1,tid:u?u.id:-1,kill:!!(u&&!S.units.includes(u)),fd:0,ab:1});return;}
-  if(t===2){const u=U(S,a[1]),d=a[2];if(d===0){toBaseU(S,u);u.moved++;say(S,`${nm} pulls ${C[IDS[u.c]][1]} back to base`);return;}u.loc=d;u.moved++;
+  if(t===2){const u=U(S,a[1]),d=a[2],from=u.loc;if(d===0){toBaseU(S,u);u.moved++;say(S,`${nm} pulls ${C[IDS[u.c]][1]} back to base`);return;}u.loc=d;u.moved++;trig(S,u,"move",d,from);
     if(u.rime){const f=at(S,d,1-k).filter(x=>!x.fz&&!x.el).sort((a,b)=>mightOf(a)-mightOf(b))[0];if(f){f.fz=2;say(S,`${C[IDS[u.c]][1]} freezes ${C[IDS[f.c]][1]}`);}}   // Rime
+    if(at(S,d,1-k).length&&S.units.includes(u)&&u.loc===d){trig(S,u,"attack",d);for(const x of at(S,d,1-k))trig(S,x,"defend",d,u);}   // When it attacks / an enemy attacks its battlefield
+    if(!S.units.includes(u)||u.loc!==d)return;
     const foes=at(S,d,1-k);if(foes.length){S.bt={d,att:k,pr:k,passes:0};say(S,`⚔ ${nm} attacks ${BFN[d-1]}: ${S.names[1-k]} may respond`);btNext(S);}else{const had=S.ctrl[d-1];conquer(S,k,d,u);if(had!==k)fx(S,{k:"con",c:u.c,o:k,d});}}}
 // all your units at the battlefield against all of theirs; damage goes to guards first, then the weakest
 function fight(S,k,d){const mine=at(S,d,k),foes=at(S,d,1-k),sum=l=>l.filter(u=>!u.fz).reduce((s,u)=>s+mightOf(u)-(u.dmg||0),0);let my=sum(mine),their=sum(foes);   // frozen units don't hit
   say(S,`⚔ Battle at ${BFN[d-1]}: ${my} against ${their}`);
   const hit=(list,n)=>{const q=list.slice().sort((a,b)=>(b.guard-a.guard)||((mightOf(a)-(a.dmg||0))-(mightOf(b)-(b.dmg||0))));for(const u of q){if(n<=0)break;const hp=mightOf(u)-(u.dmg||0);const x=Math.min(n,hp);
-    if(u.pr){n-=x;continue;}if(u.sh){u.sh=false;n-=x;continue;}   // protected or shielded: soaks the blow
+    if(u.pr){n-=x;continue;}if(u.sh){breakShield(S,u);n-=x;continue;}   // protected or shielded: soaks the blow
     u.dmg=(u.dmg||0)+x;n-=x;if(u.thorns)th.push(u);if(u.dmg>=mightOf(u))die(S,u);}};const th=[];
   const best=l=>l.slice().sort((a,b)=>mightOf(b)-mightOf(a))[0];const bm=best(mine),bf=best(foes);
   hit(foes,my);hit(mine,their);for(const u of th)thorns(S,u,d);
@@ -282,6 +672,7 @@ function conquer(S,k,d,u){if(S.ctrl[d-1]===k)return;S.ctrl[d-1]=k;S.cq=S.cq||[0,
   if(who&&(who.sc||0)>=SCMAX){say(S,`🏳 ${S.names[k]} takes ${BFN[d-1]} (no point: ${C[IDS[who.c]][1]} already scored ${SCMAX} this turn)`);return;}
   if(who)who.sc=(who.sc||0)+1;
   S.cq[d-1]=1;S.pts[k]++;say(S,`🏳 ${S.names[k]} conquers ${BFN[d-1]} (+1)`);S.flash=[d,k];
+  for(const x of at(S,d,k)){if(x.valor)x.m+=1;trig(S,x,"conq",d);}   // Valor, and "when it conquers"
   for(const x of at(S,d,k)){if(x.fx==="conqDmg2"){const foes=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(a)-mightOf(b));if(foes[0])damage(S,foes[0],2);}if(x.fx==="conqDraw")draw(S,k,1);if(x.fx==="conqSeed"){newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}
     if(x.fx==="conqDisc"){discard(S,1-k);draw(S,k,1);}if(x.fx==="conqFreeze"){const f=S.units.filter(y=>y.o!==k).sort((a,b)=>mightOf(b)-mightOf(a))[0];if(f)f.fz=2;}
     if(x.fx==="conqDmgOther2")at(S,3-d,1-k).forEach(y=>damage(S,y,2));if(x.fx==="conqDmgAll1")S.units.filter(y=>y.o!==k).forEach(y=>damage(S,y,1));
@@ -292,28 +683,41 @@ function tidy(S){for(const d of [1,2]){const h=S.ctrl[d-1];if(h>=0&&!at(S,d,h).l
 /* Seedlings, strong together: every Seedling gets +1 might for each other Seedling of the same player, wherever it stands.
    When one dies the rest lose that +1 at once. Worked out again after every action and after every fight. */
 function seedAura(S){const g=CI("g1"),n=[0,0];for(const u of S.units)if(u.c===g)n[u.o]++;for(const u of S.units)u.sg=u.c===g?Math.max(0,n[u.o]-1):u.fx==="colossus"?n[u.o]:0;
-  for(const u of S.units)u.ra=u.loc>0?S.units.filter(x=>x!==u&&x.radiant&&x.o===u.o&&x.loc===u.loc).length:0;}   // Radiant: +1 to your other units on its battlefield
+  for(const u of S.units)u.ra=u.loc>0?S.units.filter(x=>x!==u&&x.radiant&&x.o===u.o&&x.loc===u.loc).length:0;   // Radiant: +1 to your other units on its battlefield
+  for(const u of S.units){u.am=0;u.swA=false;u.hA=false;u.brA=false;}
+  for(const s of S.units){const f=CFX[s.k];if(!f)continue;for(const u of S.units){if(f.aura)u.am+=f.aura(S,s,u);if(f.swift&&f.swift(S,s,u))u.swA=true;if(f.haunt&&f.haunt(S,s,u))u.hA=true;if(f.brace&&f.brace(S,s,u))u.brA=true;}}
+  for(const u of S.units){const f=CFX[u.k];if(f&&f.self)u.am+=f.self(S,u);}}
 function surge(S,k){S.units.filter(x=>x.o===k&&x.surge).forEach(x=>x.tmp+=1);}
+const PASSIVE=/^(conq|upkeep|dawn|rebirth|colossus|sprout)/;
+/* a card was played: Combo counts it */
+function played(S,k){(S.pl=S.pl||[0,0])[k]++;}
+/* a spell: Surge and spell triggers first, then it happens (Conductor adds 1 to its damage), then it counts for Combo */
+function castSpell(S,k,c,t){surge(S,k);(S.sp=S.sp||[0,0])[k]++;for(const u of S.units.filter(x=>x.o===k))trig(S,u,"spell");
+  S._sdb=S.units.filter(x=>x.o===k&&x.k==="s15").length;try{effect(S,k,c[7],t);}finally{S._sdb=0;}played(S,k);}
 const SCMAX=2;
 function startTurn(S){const k=S.turn;S.cq=[0,0];for(const u of S.units)if(u.o===k)u.sc=0;S.turnNo[k]++;S.energy[k]=Math.min(8,S.turnNo[k]+1);S.extra[k]=S.boss&&S.boss.k===k?(S.boss.lv>=11?2:S.boss.lv>=6?1:0):0;if(S.first!=null&&k!==S.first&&S.turnNo[k]===1)S.extra[k]+=1;   // going second: +1 energy on your first turn
   S.units.filter(u=>u.o===k&&u.fx==="sprout"&&(u.gr||0)<4).forEach(u=>{u.m++;u.gr=(u.gr||0)+1;});   // Grove seedlings grow 4 times, buffs or not
-  S.abUsed=false;   // tougher bosses get extra energy
-  for(const d of [1,2])if(S.ctrl[d-1]===k&&at(S,d,k).length){const who=at(S,d,k).sort((a,b)=>(a.sc||0)-(b.sc||0))[0];who.sc=(who.sc||0)+1;S.pts[k]++;say(S,`🏳 ${S.names[k]} holds ${BFN[d-1]} (+1)`);if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);return;}}
+  S.abUsed=false;S.pl=[0,0];S.sp=[0,0];   // tougher bosses get extra energy
+  for(const u of S.units.filter(x=>x.o===k&&x.bn)){const n=u.bn;u.bn=0;damage(S,u,n);}   // Burn
+  for(const u of S.units.filter(x=>x.o===k))trig(S,u,"start");tidy(S);
+  for(const d of [1,2])if(S.ctrl[d-1]===k&&at(S,d,k).length){const who=at(S,d,k).sort((a,b)=>(a.sc||0)-(b.sc||0))[0];who.sc=(who.sc||0)+1;S.pts[k]++;at(S,d,k).forEach(x=>{if(x.valor)x.m+=1;});say(S,`🏳 ${S.names[k]} holds ${BFN[d-1]} (+1)`);if(S.pts[k]>=WIN){S.win=k;say(S,`🏆 ${S.names[k]} wins!`);return;}}
   for(const d of [1,2])if(S.ctrl[d-1]===k&&!at(S,d,k).length&&at(S,d,1-k).length)S.ctrl[d-1]=-1;
   if(S.units.some(u=>u.o===k&&u.fx==="upkeepDraw"))draw(S,k,1);
   if(S.units.some(u=>u.o===k&&u.fx==="dawn"))S.units.filter(u=>u.o===k).forEach(u=>u.tmp+=1);
   if(!(S.first===k&&S.turnNo[k]===1))draw(S,k,1);}   // going first: no draw on your very first turn
 function endTurn(S){for(const u of S.units)if(u.o===S.turn&&u.fortify&&!u.moved)u.sh=true;
-  for(const u of S.units){u.tmp=0;u.dmg=0;u.fresh=false;u.moved=0;u.moves=1;u.pr=false;if(u.fz)u.fz--;if(u.rt)u.rt--;}S.turn=1-S.turn;startTurn(S);}
+  for(const u of S.units.filter(x=>x.o===S.turn))trig(S,u,"end");
+  const lock=o=>S.units.some(g=>g.k==="f23"&&g.o!==o&&g.loc>0);   // Frost Giant: no thawing
+  for(const u of S.units){u.tmp=0;u.dmg=0;u.fresh=false;u.moved=0;u.moves=1;u.pr=false;u.fT=0;u.hT=0;if(u.fz&&!lock(u.o))u.fz--;if(u.rt)u.rt--;}S.turn=1-S.turn;startTurn(S);}
 
 /* ---------------- the computer player ---------------- */
 function aiMove(S,k){if(S.bt){const a=aiReact(S,k);return legal(S,k,a)?a:[6];}const a=aiPick(S,k);return legal(S,k,a)?a:[4];}
 /* the best target for an effect, or -1 if it isn't worth it now. fight: we're in a battle at that battlefield */
-function aiTarget(S,k,eff,fight){const need=TARGET[eff];if(!need)return eff==="discard1"?(S.hand[1-k].length?0:-1):eff==="revive"||eff==="raise"?(S.gy[k].some(c=>C[IDS[c]][3]==="u")?0:-1):0;
+function aiTarget(S,k,eff0,fight){const eff=AIAS[eff0]||eff0,need=TARGET[eff0];if(eff==="skip")return -1;if(!need)return eff==="discard1"?(S.hand[1-k].length?0:-1):eff==="revive"||eff==="raise"?(S.gy[k].some(c=>C[IDS[c]][3]==="u")?0:-1):0;
   const val=u=>C[IDS[u.c]][4]*2+mightOf(u),foes=S.units.filter(u=>u.o!==k),mine=S.units.filter(u=>u.o===k);
   if(need==="field"){if(/^(dmgAt|weakAt|freezeAt|rootAt|bounceAt)/.test(eff)){const f=fight?[fight]:[1,2];const b=f.sort((x,y)=>at(S,y,1-k).length-at(S,x,1-k).length)[0];return at(S,b,1-k).length?b:-1;}
     const f=fight?[fight]:[1,2].filter(d=>at(S,d,k).length&&at(S,d,1-k).length);return f.length&&at(S,f[0],k).length?f[0]:-1;}   // own-side boosts: only where a fight is on
-  const ok=S.units.filter(u=>targetOk(S,k,eff,u.id));
+  const ok=S.units.filter(u=>targetOk(S,k,eff0,u.id));
   if(HARM.test(eff)||need==="enemyLe3"||need==="enemyFrozen"||eff==="toBase"){const dmg={dmg1:1,spark:1,dmg2:2,dmg2draw:2,dmg3:3,dmg1fz:1,drain1:1,dmg1draw:1}[eff];
     let L=ok.filter(u=>u.o!==k&&(!fight||u.loc===fight));if(dmg&&!/fz|drain/.test(eff))L=L.filter(u=>!u.sh&&mightOf(u)-(u.dmg||0)<=dmg);
     if(/freeze|chill|dmg1fz/.test(eff))L=L.filter(u=>!u.fz);if(eff==="root")L=L.filter(u=>!u.rt&&!u.fz&&u.loc>0);L.sort((x,y)=>val(y)-val(x));
@@ -326,21 +730,22 @@ function aiTarget(S,k,eff,fight){const need=TARGET[eff];if(!need)return eff==="d
 function aiReact(S,k){const d=S.bt.d,foes=at(S,d,1-k),mine=at(S,d,k),sum=l=>l.filter(u=>!u.fz).reduce((x,u)=>x+mightOf(u)-(u.dmg||0),0);
   if(sum(mine)>sum(foes)+1)return [6];   // winning anyway: keep the cards
   const hand=S.hand[k].map((ci,i)=>({i,c:C[IDS[ci]]})).filter(h=>spellOk(S,k,h.i)).sort((a,b)=>b.c[4]-a.c[4]);
-  for(const h of hand){if(["draw2","energy2","rally","recall","discard1","raise","revive"].includes(h.c[7]))continue;const t=aiTarget(S,k,h.c[7],d);if(t<0)continue;if(legal(S,k,[1,h.i,t]))return [1,h.i,t];}
+  for(const h of hand){if(h.c[3]==="u")continue;if(["draw2","energy2","rally","recall","discard1","raise","revive","draw1","skip"].includes(aiK(h.c)))continue;const t=aiTarget(S,k,h.c[7],d);if(t<0)continue;if(legal(S,k,[1,h.i,t]))return [1,h.i,t];}
+  for(const h of hand)if(h.c[3]==="u"&&legal(S,k,[1,h.i,0]))return [1,h.i,0];   // Ambush
   return [6];}   /* never get stuck on a move that isn't allowed */
 function aiPick(S,k){if(S.phase==="pick"&&S.boss&&S.boss.k===k)return [5,DL.indexOf(S.boss.c),DL.indexOf(S.boss.d),0];
   if(S.phase==="pick"){const c=Math.floor(Math.random()*DL.length);let d=Math.floor(Math.random()*(DL.length-1));if(d>=c)d++;return [5,c,d,0];}
   const E=S.energy[k]+S.extra[k],hand=S.hand[k].map((ci,i)=>({ci,i,c:C[IDS[ci]]}));const foes=S.units.filter(u=>u.o!==k),mine=S.units.filter(u=>u.o===k);
   // 1. play the most expensive card that does something
-  for(const h of hand.filter(h=>h.c[4]<=E).sort((a,b)=>b.c[4]-a.c[4])){if(h.c[7]==="buffAll2"&&!mine.some(u=>u.loc>0))continue;if(h.c[7]==="rally"||h.c[7]==="energy2"&&E<3)continue;
-    if(h.c[3]==="s"&&/^(pump|protect|buffAt|shieldAt)/.test(h.c[7]))continue;   // keep tricks for battles
-    if(h.c[7]==="bounceOwnDraw"||h.c[7]==="pact"&&S.hand[k].length<3)continue;
+  for(const h of hand.filter(h=>costOf(S,k,h.c)<=E).sort((a,b)=>b.c[4]-a.c[4])){const ak=aiK(h.c);if(ak==="buffAll2"&&!mine.some(u=>u.loc>0))continue;if(ak==="rally"||ak==="skip"||ak==="energy2"&&E<3)continue;
+    if(h.c[3]==="s"&&/^(pump|protect|buffAt|shieldAt|again)/.test(ak))continue;   // keep tricks for battles
+    if(ak==="bounceOwnDraw"||ak==="pact"&&S.hand[k].length<3)continue;
     let t=aiTarget(S,k,h.c[7],0);if(t<0&&h.c[3]==="u")t=0;if(t<0)continue;if(legal(S,k,[1,h.i,t]))return [1,h.i,t];if(h.c[3]==="u"&&legal(S,k,[1,h.i,0]))return [1,h.i,0];}
   // 2. champion ability
   const ch=chOf(S,k);if(!S.abUsed&&ch.ac<=E){const t=ch.tg?aiTarget(S,k,ch.eff,0):0;if(t>=0&&legal(S,k,[3,t]))return [3,t];}
   void foes;
   // 3. move: take empty battlefields, attack where we're stronger
-  const ready=mine.filter(u=>u.loc===0&&u.moved<u.moves&&(!u.fresh||u.swift)&&!u.fz);
+  const ready=mine.filter(u=>u.loc===0&&u.moved<u.moves&&(!u.fresh||u.swift||u.swA)&&!u.fz&&!u.rt);
   for(const d of [1,2].sort((a,b)=>(S.ctrl[a-1]===k)-(S.ctrl[b-1]===k))){const theirs=at(S,d,1-k).filter(u=>!u.fz).reduce((s,u)=>s+mightOf(u),0),there=at(S,d,k).reduce((s,u)=>s+mightOf(u),0);
     if(!ready.length)break;
     if(!at(S,d,1-k).length&&S.ctrl[d-1]!==k){const u=ready.sort((a,b)=>mightOf(a)-mightOf(b))[0];return [2,u.id,d];}
@@ -756,15 +1161,19 @@ const ALT5=["e16","e17","e20","t16","t20","t18","g17","g18","g20","s16","s18","s
 const QSET=new Set(["a_e25","a_f25","a_g24","a_g25","a_h24","a_i24","a_i25","a_s24","a_s25","a_t25","a_u24","a_u25","g_e24","g_e25","g_f24","g_f25","g_g24","g_g25","g_h24","g_h25","g_i24","g_i25","g_n22","g_s24","g_s25","g_t24","g_t25","g_u24","g_u25","l_e24","l_e25","l_f24","l_f25","l_g24","l_g25","l_h24","l_h25","l_i24","l_i25","l_n21","l_n22","l_s24","l_s25","l_t24","l_t25","l_u24","l_u25","a_e5", "g_e5", "l_e5", "a_t5", "g_t5", "l_t5", "a_g5", "g_g5", "l_g5", "a_s5", "g_s5", "l_s5", "a_h5", "g_h5", "l_h5", "a_i5", "g_i5", "l_i5", "a_f5", "g_f5", "l_f5", "a_u5", "g_u5", "l_u5", "c_e11", "g_e11", "l_e11", "c_e4", "c_e14", "l_e14", "c_t4", "g_t4", "l_t4", "c_t12", "l_t12", "c_t13", "c_g9", "g_g9", "l_g9", "c_g13", "l_g13", "c_g4", "c_s4", "g_s4", "l_s4", "c_s14", "l_s14", "c_s3", "c_h12", "g_h12", "c_h4", "c_h3", "l_h3", "c_i4", "g_i4", "l_i4", "c_i12", "c_i14", "c_f4", "g_f4", "l_f4", "c_f14", "l_f14", "c_f9", "l_f9", "c_u13", "g_u13", "l_u13", "c_u4", "c_u3", "c_n9", "g_n9", "l_n9", "l_e4", "l_t13", "l_g4", "l_s3", "l_h4", "l_h12", "l_i12", "l_i14", "l_u3"]);   // full art / gold / alt full art pictures that have a cut-out (sh/q_…): the character pops in front of the frame
 const GOLD=["e24","e25","t24","t25","g24","g25","s24","s25","h24","h25","i24","i25","f24","f25","u24","u25","n21","n22","e5","e7","t4","t5","g5","g9","s4","s5","h5","h9","i4","i5","f4","f5","f7","f9","u5","u8","e11","g13","f14","n9","h12","u13"];   // gold cards have their own picture
 const artOf=(ci,v)=>IDS[ci]?(isS2(IDS[ci])&&!ART2.has(IDS[ci])?"":v===3&&GOLD.includes(IDS[ci])?`sh/g_${IDS[ci]}.webp`:v===5&&ALT5.includes(IDS[ci])?`sh/k_${IDS[ci]}.webp`:v===4&&ALT4.includes(IDS[ci])?`sh/l_${IDS[ci]}.webp`:v>=2&&ALT.includes(IDS[ci])?`sh/a_${IDS[ci]}.webp`:`sh/c_${IDS[ci]}.webp`):null;
-const KWL=["swift","gank","guard","elusive","shield","fury","ebb","thorns","surge","haunt","fortify","rime","radiant"],KWN={swift:"Swift",gank:"Ganking",guard:"Guard",elusive:"Elusive",shield:"Shield",fury:"Fury",ebb:"Ebb",thorns:"Thorns",surge:"Surge",haunt:"Haunt",fortify:"Fortify",rime:"Rime",radiant:"Radiant"};
+const KWL=["swift","gank","guard","elusive","shield","fury","ebb","thorns","surge","haunt","fortify","rime","radiant","brace","valor","ambush"],KWN={brace:"Brace",valor:"Valor",ambush:"Ambush",swift:"Swift",gank:"Ganking",guard:"Guard",elusive:"Elusive",shield:"Shield",fury:"Fury",ebb:"Ebb",thorns:"Thorns",surge:"Surge",haunt:"Haunt",fortify:"Fortify",rime:"Rime",radiant:"Radiant"};
 function kwText(c){return KWL.filter(w=>c[6].split(" ").includes(w)).map(w=>KWN[w]).join(" · ");const k=[];if(c[6].includes("swift"))k.push("Swift");if(c[6].includes("gank"))k.push("Ganking");if(c[6].includes("guard"))k.push("Guard");if(c[6].includes("elusive"))k.push("Elusive");if(c[6].includes("shield"))k.push("Shield");return k.join(" · ");}
 /* what the rules box says: the card's own effect; for champions also the ability they give you as leader; keyword-only units explain every keyword */
 const KWS={swift:"Can move the turn you play it.",gank:"Can move from one battlefield straight to the other.",guard:"Takes hits first in a battle.",elusive:"Enemy spells can't target it.",shield:"Blocks the first damage it would take.",
   fury:"+2 might on a battlefield the turn it moved there.",ebb:"When it goes back to your base or hand, draw a card.",thorns:"When it takes damage, the strongest enemy on its battlefield takes 1.",
   surge:"+1 might this turn for every spell you play.",haunt:"When it's destroyed, your opponent discards a random card.",fortify:"End of your turn: if it didn't move, it gets a Shield.",
-  rime:"When it moves to a battlefield, the weakest enemy there is frozen.",radiant:"Your other units on its battlefield get +1 might."};
-for(const w of ["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"])KW[w]=w[0].toUpperCase()+w.slice(1)+": "+KWS[w].charAt(0).toLowerCase()+KWS[w].slice(1);
+  rime:"When it moves to a battlefield, the weakest enemy there is frozen.",radiant:"Your other units on its battlefield get +1 might.",
+  brace:"+2 might when an enemy attacks its battlefield.",valor:"When you conquer or hold its battlefield, it gets +1 might for good.",ambush:"You can play it during a battle: it joins the fight."};
+for(const w of ["fury","ebb","thorns","surge","haunt","fortify","rime","radiant","brace","valor","ambush"])KW[w]=w[0].toUpperCase()+w.slice(1)+": "+KWS[w].charAt(0).toLowerCase()+KWS[w].slice(1);
 const FLAVOR={e4:"It doesn't knock. It goes through.",g1:"Small today. A forest tomorrow.",g2:"Covered in moss and in a bad mood.",g4:"The grove's oldest guard naps with one eye open.",f9:"Its footprints are the only map of the high passes.",u1:"First to rise, last to fall asleep.",n1:"Every road leads somewhere. It walks them all.",n2:"A living sliver of the first crystal.",n4:"Shaped from rubble where the rift tore open.",e11:"Its heart still flows like the day it was born.",g13:"When it charges, the ground answers.",s15:"Lightning finds it, and it doesn't mind.",h12:"Its oath outlived its flesh.",h15:"Always hungry, never in a hurry.",u13:"Its stripes catch the morning light.",i20:"Two fists, eight pistons, zero patience.",u17:"She rides out before the sun is fully up.",n15:"Farmers by day. Today is not a farming day.",n20:"It hums when it is happy. It is always happy."};
+/* card text with its keywords bold and coloured, so you can tell them from the rest */
+const KWRX=/\b(Champion|Legacy|Combo|Burn(?:ing)?(?: \d)?|Entangled?|Swift|Ganking|Guard|Elusive|Shield|Fury|Ebb|Thorns|Surge|Haunt|Fortify|Rime|Radiant|Brace|Valor|Ambush|frozen|[Ff]reeze|Seedlings?|Bolt Drone)\b/g;
+const kwHi=t=>X.esc(t).replace(KWRX,"<b class=\"kwt\">$1</b>");
 function cardText(c){let t=c[8]||"";const champ=/^Champion\./.test(t);
   t=t.replace(/^Champion\.\s*/,"").replace(/^(Swift|Guard|Elusive|Shield)\.\s*/,"");
   if(champ){const ch=Object.values(CHAMP).concat(Object.values(CHAMP2)).find(x=>x.n===c[1]);return `Champion.${t?" "+t:""}${ch?` As your leader: ${ch.ab} (${ch.ac} energy): ${ch.at}`:""}`;}
@@ -787,7 +1196,7 @@ const ktOf=id=>(KTO[id]??Math.max(-115.35,-(6.5+(KTOP[id]||10)*2.1535))).toFixed
 function cardHtml(ci,cls,extra,v,t){v=v||0;t=t||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=4||v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
   /* a classic card face: black border, art window, cost circle, might box, type line, name banner in the colour of its domain, light rules box, small print at the bottom */
   const tags=KWL.filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
-  return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?(v===4?"v2 v4":"v"+v):""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}${v===5&&KTOP[id]!=null&&a&&a.includes("/k_")?`<span class="art k5a"><span class="kc"><img class="k5" src="${a}" alt="" style="--kt:${ktOf(id)}%"></span></span><span class="art k5b${KOV.has(id)?" ov":""}" style="--nx:${Math.min(96,12+c[1].length*5.1).toFixed(1)}%"><img class="kp" src="sh/p_${id}.webp" alt="" style="--kt:${ktOf(id)}%"></span>`:`<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)};${v>=2&&v<=4?faStyle(a):""}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>`}${v>=2?`<span class="fa"></span>`:""}${v>=2&&v<=4&&a&&QSET.has(a.slice(3,-5))?`<span class="art fp"><img src="sh/q_${a.slice(3)}" alt="" style="--fy:${fyOf(a)};${faStyle(a)}"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?X.esc(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>${isS2(id)?`RFL · ${String(S2IDS.indexOf(id)+1).padStart(3,"0")}/${S2IDS.length}`:`BASE · ${String(ci+1).padStart(3,"0")}/${S1IDS.length}`}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${v===3&&GOLD.includes(id)?"GOLD":alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
+  return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?(v===4?"v2 v4":"v"+v):""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}${v===5&&KTOP[id]!=null&&a&&a.includes("/k_")?`<span class="art k5a"><span class="kc"><img class="k5" src="${a}" alt="" style="--kt:${ktOf(id)}%"></span></span><span class="art k5b${KOV.has(id)?" ov":""}" style="--nx:${Math.min(96,12+c[1].length*5.1).toFixed(1)}%"><img class="kp" src="sh/p_${id}.webp" alt="" style="--kt:${ktOf(id)}%"></span>`:`<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)};${v>=2&&v<=4?faStyle(a):""}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>`}${v>=2?`<span class="fa"></span>`:""}${v>=2&&v<=4&&a&&QSET.has(a.slice(3,-5))?`<span class="art fp"><img src="sh/q_${a.slice(3)}" alt="" style="--fy:${fyOf(a)};${faStyle(a)}"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?kwHi(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>${isS2(id)?`RFL · ${String(S2IDS.indexOf(id)+1).padStart(3,"0")}/${S2IDS.length}`:`BASE · ${String(ci+1).padStart(3,"0")}/${S1IDS.length}`}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${v===3&&GOLD.includes(id)?"GOLD":alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
   const put=e=>{const r=st.r,x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)),y=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height)),cl=v=>Math.max(-28,Math.min(28,v));
@@ -819,7 +1228,7 @@ const HELP=`<h3>How to play Shards</h3>
   <li><b>Champion ability</b>: the button next to End turn. Once per turn, costs energy. Tap a player's name (ⓘ) to read their champion.</li>
   <li><b>End turn</b> when you're done. Damage heals and units can move again next turn.</li></ol>
   <h4>Your deck</h4><p>Pick a <b>champion</b> (your first colour and your ability) and a <b>second colour</b>. Play the ready deck, or build your own: ${DECK} cards from those two colours plus neutral cards, at most 3 of a card and 1 champion card.</p>
-  <h4>Champions and their abilities</h4><ul>${[CHAMP].concat(SET2ON()?[CHAMP2]:[]).map(CH=>DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CH[d].n}</b>: <i>${CH[d].ab}</i> (${CH[d].ac}${ic("zap")}): ${CH[d].at}</li>`).join("")).join("")}</ul>${SET2ON()?`<h4>Riftfall keywords</h4><ul>${["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"].map(w=>`<li><b>${KWN[w]}</b>: ${KWS[w]}</li>`).join("")}</ul><p>In the deck builder, pick which of your colour's two champions leads the deck (you need to own the Riftfall one).</p>`:""}
+  <h4>Champions and their abilities</h4><ul>${[CHAMP].concat(SET2ON()?[CHAMP2]:[]).map(CH=>DL.split("").map(d=>`<li>${DOM[d][2]} <b>${CH[d].n}</b>: <i>${CH[d].ab}</i> (${CH[d].ac}${ic("zap")}): ${CH[d].at}</li>`).join("")).join("")}</ul><h4>Keywords and card words</h4><ul>${["brace","valor","ambush"].map(w=>`<li><b>${KWN[w]}</b>: ${KWS[w]}</li>`).join("")}${TXTKW.slice(0,3).map(x=>`<li>${x[1].replace(/^([^:]+):/,"<b>$1</b>:")}</li>`).join("")}</ul>${SET2ON()?`<h4>Riftfall keywords</h4><ul>${["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"].map(w=>`<li><b>${KWN[w]}</b>: ${KWS[w]}</li>`).join("")}</ul><p>In the deck builder, pick which of your colour's two champions leads the deck (you need to own the Riftfall one).</p>`:""}
   <h4>Battlefields and points</h4><ul>
   <li>Move onto a battlefield nobody holds, or beat everyone there: you <b>conquer</b> it, <b>+1 point</b>.</li>
   <li>Still holding it (with a unit there) at the start of your next turn: <b>+1 point</b> again.</li>
@@ -953,8 +1362,8 @@ function playFx(R,S,me,EL,prev){if(!S.fx)return;if(view.fxR!==R){view.fxR=R;view
   for(const e of fresh)try{boardFx(EL,S,e,me,prev||{});}catch(err){}}
 function fxStop(){document.querySelectorAll(".sdfx").forEach(e=>e.remove());const c=document.getElementById("sdfxCss");if(c)c.remove();}
 function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?me:o,ci):0;
-  const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${X.esc(cardText(c))}</p>
-    ${KWL.filter(w=>c[6].includes(w)).map(w=>`<span class="sd-kw">${KW[w]}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
+  const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${kwHi(cardText(c))}</p>
+    ${KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]).concat(txtKw(c)).map(w=>`<span class="sd-kw">${w}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
   overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",v)}<div>${html}</div></div>`);}
 /* ---------- choosing a deck, and building your own ---------- */
 const DKEY="pt-sh-decks";
@@ -1344,6 +1753,7 @@ const THEME=`
 .sd-c.rf2.rf2 .nm .wm{position:absolute;right:2cqw;top:50%;transform:translateY(-50%);font-size:12cqw;opacity:.22;font-style:normal;line-height:0}
 .sd-c.rf2.rf2 .nm .wm svg{stroke:#fff}
 .sd-c.rf2.rf2 .tx{position:absolute;left:3.6cqw;right:3.6cqw;top:92.2cqw;bottom:9.4cqw;height:auto;z-index:2;display:block;padding:3cqw 3.6cqw;box-sizing:border-box;background:#f5f1e8;color:#1d1c22;font:500 6.4cqw/1.3 "Inter",system-ui;border-radius:0 0 2.4cqw 2.4cqw;overflow:hidden;opacity:1}
+.kwt{font-weight:800;padding:0 .22em;border-radius:.3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:color-mix(in srgb,var(--dc,#7c5cff) 62%,#000);background:color-mix(in srgb,var(--dc,#7c5cff) 24%,transparent)}.sd-sheet .kwt{color:color-mix(in srgb,var(--dc,#7c5cff) 45%,var(--ink));background:color-mix(in srgb,var(--dc,#7c5cff) 26%,transparent)}
 .sd-c.rf2.rf2 .tx.lt{font-size:5.6cqw;line-height:1.26}.sd-c.rf2.rf2 .tx.xl{font-size:5cqw}
 .sd-c.rf2.rf2 .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:1.6cqw;height:6.6cqw;z-index:3;display:flex;align-items:center;justify-content:space-between;font:700 2.6cqw/1 "Inter",system-ui;letter-spacing:.03em;color:#cfc9bb;white-space:nowrap}
 .sd-c.rf2.rf2 .ft>span:last-child{text-transform:uppercase}
@@ -1577,10 +1987,10 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   track(S,me);
   if(S.win>=0){if(S.mode===2)bossDone(S,me);if(S.mode===1)rankDone(S,me);if(S.mode!==2)payWin(S,me,R);battleDone(S,me,R);lvDone(S,me,R);}
   const act=S.win<0&&!R.pending&&DEF.turn(S)===me,mine=act&&!S.bt,react=act&&!!S.bt,E=S.energy[me]+S.extra[me];let sel=view.sel&&view.R===R?view.sel:null;
-  const canMove=u=>mine&&u.o===me&&u.moved<u.moves&&(!u.fresh||u.swift);
+  const canMove=u=>mine&&u.o===me&&u.moved<u.moves&&(!u.fresh||u.swift||u.swA);
   // a card can be played if you can pay for it and it has something to aim at
   const hasTarget=i=>{const c=C[IDS[S.hand[me][i]]],need=TARGET[c[7]];if(!need||need==="field")return true;if(need==="enemy"&&!S.units.some(u=>u.o!==me))return true;if(freeUnit(S,me,c))return true;return S.units.some(u=>legal(S,me,[1,i,u.id]));};
-  const canPlay=i=>react?spellOk(S,me,i):mine&&C[IDS[S.hand[me][i]]][4]<=E&&hasTarget(i);
+  const canPlay=i=>react?spellOk(S,me,i):mine&&costOf(S,me,C[IDS[S.hand[me][i]]])<=E&&hasTarget(i);
   let tgtU=new Set(),tgtF=new Set();
   if(sel&&sel.kind==="card"){const c=C[IDS[S.hand[me][sel.i]]];const need=TARGET[c[7]];if(need==="field"){tgtF.add(1);tgtF.add(2);}else if(need)S.units.forEach(u=>{if(legal(S,me,[1,sel.i,u.id]))tgtU.add(u.id);});}
   if(sel&&sel.kind==="ab"){S.units.forEach(u=>{if(legal(S,me,[3,u.id]))tgtU.add(u.id);});}
@@ -1634,9 +2044,9 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
   // a card: read it first, then play it
   EL.querySelectorAll("[data-h]").forEach(b=>b.onclick=()=>{X.tapv();const i=+b.dataset.h,ci=S.hand[me][i],c=C[IDS[ci]];
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
-    const need=TARGET[c[7]],afford=c[4]<=E,why=react&&c[3]!=="s"?"During a battle you can only cast spells.":!act?"It's not your turn.":!afford?`Needs ${c[4]} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
-    const kws=KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]);if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
-    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${X.esc(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
+    const need=TARGET[c[7]],afford=costOf(S,me,c)<=E,why=react&&c[3]!=="s"&&!c[6].includes("ambush")?"During a battle you can only cast spells and play Ambush units.":!act?"It's not your turn.":!afford?`Needs ${costOf(S,me,c)} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
+    const kws=KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]).concat(txtKw(c));if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
+    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${kwHi(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))&&!freeUnit(S,me,c)?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))||freeUnit(S,me,c)){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
@@ -2727,5 +3137,5 @@ function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SF
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
-window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack,gymBadge,bossOf,boxFace,packFace,canGold,ALT4,ALT5}};
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack,gymBadge,bossOf,boxFace,packFace,canGold,ALT4,ALT5,CFX,TARGET,mightOf}};
 })();
