@@ -384,7 +384,7 @@ function burn(S,u,n){if(u&&S.units.includes(u))u.bn=(u.bn||0)+n;}
 function sprout(S,k){if(S.units.filter(x=>x.o===k&&x.loc===0).length>=9)return;newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});}
 function drone(S,k){newUnit(S,k,CI("i16"),0);fx(S,{k:"sum",c:CI("i16"),o:k,id:S.uid-1});}
 function lastLost(S,k){const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u")return i;return -1;}
-function reviveLast(S,k){const i=lastLost(S,k);if(i<0)return;const ci=S.gy[k].splice(i,1)[0];ydOut(S,k,ci);newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});}
+function reviveLast(S,k){const i=lastLost(S,k);if(i<0)return;const ci=S.gy[k].splice(i,1)[0];{const v=ydOut(S,k,ci);newUnit(S,k,ci,0).v=v;}fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});}
 function permDown(S,u,n){u.m-=n;if((u.dmg||0)>=mightOf(u)||mightOf(u)<=0&&u.m<=0)die(S,u);}
 function breakShield(S,u){u.sh=false;if(u.k==="i3")u.m+=2;}
 const held=u=>!!(u.fz||u.rt);
@@ -451,10 +451,10 @@ const CFX={
 
  h3:{attack:(S,u,d)=>{const f=top(at(S,d,1-u.o).filter(x=>mightOf(x)<=2),mightOf);if(f)die(S,f);}},
  h4:{play:(S,k,t,src)=>{if(src)src.m+=Math.min(4,S.gy[k].filter(c=>C[IDS[c]][3]==="u").length);}},
- h7:{play:(S,k)=>{const h=S.hand[1-k],sp=h.map((c,i)=>i).filter(i=>C[IDS[h[i]]][3]==="s");if(!sp.length){discard(S,1-k);return;}const i=sp[Math.floor(S.R()*sp.length)],c=h.splice(i,1)[0];yd(S,1-k,c);say(S,`${S.names[1-k]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:1-k,c});}},
+ h7:{play:(S,k)=>{const h=S.hand[1-k],sp=h.map((c,i)=>i).filter(i=>C[IDS[h[i]]][3]==="s");if(!sp.length){discard(S,1-k);return;}const hv=hvOf(S,1-k),i=sp[Math.floor(S.R()*sp.length)],c=h.splice(i,1)[0];yd(S,1-k,c,hv.splice(i,1)[0]);say(S,`${S.names[1-k]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:1-k,c});}},
  h8:{play:(S,k,t)=>{const u=U(S,t);if(u){u.tmp+=2;u.hT=1;}}},
  h11:{play:(S,k,t)=>{const u=U(S,t);if(u)permDown(S,u,1);}},
- h12:{death:(S,u)=>{const g=S.gy[u.o],L=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(!L.length)return;const i=L[Math.floor(S.R()*L.length)],ci=g.splice(i,1)[0];ydOut(S,u.o,ci);newUnit(S,u.o,ci,0);fx(S,{k:"sum",c:ci,o:u.o,id:S.uid-1});}},
+ h12:{death:(S,u)=>{const g=S.gy[u.o],L=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(!L.length)return;const i=L[Math.floor(S.R()*L.length)],ci=g.splice(i,1)[0];{const v=ydOut(S,u.o,ci);newUnit(S,u.o,ci,0).v=v;}fx(S,{k:"sum",c:ci,o:u.o,id:S.uid-1});}},
  h13:{play:(S,k,t)=>{const u=U(S,t);if(u){u.tmp-=3;if((u.dmg||0)>=mightOf(u))die(S,u);}}},
  h14:{death:(S,u)=>{const f=top(foesOf(S,u.o),mightOf);if(f)permDown(S,f,2);}},
  h15:{kill:(S,u)=>{u.m+=1;}},
@@ -485,7 +485,7 @@ const CFX={
  f17:{death:(S,u,loc)=>{if(loc>0){const f=top(at(S,loc,1-u.o).filter(x=>!x.fz),mightOf);if(f)f.fz=2;}}},
  f21:{play:(S,k,t)=>{const u=U(S,t);if(!u)return;if(held(u))die(S,u);else u.fz=2;}},
 
- u2:{play:(S,k)=>{const i=lastLost(S,k);if(i<0||S.hand[k].length>=9)return;const ci=S.gy[k].splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}},
+ u2:{play:(S,k)=>{const i=lastLost(S,k);if(i<0||S.hand[k].length>=9)return;const ci=S.gy[k].splice(i,1)[0];{const hv=hvOf(S,k),v=ydOut(S,k,ci);S.hand[k].push(ci);hv.push(v);}}},
  u12:{death:(S,u)=>{const x=pickR(S,S.units.filter(y=>y.o===u.o));if(x)x.m+=1;}},
  u14:{play:(S,k,t)=>at(S,t,k).forEach(x=>x.pr=true)},
  u17:{attack:(S,u)=>{u.tmp+=2;}},
@@ -559,7 +559,7 @@ function targetOk(S,k,eff,t){const need=TARGET[eff];if(!need)return true;
   if(need==="enemyLe4")return u.o!==k&&mightOf(u)<=4;if(need==="enemyHeld")return u.o!==k&&!!(u.fz||u.rt);
   if(need==="mine")return u.o===k;if(need==="mineField")return u.o===k&&u.loc>0;return true;}
 function spend(S,k,c){let x=c;const e=Math.min(S.extra[k],x);S.extra[k]-=e;x-=e;S.energy[k]-=x;}
-function draw(S,k,n){for(let i=0;i<n;i++){if(!S.deck[k].length)return;const c=S.deck[k].pop();if(S.hand[k].length<9)S.hand[k].push(c);}}
+function draw(S,k,n){for(let i=0;i<n;i++){if(!S.deck[k].length)return;const hv=hvOf(S,k),c=S.deck[k].pop(),v=poolTake(S,k,c);if(S.hand[k].length<9){S.hand[k].push(c);hv.push(v);}}}
 function say(S,t){S.ev.push(t);if(S.ev.length>14)S.ev.shift();}
 // what happened, for the 3D scenes (part of the shared state, so every phone sees the same)
 function fx(S,e){S.fxn=(S.fxn||0)+1;e.n=S.fxn;(S.fx=S.fx||[]).push(e);if(S.fx.length>8)S.fx.shift();}
@@ -569,19 +569,22 @@ function thorns(S,u,loc){if(S._th||!(loc>0))return;const f=at(S,loc,1-u.o).sort(
 // back to base from a battlefield, or back to the hand: Ebb draws its owner a card
 function toBaseU(S,u){const was=u.loc;u.loc=0;if(was>0){if(u.ebb)draw(S,u.o,1);trig(S,u,"home");leftFx(S,u);}}
 function leftFx(S,u){for(const x of S.units)if(x!==u&&CFX[x.k]&&CFX[x.k].leave)CFX[x.k].leave(S,x,u);}
-function toHand(S,u){removeUnit(S,u);if(S.hand[u.o].length<9)S.hand[u.o].push(u.c);if(u.ebb)draw(S,u.o,1);leftFx(S,u);}
+function toHand(S,u){removeUnit(S,u);const hv=hvOf(S,u.o);if(S.hand[u.o].length<9){S.hand[u.o].push(u.c);hv.push(u.v||0);}if(u.ebb)draw(S,u.o,1);leftFx(S,u);}
 // destroyed: off the board and into its owner's graveyard (a phoenix comes back once)
 function die(S,u){if(!S.units.includes(u))return;if(u.fx==="rebirth"&&!u.rb){u.rb=1;u.loc=0;u.dmg=0;u.tmp=0;u.fz=0;u.bn=0;fx(S,{k:"reb",id:u.id,c:u.c});return;}
   const loc=u.loc,hn=u.haunt||u.hT||u.hA;S.units=S.units.filter(x=>x!==u);if(CFX[u.k]&&CFX[u.k].death)CFX[u.k].death(S,u,loc);   // Legacy
-  const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c);if(hn)discard(S,1-u.o);
+  const g=S.gy[u.o];g.push(u.c);if(g.length>30)g.shift();yd(S,u.o,u.c,u.v);if(hn)discard(S,1-u.o);
   for(const x of S.units.slice())if(S.units.includes(x)&&CFX[x.k]&&CFX[x.k].kill)CFX[x.k].kill(S,x,u);}
 /* a card's own trigger, if it has one */
 function trig(S,u,h,a,b){const f=CFX[u.k];if(f&&f[h]&&S.units.includes(u))f[h](S,u,a,b);}   // Haunt: its owner's opponent discards
 function removeUnit(S,u){S.units=S.units.filter(x=>x!==u);}
 /* the graveyard you can look at: everything that left play, newest last. Display only; the rules keep using S.gy (units) */
-function yd(S,k,ci){(S.yd||(S.yd=[[],[]]))[k].push(ci);}
-function ydOut(S,k,ci){const y=S.yd&&S.yd[k];if(!y)return;const i=y.lastIndexOf(ci);if(i>=0)y.splice(i,1);}
-function discard(S,p){const h=S.hand[p];if(!h.length)return;const i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];yd(S,p,c);say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
+function yd(S,k,ci,v){const y=(S.yd||(S.yd=[[],[]]))[k];y.push(ci);const w=(S.ydv||(S.ydv=[[],[]]))[k];while(w.length<y.length-1)w.push(0);w.push(v||0);}
+/* the version of each card in a hand, side by side with the hand; a copy keeps its version wherever it goes */
+function hvOf(S,k){S.hv=S.hv||[[],[]];const a=S.hv[k];while(a.length<S.hand[k].length)a.push(0);a.length=S.hand[k].length;return a;}
+function poolTake(S,k,c){const L=S.vp&&S.vp[k]&&S.vp[k][c];return L&&L.length?L.shift():0;}
+function ydOut(S,k,ci){const y=S.yd&&S.yd[k];if(!y)return 0;const i=y.lastIndexOf(ci);if(i<0)return 0;y.splice(i,1);const w=S.ydv&&S.ydv[k];return w&&w.length>i?w.splice(i,1)[0]||0:0;}
+function discard(S,p){const h=S.hand[p];if(!h.length)return;const hv=hvOf(S,p),i=Math.floor(S.R()*h.length),c=h.splice(i,1)[0];yd(S,p,c,hv.splice(i,1)[0]);say(S,`${S.names[p]} discards ${C[IDS[c]][1]}`);fx(S,{k:"dis",o:p,c});}
 function newUnit(S,k,ci,loc){const c=C[IDS[ci]],u={id:S.uid++,c:ci,o:k,m:c[5],tmp:0,dmg:0,loc:loc||0,swift:c[6].includes("swift"),gank:c[6].includes("gank"),guard:c[6].includes("guard"),el:c[6].includes("elusive"),sh:c[6].includes("shield"),fury:c[6].includes("fury"),ebb:c[6].includes("ebb"),thorns:c[6].includes("thorns"),surge:c[6].includes("surge"),haunt:c[6].includes("haunt"),fortify:c[6].includes("fortify"),rime:c[6].includes("rime"),radiant:c[6].includes("radiant"),brace:c[6].includes("brace"),valor:c[6].includes("valor"),k:IDS[ci],fz:0,pr:false,fresh:true,moved:0,moves:1,fx:c[7]};
   S.units.push(u);if(S.uid>250)S.uid=1;return u;}
 function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
@@ -601,7 +604,7 @@ function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
     case "shieldAt":at(S,t,k).forEach(x=>x.sh=true);break;case "freeze":case "chill":if(u)u.fz=2;break;case "root":if(u)u.rt=2;break;case "seedling":newUnit(S,k,CI("g1"),0);fx(S,{k:"sum",c:CI("g1"),o:k,id:S.uid-1});break;case "freezeAt":at(S,t,1-k).forEach(x=>x.fz=2);break;case "rootAt":at(S,t,1-k).forEach(x=>x.rt=2);break;
     case "freezeAll":S.units.filter(x=>x.o!==k).forEach(x=>x.fz=2);break;case "dmg1fz":if(u){damage(S,u,1);if(S.units.includes(u))u.fz=2;}break;
     case "shatter":if(u&&u.fz)die(S,u);break;case "buffAt2":at(S,t,k).forEach(x=>x.tmp+=2);break;case "protect":if(u)u.pr=true;break;
-    case "revive":{const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u"){const ci=g.splice(i,1)[0];ydOut(S,k,ci);newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});break;}break;}
+    case "revive":{const g=S.gy[k];for(let i=g.length-1;i>=0;i--)if(C[IDS[g[i]]][3]==="u"){const ci=g.splice(i,1)[0];{const v=ydOut(S,k,ci);newUnit(S,k,ci,0).v=v;}fx(S,{k:"sum",c:ci,o:k,id:S.uid-1});break;}break;}
     // set 2
     case "dmgAt1":at(S,t,1-k).forEach(x=>damage(S,x,1));break;case "dmgAt3":at(S,t,1-k).forEach(x=>damage(S,x,3));break;
     case "buffAll1":S.units.filter(x=>x.o===k).forEach(x=>x.tmp+=1);break;case "buffAllPerm1":S.units.filter(x=>x.o===k).forEach(x=>x.m+=1);break;
@@ -614,9 +617,9 @@ function effect(S,k,eff,t,src){const nm=S.names[k],u=t?U(S,t):null;
     case "discDraw":discard(S,1-k);draw(S,k,1);break;case "shieldDraw":if(u)u.sh=true;draw(S,k,1);break;case "shieldAll":S.units.filter(x=>x.o===k).forEach(x=>x.sh=true);break;
     case "shield2":S.units.filter(x=>x.o===k&&x!==src&&!x.sh).sort((a,b)=>mightOf(b)-mightOf(a)).slice(0,2).forEach(x=>x.sh=true);break;
     case "coldSnap":S.units.filter(x=>x.o!==k&&x.fz).forEach(x=>damage(S,x,1));draw(S,k,1);break;
-    case "raiseSpell":{const y=(S.yd&&S.yd[k])||[],sp=y.map((c,i)=>i).filter(i=>C[IDS[y[i]]][3]==="s");if(sp.length&&S.hand[k].length<9){const ci=y[sp[Math.floor(S.R()*sp.length)]];ydOut(S,k,ci);S.hand[k].push(ci);}break;}
+    case "raiseSpell":{const y=(S.yd&&S.yd[k])||[],sp=y.map((c,i)=>i).filter(i=>C[IDS[y[i]]][3]==="s");if(sp.length&&S.hand[k].length<9){const ci=y[sp[Math.floor(S.R()*sp.length)]];{const hv=hvOf(S,k),v=ydOut(S,k,ci);S.hand[k].push(ci);hv.push(v);}}break;}
     default:if(CFX[eff]&&CFX[eff].play)CFX[eff].play(S,k,t,src);break;
-    case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)],ci=g.splice(i,1)[0];ydOut(S,k,ci);S.hand[k].push(ci);}break;}}}
+    case "raise":{const g=S.gy[k],us=g.map((c,i)=>i).filter(i=>C[IDS[g[i]]][3]==="u");if(us.length&&S.hand[k].length<9){const i=us[Math.floor(S.R()*us.length)],ci=g.splice(i,1)[0];{const hv=hvOf(S,k),v=ydOut(S,k,ci);S.hand[k].push(ci);hv.push(v);}}break;}}}
 // a battle waits for reactions: the defender, then the attacker, may cast spells; when both pass, it's fought
 function spellOk(S,k,i){const c=C[IDS[S.hand[k][i]]];if(costOf(S,k,c)>S.energy[k]+S.extra[k])return false;if(c[3]==="u")return !!S.bt&&c[6].includes("ambush")&&at(S,S.bt.d,k).length<4;const need=TARGET[c[7]];if(!need||need==="field")return true;
   if(targetOk(S,k,c[7],0))return true;return S.units.some(u=>targetOk(S,k,c[7],u.id));}
@@ -629,22 +632,22 @@ function btResolve(S){const {d,att}=S.bt;S.bt=null;for(const x of at(S,d,1-att))
   else say(S,"The attack fizzled out");}
 function doAct(S,k,a){const t=a[0],nm=S.names[k];
   if(S.bt){if(t===6){say(S,`${nm} passes`);S.bt.passes++;if(S.bt.passes>=2)btResolve(S);else btNext(S);return;}
-    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
-    if(c[3]==="u"){const u=newUnit(S,k,ci,S.bt.d);u.fresh=true;fx(S,{k:"sum",c:ci,o:k,id:u.id});say(S,`${nm} ambushes with ${c[1]}`);if(c[7])effect(S,k,c[7],a[2],u);played(S,k);S.bt.passes=0;btNext(S);return;}   // Ambush: it joins the battle
+    const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]],vv=hvOf(S,k).splice(hi,1)[0]||0;S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
+    if(c[3]==="u"){const u=newUnit(S,k,ci,S.bt.d);u.v=vv;u.fresh=true;fx(S,{k:"sum",c:ci,o:k,id:u.id});say(S,`${nm} ambushes with ${c[1]}`);if(c[7])effect(S,k,c[7],a[2],u);played(S,k);S.bt.passes=0;btNext(S);return;}   // Ambush: it joins the battle
     say(S,`${nm} reacts with ${c[1]}`);
-    const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
+    const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci,vv);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
-  if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)(m[a[i]]=m[a[i]]||[]).push(a[i+1]);S.sk[k]=m;return;}   // a version per copy
+  if(t===8){S.sk=S.sk||[{},{}];S.vp=S.vp||[{},{}];const m={},p={};for(let i=1;i<a.length;i+=2){(m[a[i]]=m[a[i]]||[]).push(a[i+1]);(p[a[i]]=p[a[i]]||[]).push(a[i+1]);}S.sk[k]=m;S.vp[k]=p;return;}   // a version per copy you own
   if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.ch=S.ch||[0,0];S.ch[k]=a[4]?1:0;S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
     S.deck[k]=(a[3]?[].concat(...S.dk[k]):starterIds(S.dom[k],S.dom2[k]).map(CI)).slice();S.dk[k]=[[],[],[]];
     say(S,`${nm} picks ${chOf(S,k).n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
     if(S.dom[0]&&S.dom[1]){for(const p of [0,1]){S.deck[p]=shuffle(S.deck[p],S.R);draw(S,p,4+(p!==S.turn?1:0)+(S.boss&&S.boss.k===p?(S.boss.lv>=9?2:S.boss.lv>=3?1:0):0));}S.first=S.turn;S.phase="play";startTurn(S);}return;}
   if(t===4){endTurn(S);return;}
-  if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]];S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
-    if(c[3]==="u"){const u=newUnit(S,k,ci,0);fx(S,{k:"sum",c:ci,o:k,id:u.id});
+  if(t===1){const hi=a[1],ci=S.hand[k][hi],c=C[IDS[ci]],vv=hvOf(S,k).splice(hi,1)[0]||0;S.hand[k].splice(hi,1);spend(S,k,costOf(S,k,c));
+    if(c[3]==="u"){const u=newUnit(S,k,ci,0);u.v=vv;fx(S,{k:"sum",c:ci,o:k,id:u.id});
       say(S,`${nm} plays ${c[1]}`);if(c[7]&&!PASSIVE.test(c[7])){const tu=a[2]?U(S,a[2]):null;effect(S,k,c[7],a[2],u);if(tu||TARGET[c[7]]==="field")fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}played(S,k);}
-    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
+    else{say(S,`${nm} casts ${c[1]}`);const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci,vv);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});}
     return;}
   if(t===3){const ch=chOf(S,k);spend(S,k,ch.ac);S.abUsed=true;const u=U(S,a[1]),un=u?C[IDS[u.c]][1]:"";
     say(S,`${nm} uses ${ch.ab}${un?" on "+un:""}`);effect(S,k,ch.eff,a[1]);fx(S,{k:"spl",c:CI(chU(S,k)),o:k,tc:u?u.c:-1,tid:u?u.id:-1,kill:!!(u&&!S.units.includes(u)),fd:0,ab:1});return;}
@@ -1222,7 +1225,8 @@ function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
 function fit(n,where){n=Math.max(1,n);const r=where==="bf"?(n<=4?1:n<=10?2:3):(n<=6?1:n<=14?2:3),c=Math.max(where==="bf"?2:1,Math.ceil(n/r));
   return `fit" style="--c:${c};--r:${r}" data-cmp="${where==="bf"?(n>4?1:0):(c>6||r>1?1:0)}`;}
 /* which version this copy shows: copies on the board first (oldest first), then the ones in the hand, so you never see more golds than you own */
-const skinOf=(S,o,ci,x)=>{const s=S&&S.sk&&S.sk[o]&&S.sk[o][ci];if(!s)return 0;const L=Array.isArray(s)?s:[s];if(!x)return L[0]||0;
+const skinOf=(S,o,ci,x)=>{if(S&&S.vp){if(!x)return 0;if(x.id!=null)return x.v||0;return (S.hv&&S.hv[o]&&S.hv[o][x.h])||0;}   // every copy carries its own version
+  const s=S&&S.sk&&S.sk[o]&&S.sk[o][ci];if(!s)return 0;const L=Array.isArray(s)?s:[s];if(!x)return L[0]||0;
   const us=S.units.filter(u=>u.o===o&&u.c===ci).sort((a,b)=>a.id-b.id);let p=x.id!=null?Math.max(0,us.indexOf(x)):us.length+S.hand[o].slice(0,x.h).filter(c=>c===ci).length;return L[p]||0;};
 function unitHtml(u,cls,S){const c=C[IDS[u.c]],m=mightOf(u),v=skinOf(S,u.o,u.c,u),a=artOf(u.c,v);
   return `<button class="sd-u ${v?"uv"+v+" ":""}${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${v?`<i class="uvs"></i>`:""}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
