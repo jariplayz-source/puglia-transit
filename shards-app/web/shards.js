@@ -741,7 +741,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-spots{display:flex;flex-direction:column;gap:6px}.sh-spot{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sh-spot>span{font-size:22px}
 .sh-spot b{display:block;font:700 13.5px system-ui}.sh-spot small{color:var(--muted);font-size:12px}.sh-spot.done{opacity:.55}
 .sd-pc.no .sd-c{filter:grayscale(1) brightness(.45)}.sh-cn{font:700 12px system-ui;color:var(--muted)}.sh-view{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:58px max(0px,calc(50% - 135px)) 36px;margin:-50px 0 -30px;scrollbar-width:none;-webkit-overflow-scrolling:touch}.sh-view::-webkit-scrollbar{display:none}.sh-view>.sh-vv{flex:none;scroll-snap-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}.sh-view>.sh-vv:first-child{margin-left:auto}.sh-view>.sh-vv:last-child{margin-right:auto}.sh-vv>span{font:700 12px system-ui;opacity:.85}.sh-vdots{display:flex;justify-content:center;gap:6px;margin:4px 0}.sh-vdots i{cursor:pointer;width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.3;transition:all .2s}.sh-vdots i.on{opacity:1;width:18px;border-radius:4px}
-.sh-bosses{display:flex;flex-direction:column;gap:6px}.sh-boss{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sh-boss img{width:44px;height:44px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
+.sh-bosses{display:flex;flex-direction:column;gap:6px}.sh-bcase{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px;padding:12px 10px 8px;margin:0 0 10px;border-radius:18px;background:radial-gradient(120% 90% at 50% 0,#3a2f5c,#16131f);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 8px 24px rgba(0,0,0,.5)}.sh-bcase>span{display:grid;justify-items:center}.sh-bcase .gbadge{width:100%;max-width:76px;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.5))}.sh-bcase .off .gbadge{filter:grayscale(1) brightness(.32);opacity:.7}.sh-bwin{display:grid;justify-items:center;margin:4px 0 8px}.sh-bwin .gbadge{width:150px;height:auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6));animation:bwin .7s cubic-bezier(.3,1.5,.5,1)}@keyframes bwin{from{transform:scale(.3) rotate(-20deg);opacity:0}}.sh-boss{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}.sh-boss img{width:44px;height:44px;object-fit:cover;border-radius:50%;box-shadow:0 0 0 2px var(--line)}
 .sh-boss>div{flex:1;min-width:0}.sh-boss b{display:block;font:800 13.5px system-ui}.sh-boss small{color:var(--muted);font-size:12px}.sh-boss.done{background:linear-gradient(90deg,rgba(46,157,91,.18),var(--card))}
 .sh-lad{margin:0;padding-left:22px}.sh-lad li{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line);font:600 14px system-ui}.sh-lad li.me{color:var(--tc)}`;
 let X=null;
@@ -2531,11 +2531,57 @@ function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DO
   <p class="sv-note">In the deck editor, <b>Deck rating</b> grades your deck against these targets and suggests which card to swap for which, using the cards you own.</p></div>`);}
 /* ---------- card backs: the Shards back, or the back of a province whose Elite 4 you beat (its outline in gold) ---------- */
 function provBack(pid){const P=(window.PT_PROV||[]).find(x=>x.id===pid);if(!P)return null;
-  const lat=(P.b[1]+P.b[3])/2,k=Math.cos(lat*Math.PI/180),w=(P.b[2]-P.b[0])*k,h=P.b[3]-P.b[1],sc=250/Math.max(w,h),ox=230-w*sc/2,oy=300-h*sc/2;
-  const d=P.p.map(r=>"M"+r.map(([x,y])=>((x-P.b[0])*k*sc+ox).toFixed(1)+","+((P.b[3]-y)*sc+oy).toFixed(1)).join("L")+"Z").join("");
-  const ac=P.c==="nl"?"#f0a04b":"#e6c36a",nm=P.n.toUpperCase().replace(/&/g,"&amp;").replace(/</g,"&lt;");
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 664"><defs><radialGradient id="g" cx="50%" cy="45%" r="70%"><stop offset="0" stop-color="#1d2246"/><stop offset="1" stop-color="#0b0d1e"/></radialGradient></defs><rect width="460" height="664" rx="26" fill="url(#g)"/><rect x="16" y="16" width="428" height="632" rx="18" fill="none" stroke="${ac}" stroke-opacity=".55" stroke-width="2"/><rect x="26" y="26" width="408" height="612" rx="12" fill="none" stroke="${ac}" stroke-opacity=".25"/><circle cx="230" cy="300" r="170" fill="none" stroke="${ac}" stroke-opacity=".2" stroke-width="2"/><path d="${d}" fill="${ac}" fill-opacity=".14" stroke="${ac}" stroke-width="3" stroke-linejoin="round"/><text x="230" y="545" text-anchor="middle" font-family="Georgia,serif" font-size="${nm.length>14?24:32}" letter-spacing="4" fill="${ac}">${nm}</text><text x="230" y="580" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="15" letter-spacing="5" fill="#fff" fill-opacity=".6">ELITE 4 · SHARDS</text></svg>`;
+  const lat=(P.b[1]+P.b[3])/2,k=Math.cos(lat*Math.PI/180),w=(P.b[2]-P.b[0])*k,h=P.b[3]-P.b[1],sc=230/Math.max(w,h*1.05),ox=230-w*sc/2,oy=292-h*sc/2;
+  const px=(x,y)=>[((x-P.b[0])*k*sc+ox),((P.b[3]-y)*sc+oy)];
+  const d=P.p.map(r=>"M"+r.map(([x,y])=>px(x,y).map(v=>v.toFixed(1)).join(",")).join("L")+"Z").join("");
+  const nl=P.c==="nl",ac=nl?"#f2a54a":"#e9c46a",ac2=nl?"#ffd9a0":"#fff1c4",ac3=nl?"#8a4a12":"#8a6418";
+  const nm=P.n.toUpperCase().replace(/&/g,"&amp;").replace(/</g,"&lt;"),reg=(nl?"NEDERLAND":((P.r||"")+" · ITALIA").toUpperCase()).replace(/&/g,"&amp;");
+  const gyms=(P.g||[]).map((g,i)=>{const [x,y]=px(g[1],g[0]),c=dc(bossOf(P,i).c);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="${c}" opacity=".35"/><path d="M${x.toFixed(1)} ${(y-5.5).toFixed(1)}l4 5.5-4 5.5-4-5.5z" fill="${c}" stroke="#fff" stroke-width=".8"/>`;}).join("");
+  const el=P.e?(()=>{const [x,y]=px(P.e[1],P.e[0]);return `<path d="M${x.toFixed(1)} ${(y-11).toFixed(1)}l3 7.5 8 .5-6.2 5 2.2 7.8-7-4.4-7 4.4 2.2-7.8-6.2-5 8-.5z" fill="${ac2}" stroke="${ac3}" stroke-width="1"/>`;})():"";
+  const rays=DL.split("").map((q,i)=>{const a=(i/8)*Math.PI*2-Math.PI/2,x1=230+Math.cos(a)*14,y1=78+Math.sin(a)*14,x2=230+Math.cos(a)*34,y2=78+Math.sin(a)*34;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${dc(q)}" stroke-width="5" stroke-linecap="round"/>`;}).join("");
+  const corner=(x,y,r)=>`<g transform="translate(${x} ${y}) rotate(${r})"><path d="M0 0h46M0 0v46" stroke="url(#gf)" stroke-width="3"/><path d="M10 10l9 0-9 9z" fill="url(#gf)"/><circle cx="26" cy="8" r="2.4" fill="${ac2}"/><circle cx="8" cy="26" r="2.4" fill="${ac2}"/></g>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 664"><defs>
+<radialGradient id="g" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#262c5e"/><stop offset=".55" stop-color="#131735"/><stop offset="1" stop-color="#07081a"/></radialGradient>
+<linearGradient id="gf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${ac2}"/><stop offset=".45" stop-color="${ac}"/><stop offset=".7" stop-color="${ac3}"/><stop offset="1" stop-color="${ac2}"/></linearGradient>
+<linearGradient id="pf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${ac}" stop-opacity=".45"/><stop offset="1" stop-color="${ac}" stop-opacity=".1"/></linearGradient>
+<pattern id="pt" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 11h22" stroke="#fff" stroke-opacity=".035" stroke-width="1"/></pattern>
+<filter id="gl" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="7"/></filter></defs>
+<rect width="460" height="664" rx="26" fill="url(#g)"/><rect width="460" height="664" rx="26" fill="url(#pt)"/>
+<rect x="14" y="14" width="432" height="636" rx="18" fill="none" stroke="url(#gf)" stroke-width="4"/>
+<rect x="26" y="26" width="408" height="612" rx="11" fill="none" stroke="${ac}" stroke-opacity=".45" stroke-width="1.4"/>
+${corner(36,36,0)}${corner(424,36,90)}${corner(424,628,180)}${corner(36,628,270)}
+<circle cx="230" cy="78" r="40" fill="#0b0d22" stroke="url(#gf)" stroke-width="2.5"/>${rays}<path d="M230 52l7 26-7 26-7-26z" fill="${ac2}" stroke="${ac3}" stroke-width="1"/>
+<circle cx="230" cy="292" r="150" fill="none" stroke="${ac}" stroke-opacity=".22" stroke-width="2"/><circle cx="230" cy="292" r="138" fill="none" stroke="${ac}" stroke-opacity=".12" stroke-width="1" stroke-dasharray="3 7"/>
+<path d="${d}" fill="${ac}" opacity=".45" filter="url(#gl)"/>
+<path d="${d}" fill="url(#pf)" stroke="url(#gf)" stroke-width="3.2" stroke-linejoin="round"/>${gyms}${el}
+<path d="M70 492h320l-14 22 14 22H70l14-22z" fill="#0b0d22" stroke="url(#gf)" stroke-width="2.5"/>
+<text x="230" y="${nm.length>16?522:526}" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="${nm.length>18?17:nm.length>13?21:27}" letter-spacing="${nm.length>13?2:4}" fill="url(#gf)">${nm}</text>
+<text x="230" y="572" text-anchor="middle" font-family="system-ui,sans-serif" font-size="12" font-weight="700" letter-spacing="3" fill="${ac}" fill-opacity=".8">${reg}</text>
+<text x="230" y="598" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" letter-spacing="5" fill="#fff" fill-opacity=".55">ELITE 4 CHAMPION · SHARDS</text></svg>`;
   return "data:image/svg+xml,"+encodeURIComponent(svg);}
+/* a gym's own badge: its shape, rim and gems come from the gym (so every gym has a different one), the metal and the symbol from its colour, its town on the ribbon */
+function gymBadge(bo,sz){const h=hsh(bo.pr+":badge:"+bo.i),c1=dc(bo.c),c2=dc(bo.d),id="gb"+h.toString(36),sh=h%6,nr=[6,8,10,12][(h>>>4)%4];
+  const P=(n,r,rot,cx,cy)=>Array.from({length:n},(_,i)=>{const a=rot+i*2*Math.PI/n;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];});
+  const star=(n,r1,r2,cx,cy)=>Array.from({length:n*2},(_,i)=>{const a=-Math.PI/2+i*Math.PI/n,r=i%2?r2:r1;return [cx+Math.cos(a)*r,cy+Math.sin(a)*r];});
+  const pts=L=>"M"+L.map(p=>p.map(v=>v.toFixed(1)).join(",")).join("L")+"Z";
+  const form=(s)=>{const cx=50,cy=48;switch(sh){
+    case 0:return pts(P(6,40*s,-Math.PI/2,cx,cy));
+    case 1:return `M${cx-36*s},${cy-34*s}L${cx},${cy-42*s}L${cx+36*s},${cy-34*s}C${cx+36*s},${cy+6*s} ${cx+22*s},${cy+30*s} ${cx},${cy+44*s}C${cx-22*s},${cy+30*s} ${cx-36*s},${cy+6*s} ${cx-36*s},${cy-34*s}Z`;
+    case 2:return pts(star(nr/2+2,43*s,30*s,cx,cy));
+    case 3:return pts([[cx,cy-44*s],[cx+38*s,cy],[cx,cy+44*s],[cx-38*s,cy]]);
+    case 4:return pts(P(8,41*s,-Math.PI/8,cx,cy));
+    default:return pts(star(nr,42*s,36*s,cx,cy));}};
+  const gems=P(sh===3?4:sh===0?6:sh===4?8:4,sh===1?30:34,sh===3?-Math.PI/2:sh===4?-Math.PI/8:-Math.PI/2+(sh===1?Math.PI/4:0),50,48).map(([x,y])=>`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.1" fill="${c2}" stroke="#fff" stroke-opacity=".8" stroke-width=".8"/>`).join("");
+  const t=String(bo.town||"").toUpperCase().replace(/&/g,"&amp;").replace(/</g,"&lt;"),fs=t.length>11?7:8.4;
+  return `<svg class="gbadge" viewBox="0 0 100 112" width="${sz||64}" height="${(sz||64)*1.12}" aria-hidden="true"><defs>
+<linearGradient id="${id}m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${c1}"/><stop offset=".6" stop-color="${c1}"/><stop offset=".85" stop-color="#1a1426"/><stop offset="1" stop-color="${c1}"/></linearGradient>
+<radialGradient id="${id}i" cx="45%" cy="38%" r="70%"><stop offset="0" stop-color="${c1}"/><stop offset=".55" stop-color="#1c1730"/><stop offset="1" stop-color="#0b0a16"/></radialGradient>
+<linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6e2a4"/><stop offset="1" stop-color="#a8761f"/></linearGradient></defs>
+<path d="${form(1)}" fill="url(#${id}m)" stroke="#0b0a16" stroke-width="1.5"/>
+<path d="${form(.78)}" fill="url(#${id}i)" stroke="#fff" stroke-opacity=".35" stroke-width="1"/>
+${gems}<g transform="translate(34 32) scale(1.33)" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">${IP[DI[bo.c]]||IP.dot}</g>
+<path d="M10 90h80l-6 8 6 8H10l6-8z" fill="url(#${id}r)" stroke="#5a3d0c" stroke-width="1"/>
+<text x="50" y="${100.6-(8.4-fs)/2}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="800" font-size="${fs}" letter-spacing=".6" fill="#3a2606"${t.length>11?' textLength="70" lengthAdjust="spacingAndGlyphs"':""}>${t}</text></svg>`;}
 const myBack=()=>{const c=col();if(c.back&&!window.PT_PROV)loadProv();return c.back&&(c.backs||[]).includes(c.back)&&provBack(c.back)||"sh/x_back.webp";};
 function pickBack(n){if(!window.PT_PROV&&(n||0)<15){loadProv();setTimeout(()=>pickBack((n||0)+1),300);return;}const c=col(),L=[""].concat(c.backs||[]);
   overlay(`<h3>Card back</h3><p class="sv-note">The back of your cards when you open packs. Beat a province's Elite 4 to get its card back.</p><div class="cb-grid">${L.map(id=>`<button class="cb-o ${(c.back||"")===id?"on":""}" data-cb="${id}"><img src="${id?provBack(id):"sh/x_back.webp"}" alt=""><small>${id?X.esc(((window.PT_PROV||[]).find(x=>x.id===id)||{}).n||id):"Shards"}</small></button>`).join("")}</div>`,
@@ -2572,6 +2618,7 @@ function homeBoss(P,c){loadProv();if(!window.PT_PROV){P.innerHTML=`<p class="sv-
   stopBossMap();
   P.innerHTML=`<div class="sh-hero"><span class="sh-hb">${ic("medal","#fff",1.8)}</span><div><b>${X.esc(cur.n)}${cur===here?" · you're here":""}</b><small>${nb}/8 badges${el>=4?" · Elite 4 beaten!":nb===8?" · the Elite 4 waits":""}</small></div></div>
     ${list.length>1?`<div class="sd-dms" style="margin:6px 0">${list.map(x=>`<button class="sd-dm ${x===cur?"on":""}" data-pv="${x.id}">${X.esc(x.n)}</button>`).join("")}</div>`:""}
+    <div class="sh-bcase" aria-label="Badges">${all.slice(0,8).map(x=>`<span class="${b&(1<<x.i)?"":"off"}" title="${X.esc(x.town)}">${gymBadge(x,76)}</span>`).join("")}</div>
     <div class="sh-mapw" id="shBMapW"><div id="shBMap"></div><button class="sh-mbig" id="shBMapBig" aria-label="Bigger map">⤢</button><button class="sh-mme" id="shBMapMe" aria-label="Back to me">◎</button></div>
     <div id="shBList">${lists}</div>
     <p class="sv-note">Go to the boss's town (within 400 m of the centre) with the app open to duel. Bosses get tougher: more energy and more cards. The Elite 4 are fought in order, and only once you have all 8 badges. A boss win gives a badge and a sealed booster box of the boss's colour. Every Elite 4 win gives a Mixed box, and beating all four gives you the province's own card back (pick it under Cards). ${ic("pin")} shows a boss on the map, ${ic("compass")} gives a route.</p>`;
@@ -2608,7 +2655,7 @@ function bossDone(S,me){if(!CAMP||bossDone.n===S.seed)return;bossDone.n=S.seed;i
   const pid=bo.i<8?bo.c:"X";c.ownN=(c.ownN||0)+1;(c.own=c.own||[]).push({pid,k:newFlags(),s:true,n:c.ownN});
   const back=bo.i===11&&!(c.backs=c.backs||[]).includes(bo.pr);if(back)c.backs.push(bo.pr);saveCol(c);
   const bn=PACKS.find(p=>p.id===pid).n.replace(/ pack$/,"");
-  setTimeout(()=>{sx("unlock");if(X.confetti)X.confetti();X.toast(bo.i<8?`Badge from ${bo.town}! A ${bn} box is on your shelf`:bo.i===11?`You beat the Elite 4! A ${bn} box and the ${((window.PT_PROV||[]).find(x=>x.id===bo.pr)||{}).n||"province"} card back are yours`:`Elite win! A ${bn} box is on your shelf`);},900);}
+  setTimeout(()=>{sx("unlock");if(X.confetti)X.confetti();if(bo.i<8){const P=(window.PT_PROV||[]).find(x=>x.id===bo.pr);overlay(`<h3>${X.esc(bo.town)} badge!</h3><div class="sh-bwin">${gymBadge(bo,150)}</div><p class="sv-note">You beat the ${X.esc(bo.n)}. A ${X.esc(bn)} box is on your shelf.${P?` Badges in ${X.esc(P.n)}: ${[0,1,2,3,4,5,6,7].filter(i=>(c.badges[bo.pr]||0)&(1<<i)).length}/8.`:""}</p>`);return;}X.toast(bo.i<8?`Badge from ${bo.town}! A ${bn} box is on your shelf`:bo.i===11?`You beat the Elite 4! A ${bn} box and the ${((window.PT_PROV||[]).find(x=>x.id===bo.pr)||{}).n||"province"} card back are yours`:`Elite win! A ${bn} box is on your shelf`);},900);}
 /* ---------- ranked: anyone with the app, through your own relay ---------- */
 const LOBBY="pt-5a4e1d3c9b7f8a6e2d1c0b9a8f7e6d5c",LADDER="pt-c0ffee5a4e1d3c9b7f8a6e2d1c0b9a8f",RKEY="c2hhcmRzLXJhbmtlZC1sb2JieS1rZXktdjEtMDAwMDA=";
 const rid=()=>{let r=localStorage.getItem("pt-sh-rid");if(!r){r="r"+Math.random().toString(36).slice(2,10);localStorage.setItem("pt-sh-rid",r);}return r;};
@@ -2680,5 +2727,5 @@ function moveSfx(S,e,me,last){if(!last)return null;const n=S.fxn||0;if(n<SFXN)SF
     else if(f.k==="con")out.push("conquer");else if(f.k==="bat"){out.push("slash","hit");if(f.dead&&f.dead.length)out.push("die");}}
   if(!out.length){const t=e[1];if(t===2)out.push(S.bt?"slash":"card");else if(t===5)out.push("shuffle");else if(t===6)out.push("tap");}
   return out.filter(Boolean).slice(0,4);}
-window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack,boxFace,packFace,canGold,ALT4,ALT5}};
+window.SHARDS={def:DEF,view,stop,home:enter,sfx:moveSfx,init(h){X=h;},_t:{C,IDS,legal,doAct,aiMove,DEF,rollPack,col,saveCol,rarOf,cardHtml,CI,css,DL,starterIds,dexUnlock,bossDone,setCamp:b=>{CAMP=b;},pickBack,provBack,gymBadge,bossOf,boxFace,packFace,canGold,ALT4,ALT5}};
 })();
