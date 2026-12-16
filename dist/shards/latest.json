@@ -1,1 +1,1 @@
-{"version": "1.25.35", "code": 183, "url": "https://raw.githubusercontent.com/jariplayz-source/puglia-transit/main/dist/shards/Shards-183.apk", "sha256": "e6cac025c9a67f0fc47e8ee795e6a9eeff1008516665ef6ac9eac67f4ca3af80", "size": 49689554, "notes": "Riftfall balance changes"}
+{"version": "1.25.36", "code": 185, "url": "https://raw.githubusercontent.com/jariplayz-source/puglia-transit/main/dist/shards/Shards-185.apk", "sha256": "d6fe7c5bd068891e2dfa080086feee97d56ca24b75785fd6fe832f3d2d127a02", "size": 49689554, "notes": "Fix: 3D pop no longer doubles the art when tilting"}
