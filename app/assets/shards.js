@@ -635,7 +635,7 @@ function doAct(S,k,a){const t=a[0],nm=S.names[k];
     const tu=a[2]?U(S,a[2]):null;castSpell(S,k,c,a[2]);yd(S,k,ci);fx(S,{k:"spl",c:ci,o:k,tc:tu?tu.c:-1,tid:tu?tu.id:-1,kill:!!(tu&&!S.units.includes(tu)),fd:TARGET[c[7]]==="field"?a[2]:0});
     S.bt.passes=0;if(!at(S,S.bt.d,S.bt.att).length||!at(S,S.bt.d,1-S.bt.att).length){btResolve(S);return;}btNext(S);return;}
   if(t===7){S.dk[k][a[1]]=a.slice(2);return;}
-  if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)m[a[i]]=a[i+1];S.sk[k]=m;return;}
+  if(t===8){S.sk=S.sk||[{},{}];const m={};for(let i=1;i<a.length;i+=2)(m[a[i]]=m[a[i]]||[]).push(a[i+1]);S.sk[k]=m;return;}   // a version per copy
   if(t===5){S.dom[k]=DL[a[1]];S.dom2[k]=DL[a[2]];S.ch=S.ch||[0,0];S.ch[k]=a[4]?1:0;S.mine=S.mine||[0,0];S.mine[k]=a[3]?1:0;
     S.deck[k]=(a[3]?[].concat(...S.dk[k]):starterIds(S.dom[k],S.dom2[k]).map(CI)).slice();S.dk[k]=[[],[],[]];
     say(S,`${nm} picks ${chOf(S,k).n} with ${S.dom[k]===S.dom2[k]?"only "+DOM[S.dom[k]][0]:DOM[S.dom[k]][0]+" + "+DOM[S.dom2[k]][0]}`);
@@ -1173,7 +1173,17 @@ for(const w of ["fury","ebb","thorns","surge","haunt","fortify","rime","radiant"
 const FLAVOR={e4:"It doesn't knock. It goes through.",g1:"Small today. A forest tomorrow.",g2:"Covered in moss and in a bad mood.",g4:"The grove's oldest guard naps with one eye open.",f9:"Its footprints are the only map of the high passes.",u1:"First to rise, last to fall asleep.",n1:"Every road leads somewhere. It walks them all.",n2:"A living sliver of the first crystal.",n4:"Shaped from rubble where the rift tore open.",e11:"Its heart still flows like the day it was born.",g13:"When it charges, the ground answers.",s15:"Lightning finds it, and it doesn't mind.",h12:"Its oath outlived its flesh.",h15:"Always hungry, never in a hurry.",u13:"Its stripes catch the morning light.",i20:"Two fists, eight pistons, zero patience.",u17:"She rides out before the sun is fully up.",n15:"Farmers by day. Today is not a farming day.",n20:"It hums when it is happy. It is always happy."};
 /* card text with its keywords bold and coloured, so you can tell them from the rest */
 const KWRX=/\b(Champion|Legacy|Combo|Burn(?:ing)?(?: \d)?|Entangled?|Swift|Ganking|Guard|Elusive|Shield|Fury|Ebb|Thorns|Surge|Haunt|Fortify|Rime|Radiant|Brace|Valor|Ambush|frozen|[Ff]reeze|Seedlings?|Bolt Drone)\b/g;
-const kwHi=t=>X.esc(t).replace(KWRX,"<b class=\"kwt\">$1</b>");
+const kwHi=t=>X.esc(t).replace(KWRX,"<b class=\"kwt\" data-kw=\"$1\">$1</b>");
+function kwDef(w){w=w.replace(/ \d$/,"").replace(/ing$/,"").toLowerCase();if(w==="burn"||w==="burning")w="burn";
+  const k={ganking:"gank",gank:"gank"}[w]||w;if(KWS[k])return [KWN[k],KWS[k]];
+  if(w==="champion")return ["Champion","Only 1 per deck. As your deck's leader it also gives you its ability."];
+  const t=TXTKW.find(x=>new RegExp(x[0].source,"i").test(w));return t?[t[1].split(":")[0],t[1].split(":").slice(1).join(":").trim()]:null;}
+/* tap a keyword on any card (bold, in colour, or in the type line): a little bubble says what it means */
+function kwPop(el){const d=kwDef(el.dataset.kw);if(!d)return;document.querySelectorAll(".kwpop").forEach(x=>x.remove());const r=el.getBoundingClientRect(),b=document.createElement("div");
+  b.className="kwpop";b.innerHTML=`<b>${X.esc(d[0])}</b> ${X.esc(d[1])}`;document.body.appendChild(b);const w=b.offsetWidth,h=b.offsetHeight;
+  b.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+"px";b.style.top=(r.top-h-8>8?r.top-h-8:r.bottom+8)+"px";
+  const off=()=>{b.remove();document.removeEventListener("pointerdown",off,true);};setTimeout(()=>document.addEventListener("pointerdown",off,true),50);setTimeout(off,5000);}
+if(!window.__kwTap){window.__kwTap=1;document.addEventListener("click",e=>{const k=e.target&&e.target.closest&&e.target.closest("[data-kw]");if(!k)return;e.stopPropagation();e.preventDefault();try{X.tapv&&X.tapv();}catch(_){}kwPop(k);},true);}
 function cardText(c){let t=c[8]||"";const champ=/^Champion\./.test(t);
   t=t.replace(/^Champion\.\s*/,"").replace(/^(Swift|Guard|Elusive|Shield)\.\s*/,"");
   if(champ){const ch=Object.values(CHAMP).concat(Object.values(CHAMP2)).find(x=>x.n===c[1]);return `Champion.${t?" "+t:""}${ch?` As your leader: ${ch.ab} (${ch.ac} energy): ${ch.at}`:""}`;}
@@ -1195,7 +1205,7 @@ const KOV=new Set();   // nothing comes out over the name bar: the pictures were
 const ktOf=id=>(KTO[id]??Math.max(-115.35,-(6.5+(KTOP[id]||10)*2.1535))).toFixed(2);
 function cardHtml(ci,cls,extra,v,t){v=v||0;t=t||0;const id=IDS[ci],c=C[id],a=artOf(ci,v),r=rarOf(id),alt=v>=4||v>=2&&ALT.includes(id),tx=cardText(c),u=c[3]==="u";
   /* a classic card face: black border, art window, cost circle, might box, type line, name banner in the colour of its domain, light rules box, small print at the bottom */
-  const tags=KWL.filter(w=>c[6].includes(w)).map(w=>`<em>${w}</em>`).join("");
+  const tags=KWL.filter(w=>c[6].includes(w)).map(w=>`<em data-kw="${w}">${w}</em>`).join("");
   return `<button class="sd-c rf2 ${t?"tb tb"+t:""} ${cls||""} r${r} ${v?(v===4?"v2 v4":"v"+v):""}${alt?" alt":""}${u?"":" sp"}" ${extra||""} style="--dc:${dc(c[0])}">${t?`<span class="tbr"></span>`:""}${v===5&&KTOP[id]!=null&&a&&a.includes("/k_")?`<span class="art k5a"><span class="kc"><img class="k5" src="${a}" alt="" style="--kt:${ktOf(id)}%"></span></span><span class="art k5b${KOV.has(id)?" ov":""}" style="--nx:${Math.min(96,12+c[1].length*5.1).toFixed(1)}%"><img class="kp" src="sh/p_${id}.webp" alt="" style="--kt:${ktOf(id)}%"></span>`:`<span class="art">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)};${v>=2&&v<=4?faStyle(a):""}">`:`<i class="ai">${DOM[c[0]][2]}</i>`}</span>`}${v>=2?`<span class="fa"></span>`:""}${v>=2&&v<=4&&a&&QSET.has(a.slice(3,-5))?`<span class="art fp"><img src="sh/q_${a.slice(3)}" alt="" style="--fy:${fyOf(a)};${faStyle(a)}"></span>`:""}<span class="co"><i>${c[4]}</i></span>${u?`<span class="mt">${ic("shield")}<b>${c[5]}</b></span>`:""}<span class="ty"><i class="dmi">${DOM[c[0]][2]}</i><em class="kd">${u?"Unit":"Spell"}</em>${tags}</span><span class="nm" style="--nf:${Math.min(8.4,80/(c[1].length*.56)).toFixed(2)}cqw"><b>${X.esc(c[1])}</b><i class="wm">${DOM[c[0]][2]}</i></span><span class="tx${tx.length>62?" lt":""}${tx.length>92?" xl":""}">${tx?kwHi(tx):`<i class="fl">${X.esc(flavorOf(id,c))}</i>`}</span><span class="ft"><span>${isS2(id)?`RFL · ${String(S2IDS.indexOf(id)+1).padStart(3,"0")}/${S2IDS.length}`:`BASE · ${String(ci+1).padStart(3,"0")}/${S1IDS.length}`}</span><span class="rr" title="${RAR[r][0]}">${RAR[r][1]}</span><span>${v===3&&GOLD.includes(id)?"GOLD":alt?"ALT ART":DOM[c[0]][0]}</span></span>${v?`<span class="sh"></span>`:""}<span class="gl"></span></button>`;}
 /* showcase: drag a big card and it tilts in 3D under your finger, the holo shine and the glare follow; let go and it springs back */
 function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
@@ -1211,8 +1221,10 @@ function showcase(cd){if(!cd||cd.__sc)return;cd.__sc=1;let st=null;
 /* lay a group of units out so every one stays inside its box: more units = more rows and smaller units, with the might number moved inside */
 function fit(n,where){n=Math.max(1,n);const r=where==="bf"?(n<=4?1:n<=10?2:3):(n<=6?1:n<=14?2:3),c=Math.max(where==="bf"?2:1,Math.ceil(n/r));
   return `fit" style="--c:${c};--r:${r}" data-cmp="${where==="bf"?(n>4?1:0):(c>6||r>1?1:0)}`;}
-const skinOf=(S,o,ci)=>S&&S.sk&&S.sk[o]&&S.sk[o][ci]||0;
-function unitHtml(u,cls,S){const c=C[IDS[u.c]],m=mightOf(u),v=skinOf(S,u.o,u.c),a=artOf(u.c,v);
+/* which version this copy shows: copies on the board first (oldest first), then the ones in the hand, so you never see more golds than you own */
+const skinOf=(S,o,ci,x)=>{const s=S&&S.sk&&S.sk[o]&&S.sk[o][ci];if(!s)return 0;const L=Array.isArray(s)?s:[s];if(!x)return L[0]||0;
+  const us=S.units.filter(u=>u.o===o&&u.c===ci).sort((a,b)=>a.id-b.id);let p=x.id!=null?Math.max(0,us.indexOf(x)):us.length+S.hand[o].slice(0,x.h).filter(c=>c===ci).length;return L[p]||0;};
+function unitHtml(u,cls,S){const c=C[IDS[u.c]],m=mightOf(u),v=skinOf(S,u.o,u.c,u),a=artOf(u.c,v);
   return `<button class="sd-u ${v?"uv"+v+" ":""}${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}">`:`<span class="em">${c[2]}</span>`}${v?`<i class="uvs"></i>`:""}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
 const HELP=`<h3>How to play Shards</h3>
@@ -1309,7 +1321,7 @@ function colourFx(dom,r,from){if(!r)return;const col=dc(dom),cx=r.left+r.width/2
       document.body.appendChild(d);d.animate([{transform:"scale(.3) rotate(0)",opacity:0},{transform:"scale(1) rotate(60deg)",opacity:1,offset:.4},{transform:"scale(1.2) rotate(120deg)",opacity:0}],{duration:800,fill:"forwards"}).onfinish=()=>d.remove();sparks(r,ic("sparkle","#fff2b0"),7);ring(r,"#ffd35a",100,700,150);break;}
     default:sparks(r,P[dom]||ic("sparkle","#fff2b0"),6);ring(r,col,90,500);}}
 /* a gold (or alt full art) card being played: the card itself pops up big in the middle for a moment, with rays, rings and a shower of sparkles, then flies to where it lands */
-function shinyShow(S,e,me,r){const v=skinOf(S,e.o,e.c);if(!v)return;const gold=v===3,alt4=v===4,big=gold||alt4,col=gold?"#ffd35a":alt4?"#d8c8ff":v===5?"#7ff0d8":"#e8f0ff";
+function shinyShow(S,e,me,r){const v=skinOf(S,e.o,e.c,e.id!=null&&S.units.find(u=>u.id===e.id)||null);if(!v)return;const gold=v===3,alt4=v===4,big=gold||alt4,col=gold?"#ffd35a":alt4?"#d8c8ff":v===5?"#7ff0d8":"#e8f0ff";
   if(!big){if(r){sparks(r,ic("sparkle",col),9);ring(r,col,96,600,60,2);}
     if(v>=2){try{X.sfx("pkAlt5");}catch(x){}const n=document.createElement("div");n.className="sdfx fanote v"+v;   // a small notice: someone played a full art / alt art
       n.innerHTML=`<i>${["","Holo","Full art","Gold","Alt full art","Alt art"][v]}</i><b>${X.esc(e.o===me?"You":(S.names[e.o]||"Opponent"))}</b> played <b>${X.esc(C[IDS[e.c]][1])}</b>`;document.body.appendChild(n);
@@ -1361,7 +1373,7 @@ function playFx(R,S,me,EL,prev){if(!S.fx)return;if(view.fxR!==R){view.fxR=R;view
   const fresh=S.fx.filter(e=>e.n>(view.fxSeen||0));view.fxSeen=S.fxn||0;if(!fresh.length||!fxOn())return;fxCss();
   for(const e of fresh)try{boardFx(EL,S,e,me,prev||{});}catch(err){}}
 function fxStop(){document.querySelectorAll(".sdfx").forEach(e=>e.remove());const c=document.getElementById("sdfxCss");if(c)c.remove();}
-function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?me:o,ci):0;
+function inspectUnit(S,ci,u,me,o){const c=C[IDS[ci]],v=S?skinOf(S,u?u.o:o==null?me:o,ci,u||null):0;
   const html=`<p>${c[3]==="u"?`Might <b>${u?mightOf(u):c[5]}</b>${u&&u.dmg?` (damaged −${u.dmg})`:""} · costs ${c[4]}${ic("zap")}`:`Spell · costs ${c[4]}${ic("zap")}`}${u?` · ${u.o===me?"yours":"enemy"}${u.loc?` · at ${BFN[u.loc-1]}`:" · in base"}`:""}</p><p>${kwHi(cardText(c))}</p>
     ${KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]).concat(txtKw(c)).map(w=>`<span class="sd-kw">${w}</span>`).join("")}${u&&u.rt?`<span class="sd-kw">${KW.rooted}</span>`:""}${u&&u.fz?`<span class="sd-kw">${KW.frozen}</span>`:""}${u&&u.sh&&!c[6].includes("shield")?`<span class="sd-kw">${KW.shield}</span>`:""}`;
   overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",v)}<div>${html}</div></div>`);}
@@ -1371,7 +1383,11 @@ const myDecks=()=>{try{const a=JSON.parse(localStorage.getItem(DKEY)||"[]");retu
 const saveDecks=a=>{try{localStorage.setItem(DKEY,JSON.stringify(a.slice(0,12)));}catch(e){}};
 const dname=(c,d2)=>c===d2?`${DOM[c][2]} Mono ${DOM[c][0]}`:`${DOM[c][2]} ${DOM[c][0]} + ${DOM[d2][2]} ${DOM[d2][0]}`;
 const pickV=(cc,k,vs)=>vs&&vs[k]!=null&&(vs[k]===0||((cc.c[k]||[])[vs[k]]))?vs[k]:bestVar(cc,k);   // the version chosen in the deck (if you still own it), else your best
-function skinAct(ids,vs){const cc=col(),a=[8];[...new Set(ids)].forEach(k=>{const v=pickV(cc,k,vs);if(v&&a.length<81)a.push(CI(k),v);});return a;}
+/* the shiny versions in a deck: one per copy you own (own 1 gold and 3 copies in the deck: 1 gold, 2 others), the version you picked first, then your best */
+function skinAct(ids,vs){const cc=col(),a=[8],n={};ids.forEach(k=>n[k]=(n[k]||0)+1);
+  for(const k in n){const own=(cc.c[k]||[]).slice(),L=[],take=v=>{while(L.length<n[k]&&(own[v]||0)>0){own[v]--;L.push(v);}};
+    if(vs&&vs[k])take(vs[k]);if(!(vs&&vs[k]===0))for(const v of [4,3,2,5,1])take(v);for(const v of L)if(v&&a.length<81)a.push(CI(k),v);}
+  return a;}
 function sendDeck(R,c,d2,ids,vs,ch){const ci=DL.indexOf(c),di=DL.indexOf(d2),sk=skinAct(ids||starterIds(c,d2),vs);
   if(!ids){view.q=sk?[sk,[5,ci,di,0]]:[[5,ci,di,0]];pump(R);return;}const idx=ids.map(CI);view.q=[[7,0,...idx.slice(0,10)],[7,1,...idx.slice(10,20)],[7,2,...idx.slice(20,30)],...(sk?[sk]:[]),ch?[5,ci,di,1,1]:[5,ci,di,1]];pump(R);}
 /* send the deck a piece at a time: each piece waits until the one before is in */
@@ -1753,6 +1769,7 @@ const THEME=`
 .sd-c.rf2.rf2 .nm .wm{position:absolute;right:2cqw;top:50%;transform:translateY(-50%);font-size:12cqw;opacity:.22;font-style:normal;line-height:0}
 .sd-c.rf2.rf2 .nm .wm svg{stroke:#fff}
 .sd-c.rf2.rf2 .tx{position:absolute;left:3.6cqw;right:3.6cqw;top:92.2cqw;bottom:9.4cqw;height:auto;z-index:2;display:block;padding:3cqw 3.6cqw;box-sizing:border-box;background:#f5f1e8;color:#1d1c22;font:500 6.4cqw/1.3 "Inter",system-ui;border-radius:0 0 2.4cqw 2.4cqw;overflow:hidden;opacity:1}
+.kwpop{position:fixed;z-index:9999;max-width:260px;padding:9px 12px;border-radius:12px;background:#1d1830;color:#f3eefc;font:500 13.5px/1.4 system-ui;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12);animation:kwin .15s ease-out;pointer-events:none}.kwpop b{color:#ffd65a;margin-right:3px}@keyframes kwin{from{opacity:0;transform:translateY(4px)}}
 .kwt{font-weight:800;padding:0 .22em;border-radius:.3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:color-mix(in srgb,var(--dc,#7c5cff) 62%,#000);background:color-mix(in srgb,var(--dc,#7c5cff) 24%,transparent)}.sd-sheet .kwt{color:color-mix(in srgb,var(--dc,#7c5cff) 45%,var(--ink));background:color-mix(in srgb,var(--dc,#7c5cff) 26%,transparent)}
 .sd-c.rf2.rf2 .tx.lt{font-size:5.6cqw;line-height:1.26}.sd-c.rf2.rf2 .tx.xl{font-size:5cqw}
 .sd-c.rf2.rf2 .ft{position:absolute;left:3.6cqw;right:3.6cqw;bottom:1.6cqw;height:6.6cqw;z-index:3;display:flex;align-items:center;justify-content:space-between;font:700 2.6cqw/1 "Inter",system-ui;letter-spacing:.03em;color:#cfc9bb;white-space:nowrap}
@@ -2028,7 +2045,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     ${hero(me,"You",E,`${ic("cards")} ${S.deck[me].length} in deck`,"me")}
     <div class="sd-coach">${coach}</div>
     <div class="sd-log" id="shLog">${X.esc(noEmo(S.ev[S.ev.length-1]||""))}${S.ev.length?" · tap for history":""}</div>
-    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,(v=>v)(S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)),tierOf(myCol,IDS[ci],S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}</div>`;}).join("")}</div>
+    <div class="sd-hand lr-fan" style="--ov:${(cw=>Math.max(0,(S.hand[me].length*cw-(Math.min(innerWidth,520)-56))/Math.max(1,S.hand[me].length-1)))(innerHeight<=760?70:84).toFixed(1)}px">${S.hand[me].map((ci,i)=>{const ok=canPlay(i),n=S.hand[me].length,o=i-(n-1)/2;return `<div class="lr-hc" style="--r:${(o*Math.min(5,22/n)).toFixed(2)}deg;--y:${(o*o*Math.min(2.4,10/n)).toFixed(1)}px;z-index:${i+1}">${cardHtml(ci,`${act?(ok?"ok":"no"):""} ${sel&&sel.kind==="card"&&sel.i===i?"sel":""}`,`data-h="${i}"`,(v=>v)(S.sk&&S.sk[me]?skinOf(S,me,ci,{h:i}):(myCol?bestVar(myCol,IDS[ci]):0)),tierOf(myCol,IDS[ci],S.sk&&S.sk[me]?skinOf(S,me,ci,{h:i}):(myCol?bestVar(myCol,IDS[ci]):0)))}</div>`;}).join("")}</div>
     <div class="sd-acts">${S.win>=0?(R.host||S.mode?`<button class="tl-act" id="shAgain">${S.mode===2?"Back to the bosses":S.mode===1?"Back to ranked":"Play again"}</button>`:"")+`<button class="tl-act ghost" id="shMenu">Main menu</button>`:react?`<button class="tl-act" id="shPass">Pass: let them fight</button>`:mine?`<button class="tl-act ghost" id="shAb" ${abOk?"":"disabled"} style="line-height:1.15">${ch.ab} · ${ch.ac}${ic("zap")}<br><small style="font-weight:500;font-size:11px;opacity:.85">${ch.at}</small></button><button class="tl-act ${view.arm&&Date.now()-view.arm<5000?"arm":""}" id="shEnd">${view.arm&&Date.now()-view.arm<5000?`Tap again: end turn<br><small style="font-weight:500;font-size:11px">${[playable?`${playable} card${playable>1?"s":""} playable`:"",movable?`${movable} unit${movable>1?"s":""} can move`:""].filter(Boolean).join(" · ")}</small>`:"End turn"}</button>`:`<span class="sv-note" style="flex:1;text-align:center">${R.pending?"Sending…":X.esc(S.names[S.turn])+"'s turn…"}</span>`}</div></div>`);
   wireTools();
   if(S.flash)view.fl=R.log.length;
@@ -2046,7 +2063,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
     if(sel&&sel.kind==="card"&&sel.i===i){reselect(null);return;}
     const need=TARGET[c[7]],afford=costOf(S,me,c)<=E,why=react&&c[3]!=="s"&&!c[6].includes("ambush")?"During a battle you can only cast spells and play Ambush units.":!act?"It's not your turn.":!afford?`Needs ${costOf(S,me,c)} energy, you have ${E}.`:!(react?spellOk(S,me,i):hasTarget(i))?"There's nothing it can target right now.":"";
     const kws=KWL.filter(w=>c[6].includes(w)).map(w=>KW[w]).concat(txtKw(c));if(!why&&X.dragPlay)kws.push("Tip: you can also drag a card straight onto your base, a battlefield or its target.");
-    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${kwHi(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
+    overlay(`<h3>${X.esc(c[1])}</h3><div class="sd-big">${cardHtml(ci,"c","",(S&&S.sk&&S.sk[me]?skinOf(S,me,ci,{h:i}):(myCol?bestVar(myCol,IDS[ci]):0)))}<div><p>${c[3]==="u"?`<b>Unit</b> with <b>${c[5]} might</b>. It arrives in your base.`:"<b>Spell</b>: happens once."}</p><p>${kwHi(cardText(c))||""}</p>${kws.map(k=>`<span class="sd-kw">${k}</span>`).join("")}
       <p class="sv-note">Costs ${c[4]}${ic("zap")} · ${DOM[c[0]][0]}</p>${why?`<p class="sv-note">${why}</p>`:""}</div></div><div class="gm-row2"><button class="tl-act" id="shPlay" ${why?"disabled":""}>${need&&!(need==="enemy"&&!S.units.some(u=>u.o!==me))&&!freeUnit(S,me,c)?"Play: pick a target":"Play"}</button></div>`,
       (o,close)=>{const p=o.querySelector("#shPlay");if(p)p.onclick=()=>{X.tapv();close();if(!need||(need==="enemy"&&!S.units.some(u=>u.o!==me))||freeUnit(S,me,c)){go([1,i,0]);return;}reselect({kind:"card",i});};
 });});
