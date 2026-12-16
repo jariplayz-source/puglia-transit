@@ -2142,7 +2142,7 @@ function homePacks(P,c){const left=packsLeft(c);
   (c.own||[]).forEach((b,i)=>{if(!b.k.length&&!SWAPS.some(w=>w.key==="o"+b.n))SWAPS.push({key:"o"+b.n,own:true});});
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
       ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
-      ${SET2ON()?`<div class="sh-sets"><button class="${PS===1?"on":""}" data-pset="1">Shards</button><button class="${PS===2?"on":""}" data-pset="2">Riftfall <small>set 2</small></button></div>`:""}
+      ${SET2ON()?`<div class="sh-sets"><button class="${PS===1?"on":""}" data-pset="1">Base set</button><button class="${PS===2?"on":""}" data-pset="2">Riftfall <small>set 2</small></button></div>`:""}
       <p class="sh-tap">Tap a box to look at it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${SL.map((p,i)=>{const w=SWAPS.find(x=>x.key===p.key);return `<div class="sh-slot" data-i="${i}">${p.own!=null?`<span class="sh-mine">Yours</span>`:""}${boxFace(p.id,w?{k:[],s:false,n:w.n,empty:true}:bview(c,p))}</div>`;}).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><span class="sh-rbtns"><button class="sh-rates" id="shHits">✦ Hits in this box</button><button class="sh-rates" id="shRates">ⓘ Pull rates</button></span>
       <div class="sh-dots">${SL.map((p,i)=>`<i data-i="${i}" class="${p.own!=null?"mine":""}"></i>`).join("")}</div>
