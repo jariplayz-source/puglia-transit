@@ -1735,12 +1735,14 @@ const saveSHB=()=>{try{localStorage.setItem("pt-sh-shb",JSON.stringify(SHB));loc
 const shNet=()=>typeof netGet==="function"&&typeof RELAY2!=="undefined"&&!(typeof isOffline==="function"&&isOffline());
 async function fetchBoxes(){if(!shNet())return false;try{const o=JSON.parse(await netGet(RELAY2+"shards/boxes",8000));if(!o||typeof o!=="object"||Array.isArray(o))return false;
   for(const p of PACKS)for(const key of [p.id,p.id+"2"])SHB[key]=o[key]&&o[key].left?o[key]:{n:1,left:BOX,legs:BOXL};SHBT=Date.now();saveSHB();return true;}catch(e){return false;}}
+/* a box type the relay doesn't know yet (an older worker.js without the Riftfall boxes): that box stays on the phone */
+const shbNo=(k,v)=>{try{const o=JSON.parse(localStorage.getItem("pt-sh-shbno"))||{};if(v===undefined)return !!o[k];if(v)o[k]=1;else delete o[k];localStorage.setItem("pt-sh-shbno",JSON.stringify(o));}catch(e){}return false;};
 async function pullShared(pid){if(!shNet())return null;for(let t=0;t<2;t++){try{const r=JSON.parse(await netGet(RELAY2+"shards/pull/"+pid+"?r="+Math.random().toString(36).slice(2),8000));
-  if(r&&typeof r.leg==="boolean"){SHB[pid]=r.emptied?r.next:{n:r.n,left:r.left,legs:r.legs};saveSHB();return r;}}catch(e){if(/404|unknown/.test(e.message||""))return null;}}return null;}
+  if(r&&typeof r.leg==="boolean"){shbNo(pid,0);SHB[pid]=r.emptied?r.next:{n:r.n,left:r.left,legs:r.legs};saveSHB();return r;}}catch(e){if(/404|unknown/.test(e.message||"")){shbNo(pid,1);return null;}}}return null;}
 const newFlags=()=>{const k=Array(BOX).fill(0);for(let i=0;i<BOXL;i++)k[i]=1;for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;};
 /* what a shelf slot shows: the shared box, a box you bought (own), or your phone's own box when there's no relay */
 function bview(c,sl){if(sl.own!=null){const b=(c.own||[])[sl.own];return b?{k:b.k,s:b.s,n:b.n,own:true}:null;}
-  if(SHARED()){const v=SHB[bk(sl.id,sl.set)]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
+  if(SHARED()&&!shbNo(bk(sl.id,sl.set))){const v=SHB[bk(sl.id,sl.set)]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
   return (c.bx||{})[bk(sl.id,sl.set)]||null;}
 function boxOf(c,pid){c.bx=c.bx||{};let b=c.bx[pid];if(!b||!b.k.length){b=c.bx[pid]={k:newFlags(),s:true,n:(b?b.n:0)+1};}return b;}
 /* leg: true/false when the box (shared or bought) already decided; left out: take the pack from the phone's own box */
