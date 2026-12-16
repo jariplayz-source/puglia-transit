@@ -1681,6 +1681,7 @@ const spotMax=()=>isWknd()?WKSPOT:SPOTMAX;
 const month=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}`;};
 /* coins for wins; the daily caps stop endless farming. Ranked has no cap. */
 const PAY={cpu:[15,5],friend:[30,5],ranked:[50,0]};
+const SETGIFT=10,NEWSETS=[[2,()=>SET2ON(),"Riftfall"]];
 const SEASON=[["Stone",1,50],["Bronze",2,100],["Silver",3,150],["Gold",4,200],["Diamond",6,300]];
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;};
 function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}catch(e){}if(!c||c.v!==1)c={v:1,c:{},day:"",opened:0,spots:[],badges:{},elite:{},rk:{r:1000,w:0,l:0},n:0,pity:0,starter:null};
@@ -1692,7 +1693,10 @@ function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}
     if(n>0){const t=r.r>=1500?4:r.r>=1300?3:r.r>=1150?2:r.r>=1000?1:0,[nm,pk,co]=SEASON[t];c.sp=(c.sp||0)+pk;c.coins+=co;
       c.ssnMsg={nm,pk,co,r:r.r,w:r.w,l:r.l};}
     c.rk={r:Math.round(1000+(r.r-1000)/2),w:0,l:0};c.ssn=month();saveCol(c);}
-  return charge(c);}
+  charge(c);
+  /* a new set comes out: everyone gets 10 free packs, once per set */
+  for(const [n,on,nm] of NEWSETS)if(on()&&!(c.gifts||{})[n]){(c.gifts=c.gifts||{})[n]=1;c.sp=(c.sp||0)+SETGIFT;c.giftMsg=nm;saveCol(c);}
+  return c;}
 /* Free packs charge like an hourglass: one every 12 hours, you can hold 2. The clock starts when you open one while full.
    Pack spots give bonus packs on top (3 spots a day); bonus packs don't run out. */
 function charge(c){const now=Date.now();
@@ -1839,7 +1843,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;if(!window.SHARDS_APP)syncMake();syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
+function home(tab){if(tab)HOMEV=tab;if(!window.SHARDS_APP)syncMake();syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.giftMsg){const nm=c.giftMsg;delete c.giftMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>${X.esc(nm)} is out!</h3><p class="sv-note">A new set is here. To celebrate, you get <b>${SETGIFT} free packs</b>. Open them on the Packs tab and switch to ${X.esc(nm)} at the top.</p>`);X.confetti();},450);}else if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
   newsOnce(c);mus(HOMEV==="packs"?"packs":"home");if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
