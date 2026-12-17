@@ -2261,9 +2261,10 @@ let syncBusy=false,syncTm=0,SYNCST={};   // last sync: when, how it went (shown 
 async function syncNow(){/* if the link changed while this sync ran (the Shards app just took over Out & Back's save), never write the old one back */const syncSet=o=>{const c=syncCred();if(c&&c.id&&o&&c.id!==o.id)return;try{localStorage.setItem(SYNCS,JSON.stringify(o));}catch(e){}};const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id){SYNCST={err:"not linked"};return false;}if(!A||!A.encrypt){SYNCST={err:"needs the Android app"};return false;}if(!shNet()){SYNCST={err:"offline"};return false;}if(syncBusy)return false;syncBusy=true;let changed=false;SYNCST={t:Date.now(),busy:true};
   try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
     /* restoring from a recovery code: take the saved collection (and circles) as it is */
-    if(s.restore&&!(r.rev>0&&r.data)&&s.restore===2){delete s.restore;syncSet(s);}
+    /* linked from Out & Back but its save isn't online yet: wait for it (never put this app's own collection over it) */
+    if(s.restore===2&&!(r.rev>0&&r.data)){SYNCST.err="waiting for Out & Back: open Shards there once more (with internet)";return false;}
     if(s.restore){if(!(r.rev>0&&r.data)){SYNCST.err="no save found for this code";return false;}const rem=syncDec(r.data,s);if(!rem){SYNCST.err="this code doesn't fit the save";return false;}
-      syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=rem.lead||(window.SHARDS_APP?Date.now():0);s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;return changed;}
+      const fromOB=s.restore===2;syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=rem.lead||(window.SHARDS_APP?Date.now():0);s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;if(fromOB)setTimeout(()=>{try{closeOverlays();home("play");X.toast("Your collection from Out & Back is here");}catch(e){}},50);return changed;}
     /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
     if(window.SHARDS_APP&&!s.lead){s.lead=Date.now();syncSet(s);cur=syncPayload();
       for(let t2=0;t2<4;t2++){const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}if(ans.conflict){r=ans;continue;}return changed;}
