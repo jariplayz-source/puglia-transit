@@ -940,8 +940,8 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .lk.bl{top:24%;width:24cqw}.bx .lk.bl .set{font-size:4.8cqw}.bx .cnt.bkc{right:auto;left:0;right:0;top:auto;bottom:3cqw;text-align:center;font-size:1.9cqw}
 .bx .lk.sd2{left:4cqw;right:auto;transform:none;top:28%;width:24cqw}.bx .lk.sd2 .set{font-size:4.4cqw}.bx .lk.sd2 .tcg{font-size:1.5cqw}
 .bx .lk{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;z-index:1}
-.bx .lk img{width:84%;margin:0 auto;display:block;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
-.bx .lk .tcg{white-space:nowrap;font:800 1.9cqw system-ui;letter-spacing:.2em;margin-top:-.4cqw;color:#e9cf8e;text-shadow:0 .3cqw .8cqw #000}
+.bx .lk img{width:112%;max-width:none;margin:0 -6% 2.4cqw;display:block;filter:drop-shadow(0 .5cqw 1cqw rgba(0,0,0,.7))}
+.bx .lk .tcg{white-space:nowrap;font:800 1.9cqw system-ui;letter-spacing:.2em;margin-top:.7cqw;order:3;position:relative;color:#e9cf8e;text-shadow:0 .3cqw .8cqw #000}
 .bx .lk .set{margin-top:.8cqw;padding:.25em .55em .3em;white-space:nowrap;font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:6.2cqw;letter-spacing:.06em;line-height:1.05;color:#fff;
   background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 75%,#fff),var(--dc) 55%,color-mix(in srgb,var(--dc) 55%,#000));border-radius:.2em;box-shadow:0 .5cqw 1.4cqw rgba(0,0,0,.6),inset 0 0 0 .3cqw #e9cf8e;text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
 .bx .fr .lk{top:30%;width:26cqw}
