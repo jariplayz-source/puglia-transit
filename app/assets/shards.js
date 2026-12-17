@@ -2112,7 +2112,7 @@ function view(R){const S=R.shown?R.shown():R.S,me=R.mySlot(),op=1-me,EL=X.EL();c
 // leaving Shards: the 3D, camera and sensors switch off and the styles go
 function stop(){closeOverlays();fxStop();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}view.R=null;view.fxR=null;const s=document.getElementById("shCss");if(s)s.remove();}
 /* ================= Your collection: packs, pack spots, bosses and ranked ================= */
-const COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5,WKND=5,WKSPOT=2,PRICE=100;
+const STARTGIFT=20,COLK="pt-sh-col",PACKMAX=5,FREE=2,SPOTMAX=3,REGEN=12*36e5,WKND=5,WKSPOT=2,PRICE=100;
 /* weekends (Saturday and Sunday): 5 free packs every day and 2 pack spots instead of the hourglass and 3 spots */
 const isWknd=()=>{const d=new Date().getDay();return d===0||d===6;};
 const spotMax=()=>isWknd()?WKSPOT:SPOTMAX;
@@ -2132,6 +2132,8 @@ function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}
       c.ssnMsg={nm,pk,co,r:r.r,w:r.w,l:r.l};}
     c.rk={r:Math.round(1000+(r.r-1000)/2),w:0,l:0};c.ssn=month();saveCol(c);}
   charge(c);
+  /* the start pack: 20 free packs once (also for everyone who had to reinstall with the new signing key) */
+  if(!(c.gifts||{}).start){(c.gifts=c.gifts||{}).start=1;c.sp=(c.sp||0)+STARTGIFT;c.startMsg=1;saveCol(c);}
   /* a new set comes out: everyone gets 10 free packs, once per set */
   for(const [n,on,nm] of NEWSETS)if(on()&&!(c.gifts||{})[n]){(c.gifts=c.gifts||{})[n]=1;c.sp=(c.sp||0)+SETGIFT;c.giftMsg=nm;saveCol(c);}
   return c;}
@@ -2236,12 +2238,31 @@ function syncMerge(L,R,first){const nw=(L.t||0)>=(R.t||0)?L:R,od=nw===L?R:L,ls=O
   return {v:1,t:Math.max(L.t||0,R.t||0),ls,circles:(nw.circles&&nw.circles.length?nw.circles:od.circles)||[]};}
 function syncApply(p){for(const k of SYNC_K){if(p.ls[k]!=null)try{localStorage.setItem(k,p.ls[k]);}catch(e){}}
   if(window.SHARDS_APP&&Array.isArray(p.circles)){try{localStorage.setItem("pt-sh-circles",JSON.stringify(p.circles));}catch(e){}if(SHARDS_APP.takeCircles)try{SHARDS_APP.takeCircles(p.circles);}catch(e){}}}
+/* Out & Back: circles that came back with a recovery code are added again (same group, same key, so you are back in) */
+function syncCirclesBack(cs){if(window.SHARDS_APP||!Array.isArray(cs)||typeof GROUPS==="undefined")return;let add=0;
+  for(const c of cs){if(!c||!c.topic||!c.key||GROUPS.some(g=>g.topic===c.topic))continue;
+    GROUPS.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),name:c.name||"Circle",key:c.key,topic:c.topic,me:{id:(c.me&&c.me.id)||Math.random().toString(36).slice(2,10),name:(c.me&&c.me.name)||"Me"},members:Object.fromEntries(Object.entries(c.members||{}).map(([k,m])=>[k,{name:(m&&m.name)||""}])),lastId:null,since:Date.now(),sharing:false,kind:"trip"});add++;}
+  if(add){try{localStorage.setItem("pt-groups",JSON.stringify(GROUPS));}catch(e){}try{if(typeof gCfg==="function")gCfg();}catch(e){}}}
+const RCP="SHARDS-";
+function recCode(){const s=syncMake();if(!s)return "";return RCP+btoa(JSON.stringify({i:s.id,k:s.key})).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function recRead(t){try{let b=String(t||"").replace(/\s+/g,"");if(!b.toUpperCase().startsWith(RCP))return null;b=b.slice(RCP.length).replace(/-/g,"+").replace(/_/g,"/");while(b.length%4)b+="=";const o=JSON.parse(atob(b));return o&&o.i&&o.k?o:null;}catch(e){return null;}}
+function recShow(){const code=recCode();if(!code){X.toast("This needs the Android app");return;}
+  overlay(`<h3>Your recovery code</h3><p class="sv-note">Your collection, decks and circles are saved online, locked with this code. Only this code can open them. Keep it somewhere safe (a note, your password manager or an e-mail to yourself). With it you get everything back on a new phone or after reinstalling.</p><textarea readonly class="sh-rec" style="width:100%;height:92px;font:600 13px/1.35 monospace;border-radius:12px;padding:10px;word-break:break-all">${X.esc(code)}</textarea><div class="gm-row2"><button class="tl-act" data-rs>Save or send</button></div>`,(o,close)=>{const ta=o.querySelector(".sh-rec");ta.onclick=()=>ta.select();o.querySelector("[data-rs]").onclick=()=>{X.tapv();try{window.AndroidGroup.shareText("My Shards recovery code (keep it private):\n\n"+code);}catch(e){ta.select();X.toast("Select the code and copy it");}};});
+  try{localStorage.setItem("pt-sh-recseen","1");}catch(e){}}
+function recAsk(){overlay(`<h3>Restore from a code</h3><p class="sv-note">Paste your recovery code. What is on this phone now is replaced by your saved collection, decks and circles.</p><textarea class="sh-rec" placeholder="SHARDS-…" style="width:100%;height:92px;font:600 13px/1.35 monospace;border-radius:12px;padding:10px"></textarea><div class="gm-row2"><button class="tl-act" data-rg>Restore</button></div>`,(o,close)=>{
+  o.querySelector("[data-rg]").onclick=()=>{X.tapv();const c=recRead(o.querySelector(".sh-rec").value);if(!c){X.toast("That isn't a recovery code");return;}
+    const old=syncCred();syncSet({id:c.i,key:c.k,rev:0,h:"",restore:1});X.toast("Restoring…");
+    syncNow().then(()=>{if(SYNCST.restored){close();try{localStorage.setItem("pt-sh-recseen","1");}catch(e){}X.toast("Your collection is back");if(!window.SHARDS_APP&&typeof GROUPS!=="undefined")setTimeout(()=>location.reload(),900);else home("play");}
+      else{if(old)syncSet(old);X.toast("Couldn't restore: "+(SYNCST.err||"try again"));}});};});}
 function syncPost(s,body){return new Promise((res,rej)=>{const A=window.AndroidGroup;if(!A||!(A.publish2||A.publish)||typeof netCbs==="undefined")return rej(new Error("needs the Android app"));
   const id="sv"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer"));},30000);
   netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};try{A.publish2?A.publish2(id,"shards/save/"+s.id,JSON.stringify(body),"",false):A.publish(id,"shards/save/"+s.id,JSON.stringify(body),"");}catch(e){clearTimeout(tm);delete netCbs[id];rej(e);}});}
 let syncBusy=false,syncTm=0,SYNCST={};   // last sync: when, how it went (shown on the Play tab)
 async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id){SYNCST={err:"not linked"};return false;}if(!A||!A.encrypt){SYNCST={err:"needs the Android app"};return false;}if(!shNet()){SYNCST={err:"offline"};return false;}if(syncBusy)return false;syncBusy=true;let changed=false;SYNCST={t:Date.now(),busy:true};
   try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
+    /* restoring from a recovery code: take the saved collection (and circles) as it is */
+    if(s.restore){if(!(r.rev>0&&r.data)){SYNCST.err="no save found for this code";return false;}const rem=syncDec(r.data,s);if(!rem){SYNCST.err="this code doesn't fit the save";return false;}
+      syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=rem.lead||(window.SHARDS_APP?Date.now():0);s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;return changed;}
     /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
     if(window.SHARDS_APP&&!s.lead){s.lead=Date.now();syncSet(s);cur=syncPayload();
       for(let t2=0;t2<4;t2++){const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}if(ans.conflict){r=ans;continue;}return changed;}
@@ -2282,7 +2303,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;if(!window.SHARDS_APP)syncMake();syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.giftMsg){const nm=c.giftMsg;delete c.giftMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>${X.esc(nm)} is out!</h3><p class="sv-note">A new set is here. To celebrate, you get <b>${SETGIFT} free packs</b>. Open them on the Packs tab and switch to ${X.esc(nm)} at the top.</p>`);X.confetti();},450);}else if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
+function home(tab){if(tab)HOMEV=tab;syncMake();syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.startMsg){delete c.startMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>Your start pack</h3><p class="sv-note">You get <b>${STARTGIFT} free packs</b>. Open them on the Packs tab.</p><p class="sv-note">Your collection is now backed up online. Under Settings → Sync you find your <b>recovery code</b>: keep it safe, then you never lose your cards again. Had a backup before? Use <b>Restore from a code</b> there.</p>`);X.confetti();},450);}else if(c.giftMsg){const nm=c.giftMsg;delete c.giftMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>${X.esc(nm)} is out!</h3><p class="sv-note">A new set is here. To celebrate, you get <b>${SETGIFT} free packs</b>. Open them on the Packs tab and switch to ${X.esc(nm)} at the top.</p>`);X.confetti();},450);}else if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
   newsOnce(c);mus(HOMEV==="packs"?"packs":"home");if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
@@ -2298,7 +2319,7 @@ function homePlay(P,c){const n=SEEN().filter(k=>owned(c,k)).length;
     ${coinsTodayHtml(c)}
     <div class="sx-h">Your decks</div><div class="gm-how"><button data-p="decks"><i class="mi">${sxi("deck")}</i><span><b>${myDecks().length?"Build and edit decks":"Build your own deck"}</b><small>${myDecks().length?`${myDecks().length} deck${myDecks().length>1?"s":""} saved. Make a new one or improve the ones you have.`:"Pick a champion, a second colour and the cards you like. A short guide helps you make it strong."}</small></span>${sxi("chev","ch")}</button></div>
     <div class="sx-h">Look</div><div class="sx-seg">${[["auto","Auto"],["light","Light"],["dark","Dark"]].map(([k,t])=>`<button data-th="${k}" class="${sxPref()===k?"on":""}">${t}</button>`).join("")}</div>
-    <div class="sx-h">Sync</div><div class="gm-how"><button id="shSyncNow"><span><b>Sync now</b><small id="shSyncLine">${syncLine()}</small></span></button>${window.SHARDS_APP&&window.AndroidTools&&AndroidTools.appInstalled&&(()=>{try{return AndroidTools.appInstalled("it.puglia.transit");}catch(e){return false;}})()?`<button id="shToOB"><span><b>Copy my collection to Out &amp; Back</b><small>Shards in Out &amp; Back gets exactly this collection (what's there now is replaced) and stays in sync with it.</small></span></button>`:""}</div>
+    <div class="sx-h">Sync</div><div class="gm-how"><button id="shSyncNow"><span><b>Sync now</b><small id="shSyncLine">${syncLine()}</small></span></button><button id="shRecShow"><span><b>Recovery code</b><small>Your online backup. Keep this code safe to get your collection and circles back after reinstalling.</small></span></button><button id="shRecUse"><span><b>Restore from a code</b><small>Reinstalled or a new phone? Paste your code to get everything back.</small></span></button>${window.SHARDS_APP&&window.AndroidTools&&AndroidTools.appInstalled&&(()=>{try{return AndroidTools.appInstalled("it.puglia.transit");}catch(e){return false;}})()?`<button id="shToOB"><span><b>Copy my collection to Out &amp; Back</b><small>Shards in Out &amp; Back gets exactly this collection (what's there now is replaced) and stays in sync with it.</small></span></button>`:""}</div>
     <div class="sx-h">Sound</div>${(()=>{const M=window.ptMusicState?ptMusicState():{on:true,vol:.5},sf=(()=>{try{return localStorage.getItem("pt-sfx-off")!=="1";}catch(e){return true;}})();
       return `<div class="sx-snd"><div class="sx-row"><span>Music</span><div class="sx-seg sm"><button data-mu="1" class="${M.on?"on":""}">On</button><button data-mu="0" class="${M.on?"":"on"}">Off</button></div></div>
         <div class="sx-row"><span>Music volume</span><input type="range" id="shMv" min="0.05" max="1" step="0.05" value="${M.vol}" ${M.on?"":"disabled"}></div>
@@ -2312,6 +2333,7 @@ function homePlay(P,c){const n=SEEN().filter(k=>owned(c,k)).length;
     const go=()=>{const r=AndroidTools.openApp("it.puglia.transit",JSON.stringify({v:1,shards:{ls,sync:{id:s.id,key:s.key,lead:s.lead}}}));if(r!=="ok")X.toast("Couldn't open Out & Back");};
     syncNow().finally(go);};}
   {const sb=P.querySelector("#shSyncNow");if(sb)sb.onclick=()=>{X.tapv();const sl=P.querySelector("#shSyncLine");SYNCST.busy=true;if(sl)sl.innerHTML=syncLine();syncNow().then(()=>{const l=P.querySelector("#shSyncLine");if(l)l.innerHTML=syncLine();});};}
+  {const a=P.querySelector("#shRecShow");if(a)a.onclick=()=>{X.tapv();recShow();};const b=P.querySelector("#shRecUse");if(b)b.onclick=()=>{X.tapv();recAsk();};}
   {const nb=P.querySelector("#shNews");if(nb)nb.onclick=()=>{X.tapv();showNews(SHARDS_APP.news);};}
   {const lb=P.querySelector("#shLv");if(lb)lb.onclick=()=>{X.tapv();statsView();};}
   P.querySelectorAll("[data-th]").forEach(b=>b.onclick=()=>{X.tapv();try{localStorage.setItem("pt-sh-theme",b.dataset.th);}catch(e){}sxTheme();home("play");});
