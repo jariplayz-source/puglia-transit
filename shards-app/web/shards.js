@@ -1132,6 +1132,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-boss .sd-mini.ghost{min-width:40px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;margin-left:4px}
 .lowpower .sh-rays2,.lowpower .sh-dust{display:none}.lowpower .sh-slot.on .pf-foil{animation:none}
 .sh-splash{position:fixed;inset:0;z-index:340;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#2b1f6e,#0b0820 70%);overflow:hidden;transition:opacity .4s}
+.sh-splash{justify-content:flex-end;padding-bottom:max(12vh,60px);background:#000 url(sh/x_splash.webp) center/cover no-repeat}.sh-splash .sp-logo,.sh-splash .sp-rays,.sh-splash .sp-glow{display:none}   /* the splash picture already carries the logo */
 .sh-splash.out{opacity:0;pointer-events:none}.sp-rays{position:absolute;left:50%;top:42%;width:900px;height:900px;margin:-450px 0 0 -450px;border-radius:50%;background:radial-gradient(circle,transparent 15%,#0b0820 66%),repeating-conic-gradient(rgba(140,220,255,.10) 0 7deg,transparent 7deg 18deg);animation:shspin 30s linear infinite}
 .sp-glow{position:absolute;left:50%;top:42%;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;background:radial-gradient(circle,rgba(130,230,255,.55),transparent 65%);animation:spglow 1.6s ease-in-out infinite}@keyframes spglow{50%{transform:scale(1.25);opacity:.6}}
 .sp-logo{position:relative;flex:none;width:min(80vw,400px);height:auto;aspect-ratio:900/798;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));animation:sppop .9s cubic-bezier(.2,1.6,.35,1) both}@keyframes sppop{0%{transform:scale(.2) rotate(-8deg);opacity:0}60%{opacity:1}100%{transform:none}}
@@ -2273,7 +2274,7 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   o.innerHTML=`<div class="sp-rays"></div><div class="sp-glow"></div><img class="sp-logo" src="sh/x_logo.webp" alt="Shards"><div class="sp-bar"><i id="spBar"></i></div><div class="sp-tip" id="spTip">Polishing the shards…</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);try{navigator.vibrate&&navigator.vibrate([10,40,20]);}catch(e){}
   // what the screens need first: the pack faces, the logo, icons, bosses, then every card picture
-  const L=["sh/x_logo.webp","sh/x_mark.webp","sh/x_back.webp"].concat(DL.split("").map(packArt),S1IDS.concat([...ART2]).map(k=>`sh/c_${k}.webp`));
+  const L=["sh/x_splash.webp","sh/x_logo.webp","sh/x_mark.webp","sh/x_back.webp"].concat(DL.split("").map(packArt),S1IDS.concat([...ART2]).map(k=>`sh/c_${k}.webp`));
   const tips=["Polishing the shards…","Shuffling the decks…","Waking the bosses…","Charging the packs…"];
   let done=0,ok=false;const bar=o.querySelector("#spBar"),tip=o.querySelector("#spTip"),t0=Date.now();
   const step=()=>{done++;bar.style.width=Math.round(done/L.length*100)+"%";tip.textContent=tips[Math.min(tips.length-1,Math.floor(done/L.length*tips.length))];};
