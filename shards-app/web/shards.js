@@ -2160,7 +2160,7 @@ function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0
 const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:ic("gem")}]);
 function pullOne(r,dom,set){let L=IDS.filter(k=>rarOf(k)===r&&setOf(k)===(set||1));if(dom&&(r==="R"||r==="L")){const d=L.filter(k=>C[k][0]===dom);if(d.length)return d[Math.floor(Math.random()*d.length)];}if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
 const canGold=id=>rarOf(id)==="L"||GOLDP.includes(id)||isS2(id)&&rarOf(id)==="R";
-function variant(r,id){let x=Math.random();if((r==="R"||r==="L"||isS2(id))&&ALT4.includes(id)){if(x<0.003)return 4;x=(x-0.003)/0.997;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.006)return canGold(id)?3:2;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
+function variant(r,id){let x=Math.random();if((r==="R"||r==="L"||isS2(id))&&ALT4.includes(id)){if(x<0.006)return 4;x=(x-0.006)/0.994;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.003)return canGold(id)?3:2;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
 /* booster boxes: every pack type comes from a box of 24 packs with exactly 2 Legendaries in it.
    c.bx[pid] = {k: what's left (1 = a Legendary pack), s: still sealed, n: box number} */
 const BOX=24,BOXL=2,LEGX=.03,BOXP=2000;
@@ -2199,10 +2199,10 @@ function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter
   overlay(`<h3>Hits in a ${X.esc(name.replace(/ pack$/,""))} box</h3><p class="sv-note">${dom?`Every Rare and Legendary in this box is ${X.esc(DOM[dom][0])}. Other colours only come from Mixed boxes.`:"A Mixed box can give any card of any colour."} A box has ${BOX} packs, ${BOXL} of them with a Legendary for sure, and every other pack has a ${Math.round(LEGX*100)}% chance of one.</p>
     ${sec("Legendary","",of("L").map(k=>tile(k,0,isChampCard(k)?"Champion":"Legendary")))}
     ${sec("Rare","",of("R").map(k=>tile(k,0,"Rare")))}
-    <p class="sv-note">Every Legendary and Rare can also come as Holo (12%) or Full art (3.4%). The Legendary and one Rare can come in Gold (0.6%), some in Alt full art (0.3%):</p>
+    <p class="sv-note">Every Legendary and Rare can also come as Holo (12%) or Full art (3.7%). Some come in Alt full art (0.6%), and the Legendary and one Rare in Gold, the rarest (0.3%):</p>
     ${sec("Full art","The card's own picture over the whole card.",of("L").concat(of("R")).map(k=>tile(k,2,"Full art")))}
-    ${sec("Gold","",of("L").concat(of("R")).filter(canGold).map(k=>tile(k,3,"Gold")))}
     ${sec("Alt full art","",of("L").concat(of("R")).filter(k=>ALT4.includes(k)).concat(f4).map(k=>tile(k,4,"Alt full art")))}
+    ${sec("Gold","",of("L").concat(of("R")).filter(canGold).map(k=>tile(k,3,"Gold")))}
     ${sec("Alt art","3% for each of these cards whenever you pull them.",a5.map(k=>tile(k,5,"Alt art")))}`,()=>{});}
 /* ---------- one Shards save for Out & Back and the Shards app ----------
    Both apps keep the same collection: it's saved encrypted on our relay under a long random address, and the key never leaves your phone(s).
@@ -2689,7 +2689,7 @@ function homePacks(P,c){const left=packsLeft(c);
       <table class="sh-rt"><tr><th>Card</th><th>Common ●</th><th>Uncommon ◆</th><th>Rare ★</th><th>Legendary ✦</th></tr>
       <tr><td>1–3</td><td>100%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>4</td><td>–</td><td>85%</td><td>15%</td><td>–</td></tr><tr><td>5</td><td>–</td><td>${p(s5.U)}</td><td>${p(s5.R)}</td><td>${p(L5)}</td></tr></table><p class="sv-note">Packs come out of booster boxes of ${BOX}. Every box has ${BOXL} packs with a guaranteed Legendary, and every other pack still has a ${Math.round(LEGX*100)}% chance of one. The boxes on the shelf are shared: everyone who plays Shards opens packs from the same box, so a box can already be half empty when you get to it. A box you buy is yours alone.</p>
       <h4>Shiny versions</h4><table class="sh-rt"><tr><th></th><th>Holo</th><th>Full art</th><th>Gold</th><th>Alt full art</th></tr>
-      <tr><td>Common</td><td>2%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Uncommon</td><td>6%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Rare / Legendary</td><td>12%</td><td>3.4%</td><td>0.6%</td><td>0.3%</td></tr></table><p class="sv-note">Alt full art: a full art with a different picture, for ${ALT4.length} Rares and champions. Alt art: the normal card with a different picture, 3%, for ${ALT5.length} cards (2 or 3 per colour). The Cards page marks them ALT FULL and ALT.</p>
+      <tr><td>Common</td><td>2%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Uncommon</td><td>6%</td><td>–</td><td>–</td><td>–</td></tr><tr><td>Rare / Legendary</td><td>12%</td><td>3.7%</td><td>0.3%</td><td>0.6%</td></tr></table><p class="sv-note">Alt full art: a full art with a different picture, for ${ALT4.length} Rares and champions. Alt art: the normal card with a different picture, 3%, for ${ALT5.length} cards (2 or 3 per colour). The Cards page marks them ALT FULL and ALT.</p>
       <h4>Per pack</h4><p>A Legendary: <b>${p(L5)}</b> (at least ${BOXL} in every box of ${BOX}, about ${(BOXL+(BOX-BOXL)*LEGX).toFixed(1)} on average).<br>Something shiny: <b>${p(shiny)}</b><br>A full art: <b>${p(full)}</b> (${one(full)})<br>A gold card: <b>${p(gold)}</b> (${one(gold)})</p>
       <p class="sv-note">${SL[cur].n}: ${boxLine(bview(col(),SL[cur]))}.</p>`);};
   // the hourglass
