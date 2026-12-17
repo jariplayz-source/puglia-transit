@@ -2263,10 +2263,15 @@ async function syncNow(){/* if the link changed while this sync ran (the Shards 
     /* restoring from a recovery code: take the saved collection (and circles) as it is */
     /* linked from Out & Back but its save isn't online yet: wait for it (never put this app's own collection over it) */
     if(s.restore===2&&!(r.rev>0&&r.data)){SYNCST.err="waiting for Out & Back: open Shards there once more (with internet)";return false;}
+    /* linked from Out & Back, but the save there was put up by a Shards app that leads (it could hold a brand-new collection):
+       don't take it; put this app's cards up without leading, so Out & Back mixes them into its own collection (highest count of every card) and keeps its levels */
+    if(s.restore===2&&r.rev>0&&r.data){const rem0=syncDec(r.data,s);if(rem0&&rem0.lead){delete s.restore;s.lead=0;s.ob=1;syncSet(s);cur=syncPayload();
+      const ans=JSON.parse(await syncPost(s,{base:r.rev,data:syncEnc(cur,s)}));if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);}syncSet(s);SYNCST.err=ans.ok?"":"try again";
+      if(ans.ok)setTimeout(()=>{try{X.toast("Linked. Now open Shards in Out & Back once (Play here, with internet): your collection comes over from there");}catch(e){}},50);return false;}}
     if(s.restore){if(!(r.rev>0&&r.data)){SYNCST.err="no save found for this code";return false;}const rem=syncDec(r.data,s);if(!rem){SYNCST.err="this code doesn't fit the save";return false;}
-      const fromOB=s.restore===2;syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=rem.lead||(window.SHARDS_APP?Date.now():0);s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;if(fromOB)setTimeout(()=>{try{closeOverlays();home("play");X.toast("Your collection from Out & Back is here");}catch(e){}},50);return changed;}
+      const fromOB=s.restore===2;syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=s.ob?0:(rem.lead||(window.SHARDS_APP?Date.now():0));s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;if(fromOB)setTimeout(()=>{try{closeOverlays();home("play");X.toast("Your collection from Out & Back is here");}catch(e){}},50);return changed;}
     /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
-    if(window.SHARDS_APP&&!s.lead){s.lead=Date.now();syncSet(s);cur=syncPayload();
+    if(window.SHARDS_APP&&!s.lead&&!s.ob){s.lead=Date.now();syncSet(s);cur=syncPayload();
       for(let t2=0;t2<4;t2++){const ans=JSON.parse(await syncPost(s,{base:r.rev||0,data:syncEnc(cur,s)}));if(ans.ok){s.rev=ans.rev;s.h=syncHash(cur);syncSet(s);return changed;}if(ans.conflict){r=ans;continue;}return changed;}
       return changed;}
     if(!window.SHARDS_APP&&r.rev>0&&r.data){const rem=syncDec(r.data,s);
