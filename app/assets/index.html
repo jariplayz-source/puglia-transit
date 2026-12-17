@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.49";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.50";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.50", "Reinstalled and now you're in your group twice? Tap Old phone? Remove next to your old self: it disappears for everyone in the circle."],
  ["1.75.49", "Shards: your collection, decks and circles are backed up online. Get your recovery code under Shards → Settings → Sync and keep it safe; Restore from a code brings everything back after reinstalling. Plus a start pack of 20 free packs."],
  ["1.75.48", "Shards has a new logo, opening screen and crystal icon. New signing key: reinstall once from the link."],
  ["1.75.47", "Shards: Gold is the rarest version now."],
@@ -5520,7 +5521,7 @@ function renderGroup(){
     ${mem.map(([id,m])=>`<div class="mem"><span class="av" style="background:${gColor(id)}">${(m.name||"?").slice(0,1).toUpperCase()}</span><span class="w"><b>${m.name}</b>
       <small>${m.nu&&NU(m.nu.k)&&Date.now()-m.nu.ts<3600e3?`${NU(m.nu.k)[1]} ${escH(NU(m.nu.k)[2])} · ${ago(m.nu.ts)}<br>`:""}${m.ev&&m.ev.s&&Date.now()-m.ev.ts<6*3600e3?`${m.ev.ic} ${escH(m.ev.s)} · ${ago(m.ev.ts)}<br>`:""}${m.last?`${placeOf([m.last.lat,m.last.lon])||"Location shared"} · ${ago(m.last.ts)}${me?" · "+kmTxt(hav([me.lat,me.lon],[m.last.lat,m.last.lon]))+" away":""}${m.last.via==="sms"?" · 📱 by text":m.last.via==="bt"?" · 🔵 nearby":""}${Date.now()-m.last.ts>15*60e3?" · not updated lately":""}`:"Not sharing location yet"}${m.ver?` · app ${m.ver}`:""}</small>
       ${m.last?`<span class="st">${batOf(m.last.bat,m.last.chg)?`<span class="${m.last.bat<=20&&!m.last.chg?"low":""}">${batOf(m.last.bat,m.last.chg)}</span>`:""}${moveOf(m.last)?`<span>${moveOf(m.last)}</span>`:""}</span>`:""}</span>
-      <span style="display:flex;flex-direction:column;gap:4px;flex:none">${m.last?`<button class="mini" data-gmap="${id}" style="margin:0">Show</button>`:""}${!m.last||Date.now()-m.last.ts>5*60e3?`<button class="mini" data-gask="${id}" style="margin:0">${m.asked&&Date.now()-m.asked<120e3?"Asked ✓":"📍 Ask"}</button>`:""}</span></div>`).join("")}
+      <span style="display:flex;flex-direction:column;gap:4px;flex:none">${m.last?`<button class="mini" data-gmap="${id}" style="margin:0">Show</button>`:""}${!m.last||Date.now()-m.last.ts>5*60e3?`<button class="mini" data-gask="${id}" style="margin:0">${m.asked&&Date.now()-m.asked<120e3?"Asked ✓":"📍 Ask"}</button>`:""}${(m.name||"").trim().toLowerCase()===(GRP.me.name||"").trim().toLowerCase()?`<button class="mini" data-gold="${id}" style="margin:0">Old phone? Remove</button>`:""}</span></div>`).join("")}
     ${!mem.length?`<div class="small" style="margin-top:6px">Nobody else yet. Send them the invite below.</div>`:""}
     <div class="ci"><button class="btn ghost" id="gCheck">✅ I'm OK</button><button class="btn sos" id="gSOS"><i></i>🆘 Hold for SOS</button></div>
     ${mem.length?nuRow():""}
@@ -5541,6 +5542,11 @@ function renderGroup(){
   b.querySelector("#gInv").onclick=()=>{try{window.AndroidGroup.shareText(`Join my Out & Back travel group “${GRP.name}”. Open the app → Group → paste this code:\n\n${inviteCode()}`);}catch(e){}};
   b.querySelector("#gRef").onclick=()=>gPoll();
   b.querySelectorAll("[data-gask]").forEach(x=>x.onclick=()=>askLoc(x.dataset.gask));
+  /* a second you (your old phone, after reinstalling): remove it here and for everyone in the circle, also on older app versions */
+  b.querySelectorAll("[data-gold]").forEach(x=>x.onclick=()=>{const id=x.dataset.gold,G=GRP,m=G&&G.members[id];if(!m)return;
+    if(!confirm(`Remove “${m.name}” (your old phone) from ${G.name}? It disappears for everyone in the circle.`))return;
+    gPublish({ty:"bye",from:id,name:m.name},null,G).then(()=>toast(`Old “${m.name}” removed`)).catch(e=>toast("⚠ "+e.message));
+    delete G.members[id];saveGrp();gCfg();renderGroup();try{drawMap();}catch(e){}});
   {const s=b.querySelector("#myPhoneSave");if(s)s.onclick=()=>setMyPhone(b.querySelector("#myPhone").value);}
   {const pp=b.querySelector("#offPaste");if(pp)pp.onclick=async()=>{let t="";try{t=await navigator.clipboard.readText();}catch(e){}if(!/Out&Back:/.test(t))t=prompt("Paste the text message")||"";pasteLocText(t);};}
   {const o=b.querySelector("#offPerm");if(o)o.onclick=()=>{try{window.AndroidGroup.askOfflinePerms(true);}catch(e){}setTimeout(renderGroup,3000);};}
