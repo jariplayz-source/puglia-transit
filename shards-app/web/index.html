@@ -56,9 +56,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.46",APP_TEST=false;
+const APP_VERSION="1.25.47",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.47", "Open Shards from Out & Back (also an older version) and your Out & Back collection and circles come over to this app, instead of being replaced."],
  ["1.25.46", "Online backup: your collection, decks and circles are saved. Settings → Sync → Recovery code: keep it safe. Restore from a code brings everything back. Plus a start pack of 20 free packs."],
  ["1.25.45", "New look: new Shards logo, opening screen and app icon (also for themed icons)."],
  ["1.25.44", "Gold is now the rarest version (0.3%); Alt full art is 0.6%."],
@@ -320,7 +321,7 @@ const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<2?"just now":m<6
 function takeImport(){let d="";try{d=window.AndroidTools&&AndroidTools.takeImport?String(AndroidTools.takeImport()||""):"";}catch(e){}if(!d)return;
   let o=null;try{o=JSON.parse(d);}catch(e){}if(!o)return;
   if(o.sync&&o.sync.id&&o.sync.key){let cur=null;try{cur=JSON.parse(localStorage.getItem("pt-sh-sync")||"null");}catch(e){}
-    if(!cur||cur.id!==o.sync.id){try{localStorage.setItem("pt-sh-sync",JSON.stringify({id:o.sync.id,key:o.sync.key,rev:0,h:""}));}catch(e){}toast("Linked with Out & Back: one collection in both apps");}
+    if(!cur||cur.id!==o.sync.id){try{localStorage.setItem("pt-sh-sync",JSON.stringify({id:o.sync.id,key:o.sync.key,rev:0,h:"",restore:2}));}catch(e){}toast("Linked with Out & Back: your collection from Out & Back is coming over");}
     if(Array.isArray(o.circles)){try{localStorage.setItem("pt-sh-circles",JSON.stringify(o.circles));}catch(e){}SHARDS_APP.takeCircles(o.circles);}
     setTimeout(()=>{if(window.SHARDS_SYNC)SHARDS_SYNC.now();},600);}
   if(!o.ls||typeof o.ls!=="object")return;

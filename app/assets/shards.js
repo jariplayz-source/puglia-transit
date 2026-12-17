@@ -2258,9 +2258,10 @@ function syncPost(s,body){return new Promise((res,rej)=>{const A=window.AndroidG
   const id="sv"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer"));},30000);
   netCbs[id]=(ok,txt)=>{clearTimeout(tm);ok?res(txt):rej(new Error(txt||"failed"));};try{A.publish2?A.publish2(id,"shards/save/"+s.id,JSON.stringify(body),"",false):A.publish(id,"shards/save/"+s.id,JSON.stringify(body),"");}catch(e){clearTimeout(tm);delete netCbs[id];rej(e);}});}
 let syncBusy=false,syncTm=0,SYNCST={};   // last sync: when, how it went (shown on the Play tab)
-async function syncNow(){const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id){SYNCST={err:"not linked"};return false;}if(!A||!A.encrypt){SYNCST={err:"needs the Android app"};return false;}if(!shNet()){SYNCST={err:"offline"};return false;}if(syncBusy)return false;syncBusy=true;let changed=false;SYNCST={t:Date.now(),busy:true};
+async function syncNow(){/* if the link changed while this sync ran (the Shards app just took over Out & Back's save), never write the old one back */const syncSet=o=>{const c=syncCred();if(c&&c.id&&o&&c.id!==o.id)return;try{localStorage.setItem(SYNCS,JSON.stringify(o));}catch(e){}};const s=syncCred(),A=window.AndroidGroup;if(!s||!s.id){SYNCST={err:"not linked"};return false;}if(!A||!A.encrypt){SYNCST={err:"needs the Android app"};return false;}if(!shNet()){SYNCST={err:"offline"};return false;}if(syncBusy)return false;syncBusy=true;let changed=false;SYNCST={t:Date.now(),busy:true};
   try{let r=JSON.parse(await netGet(RELAY2+"shards/save/"+s.id,12000)),cur=syncPayload();
     /* restoring from a recovery code: take the saved collection (and circles) as it is */
+    if(s.restore&&!(r.rev>0&&r.data)&&s.restore===2){delete s.restore;syncSet(s);}
     if(s.restore){if(!(r.rev>0&&r.data)){SYNCST.err="no save found for this code";return false;}const rem=syncDec(r.data,s);if(!rem){SYNCST.err="this code doesn't fit the save";return false;}
       syncApply(rem);syncCirclesBack(rem.circles);delete s.restore;s.rev=r.rev;s.lead=rem.lead||(window.SHARDS_APP?Date.now():0);s.h=syncHash(syncPayload());syncSet(s);changed=true;SYNCST.restored=1;return changed;}
     /* the Shards app leads: the first time it syncs (or after this update) it puts its own collection up as it is, and Out & Back takes that over */
