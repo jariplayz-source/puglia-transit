@@ -914,19 +914,28 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sh-pk>.sh-pf{position:absolute;inset:0}.sh-pk .tear,.sh-pk .tearline,.sh-pk .leak{z-index:4}.sh-pk .tear{height:16px;background:transparent;border-bottom:0}.sh-pk .tearline{top:16px}.sh-pk .leak{top:15px}
 .sh-fly{pointer-events:none;border-radius:12px;box-shadow:0 0 60px 10px var(--dc)}
 /* booster boxes on the pack shelf: a real 3D box, seen from above at an angle (100cqw = the width of a slot) */
-.bx{position:relative;width:100%;height:100%;container-type:inline-size;perspective:760px;perspective-origin:50% 20%;--W:80cqw;--H:58cqw;--D:56cqw}
+.bx{position:relative;width:100%;height:100%;container-type:inline-size;perspective:760px;perspective-origin:50% 20%;--W:80cqw;--H:44cqw;--D:56cqw;--T:.8cqw}
 .bx-sh{position:absolute;left:4cqw;right:4cqw;bottom:13cqw;height:24cqw;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);pointer-events:none}
 .bx-c{position:absolute;left:50%;top:74%;width:0;height:0;transform-style:preserve-3d;transform:rotateX(-27deg) rotateY(-33deg)}
 .bx-c .f,.bx-c .p,.bx-c .lid,.bx-out{position:absolute;left:0;top:0}
 .bx .f{overflow:hidden}
 .bx .fr{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:translateZ(calc(var(--D)/2));background:var(--dc);box-shadow:inset 0 0 0 .7cqw rgba(255,255,255,.25)}
 .bx .rt{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(90deg) translateZ(calc(var(--W)/2));background:var(--dc)}
-.bx .bk{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:translateZ(calc(var(--D)/-2));background:linear-gradient(#e9e2d4,#cfc6b4)}
-.bx .lf{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(90deg) translateZ(calc(var(--W)/-2));background:linear-gradient(#ddd5c4,#bdb3a0)}
+.bx .bk{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:translateZ(calc(var(--D)/-2 + var(--T)));background:linear-gradient(#e9e2d4,#cfc6b4)}
+.bx .lf{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(90deg) translateZ(calc(var(--W)/-2 + var(--T)));background:linear-gradient(#ddd5c4,#bdb3a0)}
 .bx .bk,.bx .lf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .bo{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:rotateY(180deg) translateZ(calc(var(--D)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .lo{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(-90deg) translateZ(calc(var(--W)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .fl{width:var(--W);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--W)/-2);transform:translateY(calc(var(--H)/2)) rotateX(90deg);background:#b9ae98}
+/* the cut top edges of the walls: real cardboard thickness, so the walls don't look like paper */
+.bx .rim{background:linear-gradient(90deg,#cbbf9f,#e6dcc2 50%,#cbbf9f);box-shadow:inset 0 0 0 .25cqw rgba(0,0,0,.12)}
+.bx .rf,.bx .rb{width:var(--W);height:var(--T);margin:calc(var(--T)/-2) 0 0 calc(var(--W)/-2)}
+.bx .rf{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/2 - var(--T)/2)) rotateX(90deg)}
+.bx .rb{transform:translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2 + var(--T)/2)) rotateX(90deg)}
+.bx .rr,.bx .rl{width:var(--T);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--T)/-2)}
+.bx .rr{transform:translate3d(calc(var(--W)/2 - var(--T)/2),calc(var(--H)/-2),0) rotateX(90deg)}
+.bx .rl{transform:translate3d(calc(var(--W)/-2 + var(--T)/2),calc(var(--H)/-2),0) rotateX(90deg)}
+.bx.sealed .rim{display:none}
 /* printed cardboard: one plain colour, darker on the sides */
 .bx .base{background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
 .bx .rt.base::after,.bx .lo.base::after,.bx .bo.base::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(0,0,0,.22)}
@@ -1139,8 +1148,8 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .sp-bar{position:relative;width:200px;height:8px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}.sp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;background:linear-gradient(90deg,#38d6ff,#ffd65a);transition:width .15s}
 .sp-tip{position:relative;color:#cfe9ff;font:700 13px system-ui;opacity:.85}
 .sh-logo{display:block;flex:none;height:auto;aspect-ratio:980/398;object-fit:contain;width:min(72%,300px);margin:-6px auto 4px;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))}
-.sh-shload{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(circle at 50% 40%,#2b1f6e,#0d0a1c 75%);transition:opacity .45s,transform .45s}
-.sh-shload.out{opacity:0;transform:scale(1.08);pointer-events:none}.sh-shload img{flex:none;width:170px;height:auto;aspect-ratio:980/398;object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.5))}.sh-shload b{font:800 14px system-ui;color:#cfe9ff}
+.sh-shload{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:min(30vh,260px);box-sizing:border-box;gap:14px;background:radial-gradient(circle at 50% 40%,#2b1f6e,#0d0a1c 75%);transition:opacity .45s,transform .45s}
+.sh-shload.out{opacity:0;transform:scale(1.08);pointer-events:none}.sh-shload img{flex:none;width:230px;height:auto;margin:-18px 0 -10px}.sh-shload b{font:800 14px system-ui;color:#cfe9ff}
 .ld-bar{width:170px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}.ld-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#38d6ff,#ffd65a);transition:width .2s}
 .ld-gem{position:relative;width:64px;height:64px}.ld-gem i{position:absolute;left:50%;top:50%;width:22px;height:34px;margin:-17px 0 0 -11px;clip-path:polygon(50% 0,100% 35%,75% 100%,25% 100%,0 35%);background:linear-gradient(160deg,#7df9ff,#7a3cff);animation:ldorb 1.4s linear infinite}
 .ld-gem i:nth-child(2){background:linear-gradient(160deg,#ff9bf0,#8a5bff);animation-delay:-.47s}.ld-gem i:nth-child(3){background:linear-gradient(160deg,#fff3b0,#ff9a1a);animation-delay:-.93s}
@@ -2593,7 +2602,7 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
       <div class="bkr">${learn}<p>This display holds ${BOX} booster packs, each with 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Every box has exactly ${BOXL} packs with a Legendary in it. A deck is 30 cards from your champion's colour, one more colour if you like, and neutral cards.</p>
       <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div><i class="wr"></i></div><div class="f lo base"><i class="pnl s2" style="${boxBg(M[2])}"></i>${boxLogo(pid,"sd2")}<i class="wr"><b class="seam"></b></i></div><div class="f fl"></div>${pk}
     <div class="f fr base"><i class="pnl l" style="${boxBg(A.l)}"></i><i class="pnl r" style="${boxBg(A.r)}"></i>${boxLogo(pid)}<small class="cnt">${BOX} PACKS</small><i class="wr"></i></div>
-    <div class="f rt base"><i class="pnl s" style="${boxBg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"><b class="seam"></b></i></div>
+    <div class="f rt base"><i class="pnl s" style="${boxBg(A.t[2])}"></i>${boxLogo(pid,"sd")}<i class="wr"><b class="seam"></b></i></div><div class="f rim rb"></div><div class="f rim rl"></div><div class="f rim rr"></div><div class="f rim rf"></div>
     <div class="lid"><div class="o"><div class="ol">${dsp("flat")}</div><i class="crease"></i><i class="wr"></i></div>
       <div class="i"><i class="sheet"></i>${pop("wl",A.t[0])}${pop("wr2",A.t[1])}<div class="pp st"><i class="ff" style="${boxBg(A.d)}"></i><div class="ff lgo">${boxLogo(pid,"pl")}</div><i class="bb"></i></div></div>
       <div class="lb"><div class="o"><div class="ol">${dsp("flat")}</div><i class="wr"></i></div><div class="i"><div class="flip">${boxLogo(pid,"sm")}</div></div></div></div>
@@ -2613,7 +2622,7 @@ function homePacks(P,c){const left=packsLeft(c);
     try{localStorage.setItem("pt-sh-seenbx",JSON.stringify(seen));}catch(e){}}
   (c.own||[]).forEach((b,i)=>{if(!b.k.length&&!SWAPS.some(w=>w.key==="o"+b.n))SWAPS.push({key:"o"+b.n,own:true});});
   P.innerHTML=`<div class="sh-shelf ${left?"":"empty"}"><div class="sh-rays2"></div><div class="sh-dust">${Array.from({length:7},(_,i)=>`<i style="left:${(i*37)%100}%;animation-delay:${(i*0.7)%5}s;animation-duration:${5+(i%4)}s"></i>`).join("")}</div>
-      ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><div class="ld-gem"><i></i><i></i><i></i></div><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
+      ${PKLOAD?"":`<div class="sh-shload" id="shLoad"><img src="sh/x_logo.webp" alt=""><b>Getting your packs ready…</b><div class="ld-bar"><i id="shLdBar"></i></div></div>`}
       ${SET2ON()?`<div class="sh-sets"><button class="${PS===1?"on":""}" data-pset="1">Base set</button><button class="${PS===2?"on":""}" data-pset="2">Riftfall <small>set 2</small></button></div>`:""}
       <p class="sh-tap">Tap a box to look at it</p><div class="sh-car ${PKLOAD?"enter":"wait"}" id="shCar">${SL.map((p,i)=>{const w=SWAPS.find(x=>x.key===p.key);return `<div class="sh-slot" data-i="${i}">${p.own!=null?`<span class="sh-mine">Yours</span>`:""}${boxFace(p.id,w?{k:[],s:false,n:w.n,empty:true}:bview(c,p))}</div>`;}).join("")}</div>
       <div class="sh-pkname" id="shPkName"></div><p class="sh-bxinfo" id="shBxInfo"></p><span class="sh-rbtns"><button class="sh-rates" id="shHits">✦ Hits in this box</button><button class="sh-rates" id="shRates">ⓘ Pull rates</button></span>
