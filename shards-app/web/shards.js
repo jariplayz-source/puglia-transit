@@ -939,6 +939,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .rr{transform:translate3d(calc(var(--W)/2 - var(--T)/2),calc(var(--H)/-2),0) rotateX(90deg)}
 .bx .rl{transform:translate3d(calc(var(--W)/-2 + var(--T)/2),calc(var(--H)/-2),0) rotateX(90deg)}
 .bx.sealed .rim{display:none}
+.bx.open .rf{-webkit-mask:linear-gradient(90deg,#000 26%,transparent 26%,transparent 74%,#000 74%);mask:linear-gradient(90deg,#000 26%,transparent 26%,transparent 74%,#000 74%)}   /* the front has its tear-off notch: no edge across the gap */
 /* printed cardboard: one plain colour, darker on the sides */
 .bx .base{background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
 .bx .rt.base::after,.bx .lo.base::after,.bx .bo.base::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;background:rgba(0,0,0,.22)}
