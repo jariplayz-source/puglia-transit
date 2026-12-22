@@ -1895,6 +1895,7 @@ b.kwt.kwt{display:inline!important;position:static!important;font:inherit!import
 @font-face{font-family:"Cinzel";font-weight:700;font-display:swap;src:url(sh/cinzel-latin-700-normal.woff2) format("woff2")}
 .sh-pf .pf-name{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;letter-spacing:.04em}
 .sh-pf .pf-sub{font-family:"Cinzel",Georgia,serif;font-weight:700;letter-spacing:.12em}
+.sh-pf .pf-sub{text-align:center;white-space:nowrap}.sh-pf .pf-sub.long{font-size:3.6cqw;letter-spacing:.08em}   /* one centred line, also with "Riftfall" in front */
 .sh-pf .pf-bag{position:absolute;inset:0;z-index:6;pointer-events:none;background:url(sh/x_foil2.webp) center/100% 100% no-repeat}
 .sh-pf .crimp:not(.b){height:19cqw}
 .sh-pf .crimp.b{height:10cqw;background:color-mix(in srgb,var(--dc) 92%,#0b0818);box-shadow:none}
@@ -2626,7 +2627,7 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
   </div></div>`;}
 function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
   const pa=x?(PSET()===2?"sh/c_n21.webp":"sh/c_n2.webp"):packArt(pid),pf=BXF[pa.slice(3,-5)],art=PSET()===2?`<img class="pf-bg pf-blur" src="${pa}" alt=""><img class="pf-fg" src="${pa}" alt="" style="${pf?`object-position:${pf.split("/")[0]}% 0;`:""}${"FS".includes(pid)&&!x?"top:4px":""}">`:`<img class="pf-bg" src="${pa}" alt=""${pf?` style="object-position:${pf.split("/")[0]}% ${pf.split("/")[1]}%"`:""}>`;
-  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
+  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub${PSET()===2&&!x?" long":""}">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null,PKLOAD=false;
 let SWAPS=[];   // shelf slots whose box just ran out: the empty box is swiped away and the next one slides in
