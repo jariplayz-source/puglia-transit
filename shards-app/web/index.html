@@ -56,9 +56,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.55",APP_TEST=false;
+const APP_VERSION="1.25.56",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.56", "In Out & Back circles this app no longer shows up as a second you."],
  ["1.25.55", "Black start screen with the crystal, black bars, lower boxes with cardboard edges, and a cleaner pack loading screen."],
  ["1.25.54", "A new card back: the eight domains in a ring around the Shards crystal."],
  ["1.25.53", "A new card back in navy and gold, and the Shards crystal on the Elite 4 card backs."],
@@ -224,7 +225,7 @@ function gPublishTo(env,full,G,topic){return new Promise((res,rej)=>{
   const id="g"+(++netSeq),tm=setTimeout(()=>{delete netCbs[id];rej(new Error("no answer from the relay"));},120000);
   const rg=topic===G.topic&&(env.ty==="game"||env.ty==="hello")&&AG().ring;
   netCbs[id]=(ok,txt)=>{clearTimeout(tm);if(ok&&rg)try{AG().ring(topic);}catch(x){}ok?res(txt):rej(new Error(txt||"failed"));};
-  const e={v:1,ver:APP_VERSION,r2:1,from:G.me.id,name:G.me.name,ts:Date.now(),...env};
+  const e={v:1,ver:APP_VERSION,app:"shards",r2:1,from:G.me.id,name:G.me.name,ts:Date.now(),...env};
   try{const pub=(a,b)=>AG().publish2?AG().publish2(id,topic,a,b,false):AG().publish(id,topic,a,b);if(full)pub(gEnc({...e,...full},G),gEnc(e,G));else pub(gEnc(e,G),"");}catch(x){clearTimeout(tm);rej(x);}});}
 function gPublish(env,full,G){return gPublishTo(env,full,G,G.topic);}
 function gPublishGame(env,G){return gPublishTo(env,null,G,gGameTopic(G));}

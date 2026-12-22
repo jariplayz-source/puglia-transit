@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.60";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.61";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.61", "Circles: someone's Shards app no longer shows up as a second person in the list."],
  ["1.75.60", "Circles: someone removed from a circle stays out, even if their old phone keeps sending. No more left/arrived alerts from GPS wobble while someone is just at home."],
  ["1.75.59", "Shards: lower boxes with real cardboard edges, and a cleaner loading screen for the packs."],
  ["1.75.58", "Shards: a new card back with the eight domains around the crystal."],
@@ -5081,7 +5082,7 @@ const saveGrp=()=>{if(GRP&&!GROUPS.includes(GRP))GROUPS.push(GRP);try{localStora
 const saveAlbum=()=>{if(GRP)saveAlbumOf(GRP,ALBUM);};
 const costKey=()=>GRP?"pt-costs:"+GRP.id:"pt-costs";
 function loadCostsFor(){const base={on:COSTS.on,people:["Me","Friend"],items:[]};let c=null;try{c=JSON.parse(localStorage.getItem(costKey()));}catch(e){}
-  COSTS=Object.assign(base,c||{});if(!c&&GRP){COSTS.people=[GRP.me.name,...Object.values(GRP.members).map(m=>m.name)].slice(0,8);}}
+  COSTS=Object.assign(base,c||{});if(!c&&GRP){COSTS.people=[GRP.me.name,...Object.values(GRP.members).filter(m=>!gameOnly(m)).map(m=>m.name)].slice(0,8);}}
 function switchGroup(id){const G=GROUPS.find(g=>g.id===id);if(!G)return;saveAlbum();saveCosts();GRP=G;ALBUM=albumOf(G);saveGrp();loadCostsFor();
   try{renderGroup();renderAlbum();renderJourney();renderCosts();}catch(e){}drawMap();}
 const G_COL=["#e8453c","#0b9d58","#f08c00","#8e44ad","#0096c7","#d0378f","#5c7cfa"];
@@ -5101,6 +5102,8 @@ function evShort(env){const pl=env.place||"",home=env.kind==="home";return env.e
 const PUSH_DEF=g=>g.kind==="home"?{home:true,places:false,battery:true,drive:false}:{home:false,places:true,battery:true,drive:false};
 const gPush=g=>({...PUSH_DEF(g),...(g.push||{})});
 function gCfg(){if(!gNative())return;try{window.AndroidGroup.config(JSON.stringify({groups:GROUPS.map(g=>({topic:g.topic,key:g.key,me:g.me.id,name:g.me.name,gname:g.name,share:!!g.sharing,push:gPush(g),nudgeOff:!!g.nudgeOff,since:g.lastId||"1h",dual:gDual(g),mids:Object.keys(g.members),phones:Object.fromEntries(Object.entries(g.members).filter(([i,m])=>m.phone).map(([i,m])=>[i,m.phone]))})),notify:!!NOTIF.group,places:alertPlaces(),home:NLHOME?{lat:NLHOME.lat,lon:NLHOME.lon}:null,placeAlerts:!!NOTIF.places}));}catch(e){}}
+/* the Shards app of someone in the circle (only there for games and trades): not a second person in the list */
+function gameOnly(m){return !!m&&(m.app==="shards"||/^1\.2\d\./.test(m.ver||""));}
 function placeOf(ll){for(const m of MYP)if(!m.pin&&hav(ll,[m.lat,m.lon])<0.15)return (m.home?"🏠 ":"")+m.name;const t=hereTownOf(ll[0],ll[1]);return t?"in "+t:"";}
 function moveOf(l){if(!l||l.spd==null||l.spd<0)return "";return l.spd>8?"🚆 On the move":l.spd>0.8?"🚶 Walking":"🧍 Still";}
 function batOf(b,chg){if(b==null||b<0)return "";return `${chg?"⚡":b<=20?"🪫":"🔋"} ${b}%`;}
@@ -5164,7 +5167,7 @@ async function gPollG(G){
       if(env.ty==="bye"){(G.gone=G.gone||[]).includes(env.from)||G.gone.push(env.from);delete G.members[env.from];continue;}
       if(env.ty==="hello"&&G.gone)G.gone=G.gone.filter(x=>x!==env.from);else if((G.gone||[]).includes(env.from))continue;
       const sk=`${env.from}:${env.ts}:${env.ty}`;if(G.seenK.includes(sk))continue;G.seenK.push(sk);if(G.seenK.length>300)G.seenK.splice(0,G.seenK.length-300);   // the same message can come through both relays
-      const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;if(env.r2)m.r2=1;
+      const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;if(env.app)m.app=env.app;if(env.r2)m.r2=1;
       if(env.ty==="event"){const t=evText(env,(env.name||"Someone")+gl);if(t&&Date.now()-(env.ts||0)<3*3600e3){m.ev={s:evShort(env),ic:t[0].split(" ")[0],ts:env.ts};if(!m.evSeen||m.evSeen<env.ts){m.evSeen=env.ts;toast(t[0]);}}continue;}
       if(env.ty==="locreq"){if(Date.now()-(env.ts||0)<30*60e3){if(G.sharing){sendMyLoc(true,G);toast(`📍 ${env.name}${gl} asked where you are: sent`);}else{LOCREQ={name:env.name+gl,ts:env.ts,g:G.id};toast(`📍 ${env.name} asks where you are`);}}continue;}
       if(env.ty==="loc"){const prevAt=m.last?placeOf([m.last.lat,m.last.lon]):null;m.last={lat:env.lat,lon:env.lon,acc:env.acc,ts:env.ts,bat:env.bat,chg:env.chg,spd:env.spd};
@@ -5519,7 +5522,7 @@ function renderGroup(){
     b.querySelector("#gJoin").onclick=()=>{const inv=readInvite(b.querySelector("#gCode").value);if(!inv)return toast("That doesn't look like an invite code");const n=b.querySelector("#gMe").value.trim();if(!n)return toast("Type your name first");gStart(inv.n,n,inv);};
     return;}
   const sharing=!!GRP.sharing;
-  const mem=Object.entries(GRP.members).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
+  const mem=Object.entries(GRP.members).filter(([i,m])=>!gameOnly(m)).sort((a,b)=>(b[1].seen||0)-(a[1].seen||0));
   const obx=OUTBOX.length?`<button class="obx-row" id="obxOpen"><span>📤 ${OUTBOX.length} message${OUTBOX.length>1?"s":""} waiting to be sent</span><span class="tr">Manage ›</span></button>`:"";
   const offB=isOffline()?offlineBanner()+obx:obx;
   b.innerHTML=sw+offB+`<div class="card"><div class="trip-h"><div class="dest">${GRP.kind==="home"?"🏠":"👥"} ${escH(GRP.name)}</div><span class="badge">${mem.length+1} ${mem.length?"people":"person"}</span></div>
@@ -5616,7 +5619,7 @@ function buildSummary(){
   const t0=Math.min(...[...items.map(a=>a.ts),...pts.map(p=>p[0])].filter(Boolean),Date.now()),t1=Math.max(...[...items.map(a=>a.ts),...pts.map(p=>p[0])].filter(Boolean),t0);
   const dfmt=(t,o)=>new Date(t).toLocaleDateString("en-GB",o);
   const range=dfmt(t0,{day:"numeric",month:"short"})+(dfmt(t0,{dateStyle:"short"})!==dfmt(t1,{dateStyle:"short"})?" – "+dfmt(t1,{day:"numeric",month:"short",year:"numeric"}):" "+dfmt(t0,{year:"numeric"}));
-  const people=GRP?[GRP.me.name,...Object.values(GRP.members).map(m=>m.name)]:[];
+  const people=GRP?[GRP.me.name,...Object.values(GRP.members).filter(m=>!gameOnly(m)).map(m=>m.name)]:[];
   const ppl=people.length>1?people.slice(0,-1).join(", ")+" & "+people[people.length-1]:people[0]||"";
   // ---- route map ----
   const stops=items.filter(a=>a.ll);let route=[].concat(...cleanTrack(pts).map(s=>s.ll));if(route.length<2)route=stops.map(a=>a.ll);
