@@ -228,8 +228,12 @@ public class GroupCore {
             if (at == null) ed.putString("myAt", cand);                                            // first fix: just remember
             else if (!cand.equals(at)) {
                 String pend = p.getString("myAtPend", "");
-                int n = pend.equals(cand) ? p.getInt("myAtN", 0) + 1 : 1;
-                if (n >= 2) {                                                                       // confirmed by two fixes in a row
+                boolean same = pend.equals(cand);
+                int n = same ? p.getInt("myAtN", 0) + 1 : 1;
+                long since = same ? p.getLong("myAtPendT", now) : now;
+                if (!same) ed.putLong("myAtPendT", now);
+                // leaving a place only counts after 10 minutes away (a wrong fix indoors is gone by then); arriving after two fixes
+                if (n >= 2 && (at.isEmpty() || now - since >= 10 * 60000L)) {                       // confirmed
                     ed.putString("myAt", cand).putString("myAtPend", "").putInt("myAtN", 0);
                     if (!at.isEmpty()) pushEvent(ctx, p, "home".equals(at) ? "home" : "places", "leave", at);
                     if (!cand.isEmpty()) pushEvent(ctx, p, "home".equals(cand) ? "home" : "places", "arrive", cand);
@@ -327,7 +331,9 @@ public class GroupCore {
             if (was == null) { p.edit().putString(key, now).apply(); return; }                  // first sighting
             if (was.equals(now)) { p.edit().remove("inP:" + env.optString("from")).apply(); return; }
             String pend = p.getString("inP:" + env.optString("from"), null);
-            if (!now.equals(pend)) { p.edit().putString("inP:" + env.optString("from"), now).apply(); return; }   // wait for a second fix that agrees
+            long tNow = env.optLong("ts", System.currentTimeMillis());
+            if (!now.equals(pend)) { p.edit().putString("inP:" + env.optString("from"), now).putLong("inPT:" + env.optString("from"), tNow).apply(); return; }   // wait for a second fix that agrees
+            if (!was.isEmpty() && tNow - p.getLong("inPT:" + env.optString("from"), tNow) < 10 * 60000L) return;          // left only after 10 minutes away
             p.edit().putString(key, now).remove("inP:" + env.optString("from")).apply();
             if (recentEvent) return;                                                              // they already told us themselves
             String name = env.optString("name", "Someone");

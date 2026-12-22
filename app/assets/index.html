@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.63";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.64";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.64", "Circles: \"left home\" only after being away for 10 minutes, so a wrong location indoors no longer sends left/arrived alerts. Both phones need this version."],
  ["1.75.63", "Games: a new Shards tile with the Shards app icon."],
  ["1.75.62", "Shards is now only its own app: the Shards tile under Games opens it (or gets it). Out & Back is a lot smaller."],
  ["1.75.61", "Circles: someone's Shards app no longer shows up as a second person in the list."],
@@ -5178,7 +5179,8 @@ async function gPollG(G){
         if((env.acc||40)<=100){const sp=s=>s&&!s.startsWith("in ");let nowAt=placeOf([env.lat,env.lon]);
           if(sp(m.at)&&nowAt!==m.at){const q=MYP.find(x=>(x.home?"🏠 ":"")+x.name===m.at);if(q&&hav([env.lat,env.lon],[q.lat,q.lon])<0.27+(env.acc||40)/2000)nowAt=m.at;}
           if(sp(nowAt)&&nowAt!==m.at&&(env.acc||40)>=80)nowAt=m.at;
-          if(m.at===undefined)m.at=nowAt;else if(nowAt===m.at)m.atP=null;else if(m.atP!==nowAt)m.atP=nowAt;
+          if(m.at===undefined)m.at=nowAt;else if(nowAt===m.at)m.atP=null;else if(m.atP!==nowAt){m.atP=nowAt;m.atPT=env.ts||Date.now();}
+          else if(sp(m.at)&&(env.ts||Date.now())-(m.atPT||0)<10*60e3){}   /* left only after 10 minutes away */
           else{const was=m.at;m.at=nowAt;m.atP=null;if(NOTIF.places){if(sp(nowAt))toast(`📍 ${env.name}${gl} arrived at ${nowAt.replace("🏠 ","")}`);else if(sp(was))toast(`🚶 ${env.name}${gl} left ${was.replace("🏠 ","")}`);}}}
         continue;}
       if(env.ty==="sos"){SOS={name:env.name+gl,cap:env.cap,ll:env.ll,ts:env.ts};renderSOS();continue;}
