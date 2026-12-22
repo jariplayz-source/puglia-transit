@@ -312,17 +312,24 @@ public class GroupCore {
         if (!p.getBoolean("placeAlerts", true)) return;
         try {
             JSONArray pl = new JSONArray(p.getString("places", "[]"));
-            double lat = env.getDouble("lat"), lon = env.getDouble("lon");
+            double lat = env.getDouble("lat"), lon = env.getDouble("lon"), acc = env.optDouble("acc", 40);
+            if (acc > 100) return;                                   // a rough fix (indoors, cell towers) says nothing about where they are
+            String key = "in:" + env.optString("from"), was = p.getString(key, null);
             String now = "";
             for (int i = 0; i < pl.length(); i++) {
                 JSONObject q = pl.getJSONObject(i);
                 double d = Math.hypot((lat - q.getDouble("lat")) * 111320, (lon - q.getDouble("lon")) * 111320 * Math.cos(Math.toRadians(lat)));
-                if (d < q.optDouble("r", 150)) { now = q.getString("n"); break; }
+                double r = q.optDouble("r", 150);
+                boolean inside = q.getString("n").equals(was) ? d < r + 120 + acc / 2 : d < r && acc < 80;   // leave only well outside: GPS wobble at home is not leaving
+                if (inside) { now = q.getString("n"); break; }
             }
-            String key = "in:" + env.optString("from"), was = p.getString(key, null);
             boolean recentEvent = System.currentTimeMillis() - p.getLong("evAt:" + env.optString("from"), 0) < 15 * 60000;
-            p.edit().putString(key, now).apply();
-            if (was == null || was.equals(now) || recentEvent) return;   // first sighting, no change, or they already told us
+            if (was == null) { p.edit().putString(key, now).apply(); return; }                  // first sighting
+            if (was.equals(now)) { p.edit().remove("inP:" + env.optString("from")).apply(); return; }
+            String pend = p.getString("inP:" + env.optString("from"), null);
+            if (!now.equals(pend)) { p.edit().putString("inP:" + env.optString("from"), now).apply(); return; }   // wait for a second fix that agrees
+            p.edit().putString(key, now).remove("inP:" + env.optString("from")).apply();
+            if (recentEvent) return;                                                              // they already told us themselves
             String name = env.optString("name", "Someone");
             personNote(ctx, p, name, !now.isEmpty() ? "📍 " + name + " arrived at " + now : "🚶 " + name + " left " + was, System.currentTimeMillis());
         } catch (Exception e) { }
@@ -393,6 +400,11 @@ public class GroupCore {
                     JSONObject env = new JSONObject(new String(decrypt(key, o.optString("message")), "UTF-8"));
                     if (me.equals(env.optString("from"))) continue;
                     if (seenBefore(p, env)) continue;
+                    // someone removed from the circle (their old phone) stays out, even if that phone keeps sending
+                    String goneK = "gone:" + topic + ":" + env.optString("from"), ty0 = env.optString("ty");
+                    if ("bye".equals(ty0)) { p.edit().putBoolean(goneK, true).apply(); continue; }
+                    if ("hello".equals(ty0)) p.edit().remove(goneK).apply();
+                    else if (p.getBoolean(goneK, false)) continue;
                     String ty = env.optString("ty"), name = env.optString("name", "Your group") + gl, cap = env.optString("cap", "");
                     String title = null, text = null;
                     if ("loc".equals(ty)) { placeAlert(ctx, p, env); continue; }

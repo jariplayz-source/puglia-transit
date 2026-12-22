@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.59";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.60";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.60", "Circles: someone removed from a circle stays out, even if their old phone keeps sending. No more left/arrived alerts from GPS wobble while someone is just at home."],
  ["1.75.59", "Shards: lower boxes with real cardboard edges, and a cleaner loading screen for the packs."],
  ["1.75.58", "Shards: a new card back with the eight domains around the crystal."],
  ["1.75.57", "Shards: a new card back, and the crystal on the Elite 4 card backs."],
@@ -5159,13 +5160,21 @@ async function gPollG(G){
     G.seenK=G.seenK||[];
     for(const o of lines){
       const env=gDec(o.message,G);if(!env||env.from===G.me.id)continue;
+      /* removed from the circle (an old phone): stays out, even if that phone keeps sending */
+      if(env.ty==="bye"){(G.gone=G.gone||[]).includes(env.from)||G.gone.push(env.from);delete G.members[env.from];continue;}
+      if(env.ty==="hello"&&G.gone)G.gone=G.gone.filter(x=>x!==env.from);else if((G.gone||[]).includes(env.from))continue;
       const sk=`${env.from}:${env.ts}:${env.ty}`;if(G.seenK.includes(sk))continue;G.seenK.push(sk);if(G.seenK.length>300)G.seenK.splice(0,G.seenK.length-300);   // the same message can come through both relays
       const m=G.members[env.from]=G.members[env.from]||{name:env.name};m.name=env.name;m.seen=Math.max(m.seen||0,env.ts||0);if(env.ver)m.ver=env.ver;if(env.r2)m.r2=1;
       if(env.ty==="event"){const t=evText(env,(env.name||"Someone")+gl);if(t&&Date.now()-(env.ts||0)<3*3600e3){m.ev={s:evShort(env),ic:t[0].split(" ")[0],ts:env.ts};if(!m.evSeen||m.evSeen<env.ts){m.evSeen=env.ts;toast(t[0]);}}continue;}
       if(env.ty==="locreq"){if(Date.now()-(env.ts||0)<30*60e3){if(G.sharing){sendMyLoc(true,G);toast(`📍 ${env.name}${gl} asked where you are: sent`);}else{LOCREQ={name:env.name+gl,ts:env.ts,g:G.id};toast(`📍 ${env.name} asks where you are`);}}continue;}
       if(env.ty==="loc"){const prevAt=m.last?placeOf([m.last.lat,m.last.lon]):null;m.last={lat:env.lat,lon:env.lon,acc:env.acc,ts:env.ts,bat:env.bat,chg:env.chg,spd:env.spd};
         m.trail=(m.trail||[]).filter(p=>Date.now()-p[0]<7*24*3600e3);m.trail.push([env.ts,env.lat,env.lon,env.acc||40]);if(m.trail.length>1500)m.trail.splice(0,m.trail.length-1500);
-        const nowAt=placeOf([env.lat,env.lon]);if(prevAt!=null&&prevAt!==nowAt&&NOTIF.places){const sp=s=>s&&!s.startsWith("in ");if(sp(nowAt))toast(`📍 ${env.name}${gl} arrived at ${nowAt.replace("🏠 ","")}`);else if(sp(prevAt))toast(`🚶 ${env.name}${gl} left ${prevAt.replace("🏠 ","")}`);}
+        /* arrived/left one of your places: only on good fixes, leaving only well outside, and confirmed by a second fix (GPS wobble at home is not leaving) */
+        if((env.acc||40)<=100){const sp=s=>s&&!s.startsWith("in ");let nowAt=placeOf([env.lat,env.lon]);
+          if(sp(m.at)&&nowAt!==m.at){const q=MYP.find(x=>(x.home?"🏠 ":"")+x.name===m.at);if(q&&hav([env.lat,env.lon],[q.lat,q.lon])<0.27+(env.acc||40)/2000)nowAt=m.at;}
+          if(sp(nowAt)&&nowAt!==m.at&&(env.acc||40)>=80)nowAt=m.at;
+          if(m.at===undefined)m.at=nowAt;else if(nowAt===m.at)m.atP=null;else if(m.atP!==nowAt)m.atP=nowAt;
+          else{const was=m.at;m.at=nowAt;m.atP=null;if(NOTIF.places){if(sp(nowAt))toast(`📍 ${env.name}${gl} arrived at ${nowAt.replace("🏠 ","")}`);else if(sp(was))toast(`🚶 ${env.name}${gl} left ${was.replace("🏠 ","")}`);}}}
         continue;}
       if(env.ty==="sos"){SOS={name:env.name+gl,cap:env.cap,ll:env.ll,ts:env.ts};renderSOS();continue;}
       if(env.ty==="checkin"){toast(`✅ ${env.name}${gl}: ${env.cap||"all OK"}`);continue;}
@@ -5555,7 +5564,7 @@ function renderGroup(){
   b.querySelectorAll("[data-gold]").forEach(x=>x.onclick=()=>{const id=x.dataset.gold,G=GRP,m=G&&G.members[id];if(!m)return;
     if(!confirm(`Remove “${m.name}” (your old phone) from ${G.name}? It disappears for everyone in the circle.`))return;
     gPublish({ty:"bye",from:id,name:m.name},null,G).then(()=>toast(`Old “${m.name}” removed`)).catch(e=>toast("⚠ "+e.message));
-    delete G.members[id];saveGrp();gCfg();renderGroup();try{drawMap();}catch(e){}});
+    (G.gone=G.gone||[]).includes(id)||G.gone.push(id);delete G.members[id];saveGrp();gCfg();renderGroup();try{drawMap();}catch(e){}});
   {const s=b.querySelector("#myPhoneSave");if(s)s.onclick=()=>setMyPhone(b.querySelector("#myPhone").value);}
   {const pp=b.querySelector("#offPaste");if(pp)pp.onclick=async()=>{let t="";try{t=await navigator.clipboard.readText();}catch(e){}if(!/Out&Back:/.test(t))t=prompt("Paste the text message")||"";pasteLocText(t);};}
   {const o=b.querySelector("#offPerm");if(o)o.onclick=()=>{try{window.AndroidGroup.askOfflinePerms(true);}catch(e){}setTimeout(renderGroup,3000);};}
