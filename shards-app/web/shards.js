@@ -65,7 +65,7 @@ const C={
  t4:["T","Deep Leviathan","","u",6,7,"guard","",""],t5:["T","Maelis, Deep Oracle","","u",5,5,"","upkeepDraw","Champion. At the start of your turn: draw a card."],
  t6:["T","Undertow","","s",1,0,"","toBase","Send an enemy unit back to its base."],t7:["T","Foresight","","s",2,0,"","draw2","Draw 2 cards."],
  t8:["T","Riptide","","s",2,0,"","bounce","Return a unit to its owner's hand."],t9:["T","Mist Wall","","u",3,4,"guard","",""],
- g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your next 4 turns it gets +1 might for good. Strong together: +1 might for every other Seedling you have."],g2:["G","Moss Boar","","u",4,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
+ g1:["G","Seedling","","u",1,1,"","sprout","Grows: at the start of your next turns it gets +1 might, up to +3. The Seedling King: your oldest Seedling grows up to +4 and gets +2 might for every other Seedling you have."],g2:["G","Moss Boar","","u",4,2,"","seedling","When played: a Seedling sprouts at your base."],g3:["G","Vinecaller","","u",4,2,"","buff2","When played: give a unit +2 might for good."],
  g4:["G","Old Grove Bear","","u",4,5,"","",""],g5:["G","Bramblemaw","","u",6,7,"guard","conqSeed","Champion. Guard. When it conquers: a Seedling sprouts at your base."],
  g6:["G","Overgrowth","","s",2,0,"","buff2","Give a unit +2 might for good."],g7:["G","Wild Growth","","s",1,0,"","energy2","Get 2 extra energy this turn."],
  g8:["G","Thorn Hedge","","u",2,2,"guard","root","When played: an enemy unit on a battlefield can't move until your next turn."],g9:["G","Ancient Stag","","u",6,5,"swift","",""],
@@ -512,7 +512,7 @@ const AIAS={e3:"dmg2",e6:"dmg2",e7:"dmgAt1",e8:"buffAll2",e9:"skip",e10:"dmg1",e
 const aiK=c=>AIAS[c[7]]||c[7];
 /* the words on cards that aren't keywords, explained when you open a card */
 const TXTKW=[[/Legacy/,"Legacy: happens when this unit is destroyed."],[/Combo/,"Combo: only if you already played another card this turn."],[/Burn/,"Burn N: at the start of its owner's next turn it takes N damage."],
-  [/Entangle/,"Entangled: can't move until its owner's next turn is over. It still fights."],[/[Ff]rozen|[Ff]reeze/,"Frozen: can't move and deals no damage in battles until its owner's next turn is over."],[/Seedling/,"Seedling: a 1-might Grove unit that grows for 4 turns and gets +1 might for every other Seedling you have."],[/Bolt Drone/,"Bolt Drone: a 1-might unit with Fortify."]];
+  [/Entangle/,"Entangled: can't move until its owner's next turn is over. It still fights."],[/[Ff]rozen|[Ff]reeze/,"Frozen: can't move and deals no damage in battles until its owner's next turn is over."],[/Seedling/,"Seedling: a 1-might Grove unit that grows +1 a turn, up to +3. Your oldest Seedling is the King 👑: it grows up to +4 and gets +2 might for every other Seedling you have. If it falls, the next oldest takes the crown."],[/Bolt Drone/,"Bolt Drone: a 1-might unit with Fortify."]];
 const txtKw=c=>TXTKW.filter(x=>x[0].test(c[8]||"")).map(x=>x[1]);
 /* spells cost 1 less with a Storm Giant on your side */
 const costOf=(S,k,c)=>c[3]==="s"&&S&&S.units&&S.units.some(u=>u.o===k&&u.k==="s4")?Math.max(0,c[4]-1):c[4];
@@ -688,7 +688,10 @@ function conquer(S,k,d,u){if(S.ctrl[d-1]===k)return;S.ctrl[d-1]=k;S.cq=S.cq||[0,
 function tidy(S){for(const d of [1,2]){const h=S.ctrl[d-1];if(h>=0&&!at(S,d,h).length)S.ctrl[d-1]=-1;}seedAura(S);}
 /* Seedlings, strong together: every Seedling gets +1 might for each other Seedling of the same player, wherever it stands.
    When one dies the rest lose that +1 at once. Worked out again after every action and after every fight. */
-function seedAura(S){const g=CI("g1"),n=[0,0];for(const u of S.units)if(u.c===g)n[u.o]++;for(const u of S.units)u.sg=u.c===g?Math.max(0,n[u.o]-1):u.fx==="colossus"?n[u.o]:0;
+/* The Seedling King: your oldest Seedling wears the crown. It grows +1 at the start of your next 4 turns and gets +2 might for every other Seedling you have.
+   The other Seedlings grow too, but only up to +3. If the King falls, the next oldest takes the crown (with the growth it already has). */
+function seedAura(S){const g=CI("g1"),n=[0,0],king=[null,null];for(const u of S.units)if(u.c===g){n[u.o]++;if(!king[u.o]||u.id<king[u.o].id)king[u.o]=u;}
+  for(const u of S.units){u.king=u.c===g&&king[u.o]===u;u.sg=u.c===g?(u.king?(u.gr||0)+2*(n[u.o]-1):Math.min(3,u.gr||0)):u.fx==="colossus"?n[u.o]:0;}
   for(const u of S.units)u.ra=u.loc>0?S.units.filter(x=>x!==u&&x.radiant&&x.o===u.o&&x.loc===u.loc).length:0;   // Radiant: +1 to your other units on its battlefield
   for(const u of S.units){u.am=0;u.swA=false;u.hA=false;u.brA=false;}
   for(const s of S.units){const f=CFX[s.k];if(!f)continue;for(const u of S.units){if(f.aura)u.am+=f.aura(S,s,u);if(f.swift&&f.swift(S,s,u))u.swA=true;if(f.haunt&&f.haunt(S,s,u))u.hA=true;if(f.brace&&f.brace(S,s,u))u.brA=true;}}
@@ -702,7 +705,7 @@ function castSpell(S,k,c,t){surge(S,k);(S.sp=S.sp||[0,0])[k]++;for(const u of S.
   S._sdb=S.units.filter(x=>x.o===k&&x.k==="s15").length;try{effect(S,k,c[7],t);}finally{S._sdb=0;}played(S,k);}
 const SCMAX=2;
 function startTurn(S){const k=S.turn;S.cq=[0,0];for(const u of S.units)if(u.o===k)u.sc=0;S.turnNo[k]++;S.energy[k]=Math.min(8,S.turnNo[k]+1);S.extra[k]=S.boss&&S.boss.k===k?(S.boss.lv>=11?2:S.boss.lv>=6?1:0):0;if(S.first!=null&&k!==S.first&&S.turnNo[k]===1)S.extra[k]+=1;   // going second: +1 energy on your first turn
-  S.units.filter(u=>u.o===k&&u.fx==="sprout"&&(u.gr||0)<4).forEach(u=>{u.m++;u.gr=(u.gr||0)+1;});   // Grove seedlings grow 4 times, buffs or not
+  S.units.filter(u=>u.o===k&&u.fx==="sprout"&&(u.gr||0)<4).forEach(u=>{u.gr=(u.gr||0)+1;});   // Grove seedlings grow 4 times, buffs or not
   S.abUsed=false;S.pl=[0,0];S.sp=[0,0];   // tougher bosses get extra energy
   for(const u of S.units.filter(x=>x.o===k&&x.bn)){const n=u.bn;u.bn=0;damage(S,u,n);}   // Burn
   for(const u of S.units.filter(x=>x.o===k))trig(S,u,"start");tidy(S);
@@ -1243,7 +1246,7 @@ const skinOf=(S,o,ci,x)=>{if(S&&S.vp){if(!x)return 0;if(x.id!=null)return x.v||0
   const s=S&&S.sk&&S.sk[o]&&S.sk[o][ci];if(!s)return 0;const L=Array.isArray(s)?s:[s];if(!x)return L[0]||0;
   const us=S.units.filter(u=>u.o===o&&u.c===ci).sort((a,b)=>a.id-b.id);let p=x.id!=null?Math.max(0,us.indexOf(x)):us.length+S.hand[o].slice(0,x.h).filter(c=>c===ci).length;return L[p]||0;};
 function unitHtml(u,cls,S){const c=C[IDS[u.c]],m=mightOf(u),v=skinOf(S,u.o,u.c,u),a=artOf(u.c,v);
-  return `<button class="sd-u ${v?"uv"+v+" ":""}${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}${FLIP.has(IDS[u.c])&&/\/c_/.test(a)?";scale:-1 1":""}">`:`<span class="em">${c[2]}</span>`}${v?`<i class="uvs"></i>`:""}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
+  return `<button class="sd-u ${v?"uv"+v+" ":""}${cls||""}${u.fz?" fz":""}${u.rt?" rt":""}${u.sh?" sh":""}${u.el?" el":""}${u.pr?" pr":""}" data-u="${u.id}" style="background:radial-gradient(circle at 50% 35%,${dc(c[0])},#15131f 78%)">${a?`<img src="${a}" alt="" style="--fy:${fyOf(a)}${FLIP.has(IDS[u.c])&&/\/c_/.test(a)?";scale:-1 1":""}">`:`<span class="em">${c[2]}</span>`}${v?`<i class="uvs"></i>`:""}${u.dmg?`<span class="d">−${u.dmg}</span>`:""}<span class="k">${u.king?"👑":""}${u.guard?ic("shield"):""}${u.sh?ic("gem"):""}${u.el?"◌":""}${u.gank?"⇄":u.swift?"»":""}</span><b>${m}</b></button>`;}
 // the explanation: what the game is about and what you do on your turn
 const HELP=`<h3>How to play Shards</h3>
   <p class="sv-note">Tip: press and hold any unit on the board (yours too) to read its card.</p>
@@ -3017,7 +3020,7 @@ function deckGuide(){const ch=d=>`<li style="--dc:${dc(d)}"><b>${DOM[d][2]} ${DO
   <h4>4. Mostly units</h4><p>Only units can take and hold battlefields, so you score with units. Spells help them win. Aim for about <b>17–22 units</b> and <b>8–13 spells</b>.</p>
   <h4>5. Three of your best cards</h4><p>Put in 3 copies of the cards you like most, so you draw them more often. A deck with fewer different cards plays the same way more often.</p>
   <h4>Good to have</h4><ul><li><b>Damage spells</b> (Firebolt, Lightning) to deal with a big enemy unit.</li><li><b>Guard</b> units to protect a battlefield you hold.</li><li><b>Swift</b> and <b>Ganking</b> units to grab a battlefield right away or switch between them.</li></ul>
-  <h4>Playing Grove</h4><p><b>Seedlings</b> start at 1 might and grow by 1 at the start of your next 4 turns (to 5). Buffs stack on top: a Seedling buffed +2 while growing ends at 7. They are strong together: every Seedling gets +1 might for each other Seedling you have, and when one dies the others lose that +1. Moss Boar, Herbalist and Bramblemaw make them for you: play them early so the seedlings have time to grow.</p><p><b>Entangle</b> (Blossom, Thorn Hedge) stops an enemy unit on a battlefield from moving until your next turn. It still fights, but it can't run back to base or go help on the other battlefield.</p>
+  <h4>Playing Grove</h4><p><b>Seedlings</b> start at 1 might and grow by 1 at the start of your turns, up to +3 (so 4 might). Your oldest Seedling is <b>the King</b> 👑: it grows up to +4 and gets <b>+2 might for every other Seedling</b> you have, so a big court makes a monster. If the King falls, the next oldest Seedling takes the crown with the growth it already has: clear the small ones to shrink the King. Moss Boar, Herbalist and Bramblemaw make Seedlings for you: play them early so they have time to grow.</p><p><b>Entangle</b> (Blossom, Thorn Hedge) stops an enemy unit on a battlefield from moving until your next turn. It still fights, but it can't run back to base or go help on the other battlefield.</p>
   <p class="sv-note">In the deck editor, <b>Deck rating</b> grades your deck against these targets and suggests which card to swap for which, using the cards you own.</p></div>`);}
 /* ---------- card backs: the Shards back, or the back of a province whose Elite 4 you beat (its outline in gold) ---------- */
 /* the Shards crystal in the medallion of an Elite 4 card back */
