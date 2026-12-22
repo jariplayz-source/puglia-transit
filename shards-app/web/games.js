@@ -448,23 +448,22 @@ function wireBack(cb){onBack(()=>{if(cb)cb();stopAll();hub();});}
 const DRINK_NOTE=`<div class="gm-drink">🍺 Drinking games are for adults (18+). Sips can be water or anything else. Stop when you've had enough and make sure everyone gets home safely.</div>`;
 /* Shards has its own app: the tile in Out & Back opens it (or gets it), and moves your collection there once */
 const SH_PKG="it.puglia.shards",SH_LATEST="https://api.github.com/repos/jariplayz-source/puglia-transit/contents/dist/shards/latest.json?ref=main";
-function shardsApp(){const T=window.AndroidTools;if(window.SHARDS_APP||!T||!T.openApp||!T.appInstalled)return withRoom(()=>SHARDS.home("play"));
+function shardsApp(){const T=window.AndroidTools;if(window.SHARDS_APP)return withRoom(()=>SHARDS.home("play"));
   shell("Shards","",false);onBack(hub);
-  const inst=!!T.appInstalled(SH_PKG),has=(()=>{try{return !!localStorage.getItem("pt-sh-col");}catch(e){return false;}})(),moved=localStorage.getItem("pt-sh-moved")==="1";
+  const inst=!!(T&&T.appInstalled&&T.appInstalled(SH_PKG)),has=(()=>{try{return !!localStorage.getItem("pt-sh-col");}catch(e){return false;}})(),moved=localStorage.getItem("pt-sh-moved")==="1";
   const pack=()=>{const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^pt-sh(ards)?-/.test(k)&&k!=="pt-sh-moved")ls[k]=localStorage.getItem(k);}let name="";try{name=(JSON.parse(localStorage.getItem("pt-card")||"{}").name||"").split(" ")[0];}catch(e){}return JSON.stringify({v:1,ls,name});};
   EL.innerHTML=`<div style="text-align:center;margin:18px 0 6px"><img src="sh/x_logo.webp" alt="Shards" style="width:min(70%,280px)"></div>
-    <p class="sv-note" style="text-align:center;font-size:14px">Shards is its own app now: same game, with a friends list so you can play anyone, wherever they are. Your collection is the same in both apps (it syncs online), and the people in your circles are your friends there.</p>
+    <p class="sv-note" style="text-align:center;font-size:14px">Shards is its own app: collect cards, open packs, beat the bosses of your province and play your friends, wherever they are.</p>
     ${inst?`<div class="gm-row2"><button class="tl-act" id="shOpen">Open Shards</button></div>`
-     :`<div class="gm-row2"><button class="tl-act" id="shGet">Get the Shards app</button></div><p class="sv-note" style="text-align:center" id="shGetMsg">It downloads here and installs next to Out &amp; Back. Then come back here to bring your collection along.</p>`}
-    <div class="gm-row2"><button class="tl-act ghost" id="shHere">Play here</button></div>`;
+     :`<div class="gm-row2"><button class="tl-act" id="shGet">Get the Shards app</button></div><p class="sv-note" style="text-align:center" id="shGetMsg">It downloads here and installs next to Out &amp; Back.</p>`}
+`;
   const q=id=>EL.querySelector(id);
-  q("#shHere").onclick=()=>{tapv();withRoom(()=>SHARDS.home("play"));};
   // the Shards app gets the address and key of your shared Shards save (and your circles through it), so both apps keep one collection
   const syncData=()=>{let c=null;try{c=JSON.parse(localStorage.getItem("pt-sh-sync")||"null");}catch(e){}
     if(!(c&&c.id&&c.key)&&window.AndroidGroup&&AndroidGroup.newKey){const ch="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789",r=crypto.getRandomValues(new Uint8Array(32));let id="";for(const x of r)id+=ch[x%ch.length];c={id,key:AndroidGroup.newKey(),rev:0,h:""};try{localStorage.setItem("pt-sh-sync",JSON.stringify(c));}catch(e){}}
     const circles=(typeof GROUPS!=="undefined"&&Array.isArray(GROUPS)?GROUPS:[]).filter(g=>g&&g.key&&g.topic&&g.me&&g.me.id).map(g=>({topic:g.topic,key:g.key,name:g.name||"",me:{id:g.me.id,name:g.me.name||""},members:Object.fromEntries(Object.entries(g.members||{}).filter(([k])=>k!==g.me.id).map(([k,m])=>[k,{name:(m&&m.name)||""}]))}));
     return c&&c.id?JSON.stringify({v:1,sync:{id:c.id,key:c.key},circles}):"";};
-  if(q("#shOpen"))q("#shOpen").onclick=()=>{tapv();const go=()=>{if(T.openApp(SH_PKG,syncData())!=="ok")toastG("Couldn't open Shards");};if(window.SHARDS_SYNC)SHARDS_SYNC.now().finally(go);else go();};
+  if(q("#shOpen"))q("#shOpen").onclick=()=>{tapv();if(T.openApp(SH_PKG,"")!=="ok")toastG("Couldn't open Shards");};
   if(q("#shMove"))q("#shMove").onclick=()=>{tapv();if(T.openApp(SH_PKG,pack())==="ok"){try{localStorage.setItem("pt-sh-moved","1");}catch(e){}setTimeout(shardsApp,1500);}else toastG("Couldn't open Shards");};
   if(q("#shGet"))q("#shGet").onclick=async()=>{tapv();const U=window.AndroidUpdate,msg=t=>{const m=q("#shGetMsg");if(m)m.textContent=t;};
     if(!U||!U.download){toastG("This needs the Android app");return;}if(typeof isOffline==="function"&&isOffline()){toastG("Downloading needs internet");return;}
@@ -474,13 +473,13 @@ function shardsApp(){const T=window.AndroidTools;if(window.SHARDS_APP||!T||!T.op
     window.onUpdateDone=(k,ok,m)=>{window.onUpdateProgress=pp;window.onUpdateDone=pd;if(!ok){msg("Download failed: "+m);return;}msg("Installing… confirm on the screen that opens, then come back here.");
       const r=U.install();if(r==="permission")msg("Allow “Install unknown apps” for Out & Back in the screen that opened, then tap Get the Shards app again.");else if(r!=="ok")msg("Couldn't install: "+r);};
     try{U.download(j.url+(j.url.includes("?")?"&":"?")+"v="+j.code,j.sha256||"","sh");}catch(e){window.onUpdateProgress=pp;window.onUpdateDone=pd;msg("Couldn't download: "+e.message);}};
-  const vis=()=>{if(!document.hidden&&EL&&q("#shHere")){document.removeEventListener("visibilitychange",vis);setTimeout(shardsApp,300);}};document.addEventListener("visibilitychange",vis);}
+  const vis=()=>{if(!document.hidden&&EL&&(q("#shOpen")||q("#shGet"))){document.removeEventListener("visibilitychange",vis);setTimeout(shardsApp,300);}};document.addEventListener("visibilitychange",vis);}
 function hub(){if(window.SHARDS_APP){/* the stand-alone Shards app has no games list: "back to the games" means back to Shards */stopAll();HUB_REDRAW=null;if(SHELL)SHELL.classList.remove("ww-night","ww");return withRoom(()=>SHARDS.home("play"));}
   stopAll();if(SHELL)SHELL.classList.remove("ww-night","ww");shell("Games","",false);onBack(()=>{try{closeTool();}catch(e){}});HUB_REDRAW=()=>{if(EL&&EL.querySelector("#gmHub"))hub();};
   const inv=INV();
   EL.innerHTML=`<div id="gmHub">${inv.map(x=>`<div class="gm-inv"><span>🎮</span><b>${esc(x.name)} invites you to ${esc(GNAME[x.game]||"play")}</b><button class="tl-act" data-acc="${esc(x.sid)}" style="flex:none;padding:10px 14px">Play</button><button class="tl-act ghost" data-dec="${esc(x.sid)}" style="flex:none;padding:10px 12px">✕</button></div>`).join("")}
     <div class="gm-grid"><button class="gm-card wide" data-g="rpg" style="background:linear-gradient(135deg,#6b3f1e,#1d1430)"><span>🎲</span><div><b>Questbook</b><br><small>Ashes of Valecrest: a long campaign with real fifth-edition rules. 12 classes, 9 peoples, spells and tactics. The phone is the game master and your progress is saved. Alone (with computer companions) or 2 to 4 heroes, each on their own phone.</small></div></button></div>
-    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span><img src="sh/x_icon.webp" alt="" style="width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle"></span><div><b>Shards</b><br><small>Collect cards: open packs every day, earn packs by playing, beat the bosses of your province and climb the ranked ladder. Or just play a ready-made deck with a friend.</small></div></button></div>
+    <div class="gm-grid" style="margin-top:10px"><button class="gm-card wide" data-g="tcg" style="background:linear-gradient(135deg,#3a2a7a,#14182c)"><span><img src="sh/x_icon.webp" alt="" style="width:1.2em;height:1.2em;object-fit:contain;vertical-align:middle"></span><div><b>Shards</b><br><small>The card game is its own app: collect cards, open packs, beat the bosses of your province. Tap to open it or get it.</small></div></button></div>
     <div class="tl-sec">Party games</div>
     <div class="gm-grid"><button class="gm-card" data-g="wolves"><span>🐺</span><b>Werewolves</b><small>Secret roles, a night and a day. 5–8 players</small></button><button class="gm-card" data-g="faker"><span>🤫</span><b>Faker</b><small>Everyone gets a task, except one. Who's faking? 3–8 players</small></button></div>
     <div class="tl-sec">Card games</div>
@@ -495,7 +494,8 @@ function hub(){if(window.SHARDS_APP){/* the stand-alone Shards app has no games 
   EL.querySelectorAll("[data-acc]").forEach(b=>b.onclick=()=>{tapv();acceptInv(b.dataset.acc);});
   EL.querySelectorAll("[data-dec]").forEach(b=>b.onclick=()=>{const x=INV().find(i=>i.sid===b.dataset.dec);save("pt-ginv",INV().filter(i=>i.sid!==b.dataset.dec));
     if(x){const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g);if(G)gPublish({ty:"game",k:"no",sid:x.sid,to:x.from},null,G).catch(()=>{});}hub();});}
-function acceptInv(sid){const x=INV().find(i=>i.sid===sid);save("pt-ginv",INV().filter(i=>i.sid!==sid));if(!x)return hub();
+function acceptInv(sid){const x0=INV().find(i=>i.sid===sid);if(x0&&x0.game==="tcg"&&!window.SHARDS_APP){save("pt-ginv",INV().filter(i=>i.sid!==sid));return shardsApp();}/* Shards is played in the Shards app */
+  const x=INV().find(i=>i.sid===sid);save("pt-ginv",INV().filter(i=>i.sid!==sid));if(!x)return hub();
   const G=(typeof gGroups==="function"?gGroups():[]).find(g=>g.id===x.g);if(!G){toastG("That circle isn't on this phone anymore");return hub();}
   if(typeof isOffline==="function"&&isOffline()){toastG("📴 You're offline: online games need internet");return hub();}
   gPublish({ty:"game",k:"acc",sid,to:x.from},null,G).catch(()=>toastG("⚠ Couldn't answer: check your internet"));
@@ -874,7 +874,7 @@ function rankedJoin(G,sid,hostId){withRoom(()=>joinRoomNet("tcg",G,sid,hostId));
 function myPos(){try{return typeof me!=="undefined"&&me&&me.lat!=null?{lat:me.lat,lon:me.lon,acc:me.acc||50}:null;}catch(e){return null;}}
 function withRoom(f){const H={EL:()=>EL,sfx,sfxOn,shell,onBack,leaveAsk,tapv,esc,toast:toastG,animateFrom,confetti,dragPlay,hub,roomMenu:k=>roomMenu(k,k==="tcg"?`<p class="sv-note">Casual: play with a ready-made deck of any two colours, or one of your own decks. Against the phone, over Bluetooth, or online with your circle.</p>`:""),soloRoom,rankedHost,rankedJoin,pos:myPos,myName:MYNAME,leave:leaveRoom};
   const rpg=()=>{if(window.RPG||window.SHARDS_APP)return f();loadJs("rpg.js",()=>{RPG.init(H);f();});};
-  const go=()=>{if(window.SHARDS)return rpg();window.__rng=rng;window.__shuffle=shuffle;loadJs("shards.js",()=>{SHARDS.init(H);rpg();});};
+  const go=()=>{if(window.SHARDS||!window.SHARDS_APP)return rpg();window.__rng=rng;window.__shuffle=shuffle;loadJs("shards.js",()=>{SHARDS.init(H);rpg();});};
   if(window.ROOMS)return go();loadJs("room.js",go);}
 function leaveRoom(){if(ROOMR){try{ROOMS.close(ROOMR);}catch(e){}ROOMR=null;}}
 const AI_NAMES=["🤖 Robin","🤖 Sam","🤖 Kim","🤖 Alex","🤖 Noor","🤖 Max","🤖 Lou"];

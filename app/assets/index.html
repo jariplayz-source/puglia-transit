@@ -1283,7 +1283,7 @@ html:not([data-theme="dark"]) .pv[data-pv="float"]{--pv-bg:hsl(var(--pvh,150) 12
     <div id="grpBox" data-pane="circle"></div>
     <div id="jrnBox" data-pane="journey" hidden></div>
     <div id="albumBox" data-pane="album" hidden></div>
-    <button class="games-entry" data-tool="games" data-pane="circle"><span>🎮</span><b>Games</b><small>Shards (collect cards, open packs, beat bosses), Questbook, cards and drinking games. Together over Bluetooth or online.</small></button>
+    <button class="games-entry" data-tool="games" data-pane="circle"><span>🎮</span><b>Games</b><small>Questbook, cards and drinking games. Together over Bluetooth or online.</small></button>
   </section>
 
   <!-- SURVIVAL -->
@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.61";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.62";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.62", "Shards is now only its own app: the Shards tile under Games opens it (or gets it). Out & Back is a lot smaller."],
  ["1.75.61", "Circles: someone's Shards app no longer shows up as a second person in the list."],
  ["1.75.60", "Circles: someone removed from a circle stays out, even if their old phone keeps sending. No more left/arrived alerts from GPS wobble while someone is just at home."],
  ["1.75.59", "Shards: lower boxes with real cardboard edges, and a cleaner loading screen for the packs."],

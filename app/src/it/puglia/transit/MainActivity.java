@@ -618,6 +618,40 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 startActivity(Intent.createChooser(i, "Share"));
             }});
         }
+        /** Keeps a small text file in Downloads (e.g. the Shards recovery code), so it survives uninstalling the app.
+         *  Overwrites the file this install made before; after a reinstall the old file isn't ours any more, so a new one is made.
+         *  Needs no permission (Android 10+). Returns "ok" or why not. */
+        @JavascriptInterface public String backupWrite(String name, String text) {
+            if (Build.VERSION.SDK_INT < 29) return "old";
+            try {
+                android.content.SharedPreferences sp = getSharedPreferences("backupfile", MODE_PRIVATE);
+                String key = "uri:" + name, us = sp.getString(key, null);
+                byte[] b = text.getBytes("UTF-8");
+                if (us != null) try {
+                    java.io.OutputStream o = getContentResolver().openOutputStream(Uri.parse(us), "wt");
+                    if (o != null) { o.write(b); o.close(); return "ok"; }
+                } catch (Exception e) { /* removed or not ours any more: make a new one */ }
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, name);
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                Uri u = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return "no file";
+                java.io.OutputStream o = getContentResolver().openOutputStream(u, "wt"); o.write(b); o.close();
+                sp.edit().putString(key, u.toString()).apply();
+                return "ok";
+            } catch (Exception e) { return "error: " + e.getMessage(); }
+        }
+        /** Lets you pick a backup file (after reinstalling); its text comes back in window.onBackupPicked(text). */
+        @JavascriptInterface public void backupPick() {
+            runOnUiThread(new Runnable() { public void run() {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT); i.addCategory(Intent.CATEGORY_OPENABLE); i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"text/plain", "application/octet-stream"});
+                    startActivityForResult(i, REQ_BACKUP);
+                } catch (Exception e) { js("window.onBackupPicked&&window.onBackupPicked(null)"); }
+            }});
+        }
         /** Writes a file (e.g. your trip summary page) and opens Android's share menu for it. */
         @JavascriptInterface public void shareFile(final String name, final String content, final String mime) {
             runOnUiThread(new Runnable() { public void run() {
@@ -725,6 +759,17 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
+        if (req == REQ_BACKUP) {   // the backup file you picked: hand its text to the page
+            String t = null;
+            if (res == RESULT_OK && data != null && data.getData() != null) try {
+                java.io.InputStream in = getContentResolver().openInputStream(data.getData());
+                java.io.ByteArrayOutputStream bo = new java.io.ByteArrayOutputStream(); byte[] buf = new byte[4096]; int n, tot = 0;
+                while ((n = in.read(buf)) > 0 && tot < 200000) { bo.write(buf, 0, n); tot += n; }
+                in.close(); t = bo.toString("UTF-8");
+            } catch (Exception e) { }
+            js("window.onBackupPicked&&window.onBackupPicked(" + (t == null ? "null" : org.json.JSONObject.quote(t)) + ")");
+            return;
+        }
         if (req == REQ_OLDAPK) {   // old installers you picked: delete them
             int n = 0;
             if (res == RESULT_OK && data != null) {
@@ -781,7 +826,7 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
         return new WebResourceResponse("text/plain", null, 404, "Not Found", hdr, new ByteArrayInputStream(new byte[0]));
     }
 
-    static final int REQ_OLDAPK = 4711;
+    static final int REQ_OLDAPK = 4711, REQ_BACKUP = 4712;
 
     /** Storage: remove the downloaded update once it's installed, half-finished downloads, and shared files older than a week. */
     static void cleanStorage(final Context c) {
