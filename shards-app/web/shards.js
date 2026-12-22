@@ -1006,7 +1006,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx.sealed .p,.bx.sealed .bk,.bx.sealed .lf,.bx.sealed .fl{display:none}.bx .fl{backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx-out{width:32cqw;height:49cqw;margin:-24.5cqw 0 0 -16cqw}.bx-out .sh-pf{width:100%;height:100%;animation:none!important}
 .bx .wr{position:absolute;inset:0;pointer-events:none;background:linear-gradient(118deg,transparent 14%,rgba(255,255,255,.34) 20%,rgba(255,255,255,.08) 24%,transparent 30%,transparent 58%,rgba(255,255,255,.22) 63%,transparent 68%),linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05) 45%,rgba(255,255,255,.12));box-shadow:inset 0 0 0 .5cqw rgba(255,255,255,.3)}
-.bx.open .wr{display:none}.bx .wr::before{content:"";position:absolute;inset:0;opacity:.26;background:url(sh/x_wm.webp) 0 0/10cqw auto repeat}
+.bx.open .wr{display:none}.bx .wr::before{content:"";position:absolute;inset:0;opacity:.32;background:url(sh/x_wm.webp) 0 0/24cqw auto repeat}
 /* shrink wrap: it sits a touch loose (soft creases, puckered corners) and the side faces carry the horizontal heat-seal seam */
 .bx .wr::after{content:"";position:absolute;inset:0;pointer-events:none;background:
  linear-gradient(135deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%) 0 0/16% 12% no-repeat,
