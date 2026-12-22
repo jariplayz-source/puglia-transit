@@ -222,7 +222,7 @@ public class GroupCore {
                 JSONObject q = pl.getJSONObject(i);
                 double d = Math.hypot((lat - q.getDouble("lat")) * 111320, (lon - q.getDouble("lon")) * 111320 * Math.cos(Math.toRadians(lat)));
                 double r = q.optDouble("r", 150);
-                boolean inside = q.getString("n").equals(at) ? d < r + 120 : d < r && acc < 80;   // leave only well outside
+                boolean inside = q.getString("n").equals(at) ? (d < r + 250 || acc > 50) : d < r && acc < 80;   // leave only well outside, on a sharp fix
                 if (inside && d < best) { best = d; cand = q.getString("n"); }
             }
             if (at == null) ed.putString("myAt", cand);                                            // first fix: just remember
@@ -318,13 +318,14 @@ public class GroupCore {
             JSONArray pl = new JSONArray(p.getString("places", "[]"));
             double lat = env.getDouble("lat"), lon = env.getDouble("lon"), acc = env.optDouble("acc", 40);
             if (acc > 100) return;                                   // a rough fix (indoors, cell towers) says nothing about where they are
+            if (p.getLong("evAt:" + env.optString("from"), 0) > 0) return;   // their phone tells us itself when they leave or arrive: don't guess on top of that
             String key = "in:" + env.optString("from"), was = p.getString(key, null);
             String now = "";
             for (int i = 0; i < pl.length(); i++) {
                 JSONObject q = pl.getJSONObject(i);
                 double d = Math.hypot((lat - q.getDouble("lat")) * 111320, (lon - q.getDouble("lon")) * 111320 * Math.cos(Math.toRadians(lat)));
                 double r = q.optDouble("r", 150);
-                boolean inside = q.getString("n").equals(was) ? d < r + 120 + acc / 2 : d < r && acc < 80;   // leave only well outside: GPS wobble at home is not leaving
+                boolean inside = q.getString("n").equals(was) ? (d < r + 250 + acc / 2 || acc > 50) : d < r && acc < 80;   // leave only well outside: GPS wobble at home is not leaving
                 if (inside) { now = q.getString("n"); break; }
             }
             boolean recentEvent = System.currentTimeMillis() - p.getLong("evAt:" + env.optString("from"), 0) < 15 * 60000;

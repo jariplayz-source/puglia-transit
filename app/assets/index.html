@@ -1885,9 +1885,10 @@ setInterval(lastWarn,30000);
 setInterval(()=>{if(hereTown&&!typing()){renderHere();const ts=document.getElementById("npTown");if(ts&&ts.value===hereTown)fillIfShown(hereTown);}},60000);
 
 /* ---------- VERSION & UPDATES ---------- */
-const APP_VERSION="1.75.64";const APP_TEST=false;            // bump on every release
+const APP_VERSION="1.75.65";const APP_TEST=false;            // bump on every release
 const WEB_URL="https://claude.ai/artifact/XztjMBaaJ33npm4tve5uRS";
 const WHATS_NEW=[
+ ["1.75.65", "Circles: one alert per arrival or departure (no more double \"home\" and \"Home\"), and leaving only counts on a sharp location, well away from the place."],
  ["1.75.64", "Circles: \"left home\" only after being away for 10 minutes, so a wrong location indoors no longer sends left/arrived alerts. Both phones need this version."],
  ["1.75.63", "Games: a new Shards tile with the Shards app icon."],
  ["1.75.62", "Shards is now only its own app: the Shards tile under Games opens it (or gets it). Out & Back is a lot smaller."],
