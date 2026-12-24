@@ -2225,7 +2225,7 @@ function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter
    Both apps keep the same collection: it's saved encrypted on our relay under a long random address, and the key never leaves your phone(s).
    Out & Back makes the address and key and hands them to the Shards app when it opens it. Out & Back also hands over your circles,
    so the people in them show up as friends in the Shards app. */
-const SYNC_K=["pt-sh-col","pt-sh-decks","pt-sh-rid"],SYNCS="pt-sh-sync";
+const SYNC_K=["pt-sh-col","pt-sh-decks","pt-sh-rid","pt-sh-friends"],SYNCS="pt-sh-sync";   // friends too, so a new install (or the Play version) gets them back
 const syncCred=()=>{try{return JSON.parse(localStorage.getItem(SYNCS)||"null");}catch(e){return null;}};
 const syncSet=o=>{try{localStorage.setItem(SYNCS,JSON.stringify(o));}catch(e){}};
 function syncMake(){let s=syncCred();if(s&&s.id&&s.key)return s;   // (the Shards app makes one too when it copies itself to Out & Back)
@@ -2249,8 +2249,14 @@ function syncMerge(L,R,first){const nw=(L.t||0)>=(R.t||0)?L:R,od=nw===L?R:L,ls=O
     ls["pt-sh-col"]=JSON.stringify(a);}
   const da=P(nw.ls["pt-sh-decks"])||[],db=P(od.ls["pt-sh-decks"])||[],key=x=>JSON.stringify([x.c,x.d2,(x.ids||[]).slice().sort()]);
   for(const x of db)if(!da.some(y=>key(y)===key(x)))da.push(x);if(da.length||db.length)ls["pt-sh-decks"]=JSON.stringify(da.slice(0,12));
+  const fa=P(nw.ls["pt-sh-friends"])||[],fb=P(od.ls["pt-sh-friends"])||[];   // friends: everyone from both, by channel
+  for(const g of fb){if(!g||!g.topic)continue;const h=fa.find(y=>y&&y.topic===g.topic);if(!h)fa.push(g);else h.members=Object.assign({},g.members||{},h.members||{});}
+  if(fa.length)ls["pt-sh-friends"]=JSON.stringify(fa);
   return {v:1,t:Math.max(L.t||0,R.t||0),ls,circles:(nw.circles&&nw.circles.length?nw.circles:od.circles)||[]};}
-function syncApply(p){for(const k of SYNC_K){if(p.ls[k]!=null)try{localStorage.setItem(k,p.ls[k]);}catch(e){}}
+function syncApply(p){const hadF=localStorage.getItem("pt-sh-friends");
+  if(p.ls["pt-sh-friends"]!=null&&hadF){try{const a=JSON.parse(p.ls["pt-sh-friends"])||[],b=JSON.parse(hadF)||[];for(const g of b)if(g&&g.topic&&!a.some(y=>y&&y.topic===g.topic))a.push(g);p.ls["pt-sh-friends"]=JSON.stringify(a);}catch(e){}}   // never drop a friend made here
+  for(const k of SYNC_K){if(p.ls[k]!=null)try{localStorage.setItem(k,p.ls[k]);}catch(e){}}
+  if(p.ls["pt-sh-friends"]!=null&&window.SHARDS_APP&&SHARDS_APP.reloadFriends)try{SHARDS_APP.reloadFriends();}catch(e){}
   if(window.SHARDS_APP&&Array.isArray(p.circles)){try{localStorage.setItem("pt-sh-circles",JSON.stringify(p.circles));}catch(e){}if(SHARDS_APP.takeCircles)try{SHARDS_APP.takeCircles(p.circles);}catch(e){}}}
 /* Out & Back: circles that came back with a recovery code are added again (same group, same key, so you are back in) */
 function syncCirclesBack(cs){if(window.SHARDS_APP||!Array.isArray(cs)||typeof GROUPS==="undefined")return;let add=0;

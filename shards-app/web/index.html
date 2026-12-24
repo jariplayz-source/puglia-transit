@@ -56,9 +56,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.65",APP_TEST=false;
+const APP_VERSION="1.25.66",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.66", "Friends are now saved with your collection. On a new phone, a new install or the Play Store version, your friends come back with your recovery code or backup file."],
  ["1.25.65", "Alt arts: on 13 cards (most of them Riftfall) the picture comes out of the frame again, like Ashfang Raider, Vine Lasher and Sunwing Eagle."],
  ["1.25.64", "Riftfall packs: the text on the front is one centred line."],
  ["1.25.63", "Open boxes: no more stray line across the front."],
@@ -247,6 +248,8 @@ SHARDS_APP.takeCircles=function(list){if(!Array.isArray(list))return;const topic
     G.name=c.name||G.name;for(const [id,m] of Object.entries(c.members||{}))if(id!==G.me.id&&!G.members[id]){G.members[id]={name:m.name||"Friend"};ch=true;}}
   const before=GROUPS.length;GROUPS=GROUPS.filter(g=>!g.circle||topics.has(g.topic));if(GROUPS.length!==before)ch=true;
   if(ch){saveGrp();gCfg();if(SHARDS_APP.redraw)SHARDS_APP.redraw();setTimeout(gPoll,500);}};
+/* friends came back from the cloud save (new install, Play version): pick them up */
+SHARDS_APP.reloadFriends=function(){try{GROUPS=JSON.parse(localStorage.getItem("pt-sh-friends")||"[]")||[];}catch(e){return;}gCfg();if(SHARDS_APP.redraw)SHARDS_APP.redraw();setTimeout(gPoll,500);};
 function gActive(){return GROUPS.find(g=>Object.keys(g.members||{}).length)||GROUPS[0]||null;}
 /* background: Android looks for invites while the app is closed and shows a notification */
 function gCfg(){if(!AG()||!AG().config)return;try{AG().config(JSON.stringify({groups:GROUPS.map(g=>({topic:g.topic,key:g.key,me:g.me.id,name:g.me.name,gname:"Shards",share:false,push:{home:false,places:false,battery:false,drive:false},nudgeOff:true,since:g.lastIdR||"1h",dual:false,mids:Object.keys(g.members||{}),phones:{}})),notify:true,places:[],home:null,placeAlerts:false}));}catch(e){}}
