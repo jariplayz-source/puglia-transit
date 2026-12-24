@@ -9,8 +9,9 @@ KS=${KS:-/home/claude/apk/key.jks}
 B=$(mktemp -d); mkdir -p $B/obj $B/gen $B/assets/map $B/mod/manifest $B/mod/dex
 VN=$(sed -n 's/.*android:versionName="\([^"]*\)".*/\1/p' $S/android/AndroidManifest.xml)
 # --- manifest for Play ---
-sed -e '/REQUEST_INSTALL_PACKAGES\|SEND_SMS\|SET_WALLPAPER\|ACTIVITY_RECOGNITION\|FOREGROUND_SERVICE_LOCATION\|FOREGROUND_SERVICE_DATA_SYNC\|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/d' \
-    -e '/\.LocationShareService\|\.UpdateJob\|\.DownloadService/d' \
+sed -e '/REQUEST_INSTALL_PACKAGES\|SEND_SMS\|SET_WALLPAPER\|ACTIVITY_RECOGNITION\|FOREGROUND_SERVICE_LOCATION\|FOREGROUND_SERVICE_DATA_SYNC\|FOREGROUND_SERVICE_REMOTE_MESSAGING\|REQUEST_IGNORE_BATTERY_OPTIMIZATIONS/d' \
+    -e '/.LocationShareService\|\.UpdateJob\|\.DownloadService\|\.InstantService/d' \
+    -e '/permission.FOREGROUND_SERVICE"/d' \
     -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e 's/android:targetSdkVersion="[0-9]*"/android:targetSdkVersion="36"/' \
     -e 's/android:minSdkVersion="[0-9]*"/android:minSdkVersion="24"/' \
