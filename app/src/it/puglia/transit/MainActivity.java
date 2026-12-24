@@ -948,18 +948,18 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
             }
         });
         if (getApplicationInfo().targetSdkVersion >= 35 && Build.VERSION.SDK_INT >= 21) {
-            // targetSdk 35+ (Play build): Android draws the app edge to edge, so keep the page clear of the status bar, nav bar and keyboard
+            // targetSdk 35+ (Play build): Android draws the app edge to edge. The page keeps clear of the status bar and nav bar
+            // itself (CSS env(safe-area-inset-*)), so only make room for the keyboard here.
             final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
             root.setBackgroundColor(0xFF000000);
             root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
             root.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
                 public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets in) {
-                    int b = in.getSystemWindowInsetBottom();
+                    int kb;
                     if (Build.VERSION.SDK_INT >= 30) {
-                        android.graphics.Insets s = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
-                        android.graphics.Insets k = in.getInsets(android.view.WindowInsets.Type.ime());
-                        v.setPadding(s.left, s.top, s.right, Math.max(s.bottom, k.bottom));
-                    } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), b);
+                        kb = in.getInsets(android.view.WindowInsets.Type.ime()).bottom - in.getInsets(android.view.WindowInsets.Type.systemBars()).bottom;
+                    } else kb = in.getSystemWindowInsetBottom() - in.getStableInsetBottom();
+                    v.setPadding(0, 0, 0, Math.max(0, kb));
                     return in;
                 }
             });
