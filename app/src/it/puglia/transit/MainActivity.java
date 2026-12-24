@@ -947,7 +947,24 @@ public class MainActivity extends Activity implements LocationListener, SensorEv
                 return true;
             }
         });
-        setContentView(web);
+        if (getApplicationInfo().targetSdkVersion >= 35 && Build.VERSION.SDK_INT >= 21) {
+            // targetSdk 35+ (Play build): Android draws the app edge to edge, so keep the page clear of the status bar, nav bar and keyboard
+            final android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+            root.setBackgroundColor(0xFF000000);
+            root.addView(web, new android.widget.FrameLayout.LayoutParams(-1, -1));
+            root.setOnApplyWindowInsetsListener(new android.view.View.OnApplyWindowInsetsListener() {
+                public android.view.WindowInsets onApplyWindowInsets(android.view.View v, android.view.WindowInsets in) {
+                    int b = in.getSystemWindowInsetBottom();
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        android.graphics.Insets s = in.getInsets(android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                        android.graphics.Insets k = in.getInsets(android.view.WindowInsets.Type.ime());
+                        v.setPadding(s.left, s.top, s.right, Math.max(s.bottom, k.bottom));
+                    } else v.setPadding(in.getSystemWindowInsetLeft(), in.getSystemWindowInsetTop(), in.getSystemWindowInsetRight(), b);
+                    return in;
+                }
+            });
+            setContentView(root);
+        } else setContentView(web);
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl("file:///android_asset/index.html");
     }
