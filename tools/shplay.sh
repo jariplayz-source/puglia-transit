@@ -13,6 +13,7 @@ sed -e '/REQUEST_INSTALL_PACKAGES\|SEND_SMS\|SET_WALLPAPER\|ACTIVITY_RECOGNITION
     -e '/\.LocationShareService\|\.UpdateJob\|\.DownloadService/d' \
     -e "s/android:versionCode=\"[0-9]*\"/android:versionCode=\"$VC\"/" \
     -e 's/android:targetSdkVersion="[0-9]*"/android:targetSdkVersion="36"/' \
+    -e 's/android:minSdkVersion="[0-9]*"/android:minSdkVersion="24"/' \
     $S/android/AndroidManifest.xml > $B/AndroidManifest.xml
 # --- assets, with the self-updater switched off ---
 cp $S/web/index.html $S/web/games.js $S/web/room.js $S/web/shards.js $S/web/provinces.js $B/assets/
@@ -23,7 +24,7 @@ A=$R/app/assets/map;cp -r $A/fonts $A/sprites $A/maplibre-gl.js $A/maplibre-gl.c
 # --- resources (proto format for the bundle) + R.java ---
 aapt2 compile --dir $S/android/res -o $B/res.zip
 aapt2 link --proto-format -o $B/base.apk -I $J --manifest $B/AndroidManifest.xml -A $B/assets \
-  --java $B/gen --rename-manifest-package it.puglia.shards --min-sdk-version 23 --target-sdk-version 36 \
+  --java $B/gen --rename-manifest-package it.puglia.shards --min-sdk-version 24 --target-sdk-version 36 \
   --version-code $VC --version-name $VN --auto-add-overlay $B/res.zip
 javac -source 8 -target 8 -nowarn -Xlint:-options -encoding UTF-8 -cp $J -d $B/obj $(find $R/app/src $B/gen -name '*.java') > $B/javac.log 2>&1 || { cat $B/javac.log; echo "JAVA COMPILE FAILED"; exit 1; }
 dalvik-exchange --dex --output=$B/mod/dex/classes.dex $B/obj
