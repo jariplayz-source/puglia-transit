@@ -23,7 +23,7 @@ button{font:inherit;color:inherit}
 #toast.on{opacity:1}
 /* an invite from a friend */
 #invSheet{position:fixed;left:10px;right:10px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:500;padding:14px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#3a1d7a,#16123a);box-shadow:0 14px 40px rgba(20,10,60,.55),0 0 0 2px rgba(255,255,255,.12)}
-.inv-card{display:flex;gap:12px;align-items:center}.inv-ic{width:52px;height:52px;flex:none;border-radius:16px;background:rgba(255,255,255,.12) url(sh/x_icon.webp) center/80% no-repeat}
+.inv-card{display:flex;gap:12px;align-items:center}.inv-ic{width:52px;height:52px;flex:none;border-radius:16px;background:#0b1030 url(sh/x_appsq.webp) center/cover no-repeat;box-shadow:0 0 0 1px rgba(255,255,255,.12)}
 .inv-tx{display:flex;flex-direction:column}.inv-tx small{opacity:.75}
 .inv-btns{display:flex;gap:10px;margin-top:12px}.inv-btns button{flex:1;border:0;border-radius:14px;padding:12px;font-weight:800}
 .inv-no{background:rgba(255,255,255,.12);color:#fff}.inv-go{flex:1.6!important;background:linear-gradient(180deg,#fff3b0,#ffc83a 55%,#e89a00);color:#2a1600;box-shadow:0 4px 0 #a86400}
@@ -56,9 +56,10 @@ button{font:inherit;color:inherit}
 <div id="updBanner"></div>
 <script>
 /* ===== Shards, the stand-alone app ===== */
-const APP_VERSION="1.25.68",APP_TEST=false;
+const APP_VERSION="1.25.69",APP_TEST=false;
 /* patch notes: newest first. Shown once after an update, and any time from Play > What's new */
 const WHATS_NEW=[
+ ["1.25.69", "Match invites now show the new Shards app icon."],
  ["1.25.68", "The NEW badge on cards after opening a pack is no longer cut off."],
  ["1.25.67", "Smoother: the box shelf only draws the boxes you can see, and the game no longer blurs or keeps redrawing glows behind the scenes. Box menu, card lists and battles should feel a lot less laggy."],
  ["1.25.66", "Friends are now saved with your collection. On a new phone, a new install or the Play Store version, your friends come back with your recovery code or backup file."],
