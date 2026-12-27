@@ -1864,7 +1864,7 @@ b.kwt.kwt{display:inline!important;position:static!important;font:inherit!import
 /* lighter on phones: endless effects that repaint every frame run a few times and then rest; long card lists only draw what's on screen */
 .sd-bf.held{animation:none}.sd-u.ready,.sh-openbtn::after,.sh-hg span{animation-iteration-count:4}
 .sd-u.uv1 .uvs,.sd-u.uv2 .uvs,.sd-u.uv4 .uvs,.sd-u.uv5 .uvs{animation-iteration-count:2}.sd-u.uv3{animation:none}
-.sh-grid>*{content-visibility:auto;contain-intrinsic-size:auto 104px auto 150px}
+.sh-grid>*{content-visibility:auto;contain-intrinsic-size:auto 104px auto 150px;overflow-clip-margin:12px}   /* room for the NEW badge and shadows over the edge */
 .sh-grid .sd-c .mt,.sh-grid .sd-c .co,.sh-grid .sd-c .art.fp img,.bx .pf-logo,.bx .pf-logo img{filter:none!important}
 .bx .pf-blur{filter:brightness(.6)}
 .sh-slot{will-change:transform}
