@@ -927,6 +927,11 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx .bk{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:translateZ(calc(var(--D)/-2 + var(--T)));background:linear-gradient(#e9e2d4,#cfc6b4)}
 .bx .lf{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(90deg) translateZ(calc(var(--W)/-2 + var(--T)));background:linear-gradient(#ddd5c4,#bdb3a0)}
 .bx .bk,.bx .lf{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+/* inside of the box: bare cardboard, except the back wall where the lid folds in: that one is printed in the box's colour */
+.bx .bk{background:linear-gradient(color-mix(in srgb,var(--dc) 34%,#141a2e),color-mix(in srgb,var(--dc) 20%,#0b0e1a))}
+.bx.x.s1 .bk{background:linear-gradient(#1f2c60,#0d1432)}
+.bx.x.s1 .lid .sheet,.bx.x.s1 .lid .lb>.i{background:linear-gradient(#1f2c60,#0d1432)}.bx.x.s2 .lid .sheet,.bx.x.s2 .lid .lb>.i{background:linear-gradient(#4a1a9c,#22095a);box-shadow:inset 0 0 0 .6cqw #c79bff}
+.bx.x.s2 .bk{background:linear-gradient(#4a1a9c,#22095a)}
 .bx .bo{width:var(--W);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--W)/-2);transform:rotateY(180deg) translateZ(calc(var(--D)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .lo{width:var(--D);height:var(--H);margin:calc(var(--H)/-2) 0 0 calc(var(--D)/-2);transform:rotateY(-90deg) translateZ(calc(var(--W)/2));background:var(--dc);backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .bx .fl{width:var(--W);height:var(--D);margin:calc(var(--D)/-2) 0 0 calc(var(--W)/-2);transform:translateY(calc(var(--H)/2)) rotateX(90deg);background:#b9ae98}
@@ -991,6 +996,7 @@ const CSS=`.shi{display:inline-block;vertical-align:-.14em;flex-shrink:0}
 .bx.open .pp.wl{transform:translateZ(.4cqw) rotateY(-30deg)}.bx.open .pp.wr2{transform:translateZ(.4cqw) rotateY(30deg)}
 .bx.open .pp.st{transform:translateZ(6cqw)}.bx.open .pp.lg{transform:translateX(-50%) translateZ(7cqw)}
 .bx.sealed .lid .pp{visibility:hidden}
+.bx .lid .pp.wl,.bx .lid .pp.wr2{display:none}   /* the display has one standing panel, in the middle */
 .bx.sealed .slot{display:none}.bx .slot{position:absolute;left:8%;right:8%;top:9%;height:.7cqw;border-radius:.4cqw;background:#0b0d14;box-shadow:0 .2cqw 0 rgba(255,255,255,.25);z-index:2}
 .bx .dsp{position:absolute;inset:0;clip-path:polygon(0 30%,2% 25%,6% 22%,30% 22%,32% 8%,35% 2%,40% 0,60% 0,65% 2%,68% 8%,70% 22%,94% 22%,98% 25%,100% 30%,100% 100%,0 100%);
   background:linear-gradient(180deg,color-mix(in srgb,var(--dc) 28%,#141a2e),color-mix(in srgb,var(--dc) 18%,#0c0f1c))}
@@ -1861,6 +1867,15 @@ b.kwt.kwt{display:inline!important;position:static!important;font:inherit!import
 .sh-slot{height:calc(var(--pw)*1.72);margin:0 calc(var(--pw)*-.1);contain:layout}
 .sh-slot:first-child{margin-left:0}.sh-slot:last-child{margin-right:0}
 .sh-car{padding:10px calc(50% - var(--pw)/2) calc(var(--pw)*.34)}
+/* the two set boxes: Base set = the Prismheart (navy and gold), Riftfall = the Breaking (purple with glowing cracks) */
+.bx.x.s1 .base{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M30 4 L56 30 L30 56 L4 30 Z' fill='none' stroke='%23d9b56a' stroke-opacity='.22' stroke-width='1.2'/><circle cx='30' cy='30' r='2' fill='%23d9b56a' fill-opacity='.3'/></svg>\") center/7cqw,radial-gradient(120% 90% at 50% 30%,#1d2a5c,#0a0f26 70%,#05070f)}
+.bx.x.s1 .lk .set{background:linear-gradient(180deg,#f7e3a1,#d9b25a 45%,#a77a26);color:#1a1206;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 0 0 .35cqw #5a3d10,0 .6cqw 1.4cqw rgba(0,0,0,.6)}
+.bx.x.s1 .pnl{box-shadow:inset 0 0 0 .55cqw #e6c56f,inset 0 0 0 1cqw rgba(10,15,38,.8)}.bx.x.s1 .frame{border-color:#e6c56f}.bx.x.s1 .f.rim{background:#b58a35}
+.bx.x.s2 .base{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='none' stroke='%23c98bff' stroke-width='1.6' stroke-linecap='round'><path d='M0 60 L40 72 L62 50 L95 88 L130 70 L170 110 L220 96'/><path d='M62 50 L70 10 L60 0'/><path d='M95 88 L88 140 L110 170 L100 220'/><path d='M170 110 L190 150 L220 160'/><path d='M130 70 L150 30 L140 0'/></g></svg>\") center/34cqw,radial-gradient(110% 80% at 50% 35%,#5a1fb0,#2a0b63 60%,#10032a)}
+.bx.x.s2 .lk .set{background:linear-gradient(180deg,#f0d9ff,#b57bff 40%,#6a22d6);color:#fff;text-shadow:0 0 1.2cqw #c58cff,0 .3cqw .6cqw #24064f;box-shadow:0 0 0 .35cqw #2f0b6e,0 0 2.4cqw rgba(190,120,255,.7)}
+.bx.x.s2 .pnl{box-shadow:inset 0 0 0 .5cqw #c79bff,inset 0 0 0 1cqw rgba(30,6,70,.8),inset 0 0 3cqw rgba(150,70,255,.6)}.bx.x.s2 .frame{border-color:#c79bff}.bx.x.s2 .lk .tcg{color:#e3c9ff}.bx.x.s2 .f.rim{background:#3a1d8a}
+.sh-pf.x.s1{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M30 4 L56 30 L30 56 L4 30 Z' fill='none' stroke='%23d9b56a' stroke-opacity='.22' stroke-width='1.2'/><circle cx='30' cy='30' r='2' fill='%23d9b56a' fill-opacity='.3'/></svg>\") center/34px,linear-gradient(165deg,#2a3a78,#121a40 45%,#070a1a)}.sh-pf.x.s1 .pf-name{color:#f3dc95}.sh-pf.x.s1 .pf-line{background:#d9b25a}
+.sh-pf.x.s2{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='none' stroke='%23c98bff' stroke-width='1.6' stroke-linecap='round'><path d='M0 60 L40 72 L62 50 L95 88 L130 70 L170 110 L220 96'/><path d='M62 50 L70 10 L60 0'/><path d='M95 88 L88 140 L110 170 L100 220'/><path d='M170 110 L190 150 L220 160'/><path d='M130 70 L150 30 L140 0'/></g></svg>\") center/150px,linear-gradient(165deg,#7a3ae0,#3a1090 45%,#14052e)}.sh-pf.x.s2 .pf-name{color:#f0dcff}.sh-pf.x.s2 .pf-line{background:#c98bff}
 /* lighter on phones: endless effects that repaint every frame run a few times and then rest; long card lists only draw what's on screen */
 .sd-bf.held{animation:none}.sd-u.ready,.sh-openbtn::after,.sh-hg span{animation-iteration-count:4}
 .sd-u.uv1 .uvs,.sd-u.uv2 .uvs,.sd-u.uv4 .uvs,.sd-u.uv5 .uvs{animation-iteration-count:2}.sd-u.uv3{animation:none}
@@ -2156,6 +2171,8 @@ function col(){let c=null;try{c=JSON.parse(localStorage.getItem(COLK)||"null");}
   if(!(c.gifts||{}).start){(c.gifts=c.gifts||{}).start=1;c.sp=(c.sp||0)+STARTGIFT;c.startMsg=1;saveCol(c);}
   /* a new set comes out: everyone gets 10 free packs, once per set */
   for(const [n,on,nm] of NEWSETS)if(on()&&!(c.gifts||{})[n]){(c.gifts=c.gifts||{})[n]=1;c.sp=(c.sp||0)+SETGIFT;c.giftMsg=nm;saveCol(c);}
+  /* the boxes changed to one per set: 10 free packs, once */
+  if(!(c.gifts||{}).boxes){(c.gifts=c.gifts||{}).boxes=1;c.sp=(c.sp||0)+10;c.boxMsg=1;saveCol(c);}
   return c;}
 /* Free packs charge like an hourglass: one every 12 hours, you can hold 2. The clock starts when you open one while full.
    Pack spots give bonus packs on top (3 spots a day); bonus packs don't run out. */
@@ -2180,7 +2197,10 @@ function deckOwned(ids,c){c=c||col();const n={};for(const k of ids)n[k]=(n[k]||0
 /* a pack: 5 cards. Three commons, one uncommon (sometimes rare), one rare slot (sometimes legendary). A domain pack leans to its colour.
    Legendaries: every box of 24 has exactly 2 packs with a guaranteed Legendary, and every other pack still has a 3% chance of one.
    Shiny versions: holo, full art and (very rarely) gold. */
-const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",n:"Mixed pack",e:ic("gem")}]);
+const PACKS=DL.split("").map(d=>({id:d,n:`${DOM[d][0]} pack`,e:DOM[d][2]})).concat([{id:"X",get n(){return PSET()===2?"Riftfall pack":"Base set pack";},e:ic("gem")}]);
+/* since 1.25.70 there is one booster box per set: the X box (Base set or Riftfall), with every card of that set in it.
+   The old boxes per colour stay on the shelf only while one is opened and not empty yet. */
+const xcol=()=>PSET()===2?"#8a4dff":"#c9a24a";
 function pullOne(r,dom,set){let L=IDS.filter(k=>rarOf(k)===r&&setOf(k)===(set||1));if(dom&&(r==="R"||r==="L")){const d=L.filter(k=>C[k][0]===dom);if(d.length)return d[Math.floor(Math.random()*d.length)];}if(dom&&Math.random()<0.7){const d=L.filter(k=>C[k][0]===dom);if(d.length)L=d;}return L[Math.floor(Math.random()*L.length)];}
 const canGold=id=>rarOf(id)==="L"||GOLDP.includes(id)||isS2(id)&&rarOf(id)==="R";
 function variant(r,id){let x=Math.random();if((r==="R"||r==="L"||isS2(id))&&ALT4.includes(id)){if(x<0.006)return 4;x=(x-0.006)/0.994;}if(ALT5.includes(id)){if(x<0.03)return 5;x=(x-0.03)/0.97;}if(r==="R"||r==="L"){if(x<0.003)return canGold(id)?3:2;if(x<0.04)return 2;if(x<0.16)return 1;return 0;}if(r==="U")return x<0.06?1:0;return x<0.02?1:0;}
@@ -2205,6 +2225,8 @@ async function pullShared(pid){if(!shNet())return null;for(let t=0;t<2;t++){try{
   if(r&&typeof r.leg==="boolean"){shbNo(pid,0);SHB[pid]=r.emptied?r.next:{n:r.n,left:r.left,legs:r.legs};saveSHB();return r;}}catch(e){if(/404|unknown/.test(e.message||"")){shbNo(pid,1);return null;}}}return null;}
 const newFlags=()=>{const k=Array(BOX).fill(0);for(let i=0;i<BOXL;i++)k[i]=1;for(let i=k.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[k[i],k[j]]=[k[j],k[i]];}return k;};
 /* what a shelf slot shows: the shared box, a box you bought (own), or your phone's own box when there's no relay */
+/* an old colour box (from before the set boxes) stays on the shelf while it is opened and still has packs */
+function oldLive(c,pid,set){const key=bk(pid,set);if(SHARED()&&!shbNo(key)){const v=SHB[key];return !!(v&&v.left>0&&v.left<BOX);}const b=(c.bx||{})[key];return !!(b&&!b.s&&b.k.length);}
 function bview(c,sl){if(sl.own!=null){const b=(c.own||[])[sl.own];return b?{k:b.k,s:b.s,n:b.n,own:true}:null;}
   {const k=bk(sl.id,sl.set),lb=(c.bx||{})[k],v=SHB[k];if(SHARED()&&lb&&!lb.s&&lb.k.length&&(!v||v.left>=BOX)&&!shbNo(k))shbNo(k,1);}
   if(SHARED()&&!shbNo(bk(sl.id,sl.set))){const v=SHB[bk(sl.id,sl.set)]||{n:1,left:BOX,legs:BOXL},k=Array(v.left).fill(0);for(let i=0;i<v.legs&&i<k.length;i++)k[i]=1;return {k,s:v.left>=BOX,n:v.n,shared:true};}
@@ -2219,7 +2241,7 @@ function rollPack(c,dom,pid,leg,set){set=set||1;if(leg===undefined){const b=boxO
 function boxHits(pid,name){const c=col(),dom=pid==="X"?null:pid,of=r=>IDS.filter(k=>rarOf(k)===r&&setOf(k)===PSET()&&(!dom||C[k][0]===dom)),a5=ALT5.filter(k=>setOf(k)===PSET()&&(!dom||C[k][0]===dom)),f4=PSET()===2?IDS.filter(k=>setOf(k)===2&&!["R","L"].includes(rarOf(k))&&ALT4.includes(k)&&(!dom||C[k][0]===dom)):[];
   const tile=(k,v,tag)=>{const ci=CI(k),has=((c.c[k]||[])[v]||0)>0;return `<div class="bh-t ${has?"":"miss"}">${cardHtml(ci,"bh-c","",v)}<small>${tag}${has?" · owned":""}</small></div>`;};
   const sec=(t,note,L)=>L.length?`<h4 class="bh-h">${t}</h4>${note?`<p class="sv-note">${note}</p>`:""}<div class="bh-g">${L.join("")}</div>`:"";
-  overlay(`<h3>Hits in a ${X.esc(name.replace(/ pack$/,""))} box</h3><p class="sv-note">${dom?`Every Rare and Legendary in this box is ${X.esc(DOM[dom][0])}. Other colours only come from Mixed boxes.`:"A Mixed box can give any card of any colour."} A box has ${BOX} packs, ${BOXL} of them with a Legendary for sure, and every other pack has a ${Math.round(LEGX*100)}% chance of one.</p>
+  overlay(`<h3>Hits in a ${X.esc(name.replace(/ pack$/,""))} box</h3><p class="sv-note">${dom?`Every Rare and Legendary in this box is ${X.esc(DOM[dom][0])}. Other colours only come from Mixed boxes.`:`A ${X.esc(setName("X"))} box can give every card of the set, in every colour.`} A box has ${BOX} packs, ${BOXL} of them with a Legendary for sure, and every other pack has a ${Math.round(LEGX*100)}% chance of one.</p>
     ${sec("Legendary","",of("L").map(k=>tile(k,0,isChampCard(k)?"Champion":"Legendary")))}
     ${sec("Rare","",of("R").map(k=>tile(k,0,"Rare")))}
     <p class="sv-note">Every Legendary and Rare can also come as Holo (12%) or Full art (3.7%). Some come in Alt full art (0.6%), and the Legendary and one Rare in Gold, the rarest (0.3%):</p>
@@ -2346,7 +2368,8 @@ function enter(tab){if(SPLASHED||navigator.webdriver){SPLASHED=true;return home(
   const finish=()=>{if(ok)return;ok=true;home(tab);o.classList.add("out");setTimeout(()=>o.remove(),450);};
   o.onclick=finish;
   const wait=()=>{if(ok)return;const t=Date.now()-t0;if((done>=L.length*0.9&&t>1100)||t>3000)finish();else setTimeout(wait,80);};setTimeout(wait,300);}
-function home(tab){if(tab)HOMEV=tab;syncMake();setTimeout(()=>bkFile(false),2500);syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.startMsg){delete c.startMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>Your start pack</h3><p class="sv-note">You get <b>${STARTGIFT} free packs</b>. Open them on the Packs tab.</p><p class="sv-note">Your collection is now backed up online. Shards keeps your <b>recovery code</b> in <b>${BKNAME}</b> in your Downloads (and under Settings → Sync): with it you never lose your cards, also after reinstalling. Had a backup before? Use <b>Restore from a code</b> there.</p>`);X.confetti();},450);}else if(c.giftMsg){const nm=c.giftMsg;delete c.giftMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>${X.esc(nm)} is out!</h3><p class="sv-note">A new set is here. To celebrate, you get <b>${SETGIFT} free packs</b>. Open them on the Packs tab and switch to ${X.esc(nm)} at the top.</p>`);X.confetti();},450);}else if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
+function home(tab){if(tab)HOMEV=tab;syncMake();setTimeout(()=>bkFile(false),2500);syncSoon();css();closeOverlays();stopBossMap();{const G=document.querySelector(".gx");if(G)G.classList.remove("lorb");}const EL=X.EL(),c=col();X.shell("Shards","",false);if(c.startMsg){delete c.startMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>Your start pack</h3><p class="sv-note">You get <b>${STARTGIFT} free packs</b>. Open them on the Packs tab.</p><p class="sv-note">Your collection is now backed up online. Shards keeps your <b>recovery code</b> in <b>${BKNAME}</b> in your Downloads (and under Settings → Sync): with it you never lose your cards, also after reinstalling. Had a backup before? Use <b>Restore from a code</b> there.</p>`);X.confetti();},450);}else if(c.boxMsg&&!c.startMsg){delete c.boxMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>New booster boxes</h3><p class="sv-note">From now on there is one box per set: the <b>Base set</b> box and the <b>Riftfall</b> box, each with every card of its set, all full arts too. Every box still has at least ${BOXL} Legendaries, and with luck more. Boxes per colour that you already opened stay until they are empty.</p><p class="sv-note">To celebrate, you get <b>10 free packs</b>.</p>`);X.confetti();},450);}
+  else if(c.giftMsg){const nm=c.giftMsg;delete c.giftMsg;saveCol(c);setTimeout(()=>{overlay(`<h3>${X.esc(nm)} is out!</h3><p class="sv-note">A new set is here. To celebrate, you get <b>${SETGIFT} free packs</b>. Open them on the Packs tab and switch to ${X.esc(nm)} at the top.</p>`);X.confetti();},450);}else if(c.ssnMsg){const m=c.ssnMsg;delete c.ssnMsg;saveCol(c);setTimeout(()=>overlay(`<h3>New ranked season</h3><p class="sv-note">Last month you finished at <b>${m.r}</b> (${m.nm}) with ${m.w} won and ${m.l} lost.</p><p class="sv-note">Your reward: <b>${m.pk} pack${m.pk>1?"s":""}</b> and <b>${m.co} coins</b>. Your rating moved halfway back to 1000 for the new season.</p>`),500);}X.onBack(()=>{stopSpots();if(window.SHARDS_APP)SHARDS_APP.exit();else X.hub();});
   newsOnce(c);mus(HOMEV==="packs"?"packs":"home");if(!c.starter)return starterPick();
   const tabs=[["play","Play"],["col","Cards"],["packs","Packs"],["decks","Decks"],["boss","Bosses"]];
   EL.innerHTML=`<div id="shHome"></div><nav class="sh-tabs">${tabs.map(([k,t])=>`<button class="${HOMEV===k?"on":""}" data-ht="${k}">${sxi(k)}<span>${t}</span>${k==="packs"&&packsLeft(c)?`<b class="bd">${packsLeft(c)}</b>`:""}</button>`).join("")}</nav>`;
@@ -2551,12 +2574,12 @@ const SETBLURB={E:"Ember is fire and fury: fast attackers and burning spells tha
   G:"Grove grows from seedlings into giants, and holds enemies in place with thorns and vines.",S:"Storm strikes first: quick units, lightning, and battlefields taken before your rival can blink.",
   H:"Shadow works in the dark: steal, weaken and take apart the strongest enemy.",I:"Iron builds walls and machines: shields, guards and armour that keep your units standing.",
   F:"Frost freezes the fight: stop enemies in their tracks and shatter what's left.",U:"Sun heals and protects, and brings fallen units back to fight again.",
-  X:"Mixed packs hold cards from every colour, plus the neutral cards that fit any deck."};
-const setName=pid=>pid==="X"?"Mixed":DOM[pid][0];
+  get X(){return PSET()===2?"Riftfall is the second set: the rifts open, and every colour gets new champions, new tricks and the full arts of the Breaking.":"The Base set is where Shards began: the eight colours, their first champions and the neutral cards that fit any deck.";}};
+const setName=pid=>pid==="X"?(PSET()===2?"Riftfall":"Base set"):DOM[pid][0];
 const SETCODE={E:"01",T:"02",G:"03",S:"04",H:"05",I:"06",F:"07",U:"08",X:"09"};
 const barcode=(code)=>{let h=7;const bars=[];for(let i=0;i<46;i++){h=(h*31+code.charCodeAt(i%code.length)+i)%997;bars.push(`<i style="width:${1+h%3*0.7}%"></i>`);}return `<div class="bc"><div class="bcl"><b>SH-${code}BP-EN</b><span>${(h*7919%90000+10000)}</span></div><div class="bars">${bars.join("")}</div><div class="bcn">8 ${String(4711000000+h*12345).slice(0,10)} ${h%10}</div></div>`;};
 const learn=`<div class="ln"><img src="sh/x_logo_box.webp" alt=""><span>New to Shards? In the app, open <b>Play</b> and tap <b>How to play</b>.</span></div>`;
-function packBack(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=setName(pid);
+function packBack(pid){const x=pid==="X",col0=x?xcol():dc(pid),nm=setName(pid);
   return `<div class="sh-pf pkbk" style="--dc:${col0}"><div class="crimp"></div><div class="pkb">
     <div class="pk-top"><p>Each booster pack holds 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Holo, Full art and Gold versions can turn up in any slot.</p>
       <p>A deck is 30 cards: your champion's colour, one more colour if you like, and neutral cards. Pull rates are under Packs &gt; Pull rates.</p>
@@ -2591,7 +2614,7 @@ function boxViewer(pid,name,onOpen,b){const c=col(),calm=matchMedia("(prefers-re
   stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",()=>{down=null;});
   /* take a pack out and look at it; put it back */
   const pick=()=>{const ps=[...cube.querySelectorAll(".p")];if(!ps.length)return;const t=ps[ps.length-1],r=t.getBoundingClientRect();buzzS(8);X.tapv();sx("slide");
-    pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in" style="--pc:${pid==="X"?"#7a5cf0":dc(pid)}">${pk3d(pid)}</div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
+    pkv=document.createElement("div");pkv.className="pkv";pkv.innerHTML=`<div class="pkv-in" style="--pc:${pid==="X"?xcol():dc(pid)}">${pk3d(pid)}</div><p class="bxv-tip">Drag to turn the pack over</p><div class="gm-row2"><button class="tl-act ghost" data-back>Put it back</button></div>`;
     o.appendChild(pkv);o.classList.add("pk");t.style.visibility="hidden";const pin=pkv.querySelector(".pkv-in"),q=pin.getBoundingClientRect();let py=0,px=0,pd=null,pv=0,pr=0;
     const pset=()=>{pin.style.transform=`rotateX(${px}deg) rotateY(${py}deg)`;};
     const from=`translate(${(r.left+r.width/2)-(q.left+q.width/2)}px,${(r.top+r.height/2)-(q.top+q.height/2)}px) scale(${Math.max(r.width,r.height)/q.height}) rotateX(70deg)`;
@@ -2611,23 +2634,23 @@ function boxViewer(pid,name,onOpen,b){const c=col(),calm=matchMedia("(prefers-re
    three on the top, one on the left of the front, one that wraps from the front around the corner onto the side, the champion on the display flap */
 const BOXART={E:{t:["e3","e11","e12"],l:"e2",r:"e4",d:"a_e5"},T:{t:["t13","t10","t12"],l:"t3",r:"t11",d:"a_t5"},G:{t:["g4","g13","g11"],l:"g3",r:"g12",d:"a_g5"},
   S:{t:["s3","s14","s11"],l:"s2",r:"s15",d:"a_s5"},H:{t:["h12","h11","h15"],l:"h2",r:"h4",d:"a_h5"},I:{t:["i3","i12","i9"],l:"i2",r:"i10",d:"a_i5"},
-  F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["n4","n9","n8"],l:"n1",r:"n3",d:"n12"}};
-const BOXMORE={E:["e1","e10","e8"],T:["t1","t2","t9"],G:["g2","g10","g15"],S:["s1","s10","s12"],H:["h1","h10","h14"],I:["i1","i14","i8"],F:["f1","f10","f13"],U:["u1","u10","u6"],X:["n7","n5","n10"]};
-const BOXART2={E:{t:["e21","e24","e23"],l:"e17",r:"e20",d:"a_e25"},T:{t:["t21","t24","t23"],l:"t17",r:"t20",d:"a_t25"},G:{t:["g21","g24","g23"],l:"g17",r:"g20",d:"a_g25"},S:{t:["s21","s24","s23"],l:"s18",r:"s20",d:"a_s25"},H:{t:["h21","h24","h23"],l:"h17",r:"h20",d:"a_h25"},I:{t:["i21","i24","i23"],l:"i17",r:"i20",d:"a_i25"},F:{t:["f21","f24","f23"],l:"f17",r:"f20",d:"a_f25"},U:{t:["u21","u24","u23"],l:"u17",r:"u20",d:"a_u25"},X:{t:["n18","n22","n20"],l:"n14",r:"n16",d:"a_n21"}};
-const BOXMORE2={E:["e16","e16","e18"],T:["t16","t16","t18"],G:["g16","g16","g18"],S:["s16","s16","s16"],H:["h16","h16","h18"],I:["i16","i16","i18"],F:["f16","f16","f18"],U:["u16","u16","u18"],X:["n13","n13","n15"]};
+  F:{t:["f9","f11","f14"],l:"f3",r:"f2",d:"a_f5"},U:{t:["u9","u13","u2"],l:"u3",r:"u12",d:"u5"},X:{t:["e11","t13","s3"],l:"g4",r:"f9",d:"u5"}};
+const BOXMORE={E:["e1","e10","e8"],T:["t1","t2","t9"],G:["g2","g10","g15"],S:["s1","s10","s12"],H:["h1","h10","h14"],I:["i1","i14","i8"],F:["f1","f10","f13"],U:["u1","u10","u6"],X:["i3","t10","h12"]};
+const BOXART2={E:{t:["e21","e24","e23"],l:"e17",r:"e20",d:"a_e25"},T:{t:["t21","t24","t23"],l:"t17",r:"t20",d:"a_t25"},G:{t:["g21","g24","g23"],l:"g17",r:"g20",d:"a_g25"},S:{t:["s21","s24","s23"],l:"s18",r:"s20",d:"a_s25"},H:{t:["h21","h24","h23"],l:"h17",r:"h20",d:"a_h25"},I:{t:["i21","i24","i23"],l:"i17",r:"i20",d:"a_i25"},F:{t:["f21","f24","f23"],l:"f17",r:"f20",d:"a_f25"},U:{t:["u21","u24","u23"],l:"u17",r:"u20",d:"a_u25"},X:{t:["e21","t21","s21"],l:"g17",r:"f20",d:"a_h25"}};
+const BOXMORE2={E:["e16","e16","e18"],T:["t16","t16","t18"],G:["g16","g16","g18"],S:["s16","s16","s16"],H:["h16","h16","h18"],I:["i16","i16","i18"],F:["f16","f16","f18"],U:["u16","u16","u18"],X:["u21","i17","h21"]};
 const BXF=Object.fromEntries("c_e16:51/22,c_e17:50/21,c_e18:51/22,c_e19:47/26,c_e20:51/18,c_e21:49/24,c_e22:53/22,c_e23:55/26,c_t16:51/24,c_t17:31/20,c_t18:46/30,c_t19:55/41,c_t20:83/16,c_t21:41/31,c_t22:8/30,c_t23:47/23,c_g16:34/53,c_g17:52/23,c_g18:50/34,c_g19:51/39,c_g20:51/25,c_g21:49/21,c_g22:42/30,c_g23:45/29,c_s16:50/19,c_s17:55/23,c_s18:51/19,c_s19:29/52,c_s20:52/32,c_s21:50/36,c_s22:58/14,c_s23:50/28,c_h16:47/28,c_h17:43/14,c_h18:51/21,c_h19:45/26,c_h20:50/25,c_h21:47/22,c_h22:50/31,c_h23:48/22,c_i16:51/19,c_i17:52/21,c_i18:55/15,c_i19:46/25,c_i20:49/13,c_i21:48/14,c_i22:57/19,c_i23:49/24,c_f16:48/23,c_f17:48/39,c_f18:48/26,c_f19:14/46,c_f20:53/21,c_f21:48/19,c_f22:62/50,c_f23:43/20,c_u16:48/24,c_u17:52/19,c_u18:56/26,c_u19:50/85,c_u20:47/18,c_u21:47/21,c_u22:54/58,c_u23:44/25,c_n13:49/27,c_n14:54/24,c_n15:48/11,c_n16:48/27,c_n17:50/22,c_n18:51/51,c_n19:70/30,c_n20:54/39,c_e24:51/16,a_e24:53/61,c_e25:56/23,a_e25:60/22,c_t24:51/23,a_t24:49/20,c_t25:52/21,a_t25:56/20,c_g24:30/25,a_g24:36/26,c_g25:50/25,a_g25:46/22,c_s24:49/18,a_s24:50/21,c_s25:48/21,a_s25:45/19,c_h24:47/19,a_h24:41/28,c_h25:50/31,a_h25:48/28,c_i24:55/22,a_i24:52/20,c_i25:52/14,a_i25:55/33,c_f24:36/14,a_f24:48/30,c_f25:55/17,a_f25:50/28,c_u24:50/25,a_u24:52/29,c_u25:47/28,a_u25:50/21,c_n21:39/25,a_n21:56/16,c_n22:51/26,a_n22:51/25".split(",").map(x=>x.split(":")));
 const boxImg=k=>`url(${k.startsWith("a_")?`sh/${k}.webp`:`sh/c_${k}.webp`})`;
 const boxBg=k=>{const n=k.startsWith("a_")?k:"c_"+k,f=BXF[n];return `background-image:${boxImg(k)}${f?`;background-position:${f.split("/")[0]}% ${Math.max(0,f.split("/")[1]-14)}%`:""}`;};
 /* the logo block on a box: the Shards emblem big, then the set name on a coloured plate */
-const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?"MIXED":DOM[pid][0].toUpperCase()}</b></div>`;
+const boxLogo=(pid,cls)=>`<div class="lk ${cls||""}"><img src="sh/x_logo_box.webp" alt="Shards"><span class="tcg">TRADING CARD GAME</span><b class="set">${pid==="X"?(PSET()===2?"RIFTFALL":"BASE SET"):DOM[pid][0].toUpperCase()}</b></div>`;
 /* layout after real booster boxes: a plain printed box with framed character panels left and right, the logo big in the middle;
    the display flap has three framed panels with the champion in the middle and a shaped top */
-function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b.s&&(b.k.length||b.empty)),left=open?b.k.length:BOX;
-  const S2=((b&&b.set)||PSET())===2,BA=S2?BOXART2:BOXART,BM=S2?BOXMORE2:BOXMORE,url=x?(S2?"sh/c_n21.webp":"sh/c_n2.webp"):packArt(pid),n=Math.ceil(left/2),A=BA[pid]||BA.X;
-  const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid):""}</i>`).join("");}).join(""),M=BM[pid]||BM.X;
+function boxFace(pid,b){const x=pid==="X",col0=x?xcol():dc(pid),open=!!(b&&!b.s&&(b.k.length||b.empty)),left=open?b.k.length:BOX;
+  const S2=((b&&b.set)||PSET())===2,BA=S2?BOXART2:BOXART,BM=S2?BOXMORE2:BOXMORE,url=x?(S2?"sh/c_h25.webp":"sh/c_u5.webp"):packArt(pid),n=Math.ceil(left/2),A=BA[pid]||BA.X;
+  const pk=[0,1].map(col=>{const len=col?Math.floor(left/2):n;return Array.from({length:len},(_,i)=>`<i class="p" style="--c:${col};--z:${i}">${open&&i===len-1?packFace(pid,xart(len*3+col)):""}</i>`).join("");}).join(""),M=BM[pid]||BM.X;
   const pop=(c,img)=>`<div class="pp ${c}"><i class="ff" style="${boxBg(img)}"></i><i class="bb"></i></div>`;
   const dsp=c=>`<div class="dsp ${c}"><i class="pnl a" style="${boxBg(A.t[0])}"></i><i class="pnl c" style="${boxBg(A.d)}"></i><i class="pnl b" style="${boxBg(A.t[1])}"></i><i class="fade"></i>${boxLogo(pid,"dl")}</div>`;
-  return `<div class="bx ${open?"open":"sealed"} ${x?"x":""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
+  return `<div class="bx ${open?"open":"sealed"} ${x?"x s"+(S2?2:1):""}" style="--dc:${col0};--art:url(${url})"><div class="bx-sh"></div><div class="bx-c">
     <div class="f bk"></div><div class="f lf"></div><div class="f bo base"><i class="slot"></i><div class="bkl">${boxLogo(pid,"bl")}<div class="frame"><p><b>${setName(pid)}</b>. ${SETBLURB[pid]||SETBLURB.X} Power up your deck with this box of ${BOX} booster packs.</p><span class="url">Shards · ${setName(pid)} booster box</span></div></div>
       <div class="bkr">${learn}<p>This display holds ${BOX} booster packs, each with 5 Shards cards: 3 Common, 1 Uncommon or Rare, and 1 Uncommon, Rare or Legendary. Every box has exactly ${BOXL} packs with a Legendary in it. A deck is 30 cards from your champion's colour, one more colour if you like, and neutral cards.</p>
       <p class="fine">Shards is made for this app. Pictures on the box may differ from the cards inside. Open a pack with care: the cards inside are yours to keep.</p><img class="mk" src="sh/x_mark.webp" alt=""></div><i class="wr"></i></div><div class="f lo base"><i class="pnl s2" style="${boxBg(M[2])}"></i>${boxLogo(pid,"sd2")}<i class="wr"><b class="seam"></b></i></div><div class="f fl"></div>${pk}
@@ -2637,14 +2660,16 @@ function boxFace(pid,b){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),open=!!(b&&!b
       <div class="i"><i class="sheet"></i>${pop("wl",A.t[0])}${pop("wr2",A.t[1])}<div class="pp st"><i class="ff" style="${boxBg(A.d)}"></i><div class="ff lgo">${boxLogo(pid,"pl")}</div><i class="bb"></i></div></div>
       <div class="lb"><div class="o"><div class="ol">${dsp("flat")}</div><i class="wr"></i></div><div class="i"><div class="flip">${boxLogo(pid,"sm")}</div></div></div></div>
   </div></div>`;}
-function packFace(pid){const x=pid==="X",col0=x?"#7a5cf0":dc(pid),nm=x?"Mixed":DOM[pid][0];
-  const pa=x?(PSET()===2?"sh/c_n21.webp":"sh/c_n2.webp"):packArt(pid),pf=BXF[pa.slice(3,-5)],art=PSET()===2?`<img class="pf-bg pf-blur" src="${pa}" alt=""><img class="pf-fg" src="${pa}" alt="" style="${pf?`object-position:${pf.split("/")[0]}% 0;`:""}${"FS".includes(pid)&&!x?"top:4px":""}">`:`<img class="pf-bg" src="${pa}" alt=""${pf?` style="object-position:${pf.split("/")[0]}% ${pf.split("/")[1]}%"`:""}>`;
-  return `<div class="sh-pf" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub${PSET()===2&&!x?" long":""}">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
+/* set packs come in four covers (the old colour packs' art), the wrapper keeps the set's colour. XPK = the cover of the pack you're opening */
+let XPK="E";const XCOV=()=>PSET()===2?"SIFU":"ETGH",xart=k=>XCOV()[((k%4)+4)%4];   // four covers per set
+function packFace(pid,ad){const x=pid==="X",col0=x?xcol():dc(pid),nm=setName(pid),xd=x?(ad||XPK):null;
+  const pa=x?packArt(xd):packArt(pid),pf=BXF[pa.slice(3,-5)],art=PSET()===2?`<img class="pf-bg pf-blur" src="${pa}" alt=""><img class="pf-fg" src="${pa}" alt="" style="${pf?`object-position:${pf.split("/")[0]}% 0;`:""}${"FS".includes(x?xd:pid)?"top:4px":""}">`:`<img class="pf-bg" src="${pa}" alt=""${pf?` style="object-position:${pf.split("/")[0]}% ${pf.split("/")[1]}%"`:""}>`;
+  return `<div class="sh-pf ${x?"x s"+PSET():""}" style="--dc:${col0}">${art}<div class="pf-shade"></div><div class="crimp"></div><div class="pf-in"><img class="pf-mark" src="sh/x_mark.webp" alt="Shards"><i class="pf-line"></i><div class="pf-name">${x?"":DOM[pid][2]+" "}${nm.toUpperCase()}</div><div class="pf-sub${PSET()===2&&!x?" long":""}">${PSET()===2?"RIFTFALL · ":""}BOOSTER PACK${x?"":" · 5 cards"}</div></div><div class="pf-foil"></div><div class="crimp b"></div><i class="pf-bag"></i></div>`;}
 const hms=ms=>{const t=Math.ceil(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),x=t%60;return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`;};
 let PKT=null,PKLOAD=false;
 let SWAPS=[];   // shelf slots whose box just ran out: the empty box is swiped away and the next one slides in
 function homePacks(P,c){const left=packsLeft(c);
-  const PS=PSET();const SL=PACKS.map(p=>Object.assign({},p,{key:bk(p.id,PS),set:PS})).concat((c.own||[]).map((b,i)=>{const pk=PACKS.find(x=>x.id===b.pid)||PACKS[PACKS.length-1];return Object.assign({},pk,{key:"o"+b.n,own:i,set:b.set||1,n:`Your ${pk.n.replace(/ pack$/,"")} box`});}).filter(x=>x.set===PS));
+  const PS=PSET();const SL=PACKS.filter(p=>p.id==="X"||oldLive(c,p.id,PS)).sort((a,b)=>(a.id==="X"?0:1)-(b.id==="X"?0:1)).map(p=>Object.assign({},p,{n:p.n,key:bk(p.id,PS),set:PS})).concat((c.own||[]).map((b,i)=>{const pk=PACKS.find(x=>x.id===b.pid)||PACKS[PACKS.length-1];return Object.assign({},pk,{key:"o"+b.n,own:i,set:b.set||1,n:`Your ${pk.n.replace(/ pack$/,"")} box`});}).filter(x=>x.set===PS));
   let cur=Math.max(0,SL.findIndex(p=>p.key===(localStorage.getItem("pt-sh-lastpk")||"X")));
   // a shared box that has a new number since you last looked: someone (maybe you) took its last pack
   if(SHARED()){let seen={};try{seen=JSON.parse(localStorage.getItem("pt-sh-seenbx"))||{};}catch(e){}
@@ -2681,7 +2706,7 @@ function homePacks(P,c){const left=packsLeft(c);
     if(best!==cur){cur=best;try{localStorage.setItem("pt-sh-lastpk",SL[cur].key);}catch(e){}buzzS(5);}
     const pk=SL[cur];if(lay.cur!==cur){nm.innerHTML=`<b>${pk.n}</b>`;{const bi=P.querySelector("#shBxInfo");if(bi)bi.innerHTML=boxLine(bview(col(),pk));}
       {const ob=P.querySelector("#shOpen"),own=pk.own!=null;if(ob){ob.classList.toggle("off",!own&&!left);ob.textContent=own?"Open · yours":left?`Open · ${left}`:"No packs ready";}}const pd=P.querySelector("#shPkDesc");if(pd)pd.textContent=`${pk.n}: ${pk.id==="X"?"cards of every colour":"7 in 10 cards are "+DOM[pk.id][0]+". "+DOM[pk.id][3]}`;}
-    if(lay.cur!==cur){lay.cur=cur;dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?"#7a5cf0":dc(pk.id));}};
+    if(lay.cur!==cur){lay.cur=cur;dots.forEach((d,i)=>d.classList.toggle("on",i===cur));P.querySelector(".sh-shelf").style.setProperty("--dc",pk.id==="X"?xcol():dc(pk.id));}};
   let raf=0;car.addEventListener("scroll",()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;lay();});},{passive:true});addEventListener("resize",()=>{geo=null;},{passive:true});
   const go=i=>{if(!geo)measure();car.scrollTo({left:geo.c[i][0]-geo.cw/2,behavior:"smooth"});};
   requestAnimationFrame(()=>{const el=slots[cur];car.scrollLeft=el.offsetLeft-(car.clientWidth-el.offsetWidth)/2;lay();});
@@ -2707,8 +2732,11 @@ function homePacks(P,c){const left=packsLeft(c);
     saveCol(c2);if(emptied&&!own)SWAPS.push({key:sl.key,n:(SHB[key]||{n:2}).n-1});
     if(SHARED()&&!own){try{const seen=JSON.parse(localStorage.getItem("pt-sh-seenbx"))||{};seen[key]=(SHB[key]||{}).n;localStorage.setItem("pt-sh-seenbx",JSON.stringify(seen));}catch(e){}}
     const bx=slots[cur].querySelector(".bx"),cube=bx.querySelector(".bx-c"),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
-    const takeOut=()=>{const out=document.createElement("div");out.className="bx-out";out.innerHTML=packFace(id);cube.appendChild(out);
-      {const left=after,ps=[...cube.querySelectorAll(".p")];[0,1].forEach(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl),keep=cl?Math.floor(left/2):Math.ceil(left/2);L.slice(keep).forEach(e=>e.remove());const t=L[keep-1];if(t&&!t.firstChild)t.innerHTML=packFace(id);});}
+    const takeOut=()=>{const left=after,ps=[...cube.querySelectorAll(".p")],cols=[0,1].map(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl);return {cl,L,keep:cl?Math.floor(left/2):Math.ceil(left/2)};});
+      {const g=cols.find(o=>o.L.length>o.keep)||cols[0];XPK=xart(g.L.length*3+g.cl);}
+      const out=document.createElement("div");out.className="bx-out";out.innerHTML=packFace(id);cube.appendChild(out);
+      for(const {cl,L,keep} of cols){if(L.length<=keep){const t=L[keep-1];if(t&&!t.firstChild)t.innerHTML=packFace(id,xart(L.length*3+cl));continue;}
+        L.slice(keep).forEach(e=>e.remove());const t=L[keep-1];if(t)t.innerHTML=packFace(id,xart(keep*3+cl));}
       buzzS(8);sx("slide");const top=Math.ceil(after/2),y0=`calc(var(--H)/2 - 1.6cqw - ${top} * 2.9cqw)`;
       out.animate([{transform:`translate3d(calc(var(--W)/-4),${y0},0) rotateX(90deg)`},{transform:"translate3d(calc(var(--W)/-6),calc(var(--H)/-2 - 10cqw),0) rotateX(62deg)",offset:.45},{transform:"translate3d(0,calc(var(--H)/-2 - 22cqw),calc(var(--D)/2)) rotateX(0deg)"}],{duration:calm?1:760,easing:"cubic-bezier(.3,.8,.35,1)",fill:"forwards"}).onfinish=()=>{
         // hand-over: the opening scene's own pack starts where the pack from the box is and flies to its place (one pack, its text never changes)
@@ -2720,15 +2748,23 @@ function homePacks(P,c){const left=packsLeft(c);
           pkEl.animate([{transform:`translate(${dx}px,${dy}px) scale(${sc})`},{transform:`translate(${dx*0.6}px,${dy*0.6-70}px) scale(${sc+(1-sc)*0.4}) rotate(-7deg)`,offset:.4,easing:"ease-in-out"},{transform:"rotate(2deg)",offset:.85,easing:"ease-out"},{transform:"none"}],{duration:calm?1:1050,easing:"linear"}).onfinish=()=>{o.style.background="";bg.remove();buzzS(8);};});};};
     if(wasSealed){// the plastic peels off, then the top flap swings up into a display
       buzzS([15,40,15]);sx("unwrap");cube.querySelectorAll(".wr").forEach((w,k)=>w.animate([{clipPath:"inset(0 0 0 0)",opacity:1},{clipPath:"inset(0 0 0 100%)",opacity:.2}],{duration:calm?1:480,delay:calm?0:k*90,easing:"ease-in",fill:"forwards"}));
-      setTimeout(()=>{bx.classList.remove("sealed");bx.classList.add("open");buzzS(10);sx("lid");setTimeout(takeOut,calm?50:820);},calm?20:620);}
+      setTimeout(()=>{const lid=cube.querySelector(".lid"),lb=lid&&lid.querySelector(".lb"),T=d=>`translate3d(0,calc(var(--H)/-2),calc(var(--D)/-2)) rotateX(${d}deg)`;
+        {const ps=[...cube.querySelectorAll(".p")];[0,1].forEach(cl=>{const L=ps.filter(e=>e.style.getPropertyValue("--c")==cl),t=L[L.length-1];if(t&&!t.firstChild)t.innerHTML=packFace(id,xart(L.length*3+cl));});}   // the packs on top show their own covers from the start
+        bx.classList.remove("sealed");bx.classList.add("open");buzzS(10);sx("lid");
+        /* like a real display box: the lid swings up and back on its back hinge, then the front flap folds over and the whole lid stands up as the display */
+        if(lid&&lb&&!calm){lid.style.transition=lb.style.transition="none";
+          lid.animate([{transform:T(90)},{transform:T(186),offset:.42,easing:"ease-out"},{transform:T(180),offset:.52,easing:"ease-in-out"},{transform:T(184),offset:.8,easing:"ease-in-out"},{transform:T(196)}],{duration:2000,easing:"ease-in-out"});
+          lb.animate([{transform:"rotateX(0deg)"},{transform:"rotateX(0deg)",offset:.52},{transform:"rotateX(-120deg)",offset:.78,easing:"ease-in"},{transform:"rotateX(-186deg)",offset:.92,easing:"ease-out"},{transform:"rotateX(-182.4deg)"}],{duration:2000}).onfinish=()=>{lid.style.transition=lb.style.transition="";};
+          setTimeout(()=>{buzzS(8);sx("card");},1800);}
+        setTimeout(takeOut,calm?50:2150);},calm?20:620);}
     else takeOut();};
   P.querySelector("#shOpen").onclick=open;
   {const mb=P.querySelector("#shMoreB"),mo=P.querySelector("#shMore"),set=v=>{mo.hidden=!v;mb.setAttribute("aria-expanded",String(v));mb.classList.toggle("on",v);try{localStorage.setItem("pt-sh-pkmore",v?"1":"");}catch(e){}if(v)setTimeout(()=>dispatchEvent(new Event("resize")),30);};
    set(localStorage.getItem("pt-sh-pkmore")==="1");mb.onclick=()=>{X.tapv();set(mo.hidden);if(!mo.hidden)setTimeout(()=>mo.scrollIntoView({behavior:"smooth",block:"start"}),60);};}
   /* buy a whole box: coins, and every ready pack you put in counts as ${PRICE} coins off. The box is yours alone. */
-  const bb=P.querySelector("#shBuyBox");if(bb)bb.onclick=()=>{X.tapv();const c3=col(),ready=packsLeft(c3),maxUse=Math.min(ready,Math.floor(BOXP/PRICE));let use=Math.min(maxUse,Math.max(0,Math.ceil((BOXP-c3.coins)/PRICE))),pid=SL[cur].id;
+  const bb=P.querySelector("#shBuyBox");if(bb)bb.onclick=()=>{X.tapv();const c3=col(),ready=packsLeft(c3),maxUse=Math.min(ready,Math.floor(BOXP/PRICE));let use=Math.min(maxUse,Math.max(0,Math.ceil((BOXP-c3.coins)/PRICE))),pid="X";
     overlay(`<h3>Buy a booster box</h3><p class="sv-note">${BOX} packs for ${BOXP} coins (24 single packs cost ${BOX*PRICE}). It has ${BOXL} Legendaries for sure, and every pack has a ${Math.round(LEGX*100)}% chance of one more. The box is yours alone: it stands on your shelf and you open its packs whenever you like.</p>
-      <div class="sd-sec">Which box</div><div class="sd-dms sd-wrap" id="bbT">${PACKS.map(p=>`<button class="sd-dm ${p.id===pid?"on":""}" data-bt="${p.id}" style="--dc:${p.id==="X"?"#7a5cf0":dc(p.id)}">${p.n.replace(/ pack$/,"")}</button>`).join("")}</div>
+      <div class="sd-sec">Box</div><p class="sv-note" style="margin:0">A ${setName("X")} box, with every card of the set in it.</p>
       <div class="sd-sec">Pay with ready packs</div><div class="bb-use">${maxUse?`<input type="range" id="bbU" min="0" max="${maxUse}" value="${use}">`:`<small class="sv-note">You have no ready packs to put in.</small>`}<b id="bbUv"></b></div>
       <div class="bb-sum" id="bbSum"></div><div class="gm-row2"><button class="tl-act" id="bbGo">Buy</button></div>`,(o,close)=>{
       const paint=()=>{const cost=BOXP-use*PRICE,ok=c3.coins>=cost;o.querySelector("#bbUv").textContent=maxUse?`${use} pack${use===1?"":"s"} = ${use*PRICE} coins off`:"";
@@ -2780,7 +2816,7 @@ const buzzS=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 function snd(kind){if(X.sfx)X.sfx(kind==="tear"?"pkTear":kind==="flip"?"pkFlip":kind==="done"?"pkDone":"pk"+kind);}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p);}catch(e){}};
 const RGLOW={C:"rgba(255,255,255,.25)",U:"#5fe39a",R:"#5fb6ff",L:"#ffd65a"};
-function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?"#7a5cf0":dc(pid);
+function openPack(pid,cards,done,intro){css();const pk=PACKS.find(p=>p.id===pid)||PACKS[8],col0=pid==="X"?xcol():dc(pid);
   const o=document.createElement("div");o.className="sh-open";o.style.setProperty("--myback",`url("${myBack()}")`);
   o.innerHTML=`<div class="sh-pk" style="--dc:${col0}">${packFace(pid)}<div class="tearline"></div><div class="tear"></div><div class="leak"></div></div><div class="sh-hint">Drag along the top to tear it open · or tap the pack</div>`;
   (document.querySelector(".gx")||document.body).appendChild(o);const pkEl=o.querySelector(".sh-pk"),strip=o.querySelector(".tear"),leak=o.querySelector(".leak");
@@ -3162,7 +3198,7 @@ function startBoss(bo){CAMP=bo;X.soloRoom("tcg",bo.n,[2,DL.indexOf(bo.c),DL.inde
 function bossDone(S,me){if(!CAMP||bossDone.n===S.seed)return;bossDone.n=S.seed;if(S.win!==me)return;const c=col(),bo=CAMP;
   if(bo.i<8)c.badges[bo.pr]=(c.badges[bo.pr]||0)|(1<<bo.i);else c.elite[bo.pr]=Math.max(c.elite[bo.pr]||0,bo.i-7);
   // the reward: a sealed booster box on your shelf (the boss's colour; Mixed for the Elite 4), and the province's card back for beating all of the Elite 4
-  const pid=bo.i<8?bo.c:"X";c.ownN=(c.ownN||0)+1;(c.own=c.own||[]).push({pid,k:newFlags(),s:true,n:c.ownN});
+  const pid="X";c.ownN=(c.ownN||0)+1;(c.own=c.own||[]).push({pid,k:newFlags(),s:true,n:c.ownN});
   const back=bo.i===11&&!(c.backs=c.backs||[]).includes(bo.pr);if(back)c.backs.push(bo.pr);saveCol(c);
   const bn=PACKS.find(p=>p.id===pid).n.replace(/ pack$/,"");
   setTimeout(()=>{sx("unlock");if(X.confetti)X.confetti();if(bo.i<8){const P=(window.PT_PROV||[]).find(x=>x.id===bo.pr);overlay(`<h3>${X.esc(bo.town)} badge!</h3><div class="sh-bwin">${gymBadge(bo,150)}</div><p class="sv-note">You beat the ${X.esc(bo.n)}. A ${X.esc(bn)} box is on your shelf.${P?` Badges in ${X.esc(P.n)}: ${[0,1,2,3,4,5,6,7].filter(i=>(c.badges[bo.pr]||0)&(1<<i)).length}/8.`:""}</p>`);return;}X.toast(bo.i<8?`Badge from ${bo.town}! A ${bn} box is on your shelf`:bo.i===11?`You beat the Elite 4! A ${bn} box and the ${((window.PT_PROV||[]).find(x=>x.id===bo.pr)||{}).n||"province"} card back are yours`:`Elite win! A ${bn} box is on your shelf`);},900);}
