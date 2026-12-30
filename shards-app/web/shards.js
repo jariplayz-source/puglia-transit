@@ -1876,6 +1876,38 @@ b.kwt.kwt{display:inline!important;position:static!important;font:inherit!import
 .bx.x.s2 .pnl{box-shadow:inset 0 0 0 .5cqw #c79bff,inset 0 0 0 1cqw rgba(30,6,70,.8),inset 0 0 3cqw rgba(150,70,255,.6)}.bx.x.s2 .frame{border-color:#c79bff}.bx.x.s2 .lk .tcg{color:#e3c9ff}.bx.x.s2 .f.rim{background:#3a1d8a}
 .sh-pf.x.s1{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='60' height='60'><path d='M30 4 L56 30 L30 56 L4 30 Z' fill='none' stroke='%23d9b56a' stroke-opacity='.22' stroke-width='1.2'/><circle cx='30' cy='30' r='2' fill='%23d9b56a' fill-opacity='.3'/></svg>\") center/34px,linear-gradient(165deg,#2a3a78,#121a40 45%,#070a1a)}.sh-pf.x.s1 .pf-name{color:#f3dc95}.sh-pf.x.s1 .pf-line{background:#d9b25a}
 .sh-pf.x.s2{background:url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><g fill='none' stroke='%23c98bff' stroke-width='1.6' stroke-linecap='round'><path d='M0 60 L40 72 L62 50 L95 88 L130 70 L170 110 L220 96'/><path d='M62 50 L70 10 L60 0'/><path d='M95 88 L88 140 L110 170 L100 220'/><path d='M170 110 L190 150 L220 160'/><path d='M130 70 L150 30 L140 0'/></g></svg>\") center/150px,linear-gradient(165deg,#7a3ae0,#3a1090 45%,#14052e)}.sh-pf.x.s2 .pf-name{color:#f0dcff}.sh-pf.x.s2 .pf-line{background:#c98bff}
+/* trade table */
+.tt-hd{display:flex;align-items:center;gap:12px;margin-bottom:10px}.tt-hd h3{margin:0}.tt-hd small{color:var(--sub,#9aa3b8)}
+.tt-av{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#6a4cff,#2bb3ff);color:#fff;font-weight:800;font-size:14px;flex:none}.tt-av.big{width:44px;height:44px;font-size:20px}
+.tt-table{border-radius:18px;padding:10px;background:radial-gradient(120% 80% at 50% 50%,#1d3a33,#0f201c 70%);box-shadow:inset 0 0 0 2px rgba(214,178,94,.55),inset 0 0 30px rgba(0,0,0,.5)}
+.tt-zone{border-radius:12px;padding:8px;background:rgba(0,0,0,.18)}.tt-zone.them{border:1px dashed rgba(255,255,255,.18)}.tt-zone.me{border:1px dashed rgba(214,178,94,.5)}
+.tt-zl{font:800 11px/1 system-ui;letter-spacing:.08em;text-transform:uppercase;color:#d9c48a;margin:0 0 6px 2px}
+.tt-cards{display:flex;flex-wrap:wrap;gap:6px;min-height:96px;align-items:flex-start}
+.tt-slot,.tt-pc,.tt-add{position:relative;padding:0;border:0;background:none;width:calc(25% - 5px);min-width:0}
+.tt-add{aspect-ratio:2/3;border-radius:9px;border:2px dashed rgba(255,255,255,.28);color:rgba(255,255,255,.7);font-size:28px;font-weight:300}
+.tt-x{position:absolute;top:-5px;right:-5px;width:20px;height:20px;border-radius:50%;background:#e2445c;color:#fff;font:900 14px/20px system-ui;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.tt-c{position:relative;aspect-ratio:2/3;border-radius:9px;overflow:hidden;background:#141a2a;box-shadow:0 0 0 2px var(--rb,#6b7289),0 4px 10px rgba(0,0,0,.45);text-align:left}
+.tt-c img,.tt-noart{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(160deg,var(--dc),#0b0e1a)}
+.tt-c b{position:absolute;left:0;right:0;bottom:0;padding:12px 4px 4px;font:700 9.5px/1.15 system-ui;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));text-shadow:0 1px 2px #000}
+.tt-c em{position:absolute;top:3px;right:3px;font:800 10px/1 system-ui;font-style:normal;color:#fff;background:rgba(0,0,0,.65);border-radius:6px;padding:3px 4px}
+.tt-v{position:absolute;top:3px;left:3px;font:800 8px/1 system-ui;font-style:normal;color:#1a1206;background:linear-gradient(#ffe9a0,#d9a93a);border-radius:5px;padding:2px 4px}
+.tt-c.rC{--rb:#7c8296}.tt-c.rU{--rb:#36c2b4}.tt-c.rR{--rb:#4f8bff}.tt-c.rL{--rb:#ffb238;box-shadow:0 0 0 2px #ffb238,0 0 12px rgba(255,178,56,.6),0 4px 10px rgba(0,0,0,.45)}
+.tt-c.v3{--rb:#ffd65a}.tt-c.v3::after,.tt-c.v4::after,.tt-c.v5::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);mix-blend-mode:screen}
+.tt-tag{position:absolute;left:3px;top:20px;font:800 8px/1 system-ui;border-radius:5px;padding:2px 4px}.tt-tag.new{background:#2bd67b;color:#05240f}.tt-tag.warn{background:#ffb238;color:#2a1600}
+.tt-bar{margin:8px 2px}.tt-bv{display:flex;height:8px;border-radius:5px;overflow:hidden;background:#0008}.tt-bv span:first-child{background:linear-gradient(90deg,#d9a93a,#ffe08a)}.tt-bv span:last-child{background:linear-gradient(90deg,#6ad1ff,#2b7bff)}
+.tt-bar small{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font:600 11px/1.2 system-ui;color:#cfd6e6}.tt-bar em{font-style:normal;font-weight:800;color:#fff}
+.tt-send{width:100%;margin:12px 0 6px}
+.tt-pick{margin-top:12px}.tt-ptabs{display:flex;gap:6px}.tt-ptabs button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd6e6;font-weight:700}.tt-ptabs button.on{background:linear-gradient(#2f3b66,#1d2547);color:#fff;border-color:#6a7bd6}
+.tt-chips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}.tt-chips button{flex:none;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#cfd6e6;font:700 12px system-ui}
+.tt-chips button.on{background:var(--dc,#5b6bd6);border-color:transparent;color:#fff}.tt-chips button.rr.on{background:#ffb238;color:#2a1600}
+.tt-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.tt-pc{width:calc(25% - 6px)}.tt-pc.used{opacity:.35}
+.tt-row{border-radius:14px;padding:10px;margin:8px 0;background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.09)}.tt-row.incoming{border-color:#ffb238;box-shadow:0 0 0 1px rgba(255,178,56,.35)}
+.tt-rh{display:flex;align-items:center;gap:8px;margin-bottom:8px}.tt-rh small{margin-left:auto;color:#9aa3b8;font-size:12px}
+.tt-rs{display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center}.tt-rs small{display:block;font:700 10px system-ui;color:#9aa3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}.tt-sw{color:#d9c48a;font-size:18px}
+.tt-fan{display:flex;padding-left:12px;min-height:60px}.tt-fan .tt-c{width:42px;margin-left:-12px;flex:none}.tt-fan.none{color:#6b7289;font-size:12px;align-items:center;padding-left:0}.tt-more{align-self:center;margin-left:4px;font:800 11px system-ui;color:#cfd6e6}
+.tt-btns{display:flex;gap:6px;margin-top:10px}.tt-btns .tl-act{flex:1}
+.tt-done h3{text-align:center}.tt-got{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0}.tt-in{width:28%;animation:ttin .7s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:calc(var(--i)*.18s)}
+@keyframes ttin{from{transform:translateX(-120%) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
 /* lighter on phones: endless effects that repaint every frame run a few times and then rest; long card lists only draw what's on screen */
 .sd-bf.held{animation:none}.sd-u.ready,.sh-openbtn::after,.sh-hg span{animation-iteration-count:4}
 .sd-u.uv1 .uvs,.sd-u.uv2 .uvs,.sd-u.uv4 .uvs,.sd-u.uv5 .uvs{animation-iteration-count:2}.sd-u.uv3{animation:none}
@@ -2493,52 +2525,79 @@ window.TRADE_IN=function(gid,name,env){if(!X){(window.TRADE_Q=window.TRADE_Q||[]
   else if(env.op==="offer"&&!r&&trOk(env.a)&&trOk(env.b)&&(env.a.length||env.b.length)){L.push({tid:env.tid,gid,name,out:env.b,inn:env.a,st:"incoming",ts:Date.now()});X.toast(`${name} wants to trade with you`);sx("good");ch=true;}
   else if(r){const c=col();
     if(env.op==="accept"&&(r.st==="sent"||r.st==="cancelled")){
-      if(r.st==="sent"&&trHas(c,r.out)){trTake(c,r.out);trGive(c,r.inn);saveCol(c);r.st="done";trSend(gid,{op:"done",tid:r.tid}).catch(()=>{});X.toast(`Trade with ${name} done`);sx("unlock");}
+      if(r.st==="sent"&&trHas(c,r.out)){trTake(c,r.out);trGive(c,r.inn);saveCol(c);r.st="done";trSend(gid,{op:"done",tid:r.tid}).catch(()=>{});X.toast(`Trade with ${name} done`);sx("unlock");trDoneFx(name,r.inn);}
       else{r.st="failed";trSend(gid,{op:"fail",tid:r.tid}).catch(()=>{});X.toast(`Trade with ${name} didn't go through: you no longer have those cards`);}ch=true;}
-    else if(env.op==="done"&&r.st==="accepted"){trGive(c,r.inn);saveCol(c);r.st="done";X.toast(`Trade with ${name} done: the cards are yours`);sx("unlock");ch=true;}
+    else if(env.op==="done"&&r.st==="accepted"){trGive(c,r.inn);saveCol(c);r.st="done";sx("unlock");trDoneFx(name,r.inn);ch=true;}
     else if(env.op==="fail"&&r.st==="accepted"){trGive(c,r.out);saveCol(c);r.st="failed";X.toast(`${name} no longer had the cards: you got yours back`);ch=true;}
     else if(env.op==="decline"&&r.st==="sent"){r.st="declined";X.toast(`${name} said no to your trade`);ch=true;}
     else if(env.op==="cancel"&&r.st==="incoming"){r.st="cancelled";ch=true;}}
   if(ch){r&&(r.ts=Date.now());trSave(L);try{const H=SHOST();H.redraw&&H.redraw();}catch(e){}}};
+/* ---- trading: a trade table with real cards (1.25.72). The messages between phones are the same as before. ---- */
+const TVAL={C:1,U:3,R:10,L:40},TVM=[1,2,3,5,6,6];
+const trVal=L=>L.reduce((t,[id,v,n])=>t+(TVAL[rarOf(id)]||1)*(TVM[v]||1)*n,0);
+const trOwnsAny=(have,id)=>!!(have&&have[id]&&have[id].some(x=>x>0));
+/* a small card for the table and the lists */
+const trMini=(id,v,n,extra)=>`<div class="tt-c r${rarOf(id)}${v?" v"+v:""}" style="--dc:${dc(C[id][0])}">${artOf(CI(id),v)?`<img src="${artOf(CI(id),v)}" alt="" loading="lazy">`:`<div class="tt-noart"></div>`}<b>${X.esc(C[id][1])}</b>${v?`<i class="tt-v">${VNM[v]}</i>`:""}${n>1?`<em>${n}×</em>`:""}${extra||""}</div>`;
+const trFan=L=>L.length?`<div class="tt-fan">${L.slice(0,6).map(([id,v,n])=>trMini(id,v,n)).join("")}${L.length>6?`<span class="tt-more">+${L.length-6}</span>`:""}</div>`:`<div class="tt-fan none">nothing</div>`;
+function trBar(give,get){const g=trVal(give),t=trVal(get),tot=Math.max(1,g+t),r=t/tot,lab=!g&&!t?"Pick cards on both sides":Math.abs(g-t)<=Math.max(2,tot*.12)?"About even":t>g?"You get more":"You give more";
+  return `<div class="tt-bar"><div class="tt-bv"><span style="width:${Math.round((1-r)*100)}%"></span><span style="width:${Math.round(r*100)}%"></span></div><small><b>You give ${g}</b><em>${lab}</em><b>You get ${t}</b></small></div>`;}
 /* the list of trades, shown on the Friends page */
-function tradeListHtml(){const L=trList().slice().reverse(),act=L.filter(t=>["incoming","sent","accepted"].includes(t.st)),old=L.filter(t=>!["incoming","sent","accepted"].includes(t.st)).slice(0,5);
-  const ST={incoming:"wants to trade",sent:"waiting for them to answer",accepted:"you said yes: waiting for their phone",done:"done",declined:"they said no",cancelled:"called off",failed:"didn't go through"};
-  const row=t=>`<div class="tr-row ${t.st}"><div class="tr-h"><b>${X.esc(t.name)}</b><small>${ST[t.st]}</small></div>
-    <div class="tr-sides"><div><small>You give</small>${trLines(t.out)}</div><div><small>You get</small>${trLines(t.inn)}</div></div>
-    ${t.st==="incoming"?`<div class="tr-btns"><button class="tl-act ghost" data-tno="${t.tid}">No thanks</button><button class="tl-act" data-tyes="${t.tid}">Accept</button></div>`:t.st==="sent"?`<div class="tr-btns"><button class="tl-act ghost" data-tcx="${t.tid}">Call it off</button></div>`:""}</div>`;
-  return act.length||old.length?act.map(row).join("")+(old.length?`<details class="tr-old"><summary>Earlier trades</summary>${old.map(row).join("")}</details>`:""):`<p class="sv-note">No trades yet. Tap Trade next to a friend to offer cards.</p>`;}
+function tradeListHtml(){const L=trList().slice().reverse(),act=L.filter(t=>["incoming","sent","accepted"].includes(t.st)),old=L.filter(t=>!["incoming","sent","accepted"].includes(t.st)).slice(0,8);
+  const ST={incoming:"wants to trade",sent:"waiting for their answer",accepted:"you said yes: finishing on their phone",done:"done",declined:"said no",cancelled:"called off",failed:"didn't go through"};
+  const row=t=>`<div class="tt-row ${t.st}"><div class="tt-rh"><span class="tt-av">${X.esc((t.name||"?")[0].toUpperCase())}</span><b>${X.esc(t.name)}</b><small>${ST[t.st]}</small></div>
+    <div class="tt-rs"><div><small>You give</small>${trFan(t.out)}</div><div class="tt-sw">⇄</div><div><small>You get</small>${trFan(t.inn)}</div></div>
+    ${t.st==="incoming"?`<div class="tt-btns"><button class="tl-act ghost" data-tno="${t.tid}">No thanks</button><button class="tl-act ghost" data-tco="${t.tid}">Counter</button><button class="tl-act" data-tyes="${t.tid}">Accept</button></div>`:t.st==="sent"?`<div class="tt-btns"><button class="tl-act ghost" data-tcx="${t.tid}">Call it off</button></div>`:""}</div>`;
+  return act.length||old.length?act.map(row).join("")+(old.length?`<details class="tt-old"><summary>Earlier trades</summary>${old.map(row).join("")}</details>`:""):`<p class="sv-note">No trades yet. Tap Trade next to a friend to open the trade table.</p>`;}
+/* the cards you got slide in, with a shine */
+function trDoneFx(name,inn){if(!inn||!inn.length)return;setTimeout(()=>{try{overlay(`<div class="tt-done"><h3>Trade with ${X.esc(name)} done</h3><div class="tt-got">${inn.map(([id,v,n],i)=>`<div class="tt-in" style="--i:${i}">${trMini(id,v,n)}</div>`).join("")}</div><p class="sv-note" style="text-align:center">These cards are in your collection now.</p></div>`);X.confetti&&X.confetti();}catch(e){}},300);}
 function wireTrades(el,redraw){
   el.querySelectorAll("[data-tyes]").forEach(b=>b.onclick=()=>{const L=trList(),t=L.find(x=>x.tid===b.dataset.tyes);if(!t||t.st!=="incoming")return;const c=col();
     if(!trHas(c,t.out)){X.toast("You don't have all the cards they ask for any more");return;}X.tapv();trTake(c,t.out);saveCol(c);t.st="accepted";t.ts=Date.now();trSave(L);
     trSend(t.gid,{op:"accept",tid:t.tid}).then(()=>X.toast("Accepted: the swap finishes when their phone answers")).catch(e=>{X.toast("Couldn't reach them: try again");const c2=col();trGive(c2,t.out);saveCol(c2);const L2=trList(),t2=L2.find(x=>x.tid===t.tid);if(t2){t2.st="incoming";trSave(L2);}redraw();});redraw();});
   el.querySelectorAll("[data-tno]").forEach(b=>b.onclick=()=>{const L=trList(),t=L.find(x=>x.tid===b.dataset.tno);if(!t)return;X.tapv();t.st="declined";trSave(L);trSend(t.gid,{op:"decline",tid:t.tid}).catch(()=>{});redraw();});
+  el.querySelectorAll("[data-tco]").forEach(b=>b.onclick=()=>{const L=trList(),t=L.find(x=>x.tid===b.dataset.tco);if(!t||t.st!=="incoming")return;X.tapv();   // counter: say no to this one, and open the table with it filled in
+    t.st="declined";trSave(L);trSend(t.gid,{op:"decline",tid:t.tid}).catch(()=>{});redraw();tradeWith(t.gid,t.name,{out:t.out,inn:t.inn});});
   el.querySelectorAll("[data-tcx]").forEach(b=>b.onclick=()=>{const L=trList(),t=L.find(x=>x.tid===b.dataset.tcx);if(!t||t.st!=="sent")return;X.tapv();t.st="cancelled";trSave(L);trSend(t.gid,{op:"cancel",tid:t.tid}).catch(()=>{});redraw();});}
-/* make an offer to one friend: pick what you give from your cards, and what you want from theirs */
-function tradeWith(gid,name){const out=[],inn=[];trSend(gid,{op:"colreq"}).catch(()=>{});
-  const deckIds=new Set([].concat(...myDecks().map(d=>d.ids)));
-  overlay(`<div class="tr-mk"><h3>Trade with ${X.esc(name)}</h3><p class="sv-note">Pick cards on both sides. ${X.esc(name)} gets your offer and says yes or no; the swap only happens when you both agree.</p>
-    <div class="sd-sec">You give</div><div id="trOut"></div><button class="tl-act ghost" id="trAddOut">+ Add your cards</button>
-    <div class="sd-sec">You get</div><div id="trIn"></div><button class="tl-act ghost" id="trAddIn">+ Ask for their cards</button>
-    <div class="gm-row2" style="margin-top:12px"><button class="tl-act" id="trSendB">Send offer</button></div><div id="trPick"></div></div>`,(o,close)=>{
-    const paint=()=>{const ln=(L,k)=>L.length?L.map((x,i)=>`<div class="tr-pl r${rarOf(x[0])}"><img src="${artOf(CI(x[0]),x[1])}" alt=""><span><b>${X.esc(C[x[0]][1])}</b><small>${VNM[x[1]]}${k==="o"&&deckIds.has(x[0])?" · in one of your decks":""}</small></span><em>${x[2]}×</em><button data-rm="${k}${i}">−</button></div>`).join(""):`<p class="sv-note">Nothing yet.</p>`;
-      o.querySelector("#trOut").innerHTML=ln(out,"o");o.querySelector("#trIn").innerHTML=ln(inn,"i");o.querySelector("#trSendB").disabled=!out.length&&!inn.length;
-      o.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const L=b.dataset.rm[0]==="o"?out:inn,i=+b.dataset.rm.slice(1);X.tapv();if(L[i][2]>1)L[i][2]--;else L.splice(i,1);paint();});};
-    const pick=side=>{const have=side==="o"?myHave():((fCols()[gid]||{}).have||null),box=o.querySelector("#trPick");
-      if(!have){box.innerHTML=`<p class="sv-note">Asking ${X.esc(name)}'s phone which cards they have… this can take a minute. Open this again in a moment.</p>`;trSend(gid,{op:"colreq"}).catch(()=>{});box.scrollIntoView({behavior:"smooth"});return;}
-      const L=side==="o"?out:inn,used=(id,v)=>{const x=L.find(y=>y[0]===id&&y[1]===v);return x?x[2]:0;};
-      const rows=[];for(const [id,a] of Object.entries(have))if(C[id])a.forEach((n,v)=>{if(n>0)rows.push([id,v,n]);});
+/* the trade table: their cards on top, yours below, a balance in the middle */
+function tradeWith(gid,name,pre){const out=((pre&&pre.out)||[]).map(x=>x.slice()),inn=((pre&&pre.inn)||[]).map(x=>x.slice());trSend(gid,{op:"colreq"}).catch(()=>{});
+  const deckIds=new Set([].concat(...myDecks().map(d=>d.ids)));let side="o",tab="sug",dom="",rar="";
+  overlay(`<div class="tt"><div class="tt-hd"><span class="tt-av big">${X.esc((name||"?")[0].toUpperCase())}</span><div><h3>Trade with ${X.esc(name)}</h3><small>The swap only happens when you both agree</small></div></div>
+    <div class="tt-table"><div class="tt-zone them" data-z="i"><div class="tt-zl">${X.esc(name)} gives</div><div class="tt-cards" id="ttIn"></div></div>
+      <div id="ttBar"></div>
+      <div class="tt-zone me" data-z="o"><div class="tt-zl">You give</div><div class="tt-cards" id="ttOut"></div></div></div>
+    <button class="tl-act tt-send" id="ttSend">${sxi("play")}Send offer</button>
+    <div class="tt-pick"><div class="tt-ptabs"><button data-side="i">${X.esc(name)}'s cards</button><button data-side="o">Your cards</button></div>
+      <div class="tt-chips" id="ttTabs"></div><div class="tt-chips" id="ttDom"></div><input class="tr-find" id="ttFind" placeholder="Search a card"><div id="ttAge"></div><div class="tt-grid" id="ttGrid"></div></div></div>`,(o,close)=>{
+    const zone=(L,k)=>L.map(([id,v,n],i)=>`<button class="tt-slot" data-rm="${k}${i}">${trMini(id,v,n,k==="o"&&deckIds.has(id)?`<span class="tt-tag warn">in a deck</span>`:"")}<span class="tt-x">−</span></button>`).join("")+`<button class="tt-add" data-add="${k}">+</button>`;
+    const paint=()=>{o.querySelector("#ttIn").innerHTML=zone(inn,"i");o.querySelector("#ttOut").innerHTML=zone(out,"o");o.querySelector("#ttBar").innerHTML=trBar(out,inn);o.querySelector("#ttSend").disabled=!out.length&&!inn.length;
+      o.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const L=b.dataset.rm[0]==="o"?out:inn,i=+b.dataset.rm.slice(1);X.tapv();if(L[i][2]>1)L[i][2]--;else L.splice(i,1);paint();grid();});
+      o.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{X.tapv();side=b.dataset.add;grid();o.querySelector(".tt-pick").scrollIntoView({behavior:"smooth"});});};
+    const grid=()=>{o.querySelectorAll("[data-side]").forEach(b=>b.classList.toggle("on",b.dataset.side===side));
+      const mine=myHave(),theirs=(fCols()[gid]||{}).have||null,have=side==="o"?mine:theirs,L=side==="o"?out:inn,used=(id,v)=>{const x=L.find(y=>y[0]===id&&y[1]===v);return x?x[2]:0;};
+      const T=side==="o"?[["sug",`Missing for ${name}`],["dup","Your doubles"],["all","All your cards"]]:[["sug","Missing for you"],["dup",`${name}'s doubles`],["all","All their cards"]];
+      o.querySelector("#ttTabs").innerHTML=T.map(([k,l])=>`<button class="${k===tab?"on":""}" data-tab="${k}">${X.esc(l)}</button>`).join("");
+      o.querySelector("#ttDom").innerHTML=[["","All"]].concat([...DL].map(d=>[d,DOM[d][0]]),[["N","Neutral"]]).map(([d,l])=>`<button class="${d===dom?"on":""}" data-dm="${d}" style="--dc:${d&&d!=="N"?dc(d):"#8890a8"}">${l}</button>`).join("")+["L","R","U","C"].map(r=>`<button class="rr ${r===rar?"on":""}" data-rr="${r}">${RAR[r][0]}</button>`).join("");
+      const box=o.querySelector("#ttGrid"),age=o.querySelector("#ttAge");
+      if(!have){age.innerHTML="";box.innerHTML=`<p class="sv-note">Asking ${X.esc(name)}'s phone which cards they have… this can take a minute. It fills in by itself.</p>`;trSend(gid,{op:"colreq"}).catch(()=>{});return;}
+      age.innerHTML=side==="i"?`<small class="sv-note">Their cards as of ${new Date(fCols()[gid].ts).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>`:"";
+      const other=side==="o"?theirs:mine,rows=[];
+      for(const [id,a] of Object.entries(have))if(C[id])a.forEach((n,v)=>{if(n<=0)return;const tot=a.reduce((x,y)=>x+y,0);
+        if(tab==="sug"&&trOwnsAny(other,id))return;if(tab==="dup"&&tot<2)return;if(dom&&C[id][0]!==dom)return;if(rar&&rarOf(id)!==rar)return;rows.push([id,v,n,!trOwnsAny(other,id)]);});
       rows.sort((a,b)=>"LRUC".indexOf(rarOf(a[0]))-"LRUC".indexOf(rarOf(b[0]))||b[1]-a[1]||C[a[0]][1].localeCompare(C[b[0]][1]));
-      const age=side==="i"&&fCols()[gid]?`<small class="sv-note">Their cards as of ${new Date(fCols()[gid].ts).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small>`:"";
-      box.innerHTML=`<div class="sd-sec">${side==="o"?"Your cards":X.esc(name)+"'s cards"}</div>${age}<input class="tr-find" id="trFind" placeholder="Search a card"><div class="tr-grid">${rows.map(([id,v,n])=>`<button class="tr-pc r${rarOf(id)}" data-pk="${id}:${v}" data-n="${n}"><img src="${artOf(CI(id),v)}" alt="" loading="lazy"><b>${X.esc(C[id][1])}</b><small>${VNM[v]} · ${n}×</small></button>`).join("")}</div>`;
-      box.querySelector("#trFind").oninput=e=>{const q=e.target.value.toLowerCase();box.querySelectorAll("[data-pk]").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none");};
+      box.innerHTML=rows.length?rows.map(([id,v,n,nw])=>`<button class="tt-pc${used(id,v)>=n?" used":""}" data-pk="${id}:${v}" data-n="${n}">${trMini(id,v,n,nw?`<span class="tt-tag new">${side==="o"?"new for them":"new for you"}</span>`:"")}</button>`).join(""):`<p class="sv-note">No cards here.${tab!=="all"?" Try another tab.":""}</p>`;
+      const q=o.querySelector("#ttFind").value.toLowerCase();if(q)box.querySelectorAll("[data-pk]").forEach(b=>b.style.display=b.textContent.toLowerCase().includes(q)?"":"none");
       box.querySelectorAll("[data-pk]").forEach(b=>b.onclick=()=>{const [id,v]=b.dataset.pk.split(":"),vv=+v,n=+b.dataset.n;if(used(id,vv)>=n){X.toast(side==="o"?"You don't have more of that one":"They don't have more of that one");return;}
-        X.tapv();const x=L.find(y=>y[0]===id&&y[1]===vv);if(x)x[2]++;else L.push([id,vv,1]);paint();b.animate([{transform:"scale(.92)"},{transform:"none"}],{duration:160});});
-      box.scrollIntoView({behavior:"smooth"});};
-    o.querySelector("#trAddOut").onclick=()=>{X.tapv();pick("o");};o.querySelector("#trAddIn").onclick=()=>{X.tapv();pick("i");};
-    o.querySelector("#trSendB").onclick=()=>{const c=col();if(!trHas(c,out)){X.toast("You don't have all of those cards");return;}X.tapv();
+        X.tapv();sx("card");const x=L.find(y=>y[0]===id&&y[1]===vv);if(x)x[2]++;else L.push([id,vv,1]);paint();grid();});
+      o.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{X.tapv();tab=b.dataset.tab;grid();});
+      o.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>{X.tapv();dom=b.dataset.dm;grid();});
+      o.querySelectorAll("[data-rr]").forEach(b=>b.onclick=()=>{X.tapv();rar=rar===b.dataset.rr?"":b.dataset.rr;grid();});};
+    o.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{X.tapv();side=b.dataset.side;tab="sug";grid();});
+    o.querySelector("#ttFind").oninput=()=>grid();
+    const iv=setInterval(()=>{if(!document.body.contains(o)){clearInterval(iv);return;}if(side==="i"&&!(fCols()[gid]||{}).have)return;if(side==="i"&&o.querySelector("#ttGrid .sv-note")&&(fCols()[gid]||{}).have)grid();},1500);   // their cards arrive later
+    o.querySelector("#ttSend").onclick=()=>{const c=col();if(!trHas(c,out)){X.toast("You don't have all of those cards");return;}X.tapv();
       const tid=Math.random().toString(36).slice(2,10),L=trList();L.push({tid,gid,name,out:out.map(x=>x.slice()),inn:inn.map(x=>x.slice()),st:"sent",ts:Date.now()});trSave(L);
       trSend(gid,{op:"offer",tid,a:out,b:inn}).then(()=>X.toast(`Offer sent to ${name}`)).catch(()=>{const L2=trList().filter(t=>t.tid!==tid);trSave(L2);X.toast("Couldn't send it: check your internet");});close();};
-    paint();});}
+    side=pre&&((pre.out||[]).length||(pre.inn||[]).length)?"o":"i";paint();grid();});}
 for(const H of [window.SHARDS_APP,window.SHARDS_OB])if(H){H.tradeWith=tradeWith;H.tradeListHtml=tradeListHtml;H.wireTrades=wireTrades;H.myHave=myHave;}
 if(window.TRADE_Q){const q=window.TRADE_Q.splice(0);setTimeout(()=>q.forEach(a=>{try{TRADE_IN(...a);}catch(e){}}),0);}   // trade messages that came in before the game was loaded
 /* music and sounds (the music engine lives with the sound effects in games.js) */
