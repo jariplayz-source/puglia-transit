@@ -3,7 +3,7 @@
 set -e
 R=${REPO:-/home/claude/puglia-transit};S=$R/shards-app;J=/home/claude/apk/android-34.jar;B=$(mktemp -d)
 mkdir -p $B/obj $B/gen $B/assets/map
-cp $S/web/index.html $S/web/games.js $S/web/room.js $S/web/shards.js $S/web/provinces.js $B/assets/
+cp $S/web/index.html $S/web/games.js $S/web/room.js $S/web/shards.js $S/web/provinces.js $S/web/puzzles.js $B/assets/
 cp -r $R/app/assets/sh $B/assets/sh; cp -r $S/web/sh/. $B/assets/sh/
 A=$R/app/assets/map;cp -r $A/fonts $A/sprites $A/maplibre-gl.js $A/maplibre-gl.css $A/style.js $A/style-dark.js $A/coast.js $A/MAPLIBRE-LICENSE.txt $B/assets/map/
 aapt package -f -m -J $B/gen -M $S/android/AndroidManifest.xml -S $S/android/res -I $J

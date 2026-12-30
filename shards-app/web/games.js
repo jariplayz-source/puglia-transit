@@ -859,7 +859,7 @@ const RG={pesten:{def:PESTEN_DEF,title:"Pesten",view:(R)=>pestenView(R),opts:()=
   bus:{def:BUS_DEF,title:"The bus",view:R=>busView(R),opts:()=>[],local:()=>busSetup(),drink:true,sfx:(S,e,me)=>{if(e[1]===1)return e[0]===me?["flip",S.res[e[0]][e[2]]?"good":"bad"]:"card";if(e[1]===2||e[1]===4)return "flip";if(e[1]===3)return ["drum","gong"];return null;}},
   faker:{def:FAKER_DEF,title:"Faker",view:R=>fakerView(R),opts:()=>[],sfx:(S,e)=>e[1]===1?"card":e[1]===5?"tap":e[1]===2?"tap":e[1]===3?"drum":e[1]===4?"shuffle":null},
   wolves:{def:WOLF_DEF,title:"Werewolves",view:R=>wolfView(R),opts:()=>[],sfx:(S,e,me)=>e[1]===5?"dawn":e[1]===6?["gong",S.phase==="night"?"night":null].filter(Boolean):e[0]===me?"tap":null},
-  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>[],ai:true,sfx:(S,e,me,last)=>window.SHARDS&&SHARDS.sfx?SHARDS.sfx(S,e,me,last):null,back:()=>withRoom(()=>SHARDS.home())},
+  tcg:{get def(){return window.SHARDS?SHARDS.def:{min:2,max:2};},title:"Shards",view:R=>SHARDS.view(R),opts:()=>window.SHARDS&&SHARDS.opts?SHARDS.opts():[],ai:true,sfx:(S,e,me,last)=>window.SHARDS&&SHARDS.sfx?SHARDS.sfx(S,e,me,last):null,back:()=>withRoom(()=>SHARDS.home())},
   rpg:{get def(){return window.RPG?RPG.def:{min:1,max:4};},title:"Questbook",view:R=>RPG.view(R),sfx:(S,e,me,last)=>window.RPG&&RPG.sfx?RPG.sfx(S,e,me,last):null,opts:()=>window.RPG&&RPG.opts?RPG.opts(ROOMR):[],ai:true,soloMin:0,soloLabel:["🧙 Play now","Alone or with up to 3 computer companions"]},
 };
 let ROOMR=null;

@@ -17,7 +17,7 @@ sed -e '/REQUEST_INSTALL_PACKAGES\|SEND_SMS\|SET_WALLPAPER\|ACTIVITY_RECOGNITION
     -e 's/android:minSdkVersion="[0-9]*"/android:minSdkVersion="24"/' \
     $S/android/AndroidManifest.xml > $B/AndroidManifest.xml
 # --- assets, with the self-updater switched off ---
-cp $S/web/index.html $S/web/games.js $S/web/room.js $S/web/shards.js $S/web/provinces.js $B/assets/
+cp $S/web/index.html $S/web/games.js $S/web/room.js $S/web/shards.js $S/web/provinces.js $S/web/puzzles.js $B/assets/
 sed -i 's/async function checkUpdate(){/async function checkUpdate(){return;\/*play*\//' $B/assets/index.html
 grep -q 'checkUpdate(){return;' $B/assets/index.html || { echo "updater not switched off"; exit 1; }
 cp -r $R/app/assets/sh $B/assets/sh; cp -r $S/web/sh/. $B/assets/sh/
